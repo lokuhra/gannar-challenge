@@ -1,0 +1,22 @@
+command:   node scripts/smoke-prod.ts --compose infra/prod/docker-compose.yml --no-build
+timestamp: 2026-12-18T11:01:26.134Z
+commit:    36c3f9f
+exit code: 0
+------------------------------------------------------------
+PASS  docker compose config is valid
+PASS  project name is gannar-challenge
+PASS  three api replicas and two web replicas
+PASS  every network and volume carries the label gannar=1
+PASS  stack reaches healthy (up --wait)
+PASS  GET /health through Caddy is 200
+PASS  GET /ready through Caddy is 200
+PASS  GET / serves the web app
+PASS  GET /metrics is not public
+PASS  POST /v1/demo/players is 201
+PASS  reserve answers 200
+PASS  replayed reserve returns the stored decision
+PASS  stake held once (available 95.00)
+PASS  simulation route sets the sticky cookie
+PASS  12 simulation requests with the cookie hit one replica
+PASS  containers exist under the compose project
+SMOKE OK
