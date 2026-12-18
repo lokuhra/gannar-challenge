@@ -1,10 +1,10 @@
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ExpiryJob } from '../../src/wallet/expiry.job';
 import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer, HASH_A } from '../db/fixtures';
-import { useTestDatabase } from '../db/test-database';
+import { useTestDatabase, createTestPool } from '../db/test-database';
 import { useReconciliation } from './reconciliation-helper';
 import {
   acceptedBet,
@@ -40,7 +40,7 @@ let reserves: ReserveService;
 let operations: OperationsService;
 
 beforeAll(async () => {
-  pool = new Pool({ connectionString: db.url, max: JOBS + PLAYERS * 2 });
+  pool = createTestPool(db.url, JOBS + PLAYERS * 2);
   await publishRuleSet(db.pool, NO_VELOCITY_VERSION, (rules) => ({
     ...rules,
     limits: { ...rules.limits, velocityPer10s: { base: '1000' } },

@@ -1,0 +1,73 @@
+command:   scripts\pnpm.cmd --filter api test test/rules/publish
+timestamp: 2026-12-18T05:57:11.769Z
+commit:    99446c3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/rules/publish
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+[32m[Nest] 75  - [39m12/18/2026, 5:57:11 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+  message: [32m'rule set loaded'[39m,
+  version: [33m1[39m,
+  previous: [1mnull[22m
+}
+ [31m❯[39m [30m[46m api [49m[39m test/rules/publish.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 409[2mms[22m[39m
+   [32m✓[39m publish a rule set (spec 002 CA-6: version and reason audited) [2m(2)[22m
+     [32m✓[39m creates baseVersion + 1, makes it active and keeps the old version queryable[32m 20[2mms[22m[39m
+     [32m✓[39m writes one audit row with actor, reason, from/to versions and the diff[32m 10[2mms[22m[39m
+   [32m✓[39m publish takes effect on the publishing replica at once [2m(1)[22m
+     [32m✓[39m applies on the publishing instance at the next request, without waiting for a refresh[32m 7[2mms[22m[39m
+   [31m❯[39m publish concurrency: optimistic check on baseVersion [2m(2)[22m
+     [32m✓[39m answers STALE (409 RULESET_STALE) when baseVersion is no longer active and writes nothing[32m 12[2mms[22m[39m
+[31m     [31m×[31m lets exactly one of 12 concurrent publications with the same baseVersion win[39m[32m 39[2mms[22m[39m
+   [32m✓[39m publish refusals: invalid sets and roles (conventions/05 deny by default) [2m(3)[22m
+     [32m✓[39m rejects an invalid set with field errors (400 RULESET_INVALID) and writes nothing[32m 7[2mms[22m[39m
+     [32m✓[39m rejects a set identical to the active one and a missing reason[32m 5[2mms[22m[39m
+     [32m✓[39m denies a viewer (403 FORBIDDEN) before looking at the set and writes nothing[32m 5[2mms[22m[39m
+   [32m✓[39m published versions and their audit are immutable (enforced by the database) [2m(7)[22m
+     [32m✓[39m rejects: UPDATE rule_sets SET reason = 'tampered'[32m 3[2mms[22m[39m
+     [32m✓[39m rejects: UPDATE rule_sets SET rules = jsonb_set(rules, '{holdTtlSeconds}', '999')[32m 3[2mms[22m[39m
+     [32m✓[39m rejects: DELETE FROM rule_sets WHERE version = 1[32m 2[2mms[22m[39m
+     [32m✓[39m rejects: TRUNCATE rule_sets CASCADE[32m 3[2mms[22m[39m
+     [32m✓[39m rejects: UPDATE rule_audit SET actor = 'someone-else'[32m 2[2mms[22m[39m
+     [32m✓[39m rejects: DELETE FROM rule_audit[32m 3[2mms[22m[39m
+     [32m✓[39m rejects: TRUNCATE rule_audit[32m 3[2mms[22m[39m
+   [32m✓[39m read side: active, one version, history [2m(3)[22m
+     [32m✓[39m returns undefined for an unknown version[32m 2[2mms[22m[39m
+     [32m✓[39m pages the audit history newest first with a cursor[32m 10[2mms[22m[39m
+     [32m✓[39m rejects a malformed cursor[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+[2m   Start at [22m 05:57:10
+[2m   Duration [22m 1.25s[2m (transform 44%, tests 37%, import 19%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/rules/publish`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish concurrency: optimistic check on baseVersion[2m > [22mlets exactly one of 12 concurrent publications with the same baseVersion win
+[31m[1mAssertionError[22m: expected [ { kind: 'PUBLISHED', …(1) }, …(2) ] to have a length of 1 but got 3[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m162:72[22m[39m
+    [90m160|[39m       )[33m,[39m
+    [90m161|[39m     )[33m;[39m
+    [90m162|[39m     expect(outcomes.filter((outcome) => outcome.kind === 'PUBLISHED'))…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m163|[39m     expect(outcomes.filter((outcome) => outcome.kind === 'STALE')).toH…
+    [90m164|[39m     expect(await counts()).toEqual({ versions: before.versions + 1, au…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

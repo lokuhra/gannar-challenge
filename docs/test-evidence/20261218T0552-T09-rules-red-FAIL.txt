@@ -1,0 +1,708 @@
+command:   scripts\pnpm.cmd --filter api test test/rules
+timestamp: 2026-12-18T05:52:23.358Z
+commit:    99446c3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/rules
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/rules/validation.test.ts [2m([22m[2m17 tests[22m[2m | [22m[31m16 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+   [31m❯[39m rule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected) [2m(17)[22m
+     [32m✓[39m accepts the v1 defaults[32m 3[2mms[22m[39m
+[31m     [31m×[31m rejects unknown fields and missing sections with their paths[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m rejects maxStake with a non-Money value 500[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects maxPayout with a non-Money value -1.00[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects playerExposure with a non-Money value 1e6[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects eventLiability with a non-Money value 2,000,000.00[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects counts that are not positive integers and selection caps above the contract[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects odds that are not contract Odds and a min not below the max[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects a zero minimum stake and a minimum above the maximum[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects a live value looser than its base (live never relaxes a limit)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m requires LOW >= MEDIUM >= HIGH multipliers, LOW above zero, within 0..1, 4 decimals[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m requires strictly ordered level thresholds MEDIUM < HIGH < BLOCKED[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m requires signal tiers with ascending thresholds and non-decreasing points[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m caps share signals at 1 and requires the window or sample size each signal needs[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m bounds the hold TTL and the de-escalation cool-down[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m rejects changing the event-liability shard count at runtime (CA-3 sum of shards <= cap)[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m reports every problem of a set at once[39m[32m 0[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/rules/diff.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+   [31m❯[39m rule set diff for the audit trail (spec 002: rule_audit stores the diff) [2m(4)[22m
+     [32m✓[39m is empty for identical sets[32m 2[2mms[22m[39m
+[31m     [31m×[31m lists each changed leaf with its path, before and after, in path order[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m records added and removed optional values with null on the missing side[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m treats a tier list as one value[39m[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/rules/publish.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[33m 607[2mms[22m[39m
+   [31m❯[39m publish a rule set (spec 002 CA-6: version and reason audited) [2m(8)[22m
+[31m     [31m×[31m creates baseVersion + 1, makes it active and keeps the old version queryable[39m[32m 28[2mms[22m[39m
+[31m     [31m×[31m writes one audit row with actor, reason, from/to versions and the diff[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m applies on the publishing instance at the next request, without waiting for a refresh[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m answers STALE (409 RULESET_STALE) when baseVersion is no longer active and writes nothing[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m lets exactly one of 12 concurrent publications with the same baseVersion win[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m rejects an invalid set with field errors (400 RULESET_INVALID) and writes nothing[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m rejects a set identical to the active one and a missing reason[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m denies a viewer (403 FORBIDDEN) before looking at the set and writes nothing[39m[32m 4[2mms[22m[39m
+   [32m✓[39m published versions and their audit are immutable (enforced by the database) [2m(7)[22m
+     [32m✓[39m rejects: UPDATE rule_sets SET reason = 'tampered'[32m 6[2mms[22m[39m
+     [32m✓[39m rejects: UPDATE rule_sets SET rules = jsonb_set(rules, '{holdTtlSeconds}', '999')[32m 15[2mms[22m[39m
+     [32m✓[39m rejects: DELETE FROM rule_sets WHERE version = 1[32m 14[2mms[22m[39m
+     [32m✓[39m rejects: TRUNCATE rule_sets CASCADE[32m 15[2mms[22m[39m
+     [32m✓[39m rejects: UPDATE rule_audit SET actor = 'someone-else'[32m 15[2mms[22m[39m
+     [32m✓[39m rejects: DELETE FROM rule_audit[32m 15[2mms[22m[39m
+     [32m✓[39m rejects: TRUNCATE rule_audit[32m 14[2mms[22m[39m
+   [31m❯[39m read side: active, one version, history [2m(3)[22m
+     [32m✓[39m returns undefined for an unknown version[32m 0[2mms[22m[39m
+[31m     [31m×[31m pages the audit history newest first with a cursor[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a malformed cursor[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 465[2mms[22m[39m
+   [31m❯[39m CA-6 runtime rule sets across instances [2m(3)[22m
+[31m     [31m×[31m a publication on one instance changes the next decision on both, and each decision stores its version[39m[32m 80[2mms[22m[39m
+[31m     [31m×[31m audits the publication with its version, actor and reason[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m rejects an invalid set and leaves every instance on the active version[39m[32m 4[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/rules/cache.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 7190[2mms[22m[39m
+   [31m❯[39m rule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback) [2m(8)[22m
+[31m     [31m×[31m polls every 5 seconds by default[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m loads the active version on start and serves it from memory[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m refreshes through NOTIFY well before the poll would[39m[33m 1521[2mms[22m[39m
+[31m     [31m×[31m refreshes through the poll when NOTIFY is not available[39m[33m 2021[2mms[22m[39m
+     [33m[2m✓[22m[39m does not refresh without NOTIFY before the poll interval[33m 307[2mms[22m[39m
+[31m     [31m×[31m reconnects its listener after the connection is killed and catches up[39m[33m 1511[2mms[22m[39m
+[31m     [31m×[31m never goes back to an older version[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m releases its listener connection on stop[39m[33m 1512[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m39 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (50)[39m
+[2m   Start at [22m 05:52:14
+[2m   Duration [22m 8.37s[2m (tests 64%, transform 28%, import 8%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/rules`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 39 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mpolls every 5 seconds by default
+[31m[1mAssertionError[22m: expected +0 to be 5000 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5000[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/rules/cache.test.ts:[2m49:39[22m[39m
+    [90m 47|[39m describe('rule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s …
+    [90m 48|[39m   [34mit[39m([32m'polls every 5 seconds by default'[39m[33m,[39m () [33m=>[39m {
+    [90m 49|[39m     [34mexpect[39m([33mRULE_SET_POLL_INTERVAL_MS[39m)[33m.[39m[34mtoBe[39m([34m5_000[39m)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 50|[39m   })[33m;[39m
+    [90m 51|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mloads the active version on start and serves it from memory
+[31m[1mAssertionError[22m: expected undefined to be 1 // Object.is equality[39m
+
+[32m- Expected:[39m
+1
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/rules/cache.test.ts:[2m55:27[22m[39m
+    [90m 53|[39m     const cache = await startedCache({ pollIntervalMs: RULE_SET_POLL_I…
+    [90m 54|[39m     [35mconst[39m active [33m=[39m [35mawait[39m [34mlatestVersion[39m()[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(cache[33m.[39mversion)[33m.[39m[34mtoBe[39m(active)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 56|[39m     [35mconst[39m current [33m=[39m [35mawait[39m cache[33m.[39m[34mcurrent[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m(current[33m.[39mversion)[33m.[39m[34mtoBe[39m(active)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mrefreshes through NOTIFY well before the poll would
+[31m[1mError[22m: condition not met within 1500 ms[39m
+[36m [2m❯[22m waitFor test/rules/rule-set-fixtures.ts:[2m80:13[22m[39m
+    [90m 78|[39m   [35mwhile[39m ([33m![39m([35mawait[39m [34mcondition[39m())) {
+    [90m 79|[39m     [35mif[39m ([33mDate[39m[33m.[39m[34mnow[39m() [33m-[39m startedAt [33m>[39m timeoutMs) {
+    [90m 80|[39m       throw new Error(`condition not met within ${timeoutMs.toString()…
+    [90m   |[39m             [31m^[39m
+    [90m 81|[39m     }
+    [90m 82|[39m     [35mawait[39m [35mnew[39m [33mPromise[39m((resolve) [33m=>[39m [34msetTimeout[39m(resolve[33m,[39m [33mPOLL_STEP_MS[39m))[33m;[39m
+[90m [2m❯[22m test/rules/cache.test.ts:[2m64:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mrefreshes through the poll when NOTIFY is not available
+[31m[1mError[22m: condition not met within 2000 ms[39m
+[36m [2m❯[22m waitFor test/rules/rule-set-fixtures.ts:[2m80:13[22m[39m
+    [90m 78|[39m   [35mwhile[39m ([33m![39m([35mawait[39m [34mcondition[39m())) {
+    [90m 79|[39m     [35mif[39m ([33mDate[39m[33m.[39m[34mnow[39m() [33m-[39m startedAt [33m>[39m timeoutMs) {
+    [90m 80|[39m       throw new Error(`condition not met within ${timeoutMs.toString()…
+    [90m   |[39m             [31m^[39m
+    [90m 81|[39m     }
+    [90m 82|[39m     [35mawait[39m [35mnew[39m [33mPromise[39m((resolve) [33m=>[39m [34msetTimeout[39m(resolve[33m,[39m [33mPOLL_STEP_MS[39m))[33m;[39m
+[90m [2m❯[22m test/rules/cache.test.ts:[2m73:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mreconnects its listener after the connection is killed and catches up
+[31m[1mError[22m: condition not met within 1500 ms[39m
+[36m [2m❯[22m waitFor test/rules/rule-set-fixtures.ts:[2m80:13[22m[39m
+    [90m 78|[39m   [35mwhile[39m ([33m![39m([35mawait[39m [34mcondition[39m())) {
+    [90m 79|[39m     [35mif[39m ([33mDate[39m[33m.[39m[34mnow[39m() [33m-[39m startedAt [33m>[39m timeoutMs) {
+    [90m 80|[39m       throw new Error(`condition not met within ${timeoutMs.toString()…
+    [90m   |[39m             [31m^[39m
+    [90m 81|[39m     }
+    [90m 82|[39m     [35mawait[39m [35mnew[39m [33mPromise[39m((resolve) [33m=>[39m [34msetTimeout[39m(resolve[33m,[39m [33mPOLL_STEP_MS[39m))[33m;[39m
+[90m [2m❯[22m test/rules/cache.test.ts:[2m88:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mnever goes back to an older version
+[31m[1mAssertionError[22m: expected undefined to be 4 // Object.is equality[39m
+
+[32m- Expected:[39m
+4
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/rules/cache.test.ts:[2m104:27[22m[39m
+    [90m102|[39m     [35mconst[39m current [33m=[39m [35mawait[39m cache[33m.[39m[34mcurrent[39m()[33m;[39m
+    [90m103|[39m     cache.accept({ version: current.version - 1, rules: current.rules …
+    [90m104|[39m     [34mexpect[39m(cache[33m.[39mversion)[33m.[39m[34mtoBe[39m(current[33m.[39mversion)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m105|[39m   })[33m;[39m
+    [90m106|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/cache.test.ts[2m > [22mrule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback)[2m > [22mreleases its listener connection on stop
+[31m[1mError[22m: condition not met within 1500 ms[39m
+[36m [2m❯[22m waitFor test/rules/rule-set-fixtures.ts:[2m80:13[22m[39m
+    [90m 78|[39m   [35mwhile[39m ([33m![39m([35mawait[39m [34mcondition[39m())) {
+    [90m 79|[39m     [35mif[39m ([33mDate[39m[33m.[39m[34mnow[39m() [33m-[39m startedAt [33m>[39m timeoutMs) {
+    [90m 80|[39m       throw new Error(`condition not met within ${timeoutMs.toString()…
+    [90m   |[39m             [31m^[39m
+    [90m 81|[39m     }
+    [90m 82|[39m     [35mawait[39m [35mnew[39m [33mPromise[39m((resolve) [33m=>[39m [34msetTimeout[39m(resolve[33m,[39m [33mPOLL_STEP_MS[39m))[33m;[39m
+[90m [2m❯[22m test/rules/cache.test.ts:[2m109:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/diff.test.ts[2m > [22mrule set diff for the audit trail (spec 002: rule_audit stores the diff)[2m > [22mlists each changed leaf with its path, before and after, in path order
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { …(3) }, { …(3) }, { …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "after": 0.1,[39m
+[32m-     "before": 0.2,[39m
+[32m-     "path": "levelMultipliers.HIGH",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "after": "400.00",[39m
+[32m-     "before": "500.00",[39m
+[32m-     "path": "limits.maxStake.base",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "after": "200.00",[39m
+[32m-     "before": "250.00",[39m
+[32m-     "path": "limits.maxStake.live",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/rules/diff.test.ts:[2m15:46[22m[39m
+    [90m 13|[39m       r[33m.[39mlevelMultipliers[33m.[39m[33mHIGH[39m [33m=[39m [34m0.1[39m[33m;[39m
+    [90m 14|[39m     })[33m;[39m
+    [90m 15|[39m     [34mexpect[39m([34mdiffRuleSets[39m([34mruleSetV1[39m()[33m,[39m after))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m 16|[39m       { path[33m:[39m [32m'levelMultipliers.HIGH'[39m[33m,[39m before[33m:[39m [34m0.2[39m[33m,[39m after[33m:[39m [34m0.1[39m }[33m,[39m
+    [90m 17|[39m       { path: 'limits.maxStake.base', before: '500.00', after: '400.00…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/diff.test.ts[2m > [22mrule set diff for the audit trail (spec 002: rule_audit stores the diff)[2m > [22mrecords added and removed optional values with null on the missing side
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "after": "20000.00",[39m
+[32m-     "before": null,[39m
+[32m-     "path": "limits.maxPayout.live",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/rules/diff.test.ts:[2m24:46[22m[39m
+    [90m 22|[39m   it('records added and removed optional values with null on the missi…
+    [90m 23|[39m     const added = ruleSetWith((r) => (r.limits.maxPayout = { base: '50…
+    [90m 24|[39m     [34mexpect[39m([34mdiffRuleSets[39m([34mruleSetV1[39m()[33m,[39m added))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m 25|[39m       { path: 'limits.maxPayout.live', before: null, after: '20000.00'…
+    [90m 26|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/diff.test.ts[2m > [22mrule set diff for the audit trail (spec 002: rule_audit stores the diff)[2m > [22mtreats a tier list as one value
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "after": [[39m
+[32m-       {[39m
+[32m-         "points": 15,[39m
+[32m-         "threshold": 0.7,[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "before": [[39m
+[32m-       {[39m
+[32m-         "points": 10,[39m
+[32m-         "threshold": 0.8,[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "path": "signals.LIVE_HEAVY.tiers",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/rules/diff.test.ts:[2m34:46[22m[39m
+    [90m 32|[39m   [34mit[39m([32m'treats a tier list as one value'[39m[33m,[39m () [33m=>[39m {
+    [90m 33|[39m     const after = ruleSetWith((r) => (r.signals.LIVE_HEAVY.tiers = [{ …
+    [90m 34|[39m     [34mexpect[39m([34mdiffRuleSets[39m([34mruleSetV1[39m()[33m,[39m after))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m 35|[39m       {
+    [90m 36|[39m         path[33m:[39m [32m'signals.LIVE_HEAVY.tiers'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mcreates baseVersion + 1, makes it active and keeps the old version queryable
+[31m[1mError[22m: expected PUBLISHED, got STALE[39m
+[36m [2m❯[22m published test/rules/publish.test.ts:[2m48:43[22m[39m
+    [90m 46|[39m
+    [90m 47|[39m function published(outcome: PublishOutcome): Extract<PublishOutcome, {…
+    [90m 48|[39m   if (outcome.kind !== 'PUBLISHED') throw new Error(`expected PUBLISHE…
+    [90m   |[39m                                           [31m^[39m
+    [90m 49|[39m   [35mreturn[39m outcome[33m;[39m
+    [90m 50|[39m }
+[90m [2m❯[22m test/rules/publish.test.ts:[2m56:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mwrites one audit row with actor, reason, from/to versions and the diff
+[31m[1mError[22m: expected PUBLISHED, got STALE[39m
+[36m [2m❯[22m published test/rules/publish.test.ts:[2m48:43[22m[39m
+    [90m 46|[39m
+    [90m 47|[39m function published(outcome: PublishOutcome): Extract<PublishOutcome, {…
+    [90m 48|[39m   if (outcome.kind !== 'PUBLISHED') throw new Error(`expected PUBLISHE…
+    [90m   |[39m                                           [31m^[39m
+    [90m 49|[39m   [35mreturn[39m outcome[33m;[39m
+    [90m 50|[39m }
+[90m [2m❯[22m test/rules/publish.test.ts:[2m77:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mapplies on the publishing instance at the next request, without waiting for a refresh
+[31m[1mError[22m: expected PUBLISHED, got STALE[39m
+[36m [2m❯[22m published test/rules/publish.test.ts:[2m48:43[22m[39m
+    [90m 46|[39m
+    [90m 47|[39m function published(outcome: PublishOutcome): Extract<PublishOutcome, {…
+    [90m 48|[39m   if (outcome.kind !== 'PUBLISHED') throw new Error(`expected PUBLISHE…
+    [90m   |[39m                                           [31m^[39m
+    [90m 49|[39m   [35mreturn[39m outcome[33m;[39m
+    [90m 50|[39m }
+[90m [2m❯[22m test/rules/publish.test.ts:[2m100:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22manswers STALE (409 RULESET_STALE) when baseVersion is no longer active and writes nothing
+[31m[1mError[22m: expected PUBLISHED, got STALE[39m
+[36m [2m❯[22m published test/rules/publish.test.ts:[2m48:43[22m[39m
+    [90m 46|[39m
+    [90m 47|[39m function published(outcome: PublishOutcome): Extract<PublishOutcome, {…
+    [90m 48|[39m   if (outcome.kind !== 'PUBLISHED') throw new Error(`expected PUBLISHE…
+    [90m   |[39m                                           [31m^[39m
+    [90m 49|[39m   [35mreturn[39m outcome[33m;[39m
+    [90m 50|[39m }
+[90m [2m❯[22m test/rules/publish.test.ts:[2m109:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mlets exactly one of 12 concurrent publications with the same baseVersion win
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m141:72[22m[39m
+    [90m139|[39m       )[33m,[39m
+    [90m140|[39m     )[33m;[39m
+    [90m141|[39m     expect(outcomes.filter((outcome) => outcome.kind === 'PUBLISHED'))…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m142|[39m     expect(outcomes.filter((outcome) => outcome.kind === 'STALE')).toH…
+    [90m143|[39m     expect(await counts()).toEqual({ versions: before.versions + 1, au…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mrejects an invalid set with field errors (400 RULESET_INVALID) and writes nothing
+[31m[1mAssertionError[22m: expected { kind: 'STALE', activeVersion: +0 } to deeply equal { kind: 'INVALID', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "issues": [[39m
+[32m-     {[39m
+[32m-       "issue": Any<String>,[39m
+[32m-       "path": "rules.levelMultipliers.MEDIUM",[39m
+[32m-     },[39m
+[32m-   ],[39m
+[32m-   "kind": "INVALID",[39m
+[31m+   "activeVersion": 0,[39m
+[31m+   "kind": "STALE",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m157:21[22m[39m
+    [90m155|[39m       reason[33m:[39m [32m'Bad multipliers'[39m[33m,[39m
+    [90m156|[39m     })[33m;[39m
+    [90m157|[39m     [34mexpect[39m(outcome)[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                     [31m^[39m
+    [90m158|[39m       kind[33m:[39m [32m'INVALID'[39m[33m,[39m
+    [90m159|[39m       issues: [{ path: 'rules.levelMultipliers.MEDIUM', issue: expect.…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mrejects a set identical to the active one and a missing reason
+[31m[1mAssertionError[22m: expected false to deeply equal [ 'rules' ][39m
+
+[32m- Expected:[39m
+[
+  "rules",
+]
+
+[31m+ Received:[39m
+false
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m172:79[22m[39m
+    [90m170|[39m       reason[33m:[39m [32m'No change at all'[39m[33m,[39m
+    [90m171|[39m     })[33m;[39m
+    [90m172|[39m     expect(same.kind === 'INVALID' && same.issues.map((issue) => issue…
+    [90m   |[39m                                                                               [31m^[39m
+    [90m173|[39m     [35mconst[39m noReason [33m=[39m [35mawait[39m service[33m.[39m[34mpublish[39m({
+    [90m174|[39m       actor[33m:[39m [33mOPERATOR[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mpublish a rule set (spec 002 CA-6: version and reason audited)[2m > [22mdenies a viewer (403 FORBIDDEN) before looking at the set and writes nothing
+[31m[1mAssertionError[22m: expected { kind: 'STALE', activeVersion: +0 } to deeply equal { kind: 'FORBIDDEN' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "kind": "FORBIDDEN",[39m
+[31m+   "activeVersion": 0,[39m
+[31m+   "kind": "STALE",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m192:21[22m[39m
+    [90m190|[39m       reason[33m:[39m [32m'Viewer tries to publish'[39m[33m,[39m
+    [90m191|[39m     })[33m;[39m
+    [90m192|[39m     [34mexpect[39m(outcome)[33m.[39m[34mtoEqual[39m({ kind[33m:[39m [32m'FORBIDDEN'[39m })[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m193|[39m     [34mexpect[39m([35mawait[39m [34mcounts[39m())[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+    [90m194|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mread side: active, one version, history[2m > [22mpages the audit history newest first with a cursor
+[31m[1mAssertionError[22m: expected 0 to be greater than or equal to 3[39m
+[36m [2m❯[22m test/rules/publish.test.ts:[2m218:30[22m[39m
+    [90m216|[39m   it('pages the audit history newest first with a cursor', async () =>…
+    [90m217|[39m     [35mconst[39m all [33m=[39m [35mawait[39m service[33m.[39m[34mhistory[39m({ limit[33m:[39m [34m200[39m })[33m;[39m
+    [90m218|[39m     [34mexpect[39m(all[33m.[39mitems[33m.[39mlength)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m3[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m219|[39m     [34mexpect[39m(all[33m.[39mnextCursor)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m220|[39m     [35mconst[39m versions [33m=[39m all[33m.[39mitems[33m.[39m[34mmap[39m((item) [33m=>[39m item[33m.[39mtoVersion [33m??[39m [34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/publish.test.ts[2m > [22mread side: active, one version, history[2m > [22mrejects a malformed cursor
+[31m[1mAssertionError[22m: promise resolved "{ items: [], nextCursor: null }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "items": [],[39m
+[31m+   "nextCursor": null,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/publish.test.ts:[2m232:69[22m[39m
+    [90m230|[39m
+    [90m231|[39m   [34mit[39m([32m'rejects a malformed cursor'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m232|[39m     await expect(service.history({ limit: 2, cursor: 'not-a-cursor' })…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m233|[39m   })[33m;[39m
+    [90m234|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts[2m > [22mCA-6 runtime rule sets across instances[2m > [22ma publication on one instance changes the next decision on both, and each decision stores its version
+[31m[1mAssertionError[22m: expected 'STALE' to be 'PUBLISHED' // Object.is equality[39m
+
+Expected: [32m"PUBLISHED"[39m
+Received: [31m"STALE"[39m
+
+[36m [2m❯[22m test/rules/runtime-rules.test.ts:[2m73:26[22m[39m
+    [90m 71|[39m       reason[33m:[39m [32m'Halve the max stake for the derby'[39m[33m,[39m
+    [90m 72|[39m     })[33m;[39m
+    [90m 73|[39m     [34mexpect[39m(outcome[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'PUBLISHED'[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 74|[39m
+    [90m 75|[39m     [90m// Publishing instance: the very next request, no wait.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts[2m > [22mCA-6 runtime rule sets across instances[2m > [22maudits the publication with its version, actor and reason
+[31m[1mAssertionError[22m: expected undefined to match object { kind: 'RULESET_PUBLISHED', …(5) }[39m
+
+[32m- Expected:[39m
+{
+  "actor": "operator",
+  "diff": [
+    {
+      "after": "200.00",
+      "before": "500.00",
+      "path": "limits.maxStake.base",
+    },
+    {
+      "after": "100.00",
+      "before": "250.00",
+      "path": "limits.maxStake.live",
+    },
+  ],
+  "fromVersion": 1,
+  "kind": "RULESET_PUBLISHED",
+  "reason": "Halve the max stake for the derby",
+  "toVersion": 2,
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/rules/runtime-rules.test.ts:[2m101:30[22m[39m
+    [90m 99|[39m   it('audits the publication with its version, actor and reason', asyn…
+    [90m100|[39m     const history = await instanceB.get(RulesService).history({ limit:…
+    [90m101|[39m     [34mexpect[39m(history[33m.[39mitems[[34m0[39m])[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                              [31m^[39m
+    [90m102|[39m       kind[33m:[39m [32m'RULESET_PUBLISHED'[39m[33m,[39m
+    [90m103|[39m       actor[33m:[39m [32m'operator'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts[2m > [22mCA-6 runtime rule sets across instances[2m > [22mrejects an invalid set and leaves every instance on the active version
+[31m[1mAssertionError[22m: expected 'STALE' to be 'INVALID' // Object.is equality[39m
+
+Expected: [32m"INVALID"[39m
+Received: [31m"STALE"[39m
+
+[36m [2m❯[22m test/rules/runtime-rules.test.ts:[2m121:26[22m[39m
+    [90m119|[39m       reason[33m:[39m [32m'Thresholds out of order'[39m[33m,[39m
+    [90m120|[39m     })[33m;[39m
+    [90m121|[39m     [34mexpect[39m(outcome[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'INVALID'[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m122|[39m     [34mexpect[39m(instanceA[33m.[39m[35mget[39m([33mRuleSetCache[39m)[33m.[39mversion)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m123|[39m     [34mexpect[39m(instanceB[33m.[39m[35mget[39m([33mRuleSetCache[39m)[33m.[39mversion)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects unknown fields and missing sections with their paths
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m25:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects maxStake with a non-Money value 500
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects maxPayout with a non-Money value -1.00
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects playerExposure with a non-Money value 1e6
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects eventLiability with a non-Money value 2,000,000.00
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m39:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects counts that are not positive integers and selection caps above the contract
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m43:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects odds that are not contract Odds and a min not below the max
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m56:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects a zero minimum stake and a minimum above the maximum
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m65:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects a live value looser than its base (live never relaxes a limit)
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m76:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrequires LOW >= MEDIUM >= HIGH multipliers, LOW above zero, within 0..1, 4 decimals
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m87:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrequires strictly ordered level thresholds MEDIUM < HIGH < BLOCKED
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m99:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrequires signal tiers with ascending thresholds and non-decreasing points
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m109:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mcaps share signals at 1 and requires the window or sample size each signal needs
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m131:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mbounds the hold TTL and the de-escalation cool-down
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m142:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mrejects changing the event-liability shard count at runtime (CA-3 sum of shards <= cap)
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m152:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/36]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected)[2m > [22mreports every problem of a set at once
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m161:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/36]⎯[22m[39m
+

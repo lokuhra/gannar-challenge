@@ -1,8 +1,8 @@
 import type { ReserveResponse } from 'contracts';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
-import { useTestDatabase } from '../db/test-database';
+import { useTestDatabase, createTestPool } from '../db/test-database';
 import { useReconciliation } from './reconciliation-helper';
 import {
   countRows,
@@ -33,7 +33,7 @@ const SMALL_EVENT_CAP_VERSION = 3;
 const SHARDED_EVENT_CAP_VERSION = 4;
 
 beforeAll(async () => {
-  pool = new Pool({ connectionString: db.url, max: CONCURRENCY });
+  pool = createTestPool(db.url, CONCURRENCY);
   await publishRuleSet(db.pool, BURST_VERSION, (rules) => ({
     ...rules,
     limits: { ...rules.limits, velocityPer10s: { base: '1000' } },

@@ -94,7 +94,7 @@ Seeded match generator (teams, markets, odds with a margin, live markets), `POST
 
 ## Phase 2 - Risk engine (20 points)
 
-### - [ ] T09 [A]: Runtime rule sets
+### - [x] T09 [A]: Runtime rule sets
 Versioned immutable rule sets, zod validation (ranges, `LOW >= MEDIUM >= HIGH` multipliers, ordered thresholds), publish with `baseVersion` (409 if stale), audit with diff, in-memory cache refreshed by `LISTEN/NOTIFY` + 5 s poll, version stored in each decision.
 **Criteria:** spec 002 CA-6.
 **Verification:** `node scripts/evidence.ts T09 rules -- scripts\pnpm.cmd --filter api test test/rules`
@@ -314,6 +314,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T05 | (this commit) | `*-T05-operations-pass.txt`, red/naive-red runs `*-T05-*-red-FAIL.txt` | wallet_debit/settle/cancel, implicit debit, parking + drain, tombstone, expiry SKIP LOCKED; D105. Opus subagent, 77 tests green, naive variants fail |
 | 2026-12-18 | T06 | c3b1a3a | `*-T06-idempotency-pass.txt`, `*-T06-idempotency-red-FAIL.txt`, `*-T06-idempotency-naive-red-FAIL.txt`, `*-T06-conflict-naive-red-FAIL.txt`, `*-T06-full-pass.txt` | CA-3/4/5 proven (100 concurrent reserves, replays after restart, 409 conflicts); odds normalised in reserve fingerprint (D106) |
 | 2026-12-18 | T07 | (this commit) | `*-T07-reconciliation-pass.txt`, `*-T07-reconciliation-red-FAIL.txt`, `*-T07-reconciliation-detects-corruption-red-FAIL.txt`, `*-T07-full-rerun-pass.txt` | Reconciliation service (one SQL snapshot), GET /v1/backoffice/reconciliation, assertReconciled helper wired into money tests; corruption detected (D107) |
+| 2026-12-18 | T09 | (this commit) | `*-T09-rules-pass.txt`, `*-T09-rules-red-FAIL.txt`, `*-T09-rules-concurrency-naive-red-FAIL.txt`, `*-T09-full-pass.txt` | Versioned immutable rule sets: validation, publish with baseVersion (STALE→409, one of 12 concurrent wins), audit with diff, cache via LISTEN/NOTIFY + 5 s poll (D109). HTTP routes wait for T12. |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

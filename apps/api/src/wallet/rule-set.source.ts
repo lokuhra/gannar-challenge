@@ -6,7 +6,7 @@ export interface ActiveRuleSet {
   readonly rules: RuleSet;
 }
 
-/** Port that yields the active rule set (cached; T09 adds LISTEN/NOTIFY refresh). */
+/** Port that yields the active rule set (implemented by `rules/RuleSetCache`, T09). */
 export interface RuleSetSource {
   current(): Promise<ActiveRuleSet>;
 }

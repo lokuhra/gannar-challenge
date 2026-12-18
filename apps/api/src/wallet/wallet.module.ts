@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { DatabaseRuleSetSource } from './database-rule-set.source';
+import { RulesModule } from '../rules/rules.module';
 import { ExpiryJob } from './expiry.job';
 import { ExpiryRepository } from './expiry.repository';
 import { OperationsController } from './operations.controller';
@@ -13,10 +13,10 @@ import { ReserveService } from './reserve.service';
 import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
 
 @Module({
+  imports: [RulesModule],
   controllers: [ReserveController, OperationsController],
   providers: [
     ProviderKeyGuard,
-    { provide: RULE_SET_SOURCE, useClass: DatabaseRuleSetSource },
     {
       provide: ReserveRepository,
       inject: [DatabaseService],
