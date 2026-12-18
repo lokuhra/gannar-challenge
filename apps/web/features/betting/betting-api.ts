@@ -6,7 +6,7 @@ import {
   type Balance,
   type DemoMatch,
 } from 'contracts';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   PlaceBetResponseSchema,
   SessionPlayerSchema,

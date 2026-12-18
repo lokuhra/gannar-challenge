@@ -1,0 +1,744 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook-t48d.test.tsx test/sportsbook.test.tsx test/sportsbook-polish.test.tsx test/sportsbook-model.test.ts
+timestamp: 2026-12-18T19:35:45.007Z
+commit:    82efd35
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m24 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 1976[2mms[22m[39m
+   [31m❯[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+     [32m✓[39m shows the circular spinner while the matches load[32m 109[2mms[22m[39m
+     [32m✓[39m has the breadcrumb chips with the current page in blue[32m 151[2mms[22m[39m
+[31m     [31m×[31m featured carousel: a card with kickoff, league, two team lines, market label and three odds[39m[32m 81[2mms[22m[39m
+   [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+     [32m✓[39m featured carousel: the arrow buttons scroll the row[32m 92[2mms[22m[39m
+     [32m✓[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[32m 93[2mms[22m[39m
+   [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+     [32m✓[39m time tabs with counts and the by league / by time toggle[32m 104[2mms[22m[39m
+     [32m✓[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[32m 191[2mms[22m[39m
+   [31m❯[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+     [32m✓[39m market select works with the keyboard only[32m 121[2mms[22m[39m
+     [32m✓[39m the double chevron sits next to the market label on a card and on a row[32m 59[2mms[22m[39m
+[31m     [31m×[31m card width: about four cards fit the row at 1440, never the five that squeeze the labels[39m[32m 65[2mms[22m[39m
+     [32m✓[39m league group header: star, flag, name and a collapse button; the star floats the league up[32m 102[2mms[22m[39m
+   [31m❯[39m match list: rows (T48b) [2m(3)[22m
+[31m     [31m×[31m a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match[39m[32m 45[2mms[22m[39m
+[31m     [31m×[31m an upcoming row shows date and time instead of the badge, no score, and the league with its flag[39m[32m 64[2mms[22m[39m
+     [32m✓[39m a live match from an older contract (no clock) still shows the badge and no score[32m 45[2mms[22m[39m
+   [32m✓[39m event page (T48) [2m(4)[22m
+     [32m✓[39m shows the teams header, the breadcrumb and one collapsible card per market[32m 34[2mms[22m[39m
+     [32m✓[39m lays selections in columns by count and collapses a market with the minus button[32m 41[2mms[22m[39m
+     [32m✓[39m marks the selected odds and puts the pick in the slip; picking it again removes it[32m 49[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 18[2mms[22m[39m
+   [32m✓[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(3)[22m
+     [32m✓[39m computes the potential payout and limits it to three selections[32m 99[2mms[22m[39m
+     [32m✓[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[32m 90[2mms[22m[39m
+     [32m✓[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[32m 62[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [32m✓[39m refuses an invalid stake before calling the API[32m 85[2mms[22m[39m
+     [32m✓[39m finishes the match from My bets, settles the open bets and refreshes the balance[32m 97[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 78[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m84 passed[39m[22m[90m (88)[39m
+[2m   Start at [22m 19:35:40
+[2m   Duration [22m 4.24s[2m (tests 27%, transform 26%, environment 24%, import 15%, setup 8%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook-t48d.test.tsx test/sportsbook.test.tsx test/sportsbook-polish.test.tsx test/sportsbook-model.test.ts
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797622540204 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: the GANNAR list page (T48b)[2m > [22mfeatured carousel: a card with kickoff, league, two team lines, market label and three odds
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Serie A. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33maria-label[39m=[32m"Lions vs Tigers"[39m
+  [33mclass[39m=[32m"flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3"[39m
+  [33mrole[39m=[32m"group"[39m
+[36m>[39m
+  [36m<a[39m
+    [33mclass[39m=[32m"flex flex-col gap-1 rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+    [33mhref[39m=[32m"/match/E-1"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex items-center gap-2 text-sm font-bold"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"size-4 shrink-0"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"1.6"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"12"[39m
+          [33mcy[39m=[32m"12"[39m
+          [33mr[39m=[32m"9.5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+          [33mfill[39m=[32m"currentColor"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M12 8.2V2.6M15.4 10.7l5.3-1.7M14.1 14.7l3.3 4.5M9.9 14.7l-3.3 4.5M8.6 10.7L3.3 9"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<time[39m
+        [33mclass[39m=[32m"whitespace-nowrap"[39m
+        [33mdatetime[39m=[32m"2026-12-20T01:35:42.592Z"[39m
+      [36m>[39m
+        [0m20/12 · 01:35[0m
+      [36m</time>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex items-center gap-1.5 text-xs text-muted-foreground"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"size-4 shrink-0 rounded-full"[39m
+        [33mdata-flag[39m=[32m"IT"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<rect[39m
+          [33mfill[39m=[32m"#009246"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"0"[39m
+        [36m/>[39m
+        [36m<rect[39m
+          [33mfill[39m=[32m"#ffffff"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"8"[39m
+        [36m/>[39m
+        [36m<rect[39m
+          [33mfill[39m=[32m"#ce2b37"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mwidth[39m=[32m"8"[39m
+          [33mx[39m=[32m"16"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"truncate"[39m
+      [36m>[39m
+        [0mItaly - Serie A[0m
+      [36m</span>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"truncate text-sm font-semibold"[39m
+    [36m>[39m
+      [0mLions[0m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"truncate text-sm font-semibold"[39m
+    [36m>[39m
+      [0mTigers[0m
+    [36m</span>[39m
+  [36m</a>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-2"[39m
+  [36m>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex min-w-0 items-center gap-1 text-xs font-bold text-muted-foreground"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"truncate"[39m
+      [36m>[39m
+        [0m1X2[0m
+      [36m</span>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 17 5-5-5-5"[39m
+        [36m/>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m13 17 5-5-5-5"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</span>[39m
+    [36m<span[39m
+      [33mclass[39m=[32m"flex shrink-0 items-center"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Previous market"[39m
+        [33mclass[39m=[32m"grid size-7 place-items-center rounded-md text-foreground-alt outline-none hover:bg-secondary hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-left size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m15 18-6-6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Next market"[39m
+        [33mclass[39m=[32m"grid size-7 place-items-center rounded-md text-foreground-alt outline-none hover:bg-secondary hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-right size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m9 18 6-6-6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</span>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"flex gap-1.5"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"false"[39m
+      [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"w-full truncate text-xs"[39m
+      [36m>[39m
+        [0mLions[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-bold text-base text-success"[39m
+      [36m>[39m
+        [0m2.30[0m
+      [36m</span>[39m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"false"[39m
+      [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"w-full truncate text-xs"[39m
+      [36m>[39m
+        [0mDraw[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-bold text-base text-success"[39m
+      [36m>[39m
+        [0m3.10[0m
+      [36m</span>[39m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-pressed[39m=[32m"false"[39m
+      [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"w-full truncate text-xs"[39m
+      [36m>[39m
+        [0mTigers[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"font-bold text-base text-success"[39m
+      [36m>[39m
+        [0m3.00[0m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</div>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m244:25[22m[39m
+    [90m242|[39m     const card = within(carousel).getByRole('group', { name: /Lions vs…
+    [90m243|[39m     expect(within(card).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInT…
+    [90m244|[39m     [34mexpect[39m([34mwithin[39m(card)[33m.[39m[34mgetByText[39m([32m'Serie A'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m245|[39m     expect(within(card).getAllByText('Lions')).toHaveLength(2); // tea…
+    [90m246|[39m     [34mexpect[39m([34mwithin[39m(card)[33m.[39m[34mgetAllByText[39m([32m'Tigers'[39m))[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: market select, chevrons and card width (T48c)[2m > [22mcard width: about four cards fit the row at 1440, never the five that squeeze the labels
+[31m[1mAssertionError[22m: expected 'w-[255px] shrink-0 snap-start max-md:…' to contain '/4)'[39m
+
+Expected: [32m"/4)"[39m
+Received: [31m"w-[255px] shrink-0 snap-start max-md:w-[78%]"[39m
+
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m370:29[22m[39m
+    [90m368|[39m     [34mrenderPage[39m([33m<[39m[33mMatchListPage[39m [33mscope[39m[33m=[39m[32m"all"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m369|[39m     const card = (await screen.findByRole('group', { name: /Lions vs T…
+    [90m370|[39m     [34mexpect[39m(card[33m?.[39mclassName)[33m.[39m[34mtoContain[39m([32m'/4)'[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m371|[39m     [34mexpect[39m(card[33m?.[39mclassName)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/5)'[39m)[33m;[39m
+    [90m372|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: rows (T48b)[2m > [22ma live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: 23'. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Pumas vs Jaguars"[39m
+  [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Favorite Pumas vs Jaguars"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex items-center gap-1.5"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+        [36m>[39m
+          [0mLive[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold text-foreground-alt"[39m
+        [36m>[39m
+          [0m1H[0m
+          [0m | [0m
+          [0m23:00[0m
+        [36m</span>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"ml-auto flex items-center gap-2 text-muted-foreground"[39m
+        [33mdata-testid[39m=[32m"stat-icons"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-table-2 size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M3 9h18"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M9 3v18"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mheight[39m=[32m"18"[39m
+            [33mrx[39m=[32m"2"[39m
+            [33mwidth[39m=[32m"18"[39m
+            [33mx[39m=[32m"3"[39m
+            [33my[39m=[32m"3"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-clipboard-list size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<rect[39m
+            [33mheight[39m=[32m"4"[39m
+            [33mrx[39m=[32m"1"[39m
+            [33mry[39m=[32m"1"[39m
+            [33mwidth[39m=[32m"8"[39m
+            [33mx[39m=[32m"8"[39m
+            [33my[39m=[32m"2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 11h4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M12 16h4"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M8 11h.01"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M8 16h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chart-column lucide-bar-chart-3 size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M3 3v16a2 2 0 0 0 2 2h16"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M18 17V9"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M13 17V5"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M8 17v-3"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-globe size-4 shrink-0 text-muted-foreground"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+         ...
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m405:25[22m[39m
+    [90m403|[39m     [35mconst[39m live [33m=[39m [34mliveRow[39m()[33m;[39m
+    [90m404|[39m     expect(within(live).getByText(messages.sportsbook.liveBadge)).toBe…
+    [90m405|[39m     [34mexpect[39m([34mwithin[39m(live)[33m.[39m[34mgetByText[39m([32m"23'"[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m406|[39m     expect(within(live).getByText('Copa Libertadores')).toBeInTheDocum…
+    [90m407|[39m     expect(within(live).getByLabelText('Pumas 1, Jaguars 0')).toBeInTh…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: rows (T48b)[2m > [22man upcoming row shows date and time instead of the badge, no score, and the league with its flag
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Serie A. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<article[39m
+  [33maria-label[39m=[32m"Lions vs Tigers"[39m
+  [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Favorite Lions vs Tigers"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<time[39m
+        [33mclass[39m=[32m"text-xs font-semibold text-foreground-alt"[39m
+        [33mdatetime[39m=[32m"2026-12-20T01:35:42.592Z"[39m
+      [36m>[39m
+        [0m20/12 · 01:35[0m
+      [36m</time>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground ml-auto"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"size-4 shrink-0 rounded-full"[39m
+          [33mdata-flag[39m=[32m"IT"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#009246"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mwidth[39m=[32m"8"[39m
+            [33mx[39m=[32m"0"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mwidth[39m=[32m"8"[39m
+            [33mx[39m=[32m"8"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#ce2b37"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mwidth[39m=[32m"8"[39m
+            [33mx[39m=[32m"16"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mItaly - Serie A[0m
+        [36m</span>[39m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mLions[0m
+        [36m</p>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mTigers[0m
+        [36m</p>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"space-y-1"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m1X2[0m
+        [36m</span>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 17 5-5-5-5"[39m
+          [36m/>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m13 17 5-5-5-5"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</p>[39m
+      [36m<div[39m
+        [33maria-label[39m=[32m"Match winner"[39m
+        [33mclass[39m=[32m"grid gap-1.5 grid-cols-3"[39m
+        [33mrole[39m=[32m"group"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"w-full truncate text-xs"[39m
+          [36m>[39m
+            [0mLions[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-bold text-base text-success"[39m
+          [36m>[39m
+            [0m2.30[0m
+          [36m</span>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"w-full truncate text-xs"[39m
+          [36m>[39m
+            [0mDraw[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-bold text-base text-success"[39m
+          [36m>[39m
+            [0m3.10[0m
+          [36m</span>[39m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-pressed[39m=[32m"false"[39m
+          [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"w-full truncate text-xs"[39m
+          [36m>[39m
+            [0mTigers[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"font-bold text-base text-success"[39m
+          [36m>[39m
+            [0m3.00[0m
+          [36m</span>[39m
+        [36m</button>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [0m–[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"sr-only"[39m
+      [36m>[39m
+        [0mNot offered for this match[0m
+      [36m</span>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+  [36m<a[39m
+    [33maria-label[39m=[32m"Expand markets: Lions vs Tigers"[39m
+    [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+    [33mhref[39m=[32m"/match/E-1"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"m6 9 6 6 6-6"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+  [36m</a>[39m
+[36m</article>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m429:29[22m[39m
+    [90m427|[39m     expect(within(upcoming).queryByText(messages.sportsbook.liveBadge)…
+    [90m428|[39m     expect(within(upcoming).queryByLabelText(/Lions \d/)).not.toBeInTh…
+    [90m429|[39m     [34mexpect[39m([34mwithin[39m(upcoming)[33m.[39m[34mgetByText[39m([32m'Serie A'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m430|[39m     expect(within(upcoming).getByRole('link', { name: /Lions vs Tigers…
+    [90m431|[39m       [32m'href'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -354,6 +354,34 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** regenerating the drawio from scratch (the hand edit keeps the reviewed layout); two ALBs; costing Cognito (free tier).
 - **Verified:** `*-T48a-diagram1-render-pass.txt`, `*-T48a-diagram2-svg-pass.txt`, `*-T48a-diagram2-png-pass.txt`, `*-T48a-diagram2-check-pass.txt`, `*-T48a-aws-cost-pass.txt` (+$9 per region, rest identical), the PNG read by eye. Found and fixed 6 diagram/code disagreements (listed in `01-system.md` section 5).
 
+## T48b - football list page as rows (lane B)
+- **Used:** list-page-spec.md and the three owner/live reference screenshots read before coding; the lane A contract (`live`, `countryCode`, market `group`/`line`) merged from loop-a/phase-0; a throw-away list page seeded with a realistic catalogue (removed before the commit) to screenshot live rows and several leagues, because the API still serves one match.
+- **Discarded:** stat icons and the boosted odds carousel (no function, T51); a custom listbox for the dropdowns; persisted stars; wiring `GET /v1/demo/matches` (needs a BFF route and the lane A endpoint, separate task).
+- **Verified:** `*-T48b-list-red-FAIL.txt` then `*-T48b-list-pass.txt`, `*-T48b-full-pass.txt`, `*-T48b-e2e-pass.txt` (axe included), `*-T48b-quality-pass.txt` (react-doctor no issues), `*-T48b-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48b-screens`.
+
+## T48c: list polish and the owner side menu (lane B, 2026-12-18)
+
+- **Used:** sidebar-items.md and the two owner svgs, copied path for path into `menu-icons.tsx` (test compares the markup with the files); owner-14 screenshot for the carousel and column look; Radix Select from shadcn.
+- **Discarded:** redrawing the icons; a flag package; native selects; sessionStorage for stars.
+- **Verified:** `*-T48c-side-menu-red-FAIL.txt` then `*-T48c-side-menu-pass.txt`, `*-T48c-full-pass.txt` (workspace typecheck, lint, test), `*-T48c-e2e-pass.txt` (axe included), `*-T48c-quality-pass.txt`, `*-T48c-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48c-screens`. Remaining differences vs owner-14: no boosted-odds second carousel, no stat icons in rows, no match clock label "1M" prefix, cards show 4 per view instead of 5.
+
+## T48d: gaps against owner-14 (lane B, 2026-12-18)
+
+- **Used:** owner-14 and list-1440.png side by side; lucide `Table2`, `ClipboardList`, `ChartColumn` for the stat icons.
+- **Discarded:** fake seconds in the clock; five cramped cards at 1440; Intl.DisplayNames (cannot name England).
+- **Verified:** `*-T48d-list-red-FAIL.txt` then `*-T48d-list-pass.txt`, `*-T48d-full-pass.txt`, `*-T48d-e2e-pass.txt`, `*-T48d-quality-pass.txt`, `*-T48d-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48d-screens`. Left: two whole cards visible at 1440 (not five), league cut in live rows, no boosted-odds carousel.
+
+## T48e: league whole in live rows, 1920 check (lane B, 2026-12-18)
+
+- **Used:** the T48d screenshots; Playwright measurements of card boxes and `scrollWidth`.
+- **Discarded:** cutting carousel padding (not needed, four cards fit at 1920); dropping the row flag.
+- **Verified:** `*-T48e-list-red-FAIL.txt` then `*-T48e-list-pass.txt`, `*-T48e-full-pass.txt`, `*-T48e-e2e-pass.txt`, `*-T48e-quality-pass.txt`, `*-T48e-smoke-prod-pass.txt`, screens at 1920, 1440 and 390 in `docs/test-evidence/T48e-screens`.
+
+## T53: back office in GANNAR style (lane B, 2026-12-18)
+
+- **Used:** the player shell as the model; screenshots of every page at 1440 and 390 to find the problems (crushed tables, text-only header, contrast); an e2e that lists the elements that stick out when the page scrolls sideways.
+- **Discarded:** editing the owner's tokens.css; Radix selects now (many tests use native selectOptions).
+- **Verified:** `*-T53-backoffice-red-FAIL.txt` (wordmark, overflow, contrast, scroll focus all red) then green; `*-T53-full-pass.txt`, `*-T53-e2e-pass.txt`, `*-T53-quality-pass.txt`, `*-T53-smoke-prod-pass.txt`, screens in `docs/test-evidence/T53-screens`.
 - T47a: fixed the findings of an independent review of T47 (settle leak and closed events, same-event legs, selection-level price check, catalogue-only live pricing with LRU, live clock, tail prices). Each fix has a red test saved first; verified with the full workspace checks, e2e, smoke-prod, crash test and k6 at 30%. The full-rate k6 was not run (known to miss thresholds on this machine, see T47 log).
 
 - T47b: second review of T47a (N1-N4). Per-player outcome timelines and closing, results bound to the bet, an advisory lock to serialise reserve and settle (a wallet lock earlier would deadlock against the idempotency claim). Red tests first; full checks, e2e, smoke-prod, crash test and k6 at 30% saved. Measured cost: ~35 ms of CPU per live match per new player per minute.

@@ -1,0 +1,64 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd run typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd run lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T18:57:44.328Z
+commit:    5da8347
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 4.5s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/web/test/setup.ts
+. lint:   11:3  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined                                                                                                                                                                                                                                          @typescript-eslint/no-unnecessary-condition
+. lint:   11:3  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+. lint: Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+. lint: If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+. lint:   12:3  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined                                                                                                                                                                                                                                          @typescript-eslint/no-unnecessary-condition
+. lint:   12:3  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+. lint: Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+. lint: If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+. lint:   13:3  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined                                                                                                                                                                                                                                          @typescript-eslint/no-unnecessary-condition
+. lint:   13:3  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+. lint: Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+. lint: If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+. lint:   14:3  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined                                                                                                                                                                                                                                          @typescript-eslint/no-unnecessary-condition
+. lint:   14:3  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+. lint: Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+. lint: If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+. lint: /work/apps/web/test/sportsbook-polish.test.tsx
+. lint:   78:28  error  '_url' is defined but never used  @typescript-eslint/no-unused-vars
+. lint: /work/apps/web/test/sportsbook.test.tsx
+. lint:   293:60  error  Arrow function has too many lines (94). Maximum allowed is 60  max-lines-per-function
+. lint: ✖ 10 problems (10 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

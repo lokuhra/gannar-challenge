@@ -31,7 +31,8 @@
   --color-risk-low: var(--gnr-success);
   --color-risk-medium: var(--gnr-warning);
   --color-risk-high: var(--gnr-sports);
-  --color-risk-blocked: var(--gnr-destructive-text);
+  /* red-300 gives 4.4:1 on the table stripe; a touch lighter passes AA (T53) */
+  --color-risk-blocked: color-mix(in srgb, var(--gnr-destructive-text) 80%, white);
 }
 
 /* Tailwind v4 dropped the pointer on buttons: restore it for everything clickable (T41e). */
@@ -55,4 +56,17 @@
   [data-disabled] {
     cursor: not-allowed;
   }
+}
+
+/* Back office tables (T53): tokens.css clips the panel and fixes the columns, which squeezes them on a phone.
+   The panel scrolls sideways inside itself and the columns take their content's width. */
+.gnr-table-panel {
+  overflow-x: auto;
+}
+.gnr-table {
+  table-layout: auto;
+}
+.gnr-sidebar-item:focus-visible {
+  outline: 1px solid var(--gnr-focus-ring);
+  outline-offset: 1px;
 }

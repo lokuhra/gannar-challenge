@@ -11,6 +11,7 @@ import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, potentialPayout, totalOdds } from './slip-math';
 import { MAX_SELECTIONS, useSlipStore } from './slip-store';
+import { useLoginGate } from '../player-auth/use-login-gate';
 import { useFinishMatch, usePlaceBet, useSessionPlayer, useWallet } from './use-betting';
 
 type Feedback =
@@ -97,16 +98,15 @@ function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactE
 }
 
 function BetSlip({
-  hasSession,
   currency,
   onResult,
 }: {
-  hasSession: boolean;
   currency: string;
   onResult: (feedback: Feedback) => void;
 }): ReactElement {
   const t = useTranslations();
   const money = useMoney();
+  const requireLogin = useLoginGate();
   const selections = useSlipStore((state) => state.selections);
   const stake = useSlipStore((state) => state.stake);
   const full = useSlipStore((state) => state.full);
@@ -120,7 +120,7 @@ function BetSlip({
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
-  const canPlace = hasSession && selections.length > 0 && stakeOk && !placing.isPending;
+  const canPlace = selections.length > 0 && stakeOk && !placing.isPending;
 
   return (
     <div>
@@ -144,7 +144,8 @@ function BetSlip({
         className="mt-3 w-full"
         disabled={!canPlace}
         onClick={() => {
-          placing.mutate({ matchId, stake, selections });
+          // A session that ended meanwhile sends the player to log in and back here
+          if (requireLogin()) placing.mutate({ matchId, stake, selections });
         }}
       >
         {placing.isPending ? t('slip.placing') : t('slip.place')}
@@ -269,7 +270,7 @@ function OpenBets({
 export function SlipPanel(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
-  const wallet = useWallet(session.isSuccess);
+  const wallet = useWallet(session.data != null);
   const currency = (wallet.data ?? session.data?.balance)?.currency ?? 'USD';
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   return (
@@ -285,7 +286,7 @@ export function SlipPanel(): ReactElement {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="slip">
-          <BetSlip hasSession={session.isSuccess} currency={currency} onResult={setFeedback} />
+          <BetSlip currency={currency} onResult={setFeedback} />
         </TabsContent>
         <TabsContent value="bets">
           <OpenBets currency={currency} onFinished={setFeedback} />

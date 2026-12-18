@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
@@ -17,6 +17,7 @@ const ARROW =
 
 function CardHeader({ match }: { match: DemoMatch }): ReactElement {
   const t = useTranslations('sportsbook');
+  const labels = useLabels();
   return (
     <Link
       href={`/match/${encodeURIComponent(match.matchId)}`}
@@ -24,18 +25,15 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
     >
       <span className="flex items-center gap-2 text-sm font-bold">
         <BallIcon className="size-4 shrink-0" />
-        <time dateTime={match.startsAt}>{formatKickoff(match.startsAt)}</time>
-        {match.isLive ? (
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-bold uppercase text-success">
-            <LiveDot label={t('liveBadge')} />
-            {t('liveBadge')}
-          </span>
-        ) : null}
+        <time dateTime={match.startsAt} className="whitespace-nowrap">
+          {formatKickoff(match.startsAt)}
+        </time>
+        {match.isLive ? <LiveDot label={t('liveBadge')} className="ml-auto" /> : null}
       </span>
       {match.competition === undefined ? null : (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CountryFlag code={match.countryCode} />
-          <span className="truncate">{match.competition}</span>
+          <span className="truncate">{labels.league(match.competition, match.countryCode)}</span>
         </span>
       )}
       <span className="truncate text-sm font-semibold">{match.homeTeam}</span>
@@ -89,7 +87,8 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
   const market = markets[index];
   const name = t('vs', { home: match.homeTeam, away: match.awayTeam });
   return (
-    <article
+    <div
+      role="group"
       aria-label={name}
       className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3"
     >
@@ -97,20 +96,15 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
       {market === undefined ? null : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-xs font-bold text-muted-foreground">
-              {labels.market(market.market, match)}
+            <span className="flex min-w-0 items-center gap-1 text-xs font-bold text-muted-foreground">
+              <span className="truncate">{labels.short(market)}</span>
+              <ChevronsRight aria-hidden={true} className="size-3.5 shrink-0" />
             </span>
             {markets.length > 1 ? (
               <Arrows count={markets.length} index={index} onChange={setIndex} />
             ) : null}
           </div>
-          <div
-            className={
-              market.selections.length === 2
-                ? 'grid grid-cols-2 gap-1.5'
-                : 'grid grid-cols-3 gap-1.5'
-            }
-          >
+          <div className="flex gap-1.5">
             {market.selections.map((selection) => (
               <OddsButton
                 key={selection.selectionId}
@@ -123,6 +117,6 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
           </div>
         </>
       )}
-    </article>
+    </div>
   );
 }

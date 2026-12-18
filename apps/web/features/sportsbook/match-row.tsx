@@ -1,0 +1,201 @@
+'use client';
+
+import { ChartColumn, ChevronDown, ChevronsRight, ClipboardList, Star, Table2 } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import type { ReactElement } from 'react';
+import type { DemoMatch } from 'contracts';
+import { cn } from 'ui';
+import { CountryFlag } from '../../components/country-flag';
+import { useFavoritesStore, matchKey } from './favorites-store';
+import { useLabels } from './labels';
+import { ROW_COLUMNS } from './market-columns';
+import { formatKickoff, liveClock, marketOf } from './model';
+import { OddsButton } from './odds-button';
+
+export function StarButton({ itemKey, name }: { itemKey: string; name: string }): ReactElement {
+  const t = useTranslations('sportsbook');
+  const active = useFavoritesStore((state) => state.starred.has(itemKey));
+  const toggle = useFavoritesStore((state) => state.toggle);
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={t('favorite', { name })}
+      className="grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+      onClick={() => {
+        toggle(itemKey);
+      }}
+    >
+      <Star aria-hidden={true} className={cn('size-4', active && 'fill-current text-brand-300')} />
+    </button>
+  );
+}
+
+function ClockText({ minute }: { minute: number }): ReactElement {
+  const t = useTranslations('sportsbook');
+  const { period, clock } = liveClock(minute);
+  return (
+    <span className="whitespace-nowrap text-xs font-semibold text-foreground-alt">
+      {t(period === 1 ? 'period1' : 'period2')} | {clock}
+    </span>
+  );
+}
+
+/** Scoreboard, lineup and stats of the reference live rows; decorative until those pages exist. */
+function StatIcons(): ReactElement {
+  return (
+    <span
+      data-testid="stat-icons"
+      aria-hidden="true"
+      className="ml-auto flex items-center gap-2 text-muted-foreground"
+    >
+      <Table2 className="size-4" />
+      <ClipboardList className="size-4" />
+      <ChartColumn className="size-4" />
+    </span>
+  );
+}
+
+function When({ match }: { match: DemoMatch }): ReactElement {
+  const t = useTranslations('sportsbook');
+  if (!match.isLive) {
+    return (
+      <time dateTime={match.startsAt} className="text-xs font-semibold text-foreground-alt">
+        {formatKickoff(match.startsAt)}
+      </time>
+    );
+  }
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground">
+        {t('liveBadge')}
+      </span>
+      {match.live === undefined ? null : <ClockText minute={match.live.minute} />}
+    </span>
+  );
+}
+
+function Teams({ match }: { match: DemoMatch }): ReactElement {
+  const t = useTranslations('sportsbook');
+  const live = match.live;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="min-w-0 flex-1 space-y-0.5 text-sm font-semibold">
+        <p className="truncate">{match.homeTeam}</p>
+        <p className="truncate">{match.awayTeam}</p>
+      </div>
+      {live === undefined ? null : (
+        <div
+          role="img"
+          aria-label={t('score', {
+            home: match.homeTeam,
+            homeScore: live.homeScore,
+            away: match.awayTeam,
+            awayScore: live.awayScore,
+          })}
+          className="space-y-0.5 text-right text-sm font-bold tabular-nums"
+        >
+          <p>{live.homeScore}</p>
+          <p>{live.awayScore}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OddsColumn({ match, id }: { match: DemoMatch; id: string }): ReactElement {
+  const t = useTranslations('sportsbook');
+  const labels = useLabels();
+  const market = marketOf(match, id);
+  if (market === undefined) {
+    return (
+      <div className="grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground">
+        <span aria-hidden={true}>{t('dash')}</span>
+        <span className="sr-only">{t('notOffered')}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1">
+      {/* On a phone the two columns stack and the dropdowns are far above: name the market here */}
+      <p
+        aria-hidden={true}
+        className="flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"
+      >
+        <span className="truncate">{labels.short(market)}</span>
+        <ChevronsRight className="size-3.5 shrink-0" />
+      </p>
+      <div
+        role="group"
+        aria-label={labels.title(market)}
+        className={cn(
+          'grid gap-1.5',
+          market.selections.length === 2 ? 'grid-cols-2' : 'grid-cols-3',
+        )}
+      >
+        {market.selections.map((selection) => (
+          <OddsButton
+            key={selection.selectionId}
+            match={match}
+            market={market}
+            selection={selection}
+            variant="card"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One match as a GANNAR list row: when, league, teams with the live score, two odds columns, chevron. */
+export function MatchRow({
+  match,
+  columns,
+}: {
+  match: DemoMatch;
+  columns: readonly [string, string];
+}): ReactElement {
+  const t = useTranslations('sportsbook');
+  const labels = useLabels();
+  const name = t('vs', { home: match.homeTeam, away: match.awayTeam });
+  return (
+    <article
+      aria-label={name}
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 ${ROW_COLUMNS}`}
+    >
+      <div className="min-w-0 space-y-2 md:col-start-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <StarButton itemKey={matchKey(match.matchId)} name={name} />
+          <When match={match} />
+          {match.isLive ? <StatIcons /> : null}
+          {match.competition === undefined ? null : (
+            <span
+              className={cn(
+                'flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground',
+                !match.isLive && 'ml-auto',
+              )}
+            >
+              <CountryFlag code={match.countryCode} />
+              <span>{labels.league(match.competition, match.countryCode)}</span>
+            </span>
+          )}
+        </div>
+        <Teams match={match} />
+      </div>
+      <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1">
+        <OddsColumn match={match} id={columns[0]} />
+      </div>
+      <div className="col-span-2 md:col-span-1 md:col-start-3 md:row-start-1">
+        <OddsColumn match={match} id={columns[1]} />
+      </div>
+      <Link
+        href={`/match/${encodeURIComponent(match.matchId)}`}
+        aria-label={t('expandMarkets', { home: match.homeTeam, away: match.awayTeam })}
+        className="col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"
+      >
+        <ChevronDown aria-hidden={true} className="size-5" />
+      </Link>
+    </article>
+  );
+}

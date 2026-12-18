@@ -8,15 +8,22 @@ import { Spinner, cn } from 'ui';
 import { CountryFlag } from '../../components/country-flag';
 import { ApiFailure } from '../betting/betting-api';
 import { useMatches } from '../betting/use-betting';
-import { Breadcrumb, SportTabs } from './chrome';
-import { MatchCard } from './match-card';
+import { Breadcrumb } from './chrome';
+import { leagueKey, matchKey, useFavoritesStore } from './favorites-store';
+import { FeaturedCarousel } from './featured-carousel';
+import { useLabels } from './labels';
+import { MarketColumns } from './market-columns';
+import { MatchRow, StarButton } from './match-row';
 import {
   SECTIONS,
+  columnOptions,
+  defaultColumns,
   formatDay,
   groupByLeague,
   groupByTime,
   sectionCounts,
   sectionOf,
+  sortFavorites,
   type Section,
 } from './model';
 
@@ -34,22 +41,20 @@ const TAB =
 
 function Group({
   title,
-  flag,
-  code,
+  head,
   children,
 }: {
   title: string;
-  flag: boolean;
-  code?: string | undefined;
+  head?: ReactElement;
   children: ReactElement;
 }): ReactElement {
   const t = useTranslations('sportsbook');
   const [open, setOpen] = useState(true);
   const id = useId();
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-xl bg-card">
-      <div className="flex h-11 items-center gap-2 px-3">
-        {flag ? <CountryFlag code={code} /> : null}
+    <section aria-labelledby={`${id}-title`} className="space-y-2">
+      <div className="flex h-11 rounded-xl bg-card items-center gap-2 px-3">
+        {head}
         <h2 id={`${id}-title`} className="flex-1 truncate text-sm font-bold">
           {title}
         </h2>
@@ -70,56 +75,79 @@ function Group({
           )}
         </button>
       </div>
-      <div id={`${id}-body`} hidden={!open} className="p-3 pt-0">
+      <div id={`${id}-body`} hidden={!open} className="space-y-2">
         {children}
       </div>
     </section>
   );
 }
 
-function CardGrid({ matches }: { matches: DemoMatch[] }): ReactElement {
+function Rows({
+  matches,
+  columns,
+}: {
+  matches: DemoMatch[];
+  columns: readonly [string, string];
+}): ReactElement {
   return (
-    <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+    <>
       {matches.map((match) => (
-        <MatchCard key={match.matchId} match={match} />
+        <MatchRow key={match.matchId} match={match} columns={columns} />
       ))}
-    </div>
+    </>
   );
 }
 
 function Matches({
   matches,
   grouping,
+  columns,
 }: {
   matches: DemoMatch[];
   grouping: Grouping;
+  columns: readonly [string, string];
 }): ReactElement {
   const t = useTranslations('sportsbook');
+  const labels = useLabels();
   const locale = useLocale();
+  const starred = useFavoritesStore((state) => state.starred);
   if (matches.length === 0) {
     return <p className="rounded-xl bg-card p-4 text-muted-foreground">{t('noMatches')}</p>;
   }
   if (grouping === 'league') {
+    const groups = sortFavorites(groupByLeague(matches), starred, (g) => leagueKey(g.league));
     return (
       <div className="space-y-3">
-        {groupByLeague(matches).map((group) => (
-          <Group
-            key={group.league}
-            title={group.league || t('otherLeague')}
-            flag={true}
-            code={group.matches[0]?.countryCode}
-          >
-            <CardGrid matches={group.matches} />
-          </Group>
-        ))}
+        {groups.map((group) => {
+          const title = group.league
+            ? labels.league(group.league, group.matches[0]?.countryCode)
+            : t('otherLeague');
+          return (
+            <Group
+              key={group.league}
+              title={title}
+              head={
+                <>
+                  <StarButton itemKey={leagueKey(group.league)} name={title} />
+                  <CountryFlag code={group.matches[0]?.countryCode} />
+                </>
+              }
+            >
+              <Rows
+                matches={sortFavorites(group.matches, starred, (m) => matchKey(m.matchId))}
+                columns={columns}
+              />
+            </Group>
+          );
+        })}
       </div>
     );
   }
   return (
     <div className="space-y-3">
       {groupByTime(matches).map((group) => (
-        <Group key={group.day} title={formatDay(group.day, locale)} flag={false}>
-          <CardGrid matches={group.matches} />
+        <Group key={group.day} title={formatDay(group.day, locale)}>
+          <Rows matches={group.matches} columns={columns} />
         </Group>
       ))}
     </div>
@@ -176,6 +204,9 @@ function ListBody({ scope, matches }: { scope: Scope; matches: DemoMatch[] }): R
   const [now] = useState(() => new Date());
   const [chosen, setChosen] = useState<Section | null>(null);
   const [grouping, setGrouping] = useState<Grouping>('league');
+  const options = columnOptions(matches);
+  const [picked, setPicked] = useState<[string, string] | null>(null);
+  const columns = picked ?? defaultColumns(options);
   const panelId = useId();
   const visible = VISIBLE[scope];
   const counts = sectionCounts(matches, now);
@@ -185,6 +216,7 @@ function ListBody({ scope, matches }: { scope: Scope; matches: DemoMatch[] }): R
       : (visible.find((section) => counts[section] > 0) ?? visible[0] ?? 'live');
   return (
     <>
+      <FeaturedCarousel matches={matches} />
       <TabRow<Section>
         label={t('sections')}
         panelId={panelId}
@@ -206,8 +238,16 @@ function ListBody({ scope, matches }: { scope: Scope; matches: DemoMatch[] }): R
         text={(value) => t(value === 'league' ? 'byLeague' : 'byTime')}
         onPick={setGrouping}
       />
-      <div id={panelId} role="tabpanel">
+      <MarketColumns
+        options={options}
+        columns={columns}
+        onChange={(index, market) => {
+          setPicked(index === 0 ? [market, columns[1]] : [columns[0], market]);
+        }}
+      />
+      <div id={panelId} role="tabpanel" className="space-y-3">
         <Matches
+          columns={columns}
           matches={matches.filter((match) => sectionOf(match, now) === active)}
           grouping={grouping}
         />
@@ -239,7 +279,6 @@ export function MatchListPage({ scope }: { scope: Scope }): ReactElement {
   }
   return (
     <div className="space-y-3">
-      <SportTabs />
       <Breadcrumb
         items={[{ label: t('sportsbook.home'), href: '/' }, { label: t('sportsbook.football') }]}
       />

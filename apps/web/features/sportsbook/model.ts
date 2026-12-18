@@ -136,10 +136,85 @@ export function formatKickoff(iso: string): string {
   return `${pad(day)}/${pad(month)} · ${pad(hour)}:${pad(minute)}`;
 }
 
+/** Period and `mm:ss` clock of a live match from its minute (the contract carries minutes, so seconds are 00). */
+export function liveClock(minute: number): { period: 1 | 2; clock: string } {
+  return { period: minute <= 45 ? 1 : 2, clock: `${pad(minute)}:00` };
+}
+
 /** Long local day name for a `YYYY-MM-DD` key, in the UI language. */
 export function formatDay(key: string, locale: string): string {
   const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
   return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
     new Date(year, month - 1, day),
   );
+}
+
+const FEATURED_MAX = 10;
+
+/** Cards of the carousel: upcoming matches by kickoff first, live ones only when nothing else is left. */
+export function featuredMatches(matches: readonly DemoMatch[]): DemoMatch[] {
+  const upcoming = matches.filter((match) => !match.isLive).toSorted(byKickoff);
+  const live = matches.filter((match) => match.isLive).toSorted(byKickoff);
+  return [...upcoming, ...live].slice(0, FEATURED_MAX);
+}
+
+export interface ColumnOption {
+  /** Unique market id inside the match (`total_goals_2_5`). */
+  market: string;
+  /** Market family key, translated (`total_goals`). */
+  group: string;
+  line: string | undefined;
+}
+
+/** The plain total-goals market of the current API is priced at 2.5; the T47 markets carry their own `line`. */
+const PLAIN_TOTAL_LINE = '2.5';
+
+/** The line of a line market (`2.5`), shown next to the selection and the market name. */
+export function lineOf(market: { market: string; line?: string | undefined }): string | undefined {
+  if (market.line !== undefined) return market.line;
+  return market.market === 'total_goals' ? PLAIN_TOTAL_LINE : undefined;
+}
+
+/** Markets a row can show in a column (two or three buttons), once each, in catalogue order. */
+export function columnOptions(matches: readonly DemoMatch[]): ColumnOption[] {
+  const seen = new Map<string, ColumnOption>();
+  for (const match of matches) {
+    for (const market of cardMarkets(match)) {
+      if (!seen.has(market.market)) {
+        seen.set(market.market, {
+          market: market.market,
+          group: market.group ?? market.market,
+          line: market.line,
+        });
+      }
+    }
+  }
+  return [...seen.values()];
+}
+
+/** 1x2 and total goals at 2.5 (or the plain total); whatever exists when the catalogue lacks them. */
+export function defaultColumns(options: readonly ColumnOption[]): [string, string] {
+  const ids = options.map((option) => option.market);
+  const first = ids.includes('match_winner') ? 'match_winner' : (ids[0] ?? '');
+  const second =
+    ['total_goals_2_5', 'total_goals'].find((id) => ids.includes(id)) ??
+    ids.find((id) => id !== first) ??
+    first;
+  return [first, second];
+}
+
+export function marketOf(match: DemoMatch, id: string): Market | undefined {
+  return match.markets.find((market) => market.market === id);
+}
+
+/** Starred items first; everything else keeps its order. */
+export function sortFavorites<T>(
+  items: readonly T[],
+  favorites: ReadonlySet<string>,
+  key: (item: T) => string,
+): T[] {
+  return [
+    ...items.filter((item) => favorites.has(key(item))),
+    ...items.filter((item) => !favorites.has(key(item))),
+  ];
 }

@@ -3,12 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 import { Button, Card, Input } from 'ui';
+import { Wordmark } from '../../components/wordmark';
 import { DemoAccounts } from './demo-accounts';
 import { DEMO_CREDENTIALS } from './demo-credentials';
 import { useSignIn } from './use-sign-in';
 
 export function LoginForm(): ReactElement {
   const t = useTranslations('backoffice.login');
+  const common = useTranslations('common');
   const { signIn, hasError, isPending } = useSignIn();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +22,7 @@ export function LoginForm(): ReactElement {
 
   return (
     <Card className="w-full max-w-md space-y-4 p-6">
+      <Wordmark label={common('appName')} className="h-8 w-auto text-foreground" />
       <h1 className="text-2xl font-extrabold">{t('title')}</h1>
       <form onSubmit={onSubmit} className="space-y-3">
         <label className="block space-y-1">

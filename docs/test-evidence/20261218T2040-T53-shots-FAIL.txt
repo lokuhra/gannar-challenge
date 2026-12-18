@@ -1,0 +1,141 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test e2e/backoffice-style.spec.ts --project=en
+timestamp: 2026-12-18T20:40:26.426Z
+commit:    3e2d1e4
+exit code: 1
+------------------------------------------------------------
+
+Running 14 tests using 1 worker
+
+  ✓   1 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean (1.5s)
+  ✓   2 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean (2.7s)
+  ✓   3 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 03-players at 1440: GANNAR chrome, no sideways scroll, axe clean (2.2s)
+  ✓   4 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 04-player-detail at 1440: GANNAR chrome, no sideways scroll, axe clean (2.3s)
+  ✓   5 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 05-decisions at 1440: GANNAR chrome, no sideways scroll, axe clean (2.9s)
+  ✘   6 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean (1.6s)
+  ✓   7 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 07-rules-and-history at 1440: GANNAR chrome, no sideways scroll, axe clean (2.7s)
+  ✓   8 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 01-login at 390: GANNAR chrome, no sideways scroll, axe clean (1.2s)
+  ✘   9 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean (1.6s)
+  ✓  10 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 03-players at 390: GANNAR chrome, no sideways scroll, axe clean (2.3s)
+  ✓  11 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 04-player-detail at 390: GANNAR chrome, no sideways scroll, axe clean (2.3s)
+  ✓  12 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 05-decisions at 390: GANNAR chrome, no sideways scroll, axe clean (2.8s)
+  ✘  13 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean (1.7s)
+  ✓  14 [en] › e2e/backoffice-style.spec.ts:123:5 › back office 07-rules-and-history at 390: GANNAR chrome, no sideways scroll, axe clean (2.6s)
+
+
+  1) [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "h2.gnr-heading-4",
+    +   "p.gnr-paragraph-small text-muted-foreground",
+    +   "div.space-y-5",
+    +   "dl.grid grid-cols-2 gap-3",
+    +   "div.",
+    +   "dt.text-sm text-muted-foreground",
+    + ]
+
+      35 |           .map((node) => `${node.tagName.toLowerCase()}.${String(node.className).slice(0, 60)}`),
+      36 |   );
+    > 37 |   expect(wide).toEqual([]);
+         |                ^
+      38 | }
+      39 |
+      40 | type Step = (page: Page, t: (key: string) => string) => Promise<void>;
+        at expectNoSidewaysScroll (/work/apps/web/e2e/backoffice-style.spec.ts:37:16)
+        at /work/apps/web/e2e/backoffice-style.spec.ts:140:7
+
+    Error Context: e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/backoffice-style.spec.ts:123:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "section.space-y-2",
+    +   "h2.text-lg font-bold",
+    +   "section.space-y-2",
+    +   "h2.text-lg font-bold",
+    + ]
+
+      35 |           .map((node) => `${node.tagName.toLowerCase()}.${String(node.className).slice(0, 60)}`),
+      36 |   );
+    > 37 |   expect(wide).toEqual([]);
+         |                ^
+      38 | }
+      39 |
+      40 | type Step = (page: Page, t: (key: string) => string) => Promise<void>;
+        at expectNoSidewaysScroll (/work/apps/web/e2e/backoffice-style.spec.ts:37:16)
+        at /work/apps/web/e2e/backoffice-style.spec.ts:140:7
+
+    Error Context: e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "h2.gnr-heading-4",
+    +   "p.gnr-paragraph-small text-muted-foreground",
+    +   "div.space-y-5",
+    +   "dl.grid grid-cols-2 gap-3",
+    +   "div.",
+    +   "dt.text-sm text-muted-foreground",
+    + ]
+
+      35 |           .map((node) => `${node.tagName.toLowerCase()}.${String(node.className).slice(0, 60)}`),
+      36 |   );
+    > 37 |   expect(wide).toEqual([]);
+         |                ^
+      38 | }
+      39 |
+      40 | type Step = (page: Page, t: (key: string) => string) => Promise<void>;
+        at expectNoSidewaysScroll (/work/apps/web/e2e/backoffice-style.spec.ts:37:16)
+        at /work/apps/web/e2e/backoffice-style.spec.ts:140:7
+
+    Error Context: e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:123:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:123:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean 
+  11 passed (2.3m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test e2e/backoffice-style.spec.ts --project=en

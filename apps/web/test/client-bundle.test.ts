@@ -56,6 +56,6 @@ describe('client bundle', () => {
     );
     expect(clientFiles.length).toBeGreaterThan(10);
     expect(clientFiles.flatMap(leaks)).toEqual([]);
-    // Walks every client file through the container's file system: 4-6 s, over the 5 s default.
+    // Walks every source file: slow when the whole suite runs in parallel (timed out at 5 s in two full runs)
   }, 30_000);
 });

@@ -13,7 +13,7 @@ const PAGE_SIZE = 20;
 export function BetsPage(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
-  const bets = useBets(PAGE_SIZE, session.isSuccess);
+  const bets = useBets(PAGE_SIZE, session.data != null);
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>

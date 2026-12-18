@@ -1,0 +1,109 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/side-menu-icons.test.tsx
+timestamp: 2026-12-18T19:09:27.299Z
+commit:    187053f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/side-menu-icons.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 198[2mms[22m[39m
+   [31m❯[39m side menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md) [2m(5)[22m
+[31m     [31m×[31m the Sports group renders exactly design/gannar/icons/sports.svg[39m[32m 119[2mms[22m[39m
+[31m     [31m×[31m the Football item renders exactly design/gannar/icons/football.svg[39m[32m 28[2mms[22m[39m
+[31m     [31m×[31m the group is one button (aria-expanded, aria-controls) with a boxed chevron that rotates -90deg when open[39m[32m 20[2mms[22m[39m
+[31m     [31m×[31m the shine sweep is switched off under prefers-reduced-motion[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m the Football item has the spec hover colour and text colours[39m[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m   Start at [22m 19:09:22
+[2m   Duration [22m 2.36s[2m (environment 35%, import 26%, transform 20%, setup 9%, tests 9%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/side-menu-icons.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797620962254 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/side-menu-icons.test.tsx[2m > [22mside menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md)[2m > [22mthe Sports group renders exactly design/gannar/icons/sports.svg
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/side-menu-icons.test.tsx:[2m38:79[22m[39m
+    [90m 36|[39m     [34mrenderMenu[39m()[33m;[39m
+    [90m 37|[39m     const group = screen.getByRole('button', { name: new RegExp(en.men…
+    [90m 38|[39m     expect(group.querySelector('svg')?.isEqualNode(designNode('sports.…
+    [90m   |[39m                                                                               [31m^[39m
+    [90m 39|[39m   })[33m;[39m
+    [90m 40|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/side-menu-icons.test.tsx[2m > [22mside menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md)[2m > [22mthe Football item renders exactly design/gannar/icons/football.svg
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/side-menu-icons.test.tsx:[2m44:80[22m[39m
+    [90m 42|[39m     [34mrenderMenu[39m()[33m;[39m
+    [90m 43|[39m     [35mconst[39m item [33m=[39m screen[33m.[39m[34mgetByRole[39m([32m'link'[39m[33m,[39m { name[33m:[39m en[33m.[39mmenu[33m.[39mfootball })[33m;[39m
+    [90m 44|[39m     expect(item.querySelector('svg')?.isEqualNode(designNode('football…
+    [90m   |[39m                                                                                [31m^[39m
+    [90m 45|[39m   })[33m;[39m
+    [90m 46|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/side-menu-icons.test.tsx[2m > [22mside menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md)[2m > [22mthe group is one button (aria-expanded, aria-controls) with a boxed chevron that rotates -90deg when open
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[36m [2m❯[22m test/side-menu-icons.test.tsx:[2m53:21[22m[39m
+    [90m 51|[39m     [34mexpect[39m(group)[33m.[39m[34mtoHaveAttribute[39m([32m'aria-controls'[39m[33m,[39m [32m'side-menu-sports'[39m)[33m;[39m
+    [90m 52|[39m     [35mconst[39m box [33m=[39m group[33m.[39m[34mquerySelector[39m([32m'[data-chevron-box]'[39m)[33m;[39m
+    [90m 53|[39m     [34mexpect[39m(box)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 54|[39m     [35mconst[39m chevron [33m=[39m box[33m?.[39m[34mquerySelector[39m([32m'svg'[39m)[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(chevron[33m?.[39m[34mgetAttribute[39m([32m'viewBox'[39m))[33m.[39m[34mtoBe[39m([32m'0 0 10 15'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/side-menu-icons.test.tsx[2m > [22mside menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md)[2m > [22mthe shine sweep is switched off under prefers-reduced-motion
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[36m [2m❯[22m test/side-menu-icons.test.tsx:[2m67:23[22m[39m
+    [90m 65|[39m     const group = screen.getByRole('button', { name: new RegExp(en.men…
+    [90m 66|[39m     [35mconst[39m shine [33m=[39m group[33m.[39m[34mquerySelector[39m([32m'[data-shine]'[39m)[33m;[39m
+    [90m 67|[39m     [34mexpect[39m(shine)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 68|[39m     [34mexpect[39m(shine[33m?.[39m[34mgetAttribute[39m([32m'aria-hidden'[39m))[33m.[39m[34mtoBe[39m([32m'true'[39m)[33m;[39m
+    [90m 69|[39m     expect(shine?.getAttribute('class')).toContain('motion-reduce:hidd…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/side-menu-icons.test.tsx[2m > [22mside menu uses the owner icons and item spec (T48c, design/gannar/reference/sidebar-items.md)[2m > [22mthe Football item has the spec hover colour and text colours
+[31m[1mAssertionError[22m: expected 'flex h-11 items-center gap-3 rounded-…' to contain 'hover:bg-[#283152]'[39m
+
+Expected: [32m"hover:bg-[#283152]"[39m
+Received: [31m"flex h-11 items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-semibold text-text-100 outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-brand-300"[39m
+
+[36m [2m❯[22m test/side-menu-icons.test.tsx:[2m75:28[22m[39m
+    [90m 73|[39m     [34mrenderMenu[39m()[33m;[39m
+    [90m 74|[39m     [35mconst[39m item [33m=[39m screen[33m.[39m[34mgetByRole[39m([32m'link'[39m[33m,[39m { name[33m:[39m en[33m.[39mmenu[33m.[39mfootball })[33m;[39m
+    [90m 75|[39m     [34mexpect[39m(item[33m.[39mclassName)[33m.[39m[34mtoContain[39m([32m'hover:bg-[#283152]'[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 76|[39m     [34mexpect[39m(item[33m.[39mclassName)[33m.[39m[34mtoContain[39m([32m'text-[#B5B4CE]'[39m)[33m;[39m
+    [90m 77|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

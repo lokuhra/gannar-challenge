@@ -1,34 +1,4 @@
-import { spawnSync } from 'node:child_process';
-import path from 'node:path';
-import { API_URL, PROVIDER_KEY } from './env';
-import { expect, open, signIn, test } from './support';
-
-const REPO_ROOT = path.resolve(__dirname, '../../..');
-
-/** Drives the real API with the seeded simulator CLI: probers and bots look risky within seconds. */
-function runSimulator(): void {
-  const args = [
-    '--filter',
-    'simulator',
-    'start',
-    '--base-url',
-    API_URL,
-    '--provider-key',
-    PROVIDER_KEY,
-    '--seed',
-    '42',
-    '--rate',
-    '40',
-    '--duration',
-    '8',
-    '--players',
-    '6',
-    '--mix',
-    'prober=1,bot=1,sharp=1',
-  ];
-  const result = spawnSync('pnpm', args, { cwd: REPO_ROOT, encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(`simulator failed:\n${result.stdout}${result.stderr}`);
-}
+import { expect, open, runSimulator, signIn, test } from './support';
 
 // CA-4: the back office shows level, signals and requests analysed for a risky simulated player.
 test('shows a risky simulated player with level, signals and requests analysed', async ({

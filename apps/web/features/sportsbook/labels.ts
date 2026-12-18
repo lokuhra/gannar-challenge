@@ -96,6 +96,12 @@ export function selectionText(
 export interface Labels {
   /** Market title from the market id (the line is part of it). */
   market: (marketId: string, names?: Names) => string;
+  /** Market name with its line (`Total goals 2.5`), the title the list columns and cards use. */
+  title: (market: { market: string }) => string;
+  /** The short name where room is tight (`1X2`), else the same as `title`. */
+  short: (market: { market: string }) => string;
+  /** `Country - League` in the UI language; the league alone when the country is unknown or already named. */
+  league: (competition: string, countryCode?: string) => string;
   /** Selection text with team names, the line and handicaps, like the GANNAR buttons. */
   selection: (match: Names, marketId: string, label: string) => string;
 }
@@ -104,6 +110,18 @@ export function useLabels(): Labels {
   const t = useTranslations();
   return {
     market: (marketId, names) => marketText(t, marketId, names),
+    title: (market) => marketText(t, market.market),
+    short: (market) =>
+      market.market === 'match_winner'
+        ? t('sportsbook.shortMarket.match_winner')
+        : marketText(t, market.market),
+    league: (competition, countryCode) => {
+      const key = countryCode?.toUpperCase();
+      if (key === undefined || !t.has(`sportsbook.country.${key}`) || competition.includes(' - ')) {
+        return competition;
+      }
+      return `${t(`sportsbook.country.${key}`)} - ${competition}`;
+    },
     selection: (match, marketId, label) => selectionText(t, marketId, label, match),
   };
 }

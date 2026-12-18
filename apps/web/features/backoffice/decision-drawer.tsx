@@ -214,7 +214,7 @@ export function DecisionDrawer({
     >
       <DialogContent
         closeLabel={t('common.close')}
-        className="left-auto right-0 top-0 h-full max-w-xl translate-x-0 translate-y-0 overflow-y-auto rounded-none"
+        className="left-auto right-0 top-0 h-full max-w-xl grid-cols-1 translate-x-0 translate-y-0 overflow-y-auto rounded-none"
       >
         <DialogTitle>{t('backoffice.decisions.explanation')}</DialogTitle>
         <DialogDescription>{decisionId ?? ''}</DialogDescription>

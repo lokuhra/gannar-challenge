@@ -52,14 +52,12 @@ const assign = vi.fn();
 
 function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
   calls.push(`${init?.method ?? 'GET'} ${url}`);
-  if (url === '/api/demo/session') {
-    return Promise.resolve(
-      Response.json({ playerId: 'web-abc', displayName: 'Guest abc123', balance: wallet }),
-    );
+  if (url === '/api/player/me') {
+    return Promise.resolve(Response.json({ username: 'Guest abc123', balance: wallet }));
   }
   if (url === '/api/demo/wallet') return Promise.resolve(Response.json(wallet));
   if (url.startsWith('/api/demo/bets')) return Promise.resolve(Response.json(bets));
-  if (url === '/api/demo/signout') return Promise.resolve(new Response(null, { status: 204 }));
+  if (url === '/api/player/logout') return Promise.resolve(Response.json({ ok: true }));
   return Promise.resolve(Response.json({}));
 }
 
@@ -144,7 +142,7 @@ describe('account menu (T41b)', () => {
     await user.click(await screen.findByRole('button', { name: en.account.menuLabel }));
     await user.click(await screen.findByRole('menuitem', { name: en.nav.signOut }));
     await waitFor(() => {
-      expect(calls).toContain('POST /api/demo/signout');
+      expect(calls).toContain('POST /api/player/logout');
     });
     await waitFor(() => {
       expect(assign).toHaveBeenCalledWith('/');
@@ -186,7 +184,7 @@ describe('side menu drawer (T41b)', () => {
     renderShell();
     await user.click(screen.getByRole('button', { name: en.menu.open }));
     const drawer = await screen.findByRole('dialog');
-    const toggle = within(drawer).getByRole('button', { name: /Show or hide Sports/ });
+    const toggle = within(drawer).getByRole('button', { name: en.menu.sports });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');

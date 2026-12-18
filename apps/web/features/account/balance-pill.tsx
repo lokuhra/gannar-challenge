@@ -12,12 +12,14 @@ import { useMoney } from './use-account';
  * place the balance shows, and it reads the same query as the bet flow, so it updates after every
  * bet and settle without polling.
  */
-export function BalancePill(): ReactElement {
+export function BalancePill(): ReactElement | null {
   const t = useTranslations('account');
   const money = useMoney();
   const session = useSessionPlayer();
-  const wallet = useWallet(session.isSuccess);
+  const wallet = useWallet(session.data != null);
   const balance = wallet.data ?? session.data?.balance;
+  // A visitor without a session has no balance: the header shows the Log in button instead
+  if (session.data === null) return null;
   const label = balance ? money(balance.available, balance.currency) : '—';
   const rows = balance
     ? ([

@@ -1,16 +1,17 @@
 import path from 'node:path';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, firstOdds, openPlayerFront, test } from './support';
 
-// T48 evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
+// T48 / T48b evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
 // design/gannar/reference/screens. Saved next to the other test evidence.
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48-screens');
+const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48c-screens');
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },
 ] as const;
 
-async function shot(page: Page, name: string, fullPage = false): Promise<void> {
+async function shot(page: Page, name: string, fullPage = false, hover?: Locator): Promise<void> {
+  await hover?.hover();
   await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage });
 }
 
@@ -35,6 +36,15 @@ for (const size of SIZES) {
     await openPlayerFront(app);
     await expect(app.getByRole('article').first()).toBeVisible();
     await shot(app, `${size.name}-02-list`, true);
+
+    if (size.width >= 1101) {
+      await shot(
+        app,
+        `${size.name}-02b-side-menu-hover`,
+        false,
+        app.getByRole('link', { name: t('menu.football') }),
+      );
+    }
 
     if (size.width < 1101) {
       // On desktop the menu is the side rail, already in every shot; on a phone it is the drawer

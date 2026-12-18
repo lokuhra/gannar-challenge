@@ -1,0 +1,518 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook.test.tsx test/sportsbook-polish.test.tsx
+timestamp: 2026-12-18T18:47:48.649Z
+commit:    5da8347
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m20 tests[22m[2m | [22m[31m16 failed[39m[2m)[22m[32m 91[2mms[22m[39m
+   [31m❯[39m country flags (T48c) [2m(17)[22m
+[31m     [31m×[31m CO draws its own flag, not the globe[39m[32m 37[2mms[22m[39m
+[31m     [31m×[31m GB draws its own flag, not the globe[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m GB-ENG draws its own flag, not the globe[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m US draws its own flag, not the globe[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m AR draws its own flag, not the globe[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m BR draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m PT draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m ES draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m IT draws its own flag, not the globe[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m DE draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m FR draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m NL draws its own flag, not the globe[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m gb-eng draws its own flag, not the globe[39m[32m 3[2mms[22m[39m
+     [32m✓[39m undefined falls back to the globe[32m 2[2mms[22m[39m
+     [32m✓[39m XX falls back to the globe[32m 2[2mms[22m[39m
+     [32m✓[39m CONMEBOL falls back to the globe[32m 2[2mms[22m[39m
+     [32m✓[39m GB and GB-ENG are the same flag (England)[32m 4[2mms[22m[39m
+   [31m❯[39m stars persist in localStorage under a versioned key (T48c) [2m(3)[22m
+[31m     [31m×[31m writes the starred keys under a versioned key[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m restores the stars on the next visit[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m ignores a corrupt or foreign value instead of breaking the page[39m[32m 0[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m24 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 2566[2mms[22m[39m
+   [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+     [32m✓[39m shows the circular spinner while the matches load[32m 115[2mms[22m[39m
+     [32m✓[39m has the breadcrumb chips with the current page in blue[32m 111[2mms[22m[39m
+     [32m✓[39m featured carousel: a card with kickoff, league, two team lines, market label and three odds[32m 75[2mms[22m[39m
+   [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+     [32m✓[39m featured carousel: the arrow buttons scroll the row[32m 86[2mms[22m[39m
+     [32m✓[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[32m 90[2mms[22m[39m
+   [31m❯[39m match list: tabs, columns and groups (T48b) [2m(6)[22m
+     [32m✓[39m time tabs with counts and the by league / by time toggle[32m 72[2mms[22m[39m
+[31m     [31m×[31m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[39m[32m 44[2mms[22m[39m
+[31m     [31m×[31m market select works with the keyboard only[39m[33m 1052[2mms[22m[39m
+[31m     [31m×[31m the double chevron sits next to the market label on a card and on a row[39m[32m 38[2mms[22m[39m
+[31m     [31m×[31m card width: about four cards fit the row at 1440, never the five that squeeze the labels[39m[32m 30[2mms[22m[39m
+     [32m✓[39m league group header: star, flag, name and a collapse button; the star floats the league up[32m 74[2mms[22m[39m
+   [32m✓[39m match list: rows (T48b) [2m(3)[22m
+     [32m✓[39m a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match[32m 36[2mms[22m[39m
+     [32m✓[39m an upcoming row shows date and time instead of the badge, no score, and the league with its flag[32m 42[2mms[22m[39m
+     [32m✓[39m a live match from an older contract (no clock) still shows the badge and no score[32m 23[2mms[22m[39m
+   [32m✓[39m event page (T48) [2m(4)[22m
+     [32m✓[39m shows the teams header, the breadcrumb and one collapsible card per market[32m 29[2mms[22m[39m
+     [32m✓[39m lays selections in columns by count and collapses a market with the minus button[32m 41[2mms[22m[39m
+     [32m✓[39m marks the selected odds and puts the pick in the slip; picking it again removes it[32m 51[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 22[2mms[22m[39m
+   [32m✓[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(3)[22m
+     [32m✓[39m computes the potential payout and limits it to three selections[32m 110[2mms[22m[39m
+     [32m✓[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[32m 100[2mms[22m[39m
+     [32m✓[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[32m 57[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [32m✓[39m refuses an invalid stake before calling the API[32m 74[2mms[22m[39m
+     [32m✓[39m finishes the match from My bets, settles the open bets and refreshes the balance[32m 92[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 98[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m20 failed[39m[22m[2m | [22m[1m[32m24 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 18:47:43
+[2m   Duration [22m 4.97s[2m (tests 44%, transform 20%, environment 17%, import 12%, setup 6%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook.test.tsx test/sportsbook-polish.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797619663067 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 20 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mCO draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mGB draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mGB-ENG draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mUS draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mBR draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mPT draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mgb-eng draws its own flag, not the globe
+[31m[1mAssertionError[22m: expected SVGSVGElement{ …(2) } to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+<svg
+  aria-hidden="true"
+  class="lucide lucide-globe size-4 shrink-0 text-muted-foreground"
+  fill="none"
+  height="24"
+  stroke="currentColor"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  stroke-width="2"
+  viewBox="0 0 24 24"
+  width="24"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <circle
+    cx="12"
+    cy="12"
+    r="10"
+  />
+  <path
+    d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
+  />
+  <path
+    d="M2 12h20"
+  />
+</svg>
+
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m16:59[22m[39m
+    [90m 14|[39m     (code) [33m=>[39m {
+    [90m 15|[39m       [35mconst[39m { container } [33m=[39m [34mrender[39m([33m<[39m[33mCountryFlag[39m [33mcode[39m[33m=[39m[33m{[39mcode[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 16|[39m       [34mexpect[39m(container[33m.[39m[34mquerySelector[39m([32m'svg.lucide-globe'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                                           [31m^[39m
+    [90m 17|[39m       [34mexpect[39m(container[33m.[39m[34mquerySelector[39m([32m'svg[data-flag]'[39m))[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 18|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mAR draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mES draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mIT draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mDE draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mFR draws its own flag, not the globe
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mNL draws its own flag, not the globe
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m17:61[22m[39m
+    [90m 15|[39m       [35mconst[39m { container } [33m=[39m [34mrender[39m([33m<[39m[33mCountryFlag[39m [33mcode[39m[33m=[39m[33m{[39mcode[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 16|[39m       [34mexpect[39m(container[33m.[39m[34mquerySelector[39m([32m'svg.lucide-globe'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 17|[39m       [34mexpect[39m(container[33m.[39m[34mquerySelector[39m([32m'svg[data-flag]'[39m))[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                                             [31m^[39m
+    [90m 18|[39m     }[33m,[39m
+    [90m 19|[39m   )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mstars persist in localStorage under a versioned key (T48c)[2m > [22mwrites the starred keys under a versioned key
+[31m[1mTypeError[22m: .toMatch() expects to receive a string, but got undefined[39m
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m40:27[22m[39m
+    [90m 38|[39m
+    [90m 39|[39m   [34mit[39m([32m'writes the starred keys under a versioned key'[39m[33m,[39m () [33m=>[39m {
+    [90m 40|[39m     [34mexpect[39m([33mFAVORITES_KEY[39m)[33m.[39m[34mtoMatch[39m([36m/:v\d+$/[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 41|[39m     useFavoritesStore[33m.[39m[34mgetState[39m()[33m.[39m[34mtoggle[39m([34mmatchKey[39m([32m'E-1'[39m))[33m;[39m
+    [90m 42|[39m     const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? 'n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mstars persist in localStorage under a versioned key (T48c)[2m > [22mrestores the stars on the next visit
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'rehydrate')[39m
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m53:37[22m[39m
+    [90m 51|[39m       JSON.stringify({ state: { starred: ['league:Serie A'] }, version…
+    [90m 52|[39m     )[33m;[39m
+    [90m 53|[39m     [35mawait[39m useFavoritesStore[33m.[39mpersist[33m.[39m[34mrehydrate[39m()[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m 54|[39m     expect(useFavoritesStore.getState().starred.has('league:Serie A'))…
+    [90m 55|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mstars persist in localStorage under a versioned key (T48c)[2m > [22mignores a corrupt or foreign value instead of breaking the page
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'rehydrate')[39m
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m59:37[22m[39m
+    [90m 57|[39m   it('ignores a corrupt or foreign value instead of breaking the page'…
+    [90m 58|[39m     localStorage[33m.[39m[34msetItem[39m([33mFAVORITES_KEY[39m[33m,[39m [32m'{not json'[39m)[33m;[39m
+    [90m 59|[39m     [35mawait[39m useFavoritesStore[33m.[39mpersist[33m.[39m[34mrehydrate[39m()[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m 60|[39m     [34mexpect[39m(useFavoritesStore[33m.[39m[34mgetState[39m()[33m.[39mstarred[33m.[39msize)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 61|[39m     localStorage[33m.[39m[34msetItem[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: tabs, columns and groups (T48b)[2m > [22mmarket columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them
+[31m[1mAssertionError[22m: expected 'SELECT' to be 'BUTTON' // Object.is equality[39m
+
+Expected: [32m"BUTTON"[39m
+Received: [31m"SELECT"[39m
+
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m317:27[22m[39m
+    [90m315|[39m     const second = screen.getByRole('combobox', { name: messages.sport…
+    [90m316|[39m     // a Radix trigger, not a native select, so the open list can be s…
+    [90m317|[39m     [34mexpect[39m(first[33m.[39mtagName)[33m.[39m[34mtoBe[39m([32m'BUTTON'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m318|[39m     expect(first).toHaveTextContent(messages.sportsbook.shortMarket.ma…
+    [90m319|[39m     expect(second).toHaveTextContent(`${messages.market.total_goals} 2…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: tabs, columns and groups (T48b)[2m > [22mmarket select works with the keyboard only
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find role="listbox"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"$100.00. Balance details"[39m
+      [33mclass[39m=[32m"inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-box px-3 text-sm font-bold text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_1g_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-live[39m=[32m"polite"[39m
+      [36m>[39m
+        [0m$100.00[0m
+      [36m</span>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-3"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"You are here"[39m
+          [36m>[39m
+            [36m<ol[39m
+              [33mclass[39m=[32m"flex flex-wrap items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mHome[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground"[39m
+                [36m>[39m
+                  [0mFootball[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ol>[39m
+          [36m</nav>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mFootball[0m
+          [36m</h1>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Featured matches"[39m
+            [33mclass[39m=[32m"flex items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Previous matches"[39m
+              [33mclass[39m=[32m"grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring max-md:hidden"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-chevron-left size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m15 18-6-6 6-6"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 outline-none [scrollbar-width:none] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"w-[max(10.25rem,calc((100%-3rem)/5))] shrink-0 snap-start max-md:w-[78%]"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33maria-label[39m=[32m"Lions vs Tigers"[39m
+                  [33mclass[39m=[32m"flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3"[39m
+                  [33mrole[39m=[32m"group"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"flex flex-col gap-1 rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+                    [33mhref[39m=[32m"/match/E-1"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex items-center gap-2 text-sm font-bold"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"size-4 shrink-0"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mfocusable[39m=[32m"false"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"1.6"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"9.5"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+                          [33mfill[39m=[3...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"$100.00. Balance details"[39m
+      [33mclass[39m=[32m"inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-box px-3 text-sm font-bold text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_1g_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-live[39m=[32m"polite"[39m
+      [36m>[39m
+        [0m$100.00[0m
+      [36m</span>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-3"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"You are here"[39m
+          [36m>[39m
+            [36m<ol[39m
+              [33mclass[39m=[32m"flex flex-wrap items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mHome[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground"[39m
+                [36m>[39m
+                  [0mFootball[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ol>[39m
+          [36m</nav>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mFootball[0m
+          [36m</h1>[39m
+          [36m<section[39m
+            [33maria-label[39m=[32m"Featured matches"[39m
+            [33mclass[39m=[32m"flex items-center gap-2"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"Previous matches"[39m
+              [33mclass[39m=[32m"grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring max-md:hidden"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-chevron-left size-5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m15 18-6-6 6-6"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<ul[39m
+              [33mclass[39m=[32m"flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 outline-none [scrollbar-width:none] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"w-[max(10.25rem,calc((100%-3rem)/5))] shrink-0 snap-start max-md:w-[78%]"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33maria-label[39m=[32m"Lions vs Tigers"[39m
+                  [33mclass[39m=[32m"flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3"[39m
+                  [33mrole[39m=[32m"group"[39m
+                [36m>[39m
+                  [36m<a[39m
+                    [33mclass[39m=[32m"flex flex-col gap-1 rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+                    [33mhref[39m=[32m"/match/E-1"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"flex items-center gap-2 text-sm font-bold"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"size-4 shrink-0"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mfocusable[39m=[32m"false"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"1.6"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"9.5"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+                          [33mfill[39m=[3...
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m340:31[22m[39m
+    [90m338|[39m     first[33m.[39m[34mfocus[39m()[33m;[39m
+    [90m339|[39m     [35mawait[39m user[33m.[39m[34mkeyboard[39m([32m'{Enter}'[39m)[33m;[39m
+    [90m340|[39m     [35mconst[39m list [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'listbox'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m341|[39m     expect(within(list).getAllByRole('option').length).toBeGreaterThan…
+    [90m342|[39m     [35mawait[39m user[33m.[39m[34mkeyboard[39m([32m'{ArrowDown}{Enter}'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: tabs, columns and groups (T48b)[2m > [22mthe double chevron sits next to the market label on a card and on a row
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m353:81[22m[39m
+    [90m351|[39m     [35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'article'[39m[33m,[39m { name[33m:[39m [36m/Pumas vs Jaguars/[39m })[33m;[39m
+    [90m352|[39m     const label = within(group()).getByText(messages.sportsbook.shortM…
+    [90m353|[39m     expect(label.parentElement?.querySelector('svg.lucide-chevrons-rig…
+    [90m   |[39m                                                                                 [31m^[39m
+    [90m354|[39m     expect(liveRow().querySelectorAll('svg.lucide-chevrons-right')).to…
+    [90m355|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mmatch list: tabs, columns and groups (T48b)[2m > [22mcard width: about four cards fit the row at 1440, never the five that squeeze the labels
+[31m[1mAssertionError[22m: expected 'w-[max(10.25rem,calc((100%-3rem)/5))]…' to contain '/4)'[39m
+
+Expected: [32m"/4)"[39m
+Received: [31m"w-[max(10.25rem,calc((100%-3rem)/5))] shrink-0 snap-start max-md:w-[78%]"[39m
+
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m361:29[22m[39m
+    [90m359|[39m     [34mrenderPage[39m([33m<[39m[33mMatchListPage[39m [33mscope[39m[33m=[39m[32m"all"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m360|[39m     const card = (await screen.findByRole('group', { name: /Lions vs T…
+    [90m361|[39m     [34mexpect[39m(card[33m?.[39mclassName)[33m.[39m[34mtoContain[39m([32m'/4)'[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m362|[39m     [34mexpect[39m(card[33m?.[39mclassName)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/5)'[39m)[33m;[39m
+    [90m363|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+
