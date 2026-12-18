@@ -435,6 +435,43 @@ The play app and the back office keep sharing one PostgreSQL database: the back 
 **Verify:** money checks list (conventions/04) plus the back office e2e.
 **Dep.:** none · **Size:** M
 
+### - [ ] T67 [A then B]: Live matches simulated in real time, and a coherent fixture list (owner request 2026-12-18)
+Owner choices: a demo match is accelerated to **30 real minutes** (90' plus half-time; 1 match minute ≈ 20 s). The player's **settle button stays**, so outcomes stay per player (T47b).
+
+Problems seen on prod (owner screenshot):
+- The same team plays twice within hours (Pumas del Tolima at 18/12 21:30 and 19/12 13:00; Titanes de Bogotá live now and again tomorrow).
+- Teams do not belong to their league (Academia Pampa in the Premier League, Sporting Bahía in LaLiga).
+- A match at "2M | 90:00" is still shown live, with every market as a dash.
+- The clock seconds are always :00.
+
+**Lane A:**
+- Each league has its own team pool, with names that fit its country.
+- The catalogue never schedules a team twice inside a window of at least 3 days.
+- The kickoffs are staggered so that matches are always starting, in play and finishing.
+- The match clock runs with seconds on the accelerated scale.
+- The lifecycle is pre-match → 1H → HT → 2H → FT, then finished. A finished match leaves the live list and is no longer bettable.
+- Each player's timeline exposes its events so far: goals, cards and corners with their minute.
+- Prices move with the state, under the existing work budget.
+- After a goal or a red card, markets are suspended for a few seconds, then repriced.
+- Everything stays derived from the same seeded HMAC timeline. Settlement and exactly-once do not change.
+
+**Lane B:**
+- The list, the cards and the event page refresh live: a TanStack Query refetch every few seconds, paused while the tab is hidden.
+- The clock ticks with seconds.
+- Odds that change flash up or down, like gannar.com.
+- A goal shows on the scoreboard and in a short event feed.
+- Suspended markets show a lock.
+- If a pick's odds change before placing, the slip shows "odds changed" and asks to accept.
+- A finished match shows FT with its final score.
+- Everything is i18n en/es/pt and passes axe.
+
+**Acceptance:**
+- A property test: no team plays twice inside 3 days, and every team belongs to its league.
+- A finished match is never shown as live and never offered.
+- An e2e with a mocked clock follows one match from kickoff to FT: score, odds and suspension change, and settle works.
+
+**Dep.:** T55b (B) · **Size:** L (split A/B)
+
 ### - [x] T56 [A]: Risk counters in the money transaction
 Move the player risk counter update (D121) into the same PL/pgSQL transaction as the money commit, so the lag and the counter lost on a crash disappear.
 **Acceptance:**
