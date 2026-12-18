@@ -106,7 +106,7 @@ The full suite on main fails about 1 run in 3 with `HookTimeoutError` in databas
 **Verification:** `node scripts/evidence.ts T09a stable -- <command that runs the full workspace test 5 times and fails on the first failure>` (red: the existing FAIL files above)
 **Dep.:** T09 · **Folders:** `scripts/pnpm.cmd`, `apps/api/test`, `infra/dev`, root configs · **Size:** S
 
-### - [ ] T10 [A]: Signals, score, levels, override
+### - [x] T10 [A]: Signals, score, levels, override
 Rolling counters on `player_risk` updated on reserve/settle, the seven signals of spec 002, score, levels, immediate escalation, 15 min de-escalation cool-down, operator override (audited), level history.
 **Criteria:** spec 002 CA-4, CA-5, CA-8.
 **Verification:** `node scripts/evidence.ts T10 risk -- scripts\pnpm.cmd --filter api test test/risk test/rules/override`
@@ -322,6 +322,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T07 | (this commit) | `*-T07-reconciliation-pass.txt`, `*-T07-reconciliation-red-FAIL.txt`, `*-T07-reconciliation-detects-corruption-red-FAIL.txt`, `*-T07-full-rerun-pass.txt` | Reconciliation service (one SQL snapshot), GET /v1/backoffice/reconciliation, assertReconciled helper wired into money tests; corruption detected (D107) |
 | 2026-12-18 | T09 | (this commit) | `*-T09-rules-pass.txt`, `*-T09-rules-red-FAIL.txt`, `*-T09-rules-concurrency-naive-red-FAIL.txt`, `*-T09-full-pass.txt` | Versioned immutable rule sets: validation, publish with baseVersion (STALE→409, one of 12 concurrent wins), audit with diff, cache via LISTEN/NOTIFY + 5 s poll (D109). HTTP routes wait for T12. |
 | 2026-12-18 | T09a | (this commit) | `20261218T0815-T09a-stable-pass.txt` (red: the main `*-T09-merged-main-*FAIL.txt` runs), `*-T09a-full-pass.txt` | Toolchain container joins the dev compose network and reaches Postgres by service name (fallback `host.docker.internal`); globalSetup drops stale `gannar_t_<epoch>_*` databases; `scripts/repeat.ts`; 5 consecutive full runs green (D110). Sonnet, direct |
+| 2026-12-18 | T10 | (this commit) | `20261218T0923-T10-risk-red-FAIL.txt`, `*-T10-risk-pass.txt`, `*-T10-risk-rerun-pass.txt`, `*-T10-full-rerun-pass.txt` | Seven signals, score, levels, 15 min cool-down, audited override, level history (D111) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import { RiskModule } from '../risk/risk.module';
 import { RulesModule } from '../rules/rules.module';
 import { ExpiryJob } from './expiry.job';
 import { ExpiryRepository } from './expiry.repository';
@@ -10,10 +11,11 @@ import { ProviderKeyGuard } from './provider-key.guard';
 import { ReserveController } from './reserve.controller';
 import { ReserveRepository } from './reserve.repository';
 import { ReserveService } from './reserve.service';
+import { RISK_EVENTS, type RiskEvents } from './risk-events';
 import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
 
 @Module({
-  imports: [RulesModule],
+  imports: [RulesModule, RiskModule],
   controllers: [ReserveController, OperationsController],
   providers: [
     ProviderKeyGuard,
@@ -24,9 +26,9 @@ import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
     },
     {
       provide: ReserveService,
-      inject: [ReserveRepository, RULE_SET_SOURCE],
-      useFactory: (repository: ReserveRepository, ruleSets: RuleSetSource) =>
-        new ReserveService(repository, ruleSets),
+      inject: [ReserveRepository, RULE_SET_SOURCE, RISK_EVENTS],
+      useFactory: (repository: ReserveRepository, ruleSets: RuleSetSource, risk: RiskEvents) =>
+        new ReserveService(repository, ruleSets, risk),
     },
     {
       provide: OperationsRepository,
@@ -35,8 +37,9 @@ import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
     },
     {
       provide: OperationsService,
-      inject: [OperationsRepository],
-      useFactory: (repository: OperationsRepository) => new OperationsService(repository),
+      inject: [OperationsRepository, RISK_EVENTS],
+      useFactory: (repository: OperationsRepository, risk: RiskEvents) =>
+        new OperationsService(repository, risk),
     },
     {
       provide: ExpiryRepository,
