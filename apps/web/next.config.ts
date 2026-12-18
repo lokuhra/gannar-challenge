@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['contracts', 'i18n', 'simulator', 'ui'],
   serverExternalPackages: ['undici'],
+  // The production build type-checks the app only; tests and e2e are checked by `pnpm typecheck` (tsconfig.json).
+  typescript: { tsconfigPath: 'tsconfig.build.json' },
 };
 
 export default withNextIntl(nextConfig);

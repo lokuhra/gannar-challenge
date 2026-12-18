@@ -250,10 +250,10 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 
 ## Phase 5 - Deployment and deliverables (15 points + the rest)
 
-### - [ ] T19 [B]: Production compose for BOSGAME (moved from lane A, D018)
+### - [x] T19 [B]: Production compose for BOSGAME (moved from lane A, D018)
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
 **Criteria:** `docker compose config` valid; smoke script passes against it locally; Caddy routes `/api/simulation*` of a session to one web replica (sticky by cookie), because a simulator run lives in the replica that started it (D907); the web image is `apps/web/Dockerfile` from T27a; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
-**Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
+**Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke-prod.ts --compose infra/prod/docker-compose.yml`
 **Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
 
 ### - [x] T29 [B]: Diagram 2 - AWS production architecture and monthly cost
@@ -352,5 +352,6 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T16 | (this commit) | `*-T16-k6-stub-red-FAIL.txt`, `*-T16-k6-low-rate-pass.txt`, `*-T16-full-pass.txt` | k6 suite (4 scenarios, TS, image by digest) + `run.ts` with reconciliation after each run; red against a slow 500 stub; green at 5% scale and 400 req/s on one local API (reserve p99 47 ms). Full-rate run pending T14 (D910) |
 | 2026-12-18 | T11 | (this commit) | `*-T11-*-naive-red-FAIL.txt` (4 scenarios), `*-T11-concurrency-lane-pass.txt`, `*-T11-full-pass.txt` | Concurrency suite: 200 reserves of one player, event liability cap (K=1 and 4), multi-event lock order, retry storm; each proven against a naive variant and ends with assertReconciled. Reconciliation reports cap breaches via stored totals only (D113). Opus subagent |
 | 2026-12-18 | T28 | (this commit) | `*-T28-e2e-pass.txt`, `*-T28-full-pass.txt`, red: `*-T28-e2e-red-FAIL.txt`, `*-T28-client-ip-red-FAIL.txt`, `*-T28-client-bundle-red-FAIL.txt`, `*-T28-e2e-run3-FAIL.txt` | 16 Playwright tests against the real API + production web build (CA-2..CA-6, CA-9; smoke in en/es/pt; keyboard-only and axe on 6 pages). Found and fixed: overview page crashed on hydration (simulator package in the client bundle) and muted text below AA contrast; BFF forwards X-Forwarded-For. D911 |
+| 2026-12-18 | T19 | (this commit) | `*-T19-prod-compose-red-FAIL.txt`, `*-T19-prod-compose-pass.txt`, `*-T19-web-image-pass.txt`, `*-T19-full-pass.txt` | Production compose (D912): 3 api + 2 web + Caddy (sticky simulator route, /metrics 404, trusted proxies) + Postgres 17 + backups + 2 cloudflared (profile `tunnel`), deploy script, web image build fix + guard |
 | 2026-12-18 | T13 | (this commit) | `*-T13-observability-red-FAIL.txt`, `*-T13-observability-pass.txt`, `*-T13-full-pass.txt` | /metrics, decision log line, load shedding, trusted proxies (D112), per-route body limits (D910), graceful SIGTERM, reconciliation breach counting (D113); D114 |
 | 2026-12-18 | T14 | (this commit) | `*-T14-smoke-red-FAIL.txt`, `*-T14-smoke-pass.txt`, `*-T14-k6-low-rate-pass.txt`, `*-T14-full-pass.txt` | Multi-replica stack: Postgres 17 tuned, 3 API replicas, Caddy (health checks, idempotent retries, /metrics hidden), TRUSTED_PROXIES, init one-shot, smoke 24 checks; k6 suite passes on it at low rate; D115 |

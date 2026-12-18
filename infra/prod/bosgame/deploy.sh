@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Deploys the Gannar challenge on the BOSGAME E5 from a source archive (scripts/deploy-bosgame.ts uploads it):
+#
+#   bash deploy.sh /tmp/gannar-deploy.tar.gz <commit>
+#
+# - Unpacks into $GANNAR_APP_DIR, keeping infra/prod/.env and infra/prod/secrets/.
+# - First time: creates infra/prod/.env with random secrets (never overwritten, never printed).
+# - Builds the images and starts ONLY the compose project `gannar-challenge`; no other stack is touched
+#   (no --remove-orphans outside this project, no prune, no global docker commands).
+# - The tunnel connectors start when infra/prod/secrets/tunnel_token exists (owner saves the token once).
+set -euo pipefail
+
+ARCHIVE=${1:?usage: deploy.sh <archive.tar.gz> <commit>}
+COMMIT=${2:?usage: deploy.sh <archive.tar.gz> <commit>}
+APP_DIR=${GANNAR_APP_DIR:-$HOME/apps/gannar-challenge}
+PROD="$APP_DIR/infra/prod"
+
+staging=$(mktemp -d)
+trap 'rm -rf "$staging"' EXIT
+tar -xzf "$ARCHIVE" -C "$staging"
+mkdir -p "$APP_DIR"
+rsync -a --delete --exclude /infra/prod/.env --exclude /infra/prod/secrets/ "$staging"/ "$APP_DIR"/
+
+if [ ! -f "$PROD/.env" ]; then
+  umask 077
+  {
+    echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+    echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
+    echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
+  } > "$PROD/.env"
+  echo "created $PROD/.env"
+fi
+mkdir -p "$PROD/secrets"
+chmod 0700 "$PROD/secrets"
+
+cd "$APP_DIR"
+export GANNAR_IMAGE_TAG="$COMMIT"
+compose=(docker compose -p gannar-challenge -f infra/prod/docker-compose.yml --env-file infra/prod/.env)
+if [ -s "$PROD/secrets/tunnel_token" ]; then
+  chmod 0444 "$PROD/secrets/tunnel_token" # cloudflared runs as 65532
+  compose+=(--profile tunnel)
+else
+  echo "no tunnel token yet: the stack is reachable on 127.0.0.1 only"
+fi
+"${compose[@]}" build
+"${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
+"${compose[@]}" ps
+port=$(grep -E '^GANNAR_HTTP_PORT=' "$PROD/.env" | cut -d= -f2); port=${port:-8580}
+for path in /health /ready /; do
+  curl -fsS -o /dev/null -w "GET $path -> %{http_code}\n" "http://127.0.0.1:$port$path"
+done
