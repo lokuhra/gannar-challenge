@@ -10,7 +10,9 @@ import { CountryFlag } from '../../components/country-flag';
 import { ApiFailure } from '../betting/betting-api';
 import { useMatchById } from '../betting/use-betting';
 import { Breadcrumb, SportTabs } from './chrome';
+import { EventFeed } from './event-feed';
 import { MarketCard } from './market-card';
+import { MatchClock } from './match-clock';
 import { formatKickoff } from './model';
 
 function Crest({ name }: { name: string }): ReactElement {
@@ -44,6 +46,7 @@ function TeamsBar({ match }: { match: DemoMatch }): ReactElement {
               {t('liveBadge')}
             </span>
           ) : null}
+          <MatchClock match={match} />
         </span>
       </div>
       <div className="flex items-center justify-between gap-3 p-3 text-base font-bold">
@@ -102,6 +105,12 @@ export function EventPage({ matchId }: { matchId: string }): ReactElement {
       />
       <h1 className="sr-only">{name}</h1>
       <TeamsBar match={match} />
+      <EventFeed match={match} />
+      {match.phase === 'FT' ? (
+        <p role="status" className="rounded-xl bg-card p-4 text-muted-foreground">
+          {t('sportsbook.matchFinished')}
+        </p>
+      ) : null}
       {match.isLive && match.markets.length === 0 ? (
         <p role="status" className="rounded-xl bg-card p-4 text-muted-foreground">
           {t('sportsbook.marketsUnavailable')}

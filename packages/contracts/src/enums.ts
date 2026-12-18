@@ -120,6 +120,10 @@ export const TopupOutcomeSchema = z.enum(TOPUP_OUTCOMES);
 export const enumRegistry: Record<string, readonly string[]> = {
   RiskLevel: RISK_LEVELS,
   TopupOutcome: TOPUP_OUTCOMES,
+  MatchPhase: ['PRE', '1H', 'HT', '2H', 'FT'],
+  MatchEventType: ['GOAL', 'CORNER', 'YELLOW_CARD', 'RED_CARD'],
+  MatchSide: ['home', 'away'],
+  SuspensionReason: ['GOAL', 'RED_CARD'],
   Decision: DECISIONS,
   BetState: BET_STATES,
   ReasonCode: REASON_CODES,
