@@ -17,6 +17,9 @@ export class DatabaseService implements DatabaseProbe, OnApplicationShutdown {
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     this.pool = new Pool({ connectionString: config.databaseUrl, max: config.databasePoolMax });
+    // A terminated idle connection (database restart, 57P01) emits `error` on the pool; unhandled it
+    // would crash the process. The pool discards the dead client and reconnects on demand.
+    this.pool.on('error', () => undefined);
   }
 
   async isReachable(): Promise<boolean> {

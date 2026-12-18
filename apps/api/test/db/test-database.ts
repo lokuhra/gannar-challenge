@@ -24,8 +24,20 @@ function databaseUrl(name: string): string {
   return url.toString();
 }
 
+/**
+ * Every pool a test opens goes through here: an idle connection terminated by the database
+ * (for example `DROP DATABASE ... WITH (FORCE)`, SQLSTATE 57P01) emits `error` on the pool, and
+ * without a listener that is an unhandled error that fails the whole run.
+ */
+export function createTestPool(connectionString: string, max: number): Pool {
+  const pool = new Pool({ connectionString, max });
+  pool.on('error', () => undefined);
+  return pool;
+}
+
 async function runAdmin(sql: string): Promise<void> {
   const admin = new Client({ connectionString: ADMIN_URL });
+  admin.on('error', () => undefined);
   await admin.connect();
   try {
     await admin.query(sql);
@@ -46,7 +58,7 @@ export function useTestDatabase(): TestDatabase {
   beforeAll(async () => {
     await runAdmin(`CREATE DATABASE ${name}`);
     await migrate(url);
-    pool = new Pool({ connectionString: url, max: 10 });
+    pool = createTestPool(url, 10);
   }, SETUP_TIMEOUT_MS);
 
   afterAll(async () => {

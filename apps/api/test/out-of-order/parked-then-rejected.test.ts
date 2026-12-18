@@ -1,9 +1,9 @@
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer } from '../db/fixtures';
-import { useTestDatabase } from '../db/test-database';
+import { useTestDatabase, createTestPool } from '../db/test-database';
 import { useReconciliation } from '../wallet/reconciliation-helper';
 import {
   cancelRequest,
@@ -41,7 +41,7 @@ let operations: OperationsService;
 let playerSequence = 0;
 
 beforeAll(() => {
-  pool = new Pool({ connectionString: db.url, max: RACES * 2 });
+  pool = createTestPool(db.url, RACES * 2);
   reserves = reserveServiceFor(pool);
   operations = operationsServiceFor(pool);
 });
