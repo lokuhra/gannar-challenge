@@ -1,0 +1,552 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test e2e/backoffice-style.spec.ts --project=en
+timestamp: 2026-12-18T20:11:43.637Z
+commit:    3e2d1e4
+exit code: 1
+------------------------------------------------------------
+
+Running 14 tests using 1 worker
+
+  ✘   1 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean (11.2s)
+  ✘   2 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean (12.5s)
+  ✘   3 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 1440: GANNAR chrome, no sideways scroll, axe clean (11.8s)
+  ✘   4 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 1440: GANNAR chrome, no sideways scroll, axe clean (11.8s)
+  ✘   5 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 1440: GANNAR chrome, no sideways scroll, axe clean (11.4s)
+  ✘   6 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean (11.5s)
+  ✘   7 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 1440: GANNAR chrome, no sideways scroll, axe clean (11.4s)
+  ✘   8 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 390: GANNAR chrome, no sideways scroll, axe clean (11.9s)
+  ✘   9 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean (12.2s)
+  ✘  10 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 390: GANNAR chrome, no sideways scroll, axe clean (11.5s)
+  ✘  11 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 390: GANNAR chrome, no sideways scroll, axe clean (1.0m)
+  ✘  12 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 390: GANNAR chrome, no sideways scroll, axe clean (11.3s)
+  ✘  13 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean (11.6s)
+  ✘  14 [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 390: GANNAR chrome, no sideways scroll, axe clean (11.7s)
+
+
+  1) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-6bc12-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-6bc12-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-6bc12-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-a2385-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-a2385-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-a2385-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-13fb4-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-13fb4-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-13fb4-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-e3d0d-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-0e41a-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-0e41a-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-0e41a-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-ac698-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-ac698-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-ac698-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-14225-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-10c80-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-10c80-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-10c80-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('table', { name: 'Players' }).getByRole('row').nth(1).getByRole('link')
+        - locator resolved to <a href="/backoffice/players/sim7857-p0004" class="font-semibold underline-offset-2 hover:underline">Sim sharp 0004</a>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <td>Risky</td> intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - <td>Risky</td> intercepts pointer events
+      2 × retrying click action
+          - waiting 100ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div class="text-lg font-extrabold">GANNAR Risk Wallet</div> from <header class="gnr-header flex items-center gap-4 px-4">…</header> subtree intercepts pointer events
+      28 × retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <td>Risky</td> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <td>Risky</td> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="text-lg font-extrabold">GANNAR Risk Wallet</div> from <header class="gnr-header flex items-center gap-4 px-4">…</header> subtree intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+           - waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div class="text-lg font-extrabold">GANNAR Risk Wallet</div> from <header class="gnr-header flex items-center gap-4 px-4">…</header> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      68 |         .nth(1)
+      69 |         .getByRole('link')
+    > 70 |         .click();
+         |          ^
+      71 |       await expect(
+      72 |         page.getByRole('table', { name: t('backoffice.players.signalBreakdown') }),
+      73 |       ).toBeVisible();
+        at Object.ready (/work/apps/web/e2e/backoffice-style.spec.ts:70:10)
+        at /work/apps/web/e2e/backoffice-style.spec.ts:120:19
+
+    Error Context: e2e/.results/backoffice-style-back-offi-e4afc-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-e4afc-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-e4afc-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-3b73c-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-3b73c-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-3b73c-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-4d992-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 390: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      126 |           .getByRole('img', { name: /gannar/i })
+      127 |           .first(),
+    > 128 |       ).toBeVisible();
+          |         ^
+      129 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      130 |         /montserrat/i,
+      131 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:128:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-c7c58-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-c7c58-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-c7c58-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14 failed
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 01-login at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 03-players at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 04-player-detail at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 05-decisions at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:112:5 › back office 07-rules-and-history at 390: GANNAR chrome, no sideways scroll, axe clean 
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test e2e/backoffice-style.spec.ts --project=en

@@ -1,0 +1,103 @@
+command:   node scripts/check-quality.ts
+timestamp: 2026-12-18T20:57:55.066Z
+commit:    3e2d1e4
+exit code: 0
+------------------------------------------------------------
+[90m  [39m
+[1mAgent guidance[22m
+[90m  - Treat React Doctor diagnostics as starting hypotheses. Read the relevant code before confirming or suppressing each finding.[39m
+[90m  - For each group, decide true positive, false positive, or needs-human-review, then assign high/medium/low confidence.[39m
+[90m  - Do not suppress a finding without evidence from the file in question. Confidence requires code context.[39m
+[90m  - Understand the root cause before editing. Fix the underlying code instead of changing react-doctor config or suppressing rules unless explicitly asked.[39m
+[90m  - Investigate deeply where relevant: race conditions, security-sensitive flows, state propagation, multi-file refactors, and downstream dependency chains.[39m
+[90m  - Ignore pure style preferences, theoretical issues without real impact, missing features, and unrelated pre-existing code.[39m
+[90m  - Start with high-confidence fixes that preserve behavior. Leave low-confidence or product-dependent changes as notes.[39m
+[90m  - Run `npx react-doctor@latest --verbose --scope changed` before and after changes, plus relevant tests after each focused batch.[39m
+[90m  - When available, spawn subagents or isolated worktrees for independent rule families, then review and merge only the best safe fixes.[39m
+[90m  - Split unrelated, broad, or behavior-changing work into separate PRs/branches instead of one large cleanup.[39m
+[90m  - When one rule spans dozens of files (a migration-scale change), fix a representative sample first, confirm the recipe holds, and get the code owner's sign-off before changing the rest. Don't mass-fix a broad pattern in one unreviewed pass.[39m
+[90m  - For confirmed issues that cannot be fixed now, create GitHub issues with the rule, file/line, confidence, impact, and proposed fix.[39m
+[90m  - If a fix needs an API, UX, or architecture decision, stop and ask before editing.[39m
+
+[32m✔[39m Scanned 187 files in 21.1s
+
+[1mReact Doctor — web[22m
+[90mScore disabled by --no-score. Want something custom to your company? Contact us at https://react.doctor/enterprise.[39m
+
+[32m✔ No issues found![39m
+[90m  Full diagnostics written to /tmp/react-doctor-ce91ed58-d002-4aaf-8f74-a221c785f6b0[39m
+
+[2m  ────────────────────────────────────────────────────────────[22m
+
+  [1mDocs:[22m [36mhttps://react.doctor/docs[39m
+[2m  Learn more about fixing issues, setting up CI/CD, and[22m
+[2m  configuring rules with a config file[22m
+
+  [1mGitHub:[22m [36mhttps://github.com/millionco/react-doctor[39m
+[2m  Report issues and star the repository![22m
+
+quality gate: react -> PASS
+
+  [2m┌────────────────────────────────────────────────────┐[22m
+  [2m│[22m [32m┌───────┐[39m                                          [2m│[22m
+  [2m│[22m [32m│ ◠ ◠ ◠ │[39m  NestJS Doctor                           [2m│[22m
+  [2m│[22m [32m│ ╰───╯ │[39m                                          [2m│[22m
+  [2m│[22m [32m└───────┘[39m                                          [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m100[39m / 100  [32m★★★★★[39m  [32mExcellent[39m                        [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m██████████████████████████████████████████████████[39m[2m[22m [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [36m● 3 info[39m  [2macross 2/85 files[22m  [2min 1.5s[22m               [2m│[22m
+  [2m└────────────────────────────────────────────────────┘[22m
+
+[2m  Project: api | NestJS 11.2.14 | 11 modules[22m
+
+  [36m●[39m Module 'ObservabilityModule' exports 'RESERVE_OBSERVER' but no importing module uses it.[36m (3)[39m
+[2m    Remove the unused export or use the provider in an importing module.[22m
+[2m    /work/apps/api/src/observability/observability.module.ts: 9[22m
+[2m    /work/apps/api/src/risk/risk.module.ts: 15, 15[22m
+
+quality gate: nest -> PASS
+quality gate: all checks passed
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 20, reused 20, downloaded 0, added 0
+Progress: resolved 75, reused 30, downloaded 0, added 0
+Progress: resolved 151, reused 98, downloaded 0, added 0
+Progress: resolved 189, reused 129, downloaded 0, added 0
+Progress: resolved 254, reused 194, downloaded 0, added 0
+ WARN  1 deprecated subdependencies found: @opentelemetry/sdk-trace-base@2.12.0
+Packages: +193
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 259, reused 199, downloaded 0, added 28
+Progress: resolved 259, reused 199, downloaded 0, added 193, done
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 45, reused 45, downloaded 0, added 0
+Packages: +57
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 57, reused 57, downloaded 0, added 56
+Progress: resolved 57, reused 57, downloaded 0, added 57, done
+⠋ Scanning...
+⠋ Colnning...
+⠙ Parsing files ██░░░░░░░░░░░░░░░░░░ 8/85
+⠙ Parsing files ████░░░░░░░░░░░░░░░░ 17/85
+⠹ Parsing files ██████░░░░░░░░░░░░░░ 26/85
+⠹ Parsing files ████████░░░░░░░░░░░░ 36/85
+⠸ Parsing files ███████████░░░░░░░░░ 45/85
+⠸ Parsing files █████████████░░░░░░░ 55/85
+⠼ Parsing files ███████████████░░░░░ 65/85
+⠼ Aarsing files
+⠼ Analyzg files
+⠴ Analyzing the
+⠴ Analyzing the proj
+⠦ Analyzing the project ░░░░░░░░░░░░░░░░░░░░ 2/85
+⠦ Analyzing the project ████████░░░░░░░░░░░░ 35/85
+⠧ Running ruthe █░░░░░░░░░░░░░░░░░░░ 4/85
+⠧ Running rules ██░░░░░░░░░░░░░░░░░░ 10/85
+⠇ Running rules ████░░░░░░░░░░░░░░░░ 18/85
+⠇ Running rules ██████░░░░░░░░░░░░░░ 27/85
+⠏ Running rules █████████░░░░░░░░░░░ 36/85
+⠏ Running rules ███████████░░░░░░░░░ 46/85
+⠋ Running rules █████████████░░░░░░░ 55/85
+⠋ Running rules ███████████████░░░░░ 65/85
+✔ Scan complete

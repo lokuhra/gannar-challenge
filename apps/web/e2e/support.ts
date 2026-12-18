@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
@@ -114,4 +115,32 @@ export async function placeBet(
 ): Promise<void> {
   await page.getByLabel(t('slip.stakeLabel'), { exact: true }).fill(stake);
   await page.getByRole('button', { name: t('slip.place') }).click();
+}
+
+const REPO_ROOT = path.resolve(__dirname, '../../..');
+
+/** Drives the real API with the seeded simulator CLI: probers and bots look risky within seconds. */
+/** `seed` picks the simulated players: the same seed against the same database only replays the same bets. */
+export function runSimulator(seed = 42): void {
+  const args = [
+    '--filter',
+    'simulator',
+    'start',
+    '--base-url',
+    API_URL,
+    '--provider-key',
+    PROVIDER_KEY,
+    '--seed',
+    String(seed),
+    '--rate',
+    '40',
+    '--duration',
+    '8',
+    '--players',
+    '6',
+    '--mix',
+    'prober=1,bot=1,sharp=1',
+  ];
+  const result = spawnSync('pnpm', args, { cwd: REPO_ROOT, encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`simulator failed:\n${result.stdout}${result.stderr}`);
 }

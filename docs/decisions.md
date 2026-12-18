@@ -577,3 +577,10 @@ Format:
 
 **Decision.** The meta line of a row (star, LIVE, clock, stat icons, flag and league) wraps, and the league text is never truncated, so "Italy - Serie A" reads whole at 1440; it drops under the clock when the line is full. The carousel keeps its arrows outside the cards: at 1920 four whole 255 px cards already fit (e2e), so no padding change was needed.
 **Why.** Supervisor review of T48d. **Discarded:** dropping the flag in rows (it is the only league cue on a phone, where the group header is far above).
+
+## D923 - Back office in GANNAR style (2026-12-18, T53, lane B)
+
+**Decision.** (1) The back office shell has the player front's chrome: gold demo banner on top, `gnr-header` with the Gannar wordmark and a "Back office" pill, language and account menus; the login page has the banner and the wordmark. (2) Tables scroll inside their panel (the token CSS clipped it and fixed the column widths, which crushed the columns on a phone); the panel is focusable so the keyboard can scroll it. Grid children get `min-w-0`/`grid-cols-1` so the overview and the explanation drawer never push the page sideways. (3) `Loading` is the front's brand spinner; the error state is a card. (4) The Blocked level text is mixed 20 % towards white: the token red-300 gave 4.4:1 on the table stripe, below AA. (5) A key test (`backoffice-keys.test.ts`) checks every static message key of the back office exists in en, es and pt; the style e2e (axe, no sideways scroll, brand font and wordmark, seven pages at 1440 and 390) now runs in the three languages.
+**Why.** Supervisor request T53 (design 10 points together with the front).
+**Not done / reported.** The filter dropdowns of the players, decisions and override views are still native `<select>`s with the `.gnr-input` style (tests rely on `selectOptions`); the Radix `Select` of the front would be the next step. Nothing needed from the API.
+**Discarded:** a drawer menu on mobile for the back office (the bottom nav already works and is tested); editing `design/gannar/tokens.css` (overrides live in `packages/ui/src/styles.css`).

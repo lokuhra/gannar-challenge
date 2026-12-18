@@ -2,13 +2,16 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
-import { Button } from 'ui';
+import { Button, Spinner } from 'ui';
 
 /** Loading and error states shared by every back office view; the error offers a retry. */
 export function QueryError({ onRetry }: { onRetry: () => void }): ReactElement {
   const t = useTranslations();
   return (
-    <div role="alert" className="flex items-center gap-3 text-destructive-text">
+    <div
+      role="alert"
+      className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-destructive-text"
+    >
       <span>{t('backoffice.loadError')}</span>
       <Button variant="outline" onClick={onRetry}>
         {t('common.retry')}
@@ -17,12 +20,13 @@ export function QueryError({ onRetry }: { onRetry: () => void }): ReactElement {
   );
 }
 
+/** The brand spinner of the player front, centred in the page area. */
 export function Loading(): ReactElement {
   const t = useTranslations('common');
   return (
-    <p role="status" className="text-muted-foreground">
-      {t('loading')}
-    </p>
+    <div className="grid place-items-center py-10">
+      <Spinner label={t('loading')} />
+    </div>
   );
 }
 

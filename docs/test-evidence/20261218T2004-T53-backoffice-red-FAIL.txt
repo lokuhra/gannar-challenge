@@ -1,0 +1,106 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test e2e/backoffice-style.spec.ts --project=en
+timestamp: 2026-12-18T20:04:16.906Z
+commit:    3e2d1e4
+exit code: 1
+------------------------------------------------------------
+
+Running 14 tests using 1 worker
+
+  ✘   1 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean (10.9s)
+  ✘   2 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean (0ms)
+  -   3 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 03-players at 1440: GANNAR chrome, no sideways scroll, axe clean
+  -   4 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 04-player-detail at 1440: GANNAR chrome, no sideways scroll, axe clean
+  -   5 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 05-decisions at 1440: GANNAR chrome, no sideways scroll, axe clean
+  -   6 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 06-decision-explanation at 1440: GANNAR chrome, no sideways scroll, axe clean
+  -   7 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 07-rules-and-history at 1440: GANNAR chrome, no sideways scroll, axe clean
+  -   8 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 01-login at 390: GANNAR chrome, no sideways scroll, axe clean
+  -   9 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 02-overview at 390: GANNAR chrome, no sideways scroll, axe clean
+  -  10 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 03-players at 390: GANNAR chrome, no sideways scroll, axe clean
+  -  11 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 04-player-detail at 390: GANNAR chrome, no sideways scroll, axe clean
+  -  12 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 05-decisions at 390: GANNAR chrome, no sideways scroll, axe clean
+  -  13 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 06-decision-explanation at 390: GANNAR chrome, no sideways scroll, axe clean
+  -  14 [en] › e2e/backoffice-style.spec.ts:111:5 › back office 07-rules-and-history at 390: GANNAR chrome, no sideways scroll, axe clean
+
+
+  1) [en] › e2e/backoffice-style.spec.ts:111:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('header').getByRole('img', { name: /gannar/i }).first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('header').getByRole('img', { name: /gannar/i }).first() with timeout 10000ms
+      - waiting for locator('header').getByRole('img', { name: /gannar/i }).first()
+
+
+      125 |           .getByRole('img', { name: /gannar/i })
+      126 |           .first(),
+    > 127 |       ).toBeVisible();
+          |         ^
+      128 |       expect(await app.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(
+      129 |         /montserrat/i,
+      130 |       );
+        at /work/apps/web/e2e/backoffice-style.spec.ts:127:9
+
+    Error Context: e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-f5c47-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/backoffice-style.spec.ts:111:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean 
+
+    Error: simulator failed:
+
+    > simulator@0.0.0 start /work/apps/simulator
+    > tsx src/cli.ts --base-url http\://127.0.0.1\:3101 --provider-key e2e-provider-key-0123456789abcdef --seed 42 --rate 40 --duration 8 --players 6 --mix prober\=1\,bot\=1\,sharp\=1
+
+    Simulation report (seed 42)
+    Duration: 9.1 s, 50.4 requests/s
+    requests: 458  accepted: 0  rejected: 0  replays: 458
+    rejected by reason: none
+    errors: none
+    latency ms: p50 1.253581999999824  p95 2.5626389999997627  p99 3.2477410000001328  max 15.907430000000204
+    Reconciliation: MISMATCH
+      server not checked
+      wallets checked 6, mismatched 6, skipped 0
+    /work/apps/simulator:
+     ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  simulator@0.0.0 start: `tsx src/cli.ts --base-url http\://127.0.0.1\:3101 --provider-key e2e-provider-key-0123456789abcdef --seed 42 --rate 40 --duration 8 --players 6 --mix prober\=1\,bot\=1\,sharp\=1`
+    Exit status 1
+
+
+       at support.ts:144
+
+      142 |   ];
+      143 |   const result = spawnSync('pnpm', args, { cwd: REPO_ROOT, encoding: 'utf8' });
+    > 144 |   if (result.status !== 0) throw new Error(`simulator failed:\n${result.stdout}${result.stderr}`);
+          |                                  ^
+      145 | }
+      146 |
+        at runSimulator (/work/apps/web/e2e/support.ts:144:34)
+        at /work/apps/web/e2e/backoffice-style.spec.ts:106:3
+
+    Error Context: e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/backoffice-style-back-offi-e2819-o-sideways-scroll-axe-clean-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [en] › e2e/backoffice-style.spec.ts:111:5 › back office 01-login at 1440: GANNAR chrome, no sideways scroll, axe clean 
+    [en] › e2e/backoffice-style.spec.ts:111:5 › back office 02-overview at 1440: GANNAR chrome, no sideways scroll, axe clean 
+  12 did not run
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test e2e/backoffice-style.spec.ts --project=en

@@ -5,7 +5,7 @@ import type { Locale } from './e2e/support';
 const LOCALES = ['en', 'es', 'pt'] as const;
 
 /**
- * One worker (the stack and its database are shared). The smoke path (place a bet) runs once per
+ * One worker (the stack and its database are shared). The smoke path (place a bet) and the back office style pass (axe, no sideways scroll) run once per
  * locale; every other spec runs in English only. `rules-edit` restores the rules it changes.
  */
 export default defineConfig<{ uiLocale: Locale }>({
@@ -21,7 +21,7 @@ export default defineConfig<{ uiLocale: Locale }>({
   use: { baseURL: WEB_URL, trace: 'retain-on-failure' },
   projects: LOCALES.map((locale) => ({
     name: locale,
-    testMatch: locale === 'en' ? /.*\.spec\.ts/ : /place-bet\.spec\.ts/,
+    testMatch: locale === 'en' ? /.*\.spec\.ts/ : /(place-bet|backoffice-style)\.spec\.ts/,
     use: { browserName: 'chromium' as const, uiLocale: locale },
   })),
 });

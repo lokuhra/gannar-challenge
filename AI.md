@@ -372,3 +372,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the T48d screenshots; Playwright measurements of card boxes and `scrollWidth`.
 - **Discarded:** cutting carousel padding (not needed, four cards fit at 1920); dropping the row flag.
 - **Verified:** `*-T48e-list-red-FAIL.txt` then `*-T48e-list-pass.txt`, `*-T48e-full-pass.txt`, `*-T48e-e2e-pass.txt`, `*-T48e-quality-pass.txt`, `*-T48e-smoke-prod-pass.txt`, screens at 1920, 1440 and 390 in `docs/test-evidence/T48e-screens`.
+
+## T53: back office in GANNAR style (lane B, 2026-12-18)
+
+- **Used:** the player shell as the model; screenshots of every page at 1440 and 390 to find the problems (crushed tables, text-only header, contrast); an e2e that lists the elements that stick out when the page scrolls sideways.
+- **Discarded:** editing the owner's tokens.css; Radix selects now (many tests use native selectOptions).
+- **Verified:** `*-T53-backoffice-red-FAIL.txt` (wordmark, overflow, contrast, scroll focus all red) then green; `*-T53-full-pass.txt`, `*-T53-e2e-pass.txt`, `*-T53-quality-pass.txt`, `*-T53-smoke-prod-pass.txt`, screens in `docs/test-evidence/T53-screens`.

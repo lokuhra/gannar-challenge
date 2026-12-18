@@ -110,7 +110,7 @@ function Figures({ data }: { data: Overview }): ReactElement {
         <Figure label={t('backoffice.overview.activeRuleSet')}>{data.activeRuleSetVersion}</Figure>
         <Figure label={t('backoffice.overview.instances')}>{data.instances}</Figure>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CountTable
           label={t('backoffice.overview.playersByLevel')}
           head={t('common.level')}

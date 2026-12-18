@@ -4,10 +4,12 @@ import { Gauge, LayoutDashboard, ListChecks, Scale, Trophy, Users } from 'lucide
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
-import { Header, MobileNav, Sidebar, type NavItem } from 'ui';
+import Link from 'next/link';
+import { MobileNav, Sidebar, type NavItem } from 'ui';
 import { BACKOFFICE_PATH } from '../lib/constants';
 import type { CrossLinks } from '../lib/host-routing';
 import { LocaleSwitcher } from './locale-switcher';
+import { Wordmark } from './wordmark';
 import { BackofficeAccountMenu } from '../features/account/backoffice-account-menu';
 
 export type ShellSection = 'play' | 'backoffice';
@@ -94,19 +96,31 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header
-        brand={t('common.appName')}
-        banner={t('demoBanner.text')}
-        actions={
-          <>
-            <LocaleSwitcher />
-            {section === 'backoffice' ? <BackofficeAccountMenu /> : null}
-          </>
-        }
-      />
+      <p
+        role="note"
+        className="bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"
+      >
+        {t('demoBanner.text')}
+      </p>
+      <header className="gnr-header flex items-center gap-3 px-3 sm:px-4">
+        <Link
+          href={BACKOFFICE_PATH}
+          className="rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+        >
+          <Wordmark label={t('common.appName')} className="h-7 w-auto text-foreground" />
+        </Link>
+        <span className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground sm:inline-flex">
+          <Gauge aria-hidden={true} className="size-4" />
+          {t('nav.backoffice')}
+        </span>
+        <div className="ml-auto flex items-center gap-1.5">
+          <LocaleSwitcher />
+          {section === 'backoffice' ? <BackofficeAccountMenu /> : null}
+        </div>
+      </header>
       <div className="flex flex-1">
         <Sidebar label={t('nav.mainNavigation')} items={items} />
-        <main className="flex-1 p-4 pb-24 min-[1101px]:pb-4">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pb-24 min-[1101px]:pb-4">{children}</main>
       </div>
       <MobileNav label={t('nav.mainNavigation')} items={items} />
     </div>
