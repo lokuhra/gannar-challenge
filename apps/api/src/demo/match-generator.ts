@@ -189,9 +189,111 @@ interface LivePrices {
   /** Only the markets still open, with the probability of each selection given the play so far. */
   readonly open: ReadonlyMap<string, readonly number[]>;
 }
-/** Least recently used: a hit moves the entry to the back, the front is evicted (T47a H2). */
+/**
+ * Least recently used: a hit moves the entry to the back, the front is evicted (T47a H2). Prices
+ * are keyed by the elapsed state of the match, not by the player (T47c): players who have seen the
+ * same thing share one entry, so the work grows with the states, not with the viewers.
+ */
 const livePriceCache = new Map<string, LivePrices>();
-const LIVE_CACHE_LIMIT = 200;
+const LIVE_CACHE_LIMIT = 1000;
+/** Timelines are cheap to draw but drawn for every view; the same bounded cache keeps them. */
+const timelineCache = new Map<string, MatchFacts>();
+const TIMELINE_CACHE_LIMIT = 2000;
+let simulationsRun = 0;
+
+/**
+ * Work budget of the live pricing (T47c): a miss costs ~35 ms of synchronous CPU, and the states
+ * players can be in are many (their own timelines). At most `BUDGET_PER_SECOND` simulations per
+ * second per process, with a burst of `BUDGET_BURST` (more than a whole catalogue for every demo
+ * account). Beyond it a live match is shown with its clock and score but with no markets, which is
+ * the safe answer (no price, no bet), and the miss is not cached so the next look retries.
+ */
+let budgetBurst = 120;
+let budgetPerSecond = 6;
+let budget = budgetBurst;
+let budgetAt = performance.now();
+
+/** Sets the allowance (tests that scan the catalogue lift it; the budget test sets it back). */
+export function configureLiveBudget(burst: number, perSecond: number): void {
+  budgetBurst = burst;
+  budgetPerSecond = perSecond;
+  budget = burst;
+  budgetAt = performance.now();
+}
+
+function takeSimulation(): boolean {
+  const now = performance.now();
+  budget = Math.min(budgetBurst, budget + ((now - budgetAt) / 1000) * budgetPerSecond);
+  budgetAt = now;
+  if (budget < 1) return false;
+  budget -= 1;
+  return true;
+}
+
+/** How many live simulations ran since the last reset (a miss of the price cache costs ~35 ms). */
+export function liveSimulationsRun(): number {
+  return simulationsRun;
+}
+
+/** Empties the live caches and the counter (tests and the benchmark). */
+export function resetLiveCache(): void {
+  livePriceCache.clear();
+  timelineCache.clear();
+  simulationsRun = 0;
+  budget = budgetBurst;
+  budgetAt = performance.now();
+}
+
+function remember<T>(cache: Map<string, T>, limit: number, key: string, make: () => T): T {
+  const hit = cache.get(key);
+  if (hit !== undefined) {
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit;
+  }
+  const value = make();
+  if (cache.size >= limit) {
+    const oldest = cache.keys().next();
+    if (!oldest.done) cache.delete(oldest.value);
+  }
+  cache.set(key, value);
+  return value;
+}
+
+/** The player's timeline of an instance, from the cache when it was drawn before. */
+function timelineOf(
+  matchId: string,
+  secret: string | null,
+  instance: number,
+  playerId: string,
+): MatchFacts {
+  return remember(
+    timelineCache,
+    TIMELINE_CACHE_LIMIT,
+    `${matchId}|${String(instance)}|${playerId}|${secret ?? ''}`,
+    () => drawFacts(matchId, secret, instance, playerId),
+  );
+}
+
+/** What a viewer has seen so far, as a string: equal states give equal prices. */
+function stateSignature(minute: number, elapsed: MatchFacts): string {
+  const list = (events: readonly TeamEvent[]): string =>
+    events.map((event) => `${String(event.minute)}${event.team === 'home' ? 'h' : 'a'}`).join(',');
+  return `${String(minute)}|${list(elapsed.goals)}|${list(elapsed.corners)}|${list(elapsed.cards)}`;
+}
+
+/** The key of the live prices a player would be shown at `now`, for tests and the benchmark. */
+export function liveStateKey(
+  matchId: string,
+  now: Date,
+  secret: string | null,
+  playerId = ANONYMOUS,
+): string {
+  const instance = instanceOf(matchId, now);
+  const minute = liveMinute(matchId, now, instance);
+  const elapsed = elapsedOf(timelineOf(matchId, secret, instance, playerId), minute);
+  return `${matchId}|${stateSignature(minute, elapsed)}`;
+}
 
 /**
  * Prices a live match by simulating the rest of it from the model (same rates and time profile as
@@ -202,9 +304,11 @@ function livePrices(
   matchId: string,
   seed: Seed,
   elapsed: MatchFacts,
-  { minute, instance }: Playing,
+  { minute }: Playing,
 ): LivePrices {
-  const rng = rngFor(matchId, `live-sim#${String(instance)}#${String(minute)}`);
+  simulationsRun += 1;
+  // Seeded by the state, so two players in the same state would draw the same futures anyway.
+  const rng = rngFor(matchId, `live-sim#${stateSignature(minute, elapsed)}`);
   const wins = new Map<string, number[]>(MARKET_DEFS.map((d) => [d.id, d.selections.map(() => 0)]));
   const rest = (
     events: readonly TeamEvent[],
@@ -251,21 +355,12 @@ function cachedLivePrices(
   playing: Playing,
 ): LivePrices {
   const { minute, instance } = playing;
-  const key = `${matchId}|${String(instance)}|${String(minute)}|${playing.playerId}|${secret ?? ''}`;
-  const hit = livePriceCache.get(key);
-  if (hit) {
-    livePriceCache.delete(key);
-    livePriceCache.set(key, hit);
-    return hit;
-  }
-  const facts = elapsedOf(drawFacts(matchId, secret, instance, playing.playerId), minute);
-  const prices = livePrices(matchId, seed, facts, playing);
-  if (livePriceCache.size >= LIVE_CACHE_LIMIT) {
-    const oldest = livePriceCache.keys().next();
-    if (!oldest.done) livePriceCache.delete(oldest.value);
-  }
-  livePriceCache.set(key, prices);
-  return prices;
+  const elapsed = elapsedOf(timelineOf(matchId, secret, instance, playing.playerId), minute);
+  const key = `${matchId}|${stateSignature(minute, elapsed)}`;
+  if (!livePriceCache.has(key) && !takeSimulation()) return { open: new Map() };
+  return remember(livePriceCache, LIVE_CACHE_LIMIT, key, () =>
+    livePrices(matchId, seed, elapsed, playing),
+  );
 }
 
 /** The minute of a live match at `now`: minutes since its instance kicked off, 1..90. */
@@ -311,7 +406,7 @@ export function generateMatch(
     ? instanceStart(matchId, instance)
     : upcomingKickoff(now, seed.upcomingMinutes);
   const sofar = seed.isLive
-    ? elapsedOf(drawFacts(matchId, secret, instance, playerId), minute)
+    ? elapsedOf(timelineOf(matchId, secret, instance, playerId), minute)
     : undefined;
   return {
     matchId,

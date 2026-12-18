@@ -58,7 +58,7 @@ describe('per-player timelines', () => {
         isLive: true,
         selectionId: chosen.selectionId,
       });
-      expect(guard.verdict([leg], 'p-a')).toEqual({ suspended: 0, changed: 0 });
+      expect(guard.verdict([leg], 'p-a')).toMatchObject({ suspended: 0, changed: 0 });
       expect(guard.verdict([leg], player).changed).toBe(1);
     }
     expect(differs).toBeGreaterThan(0);

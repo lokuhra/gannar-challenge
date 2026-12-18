@@ -38,4 +38,8 @@ export class DemoService {
     if (bet === null) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown bet');
     return bet;
   }
+
+  isLegacyBet(reserveId: string): Promise<boolean> {
+    return this.players.isLegacyBet(reserveId);
+  }
 }

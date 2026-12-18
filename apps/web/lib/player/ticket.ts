@@ -14,6 +14,8 @@ export const TicketSchema = z.strictObject({
   stake: MoneySchema,
   potentialPayout: MoneySchema,
   picks: z.array(PickSchema).min(1).max(MAX_PICKS),
+  /** Tickets of T47a carry the moment of the bet; it is read and ignored (the API names the instance, D137, D140). */
+  placedAt: z.string().optional(),
 });
 export type Ticket = z.infer<typeof TicketSchema>;
 

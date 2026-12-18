@@ -19,6 +19,8 @@ export interface PureCheckResult {
   readonly reasonCodes: ReasonCode[];
   /** Every check evaluated, passed or not (spec 002 decision explanation). */
   readonly limitChecks: LimitCheck[];
+  /** When the demo events of the bet were priced (T47c); absent when none was. */
+  readonly pricedAt?: string;
 }
 
 /** True when any selection is live: live bets use the lower `live` limits (spec 002). */
@@ -113,16 +115,22 @@ export interface PriceGuard {
   verdict(
     selections: ReserveRequest['selections'],
     playerId?: string,
-  ): { suspended: number; changed: number };
+  ): { suspended: number; changed: number; pricedAt?: Date };
 }
 
 /** MARKET_SUSPENDED and ODDS_CHANGED (T47): the market is closed or the price is not the server's. */
-function checkPrices(request: ReserveRequest, guard: PriceGuard): LimitCheck[] {
-  const { suspended, changed } = guard.verdict(request.selections, request.playerId);
-  return [
-    check('MARKET_SUSPENDED', suspended.toString(), '0', suspended === 0),
-    check('ODDS_CHANGED', changed.toString(), '0', changed === 0),
-  ];
+function checkPrices(
+  request: ReserveRequest,
+  guard: PriceGuard,
+): { checks: LimitCheck[]; pricedAt: string | undefined } {
+  const { suspended, changed, pricedAt } = guard.verdict(request.selections, request.playerId);
+  return {
+    checks: [
+      check('MARKET_SUSPENDED', suspended.toString(), '0', suspended === 0),
+      check('ODDS_CHANGED', changed.toString(), '0', changed === 0),
+    ],
+    pricedAt: pricedAt?.toISOString(),
+  };
 }
 
 /**
@@ -137,14 +145,19 @@ export function evaluatePureChecks(
 ): PureCheckResult {
   const isLive = isLiveBet(request);
   const oddsScaled = request.selections.map((selection) => parseOdds(selection.odds));
+  const priced = prices === undefined ? undefined : checkPrices(request, prices);
   const limitChecks = [
     checkSelectionCount(request, rules, isLive),
     ...checkOddsRange(oddsScaled, rules, isLive),
     checkPayout(request, oddsScaled),
     checkDuplicates(request),
     checkSameEventLegs(request),
-    ...(prices === undefined ? [] : checkPrices(request, prices)),
+    ...(priced?.checks ?? []),
   ];
   const failed = new Set(limitChecks.filter((item) => !item.isPassed).map((item) => item.code));
-  return { reasonCodes: REASON_CODES.filter((code) => failed.has(code)), limitChecks };
+  return {
+    reasonCodes: REASON_CODES.filter((code) => failed.has(code)),
+    limitChecks,
+    ...(priced?.pricedAt === undefined ? {} : { pricedAt: priced.pricedAt }),
+  };
 }

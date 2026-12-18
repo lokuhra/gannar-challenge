@@ -47,6 +47,7 @@ export class ReserveService {
       ruleSetVersion: version,
       precheckReasons: checks.reasonCodes,
       precheckLimitChecks: checks.limitChecks,
+      ...(checks.pricedAt === undefined ? {} : { pricedAt: checks.pricedAt }),
       timings: { parseMs: roundMs(parseMs), riskMs: roundMs(riskMs) },
     });
     const dbMs = performance.now() - dbStartedAt;

@@ -7,6 +7,11 @@ export interface PriceVerdict {
   readonly suspended: number;
   /** The price or the live flag differs from what the server offers now. */
   readonly changed: number;
+  /**
+   * The moment the demo events of the bet were priced at, when there was any: the reserve rejects
+   * the bet when the database clock has moved to another instance of one of them (T47c).
+   */
+  readonly pricedAt?: Date;
 }
 
 /**
@@ -25,6 +30,7 @@ export class DemoPriceGuard {
   verdict(selections: readonly Selection[], playerId?: string): PriceVerdict {
     let suspended = 0;
     let changed = 0;
+    let priced = false;
     const now = this.clock();
     const matches = new Map<string, ReturnType<typeof generateMatch>>();
     for (const selection of selections) {
@@ -36,6 +42,7 @@ export class DemoPriceGuard {
         suspended += 1;
         continue;
       }
+      priced = true;
       const match =
         matches.get(selection.eventId) ??
         generateMatch(selection.eventId, now, this.secret, playerId);
@@ -51,6 +58,6 @@ export class DemoPriceGuard {
         chosen !== undefined && parseOdds(chosen.odds) === parseOdds(selection.odds);
       if (!isOffered || selection.isLive !== match.isLive) changed += 1;
     }
-    return { suspended, changed };
+    return { suspended, changed, ...(priced ? { pricedAt: now } : {}) };
   }
 }

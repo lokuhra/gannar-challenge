@@ -153,4 +153,12 @@ export class DemoRepository {
     const row = rows[0];
     return row === undefined ? null : toDemoBet(row);
   }
+
+  /** True for a bet that was open when T47c was deployed: it settles as 18de93a would have (legacy_bets). */
+  async isLegacyBet(reserveId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM legacy_bets WHERE reserve_id = $1', [
+      reserveId,
+    ]);
+    return (rowCount ?? 0) > 0;
+  }
 }

@@ -124,6 +124,11 @@ function answer(pathname: string, body: Body): Response {
       return Response.json(match);
     case '/v1/demo/matches':
       return Response.json([match]);
+    case '/v1/demo/matches/M-0123456789ab/results':
+      return Response.json({
+        matchId: 'M-0123456789ab',
+        outcomes: [{ market: 'total_goals', selectionId: 'total_goals.under', isWinning: true }],
+      });
     case '/v1/demo/matches/LM-01/results':
       return Response.json(RESULTS);
     case '/v1/wallet/reserve':
@@ -366,9 +371,11 @@ describe('settle: the answer holds only the bettor own outcomes (T47a C1, T47b N
     const asked = sent.find((call) => call.path === '/v1/demo/matches/LM-01/results');
     expect(asked?.body).toEqual({ playerId: 'web-abc', reserveId: 'W-home' });
   });
+});
 
-  it('refuses a ticket signed before the deploy (it carries a moment of its own)', async () => {
-    const legacy = issueTicket(
+describe('tickets of earlier versions (T47c)', () => {
+  it('accepts a ticket of T47a that carries a moment, ignores it, and still names only the bet', async () => {
+    const withMoment = issueTicket(
       {
         reserveId: 'W-home',
         playerId: 'web-abc',
@@ -377,15 +384,37 @@ describe('settle: the answer holds only the bettor own outcomes (T47a C1, T47b N
         potentialPayout: '23.00',
         picks: [{ market: 'match_winner', selectionId: 'home' }],
         placedAt: '2026-12-17T10:00:00.000Z',
-      } as never,
+      },
       SECRET,
     );
     const response = await handleSettle(
-      request('/api/wallet/settle', 'web-abc', { matchId: 'LM-01', tickets: [legacy] }),
+      request('/api/wallet/settle', 'web-abc', { matchId: 'LM-01', tickets: [withMoment] }),
       deps,
     );
-    expect(response.status).toBe(403);
-    expect(sent).toEqual([]);
+    expect(response.status).toBe(200);
+    const asked = sent.find((call) => call.path === '/v1/demo/matches/LM-01/results');
+    expect(asked?.body).toEqual({ playerId: 'web-abc', reserveId: 'W-home' });
+  });
+
+  it('settles a ticket of 18de93a (a minted match, old market names) through the same path', async () => {
+    const old = issueTicket(
+      {
+        reserveId: 'B-old',
+        playerId: 'web-abc',
+        matchId: 'M-0123456789ab',
+        stake: '10.00',
+        potentialPayout: '23.00',
+        picks: [{ market: 'total_goals', selectionId: 'total_goals.under' }],
+      },
+      SECRET,
+    );
+    const response = await handleSettle(
+      request('/api/wallet/settle', 'web-abc', { matchId: 'M-0123456789ab', tickets: [old] }),
+      deps,
+    );
+    expect(response.status).toBe(200);
+    const asked = sent.find((call) => call.path === '/v1/demo/matches/M-0123456789ab/results');
+    expect(asked?.body).toEqual({ playerId: 'web-abc', reserveId: 'B-old' });
   });
 });
 

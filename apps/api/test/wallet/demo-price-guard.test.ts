@@ -30,7 +30,13 @@ const NOW = ((): Date => {
 const guard = new DemoPriceGuard(() => NOW, SECRET);
 const service = (): ReserveService =>
   new ReserveService(new ReserveRepository(db.pool), fixedRuleSet(db.pool, 1), undefined, {
-    prices: guard,
+    // The clock of these tests is a fixed moment, not the database's: no `pricedAt` (T47c has its own test).
+    prices: {
+      verdict: (selections, playerId) => {
+        const { suspended, changed } = guard.verdict(selections, playerId);
+        return { suspended, changed };
+      },
+    },
   });
 
 function findMatch(isLive: boolean, accept: (m: DemoMatch) => boolean = () => true): DemoMatch {

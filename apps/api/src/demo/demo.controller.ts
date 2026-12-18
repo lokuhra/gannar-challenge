@@ -31,6 +31,7 @@ import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
+import { decideLegacyResults } from './legacy-results';
 import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
 
 /** A demo id must be exactly valid (catalogue or minted), in any case; other ids are not demo ids (T47a H2). */
@@ -85,6 +86,10 @@ export class DemoController {
   ): Promise<DemoMatchResults> {
     const bet = await this.players.bet(body.playerId, body.reserveId);
     const leg = bet.selections.find((item) => item.eventId === matchId);
+    if (leg !== undefined && (await this.players.isLegacyBet(body.reserveId))) {
+      // A bet 18de93a left open: decided exactly as that version would have (T47c, D140).
+      return decideLegacyResults(matchId, this.config.demoResultSecret);
+    }
     if (leg?.selectionId === undefined) {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
     }

@@ -35,7 +35,7 @@ describe('H1: the odds must be those of the chosen selection', () => {
   const match = generateMatch('LM-02', T0, SECRET);
 
   it('accepts the odds of the named selection', () => {
-    expect(guard.verdict([legOf(match.matchId, pick(match, 0, 0))])).toEqual({
+    expect(guard.verdict([legOf(match.matchId, pick(match, 0, 0))])).toMatchObject({
       suspended: 0,
       changed: 0,
     });
