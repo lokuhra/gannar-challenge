@@ -1,0 +1,15 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T10:41:20.505Z
+commit:    0f5be7a
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+ ERR_PNPM_BROKEN_LOCKFILE  The lockfile at "/work/pnpm-lock.yaml" is broken: duplicated mapping key (136:9)
+
+ 133 |       next-intl:
+ 134 |         specifier: ^4.3.0
+ 135 |         version: 4.17.4(@swc/helpers@0. ...
+ 136 |         version: 16.5.3(@opentelemetry/ ...
+---------------^
+ 137 |       next-intl:
+ 138 |         specifier: ^4.3.0
