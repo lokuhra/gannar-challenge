@@ -1,0 +1,177 @@
+# Local multi-replica stack (T14, spec 005 CA-1): PostgreSQL 17 (tuned), 3 API replicas, Caddy load
+# balancer, optionally 2 web replicas (profile `web`).
+#   up:    docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait
+#   smoke: node scripts/smoke.ts            (brings the stack up itself)
+#   load:  see the T14 entry of IMPLEMENTATION_PLAN.md (node loadtest/run.ts all against :8080)
+#   web:   add --profile web
+#   down:  docker compose -f infra/dev/docker-compose.stack.yml down -v
+# Host ports (all on 127.0.0.1): 8080 load balancer, 3001-3003 API replicas (direct, for chaos and
+# /metrics), 5441 PostgreSQL. The dev compose (infra/dev/docker-compose.yml) uses 5440 and can run alongside.
+name: gannar-stack
+
+x-api: &api
+  build:
+    context: ../..
+    dockerfile: apps/api/Dockerfile
+  image: gannar-api:stack
+  labels:
+    gannar: '1'
+  restart: unless-stopped
+  depends_on:
+    init:
+      condition: service_completed_successfully
+  environment: &api-env
+    NODE_ENV: production
+    LOG_LEVEL: ${LOG_LEVEL:-warn}
+    DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:-gannar_stack}@postgres:5432/gannar
+    PROVIDER_API_KEY: ${PROVIDER_API_KEY:-gannar-stack-provider-key-dev-0001}
+    # D112: X-Forwarded-For is believed only from this internal network (Caddy, the web replicas).
+    TRUSTED_PROXIES: 172.30.77.0/24
+    # One pool slot is taken for good by the rule-set LISTEN connection (D114); 20 per replica,
+    # 60 in all, stays well under max_connections = 200.
+    DB_POOL_MAX: ${DB_POOL_MAX:-20}
+  networks: [stack]
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    image: postgres:17-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85
+    labels:
+      gannar: '1'
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gannar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gannar_stack}
+      POSTGRES_DB: gannar
+    # Durability (specs/003): synchronous_commit stays on. The rest is sizing for ~1,000 req/s of short
+    # money transactions: memory, WAL spacing so checkpoints do not stall commits, no query logging.
+    command:
+      - postgres
+      - -c
+      - synchronous_commit=on
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - wal_buffers=16MB
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - min_wal_size=1GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - random_page_cost=1.1
+    shm_size: 1gb
+    ports:
+      - '127.0.0.1:5441:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gannar -d gannar']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [stack]
+
+  # One-shot: schema migrations (advisory-locked) and the two demo back-office accounts. Runs from
+  # the API image (node-pg-migrate and pg are production dependencies), so nothing else is installed.
+  init:
+    image: gannar-api:stack
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    labels:
+      gannar: '1'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: stack-operators.env
+    environment:
+      DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:-gannar_stack}@postgres:5432/gannar
+    command:
+      - node
+      - -e
+      - |
+        const { Pool } = require('pg');
+        (async () => {
+          const { runner } = await import('node-pg-migrate');
+          await runner({ databaseUrl: process.env.DATABASE_URL, dir: 'db/migrations', direction: 'up',
+            count: Infinity, migrationsTable: 'pgmigrations', checkOrder: true, singleTransaction: true,
+            log: () => undefined });
+          const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+          const upsert = 'INSERT INTO operators (username, role, password_hash) VALUES ($1, $2, $3) ' +
+            'ON CONFLICT (username) DO UPDATE SET role = EXCLUDED.role, password_hash = EXCLUDED.password_hash, updated_at = now()';
+          await pool.query(upsert, ['operator', 'operator', process.env.OPERATOR_OPERATOR_PASSWORD_HASH]);
+          await pool.query(upsert, ['viewer', 'viewer', process.env.OPERATOR_VIEWER_PASSWORD_HASH]);
+          await pool.end();
+          console.log('migrated and seeded');
+        })().catch((error) => { console.error(error); process.exit(1); });
+    networks: [stack]
+
+  api-1:
+    <<: *api
+    ports: ['127.0.0.1:3001:3000']
+  api-2:
+    <<: *api
+    ports: ['127.0.0.1:3002:3000']
+  api-3:
+    <<: *api
+    ports: ['127.0.0.1:3003:3000']
+
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    labels:
+      gannar: '1'
+    restart: unless-stopped
+    depends_on: [api-1, api-2, api-3]
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - ./Caddyfile.stack:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [stack]
+
+  web-1: &web
+    profiles: [web]
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    image: gannar-web:stack
+    labels:
+      gannar: '1'
+    restart: unless-stopped
+    depends_on: [caddy]
+    environment:
+      # Straight to the replicas' balancer inside the network, same path the browser's calls take.
+      API_BASE_URL: http://caddy:8080
+      PROVIDER_API_KEY: ${PROVIDER_API_KEY:-gannar-stack-provider-key-dev-0001}
+    networks: [stack]
+  web-2:
+    <<: *web
+
+volumes:
+  postgres-data:
+    labels:
+      gannar: '1'
+
+networks:
+  stack:
+    labels:
+      gannar: '1'
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24

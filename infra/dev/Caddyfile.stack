@@ -1,0 +1,56 @@
+# Local load balancer of the multi-replica stack (T14). Plain HTTP on :8080, no TLS (local only).
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+
+	# D114: metrics are scraped on each replica inside the network, never through the public listener.
+	@internal path /metrics /metrics/*
+	handle @internal {
+		respond 404
+	}
+
+	# Provider and back-office API, health. Every wallet call carries its own idempotency key, so a
+	# call that died on a broken replica is safe to send to another one (the reply is the stored one).
+	@api path /v1/* /health /ready
+	handle @api {
+		reverse_proxy api-1:3000 api-2:3000 api-3:3000 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			lb_retry_match {
+				path /v1/wallet/* /v1/demo/*
+			}
+			health_uri /ready
+			health_interval 2s
+			health_timeout 2s
+			fail_duration 10s
+			max_fails 1
+			flush_interval -1
+		}
+	}
+
+	# A simulator run lives in the web replica that started it (D907): sticky by cookie.
+	@simulation path /api/simulation /api/simulation/*
+	handle @simulation {
+		reverse_proxy web-1:3000 web-2:3000 {
+			lb_policy cookie gannar_web
+			lb_try_duration 5s
+			health_uri /
+			health_interval 5s
+		}
+	}
+
+	# Everything else is the web app (profile `web`; without it these paths answer 502).
+	handle {
+		reverse_proxy web-1:3000 web-2:3000 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			health_uri /
+			health_interval 5s
+		}
+	}
+}

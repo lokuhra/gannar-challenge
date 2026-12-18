@@ -1,0 +1,50 @@
+command:   node loadtest/run.ts all --scale 0.05 --duration 20s
+timestamp: 2026-12-18T10:50:01.541Z
+commit:    d757543
+exit code: 0
+------------------------------------------------------------
+
+== reserve-1000rps: rate 50 req/s, 20s; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  dropped_iterations  count<=1
+  PASS  server_errors  count==0
+  PASS  iterations  count>=851
+  http_reqs: 1043 (48.73320768621873/s)
+reconciliation after: OK (clean: true); saved 20261218T1048-T16-reserve-1000rps.md
+
+== same-player-burst: rate 20 iterations, 20s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  bets_accepted  count<=10
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  http_req_failed  rate==0
+  PASS  overdrafts_seen  count==0
+  PASS  server_errors  count==0
+  http_reqs: 22 (140.0261629974805/s)
+reconciliation after: OK (clean: true); saved 20261218T1049-T16-same-player-burst.md
+
+== retry-storm: rate 3 groups/s, 20s; reconciliation before: OK
+k6 summary: retry-storm
+  PASS  retry_consistent  rate==1
+  PASS  http_req_failed  rate==0
+  PASS  double_applied  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  http_reqs: 1164 (57.197803332338154/s)
+reconciliation after: OK (clean: true); saved 20261218T1049-T16-retry-storm.md
+
+== settle-storm: rate 1000 settles/min, 20s; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  prepare_rejected  count==0
+  PASS  http_req_failed  rate==0
+  PASS  dropped_iterations{scenario:settle}  count<=1
+  PASS  http_reqs{endpoint:settle}  count>=329
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 1223 (37.953910089515865/s)
+reconciliation after: OK (clean: true); saved 20261218T1049-T16-settle-storm.md
+
+ALL SCENARIOS PASSED
