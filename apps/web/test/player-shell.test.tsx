@@ -84,6 +84,18 @@ afterEach(() => {
   assign.mockClear();
 });
 
+describe('skip link (T53a)', () => {
+  it('is the first focusable element, says Skip to matches and targets the main area', () => {
+    renderShell();
+    const link = screen.getByRole('link', { name: en.menu.skipToMain });
+    expect(link).toHaveAttribute('href', '#main');
+    expect(document.querySelector('main')).toHaveAttribute('id', 'main');
+    expect(link.compareDocumentPosition(screen.getAllByRole('button')[0] as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+});
+
 describe('player header (T41b)', () => {
   it('shows the available balance in the header pill and opens total, held and available', async () => {
     const user = userEvent.setup();

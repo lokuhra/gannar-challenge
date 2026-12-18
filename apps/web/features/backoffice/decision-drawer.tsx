@@ -106,7 +106,11 @@ function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElem
     >
       {decision.limitChecks.map((check) => (
         <TableRow key={check.code}>
-          <TableCell>{t(`reason.${check.code}`)}</TableCell>
+          <TableCell>
+            {t.has(`limitCheck.${check.code}`)
+              ? t(`limitCheck.${check.code}`)
+              : t(`reason.${check.code}`)}
+          </TableCell>
           <TableCell>{amount(check.value)}</TableCell>
           <TableCell>{amount(check.limit)}</TableCell>
           <TableCell>

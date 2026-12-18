@@ -6,7 +6,7 @@ import { PlayerDetail } from '../../features/backoffice/player-detail';
 import { PlayersPage } from '../../features/backoffice/players-page';
 import { failure, mockBackoffice, ok } from './mock-api';
 import { OPERATOR, VIEWER, playerDetail, playerSummary } from './fixtures';
-import { renderPage } from './render';
+import { choose, renderPage } from './render';
 
 const messages = getMessages('en');
 const t = messages.backoffice;
@@ -65,6 +65,48 @@ describe('PlayersPage (CA-4)', () => {
     expect(calm.getByText(t.players.noSignals)).toBeInTheDocument();
   });
 
+  it('labels every cell with its column, so a phone shows each row as a card (T53a)', async () => {
+    mockBackoffice(routes());
+    renderPage(<PlayersPage />);
+    const row = (await screen.findByText('Rita Risky')).closest('tr') as HTMLElement;
+    const labels = [...row.querySelectorAll('td')].map((cell) => cell.dataset['label']);
+    expect(labels).toEqual([
+      messages.common.player,
+      messages.common.status,
+      t.players.level,
+      messages.common.score,
+      t.players.topSignals,
+      t.players.requests,
+      messages.common.balance,
+      messages.common.exposure,
+    ]);
+  });
+
+  it('writes the money of each row in that row currency (T53a)', async () => {
+    mockBackoffice({
+      ...routes(),
+      'GET /players': () =>
+        ok('listPlayers', {
+          items: [
+            playerSummary({
+              balance: { ...playerSummary().balance, currency: 'EUR', available: '10.00' },
+            }),
+            playerSummary({
+              playerId: 'P-usd',
+              displayName: 'Uma Usd',
+              balance: { ...playerSummary().balance, currency: 'USD', available: '20.00' },
+            }),
+          ],
+          nextCursor: null,
+        }),
+    });
+    renderPage(<PlayersPage />);
+    const eur = within((await screen.findByText('Rita Risky')).closest('tr') as HTMLElement);
+    expect(eur.getByText(/€10\.00/)).toBeInTheDocument();
+    const usd = within((await screen.findByText('Uma Usd')).closest('tr') as HTMLElement);
+    expect(usd.getByText('$20.00')).toBeInTheDocument();
+  });
+
   it('links each player to its detail page', async () => {
     mockBackoffice(routes());
     renderPage(<PlayersPage />);
@@ -78,7 +120,7 @@ describe('PlayersPage filters and errors', () => {
     const api = mockBackoffice(routes());
     renderPage(<PlayersPage />);
     await screen.findByText('Rita Risky');
-    await userEvent.selectOptions(screen.getByLabelText(messages.common.level), 'HIGH');
+    await choose(messages.common.level, messages.riskLevel.HIGH);
     await userEvent.click(screen.getByLabelText(t.players.onlyRisky));
     await vi.waitFor(() => {
       const last = api.callsTo('GET', '/players').at(-1);
@@ -130,7 +172,7 @@ describe('PlayerDetail override (CA-5, CA-6)', () => {
     renderPage(<PlayerDetail playerId="P-risky" />);
     await userEvent.click(await screen.findByRole('button', { name: t.players.overrideTitle }));
     const dialog = within(await screen.findByRole('dialog'));
-    await userEvent.selectOptions(dialog.getByLabelText(t.players.overrideLevel), 'BLOCKED');
+    await choose(t.players.overrideLevel, messages.riskLevel.BLOCKED, dialog);
     await userEvent.type(dialog.getByLabelText(t.players.overrideReason), 'abc');
     await userEvent.click(dialog.getByRole('button', { name: t.players.overrideApply }));
     expect(dialog.getByText(t.players.overrideReasonTooShort)).toBeInTheDocument();

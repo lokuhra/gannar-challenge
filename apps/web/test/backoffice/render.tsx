@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import { getMessages, type Locale } from 'i18n';
@@ -18,4 +19,10 @@ export function renderPageReturning(
 
 export function renderPage(ui: ReactElement, locale: Locale = 'en'): void {
   renderPageReturning(ui, locale);
+}
+
+/** Picks an option of a Radix select: opens the trigger named by `label`, then clicks the option. */
+export async function choose(label: string, option: string, scope = screen): Promise<void> {
+  await userEvent.click(scope.getByLabelText(label));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
 }

@@ -52,11 +52,11 @@ export function SignalChips({ signals }: { signals: readonly string[] }): ReactE
 }
 
 function PlayerRow({ player }: { player: PlayerRiskSummary }): ReactElement {
-  const t = useTranslations('backoffice.players');
+  const t = useTranslations();
   const { money } = useFormatters();
   return (
     <TableRow>
-      <TableCell>
+      <TableCell label={t('common.player')}>
         <Link
           className="font-semibold underline-offset-2 hover:underline"
           href={`${BACKOFFICE_PATH}/players/${encodeURIComponent(player.playerId)}`}
@@ -64,17 +64,23 @@ function PlayerRow({ player }: { player: PlayerRiskSummary }): ReactElement {
           {player.displayName}
         </Link>
       </TableCell>
-      <TableCell>{player.isRisky ? t('riskYes') : t('riskNo')}</TableCell>
-      <TableCell>
+      <TableCell label={t('common.status')}>
+        {player.isRisky ? t('backoffice.players.riskYes') : t('backoffice.players.riskNo')}
+      </TableCell>
+      <TableCell label={t('backoffice.players.level')}>
         <LevelBadge level={player.level} />
       </TableCell>
-      <TableCell>{player.score}</TableCell>
-      <TableCell>
+      <TableCell label={t('common.score')}>{player.score}</TableCell>
+      <TableCell label={t('backoffice.players.topSignals')}>
         <SignalChips signals={player.topSignals} />
       </TableCell>
-      <TableCell>{player.requestsAnalysed}</TableCell>
-      <TableCell>{money(player.balance.available, player.balance.currency)}</TableCell>
-      <TableCell>{money(player.openExposure, player.balance.currency)}</TableCell>
+      <TableCell label={t('backoffice.players.requests')}>{player.requestsAnalysed}</TableCell>
+      <TableCell label={t('common.balance')}>
+        {money(player.balance.available, player.balance.currency)}
+      </TableCell>
+      <TableCell label={t('common.exposure')}>
+        {money(player.openExposure, player.balance.currency)}
+      </TableCell>
     </TableRow>
   );
 }
@@ -155,7 +161,7 @@ function PlayersTable({ players }: { players: PlayerRiskSummary[] }): ReactEleme
   const t = useTranslations();
   return (
     <TablePanel>
-      <Table aria-label={t('backoffice.players.title')}>
+      <Table stacked aria-label={t('backoffice.players.title')}>
         <TableHeader>
           <TableRow>
             <TableHead>{t('common.player')}</TableHead>

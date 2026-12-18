@@ -30,7 +30,7 @@ export function DecisionsTable({
   const { money, dateTime } = useFormatters();
   return (
     <TablePanel>
-      <Table aria-label={label}>
+      <Table stacked aria-label={label}>
         <TableHeader>
           <TableRow>
             <TableHead>{t('common.time')}</TableHead>
@@ -49,21 +49,27 @@ export function DecisionsTable({
         <TableBody>
           {decisions.map((decision) => (
             <TableRow key={decision.decisionId}>
-              <TableCell>{dateTime(decision.createdAt)}</TableCell>
-              <TableCell>{decision.playerId}</TableCell>
-              <TableCell>
+              <TableCell label={t('common.time')}>{dateTime(decision.createdAt)}</TableCell>
+              <TableCell label={t('common.player')}>{decision.playerId}</TableCell>
+              <TableCell label={t('backoffice.decisions.decision')}>
                 <Badge>{t(`decision.${decision.decision}`)}</Badge>
               </TableCell>
-              <TableCell>
+              <TableCell label={t('common.reason')}>
                 {decision.reasonCodes.length === 0
                   ? t('common.none')
                   : decision.reasonCodes.map((code) => t(`reason.${code}`)).join(', ')}
               </TableCell>
-              <TableCell>
+              <TableCell label={t('common.level')}>
                 <LevelBadge level={decision.riskLevel} />
               </TableCell>
-              <TableCell>{money(decision.stake, decision.currency)}</TableCell>
-              {renderAction ? <TableCell>{renderAction(decision)}</TableCell> : null}
+              <TableCell label={t('common.stake')}>
+                {money(decision.stake, decision.currency)}
+              </TableCell>
+              {renderAction ? (
+                <TableCell label={t('backoffice.decisions.explanation')}>
+                  {renderAction(decision)}
+                </TableCell>
+              ) : null}
             </TableRow>
           ))}
         </TableBody>
