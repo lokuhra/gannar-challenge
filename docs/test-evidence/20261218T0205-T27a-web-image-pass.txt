@@ -1,0 +1,141 @@
+command:   node apps/web/scripts/check-image.ts
+timestamp: 2026-12-18T02:05:03.008Z
+commit:    87f2533
+exit code: 0
+------------------------------------------------------------
+GET / -> 200
+GET /api/simulation -> 401
+user: node
+web image OK
+(node:30260) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/dev/gannar%20-%20prueba%20tecnica/.worktrees/loop-b/apps/web/scripts/check-image.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\dev\gannar - prueba tecnica\.worktrees\loop-b\apps\web\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.07kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#2 DONE 0.1s
+
+#3 [internal] load build context
+#3 DONE 0.0s
+
+#4 [build  1/15] FROM docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#4 resolve docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#4 DONE 0.0s
+
+#3 [internal] load build context
+#3 transferring context: 14.32kB 0.0s done
+#3 DONE 0.0s
+
+#5 [build  9/15] COPY packages/ui/package.json packages/ui/
+#5 CACHED
+
+#6 [build  5/15] COPY apps/web/package.json apps/web/
+#6 CACHED
+
+#7 [build  6/15] COPY apps/simulator/package.json apps/simulator/
+#7 CACHED
+
+#8 [build 10/15] RUN pnpm install --frozen-lockfile --filter web...
+#8 CACHED
+
+#9 [build  4/15] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+#9 CACHED
+
+#10 [build 11/15] COPY packages packages
+#10 CACHED
+
+#11 [build 12/15] COPY apps/simulator apps/simulator
+#11 CACHED
+
+#12 [build  3/15] WORKDIR /work
+#12 CACHED
+
+#13 [build  2/15] RUN npm install -g pnpm@10.6.4
+#13 CACHED
+
+#14 [build  7/15] COPY packages/contracts/package.json packages/contracts/
+#14 CACHED
+
+#15 [build  8/15] COPY packages/i18n/package.json packages/i18n/
+#15 CACHED
+
+#16 [build 13/15] COPY design/gannar design/gannar
+#16 CACHED
+
+#17 [build 14/15] COPY apps/web apps/web
+#17 DONE 0.1s
+
+#18 [build 15/15] RUN pnpm --filter web build
+#18 0.490 
+#18 0.490 > web@0.0.0 build /work/apps/web
+#18 0.490 > next build
+#18 0.490 
+#18 0.766 ▲ Next.js 16.5.3 (Turbopack)
+#18 0.831 ✓ Running next.config.ts took 64ms
+#18 0.845 
+#18 0.870   Creating an optimized production build ...
+#18 3.207 ✓ Compiled successfully in 2.3s
+#18 3.210   Running TypeScript ...
+#18 7.878   Finished TypeScript in 4.7s ...
+#18 7.880   Collecting page data using 15 workers ...
+#18 8.360   Generating static pages using 15 workers (0/9) ...
+#18 8.434   Generating static pages using 15 workers (2/9) 
+#18 8.460   Generating static pages using 15 workers (4/9) 
+#18 8.485   Generating static pages using 15 workers (6/9) 
+#18 8.520 ✓ Generating static pages using 15 workers (9/9) in 160ms
+#18 8.524   Finalizing page optimization ...
+#18 8.813 
+#18 8.814 Route (app)
+#18 8.814 ┌ ƒ /
+#18 8.814 ├ ƒ /_not-found
+#18 8.814 ├ ƒ /api/backoffice/[...path]
+#18 8.814 ├ ƒ /api/demo/[...path]
+#18 8.814 ├ ƒ /api/locale
+#18 8.814 ├ ƒ /api/simulation
+#18 8.814 ├ ƒ /api/simulation/stream
+#18 8.814 ├ ƒ /api/wallet/[action]
+#18 8.814 ├ ƒ /backoffice
+#18 8.814 ├ ƒ /backoffice/decisions
+#18 8.814 ├ ƒ /backoffice/login
+#18 8.814 ├ ƒ /backoffice/players
+#18 8.814 ├ ƒ /backoffice/players/[playerId]
+#18 8.814 └ ƒ /backoffice/rules
+#18 8.814 
+#18 8.814 
+#18 8.814 ƒ Proxy (Middleware)
+#18 8.814 
+#18 8.814 ƒ  (Dynamic)  server-rendered on demand
+#18 8.814 
+#18 DONE 8.9s
+
+#19 [runtime 2/6] WORKDIR /app
+#19 CACHED
+
+#20 [runtime 3/6] COPY --from=build --chown=node:node /work/apps/web/.next/standalone ./
+#20 DONE 0.5s
+
+#21 [runtime 4/6] COPY --from=build --chown=node:node /work/apps/web/.next/static ./apps/web/.next/static
+#21 DONE 0.1s
+
+#22 [runtime 5/6] RUN mkdir -p apps/web/public
+#22 DONE 0.2s
+
+#23 [runtime 6/6] WORKDIR /app/apps/web
+#23 DONE 0.0s
+
+#24 exporting to image
+#24 exporting layers
+#24 exporting layers 1.7s done
+#24 exporting manifest sha256:8f4d7e219a37dda1bc7132a81aeebf89206a02130e2a5703871ba2d2394f26e1 0.0s done
+#24 exporting config sha256:e99f437ed489b9e1d83d80e072a96758dc97d1a2dd54683a177a525ebfd03cd7 0.0s done
+#24 exporting attestation manifest sha256:31b7da1d4789354cf35199ccb1052fb4d0c05aa5e6c160d68666c5b17eb1db38 0.0s done
+#24 exporting manifest list sha256:2611e099ad2b79e2f73ffc992f624470be3028e54d8786583f4b2db37d77bfe8 0.0s done
+#24 naming to docker.io/library/gannar-web:t27a-check done
+#24 unpacking to docker.io/library/gannar-web:t27a-check
+#24 unpacking to docker.io/library/gannar-web:t27a-check 0.8s done
+#24 DONE 2.6s
