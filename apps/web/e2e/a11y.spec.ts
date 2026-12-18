@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { firstOdds, expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const MAX_TABS = 200;
+const MAX_TABS = 80;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
 async function tabTo(page: Page, target: Locator): Promise<void> {
@@ -27,6 +27,11 @@ test('the bet slip works with the keyboard only', async ({ app, t }) => {
   const playerId = await openPlayerFront(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
+  // The first Tab stop is "Skip to matches": it jumps over the header and the side menu (T53a).
+  const skip = app.getByRole('link', { name: t('menu.skipToMain') });
+  await tabTo(app, skip);
+  await expect(skip).toBeVisible();
+  await app.keyboard.press('Enter');
   const firstSelection = firstOdds(app);
   await tabTo(app, firstSelection);
   await app.keyboard.press('Enter');
