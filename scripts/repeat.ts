@@ -8,15 +8,17 @@ if (!Number.isInteger(times) || times < 1 || sep < 0 || !command) {
   console.error('usage: node scripts/repeat.ts <times> -- <command...>');
   process.exit(2);
 }
+const total = String(times);
 for (let run = 1; run <= times; run++) {
+  const label = `${String(run)}/${total}`;
   const started = Date.now();
-  console.log(`=== run ${run}/${times} started ${new Date(started).toISOString()}`);
+  console.log(`=== run ${label} started ${new Date(started).toISOString()}`);
   const result = spawnSync(command, args, { stdio: 'inherit', shell: true });
-  const seconds = Math.round((Date.now() - started) / 1000);
+  const seconds = String(Math.round((Date.now() - started) / 1000));
   if (result.status !== 0) {
-    console.log(`=== run ${run}/${times} FAILED (exit ${result.status}) after ${seconds}s`);
+    console.log(`=== run ${label} FAILED (exit ${String(result.status)}) after ${seconds}s`);
     process.exit(result.status ?? 1);
   }
-  console.log(`=== run ${run}/${times} green in ${seconds}s`);
+  console.log(`=== run ${label} green in ${seconds}s`);
 }
-console.log(`=== ${times}/${times} consecutive runs green`);
+console.log(`=== ${total}/${total} consecutive runs green`);
