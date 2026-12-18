@@ -18,6 +18,14 @@ export class ApiException extends HttpException {
     super(message, status);
   }
 
+  /** Response headers the filter sets with the error (for example `retry-after`). */
+  headers: Readonly<Record<string, string>> = {};
+
+  withHeaders(headers: Readonly<Record<string, string>>): this {
+    this.headers = headers;
+    return this;
+  }
+
   /** The contract Error body for the request `requestId`. */
   toBody(requestId: string): ApiError {
     const body: ApiError = { code: this.code, message: this.message, requestId };

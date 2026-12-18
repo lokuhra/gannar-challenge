@@ -1,3 +1,4 @@
+import { HttpStatus } from '@nestjs/common';
 import {
   formatMoney,
   PlayerIdSchema,
@@ -10,6 +11,8 @@ import {
   type SignalValue,
 } from 'contracts';
 import { z } from 'zod';
+import { ApiException } from '../../http/api-exception';
+import { assertNever } from '../assert-never';
 import { effectiveLimits } from '../../risk/levels';
 import type {
   OverrideCommand,
@@ -104,6 +107,9 @@ function toOverride(row: PlayerOverrideRow | undefined): PlayerRiskDetail['overr
   };
 }
 
+const playerNotFound = (): ApiException =>
+  new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Player not found');
+
 const cursorOf = (row: PlayerRow): PlayerCursor => ({
   sortValue: row.sort_value,
   playerId: row.player_id,
@@ -158,5 +164,34 @@ export class PlayersService {
     const detail = await this.detail(command.playerId);
     if (!detail) return { kind: 'NOT_FOUND' };
     return { kind: 'APPLIED', detail };
+  }
+
+  /** {@link detail} for HTTP: the player, or 404 NOT_FOUND. */
+  async requireDetail(playerId: string): Promise<PlayerRiskDetail> {
+    const detail = await this.detail(playerId);
+    if (!detail) throw playerNotFound();
+    return detail;
+  }
+
+  /** {@link setOverride} for HTTP: the detail after the change, or the contract error. */
+  async applyOverride(command: OverrideCommand): Promise<PlayerRiskDetail> {
+    const outcome = await this.setOverride(command);
+    switch (outcome.kind) {
+      case 'APPLIED':
+        return outcome.detail;
+      case 'INVALID':
+        throw new ApiException(
+          HttpStatus.BAD_REQUEST,
+          'VALIDATION_FAILED',
+          'Override is invalid',
+          outcome.issues,
+        );
+      case 'FORBIDDEN':
+        throw new ApiException(HttpStatus.FORBIDDEN, 'FORBIDDEN', 'Role not allowed');
+      case 'NOT_FOUND':
+        throw playerNotFound();
+      default:
+        return assertNever(outcome);
+    }
   }
 }

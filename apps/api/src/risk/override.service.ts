@@ -56,11 +56,11 @@ export class OverrideService {
     private readonly clock: Clock,
   ) {}
 
-  async setOverride(command: OverrideCommand): Promise<OverrideOutcome> {
-    if (!OVERRIDER_ROLES.has(command.actor.role)) return { kind: 'FORBIDDEN' };
+  setOverride(command: OverrideCommand): Promise<OverrideOutcome> {
+    if (!OVERRIDER_ROLES.has(command.actor.role)) return Promise.resolve({ kind: 'FORBIDDEN' });
     const reason = command.reason.trim();
     const issues = reasonIssues(reason);
-    if (issues.length > 0) return { kind: 'INVALID', issues };
+    if (issues.length > 0) return Promise.resolve({ kind: 'INVALID', issues });
 
     return this.repository.inTransaction(async (transaction): Promise<OverrideOutcome> => {
       const row = await transaction.lockPlayer(command.playerId);

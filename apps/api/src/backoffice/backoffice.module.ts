@@ -21,10 +21,12 @@ import { OverviewController } from './overview/overview.controller';
 import { OverviewRepository } from './overview/overview.repository';
 import { OverviewService } from './overview/overview.service';
 import { StreamController } from './overview/stream.controller';
+import { StreamOpener } from './overview/stream-opener';
 import { BackofficeStream } from './overview/stream.service';
 import { PlayersController } from './players/players.controller';
 import { PlayersRepository } from './players/players.repository';
 import { PlayersService } from './players/players.service';
+import { RulesAdminService } from './rules/rules-admin.service';
 import { RulesController } from './rules/rules.controller';
 
 const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.pool;
@@ -47,6 +49,16 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
   providers: [
     Reflector,
     SessionGuard,
+    {
+      provide: RulesAdminService,
+      inject: [RulesService],
+      useFactory: (rules: RulesService) => new RulesAdminService(rules),
+    },
+    {
+      provide: StreamOpener,
+      inject: [BackofficeStream, AuthService],
+      useFactory: (stream: BackofficeStream, auth: AuthService) => new StreamOpener(stream, auth),
+    },
     {
       provide: LoginRateLimiter,
       inject: [DatabaseService],

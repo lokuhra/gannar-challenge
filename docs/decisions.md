@@ -516,3 +516,8 @@ Format:
 - `rule-fields.tsx` tiers (`no-array-index-as-key`): the tiers are a fixed-length ordered list edited in place and the position is the form path; no stable id exists.
 
 **Discarded.** `Promise.all` for settlement (order and partial failure). Disabling a rule globally. Adding ids to tiers (contract change, lane A).
+## D129 - nestjs-doctor bar met by a service layer and an explicit `@Public()` (2026-12-18, T41d, lane A)
+
+**Decision:** score 89 -> 100, zero errors, no suppression. Controllers hold no branches: `AuthService.signIn`, `PlayersService.requireDetail/applyOverride`, `RulesAdminService` (wraps `RulesService`), `StreamOpener` (SSE) and `DemoService` (wraps `DemoRepository`) map each outcome to the contract error; `ApiException` can carry response headers (`withHeaders`, used for `Retry-After` on 429). Public routes (login, `health`, `ready`, `metrics`) carry `@Public()` (`http/public.decorator.ts`); there is no global guard, every other route keeps its own `SessionGuard` / `ProviderKeyGuard` and deny-by-default (a route without roles is refused) is untouched. `DECISION_LOG` left the module exports (nobody imported it). Two `async` without `await` became plain functions returning a promise.
+**Not touched:** money, locking, idempotency and PL/pgSQL code (no finding there). **Remaining info (not scored):** `ObservabilityModule` exports `RESERVE_OBSERVER`, which the tool does not see used because the wallet consumes it by token injection; kept, it is used.
+**Discarded:** moving the outcome switches to helper functions next to the controllers (hides the branches from the tool without moving them); a suppression for the public routes (a decorator the tool recognises states the intent).

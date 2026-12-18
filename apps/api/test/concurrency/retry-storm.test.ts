@@ -52,12 +52,15 @@ interface Bet {
 /** Sends `send` 3 times: two at once, the third once the first answer is back. */
 async function storm<T>(send: () => Promise<T>): Promise<{ answers: T[]; errors: unknown[] }> {
   const first = send();
-  const second = send();
+  // Settled at once: a copy that rejects (the naive variant's bets_pkey) must have a handler before
+  // the first answer is awaited, or Vitest reports an unhandled rejection.
+  const settledSecond = settleAll([send()]);
   const settledFirst = await settleAll([first]);
-  const rest = await settleAll([second, send()]);
+  const settledThird = await settleAll([send()]);
+  const secondSettled = await settledSecond;
   return {
-    answers: [...settledFirst.values, ...rest.values],
-    errors: [...settledFirst.errors, ...rest.errors],
+    answers: [...settledFirst.values, ...secondSettled.values, ...settledThird.values],
+    errors: [...settledFirst.errors, ...secondSettled.errors, ...settledThird.errors],
   };
 }
 

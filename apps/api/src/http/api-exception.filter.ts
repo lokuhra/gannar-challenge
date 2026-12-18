@@ -39,7 +39,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const request = http.getRequest<FastifyRequest>();
     const reply = http.getResponse<FastifyReply>();
     if (exception instanceof ApiException) {
-      void reply.status(exception.getStatus()).send(exception.toBody(request.id));
+      void reply
+        .headers(exception.headers)
+        .status(exception.getStatus())
+        .send(exception.toBody(request.id));
       return;
     }
     if (exception instanceof HttpException) {
