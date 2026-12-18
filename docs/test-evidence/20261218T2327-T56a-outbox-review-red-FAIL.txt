@@ -1,0 +1,193 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/risk-outbox.test.ts
+timestamp: 2026-12-18T23:27:56.244Z
+commit:    349b6a5
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 65578[2mms[22m[39m
+   [32m✓[39m a crash between the money commit and the risk counters loses nothing [2m(3)[22m
+     [32m✓[39m a reserve decided and then lost is counted by the sweeper[32m 28[2mms[22m[39m
+     [32m✓[39m a rejected reserve is counted too[32m 9[2mms[22m[39m
+     [32m✓[39m a settle applied and then lost is counted by the sweeper[32m 19[2mms[22m[39m
+   [32m✓[39m every event is counted exactly once [2m(4)[22m
+     [32m✓[39m the inline update empties its outbox row, and a repeated update changes nothing[32m 19[2mms[22m[39m
+     [32m✓[39m two sweepers at once count each event once[32m 39[2mms[22m[39m
+     [32m✓[39m a replayed reserve is not a new event[32m 20[2mms[22m[39m
+     [32m✓[39m only rows older than the minimum age are swept (the inline update gets its chance first)[32m 8[2mms[22m[39m
+   [31m❯[39m a swept event keeps the time of the bet [2m(1)[22m
+[31m     [31m×[31m a backlog applied late is not a burst; the same backlog bunched in time is[39m[32m 129[2mms[22m[39m
+   [31m❯[39m a poison row blocks nobody [2m(1)[22m
+[31m     [31m×[31m is retried a bounded number of times, then moved to the dead letters; the rows after it apply[39m[32m 9[2mms[22m[39m
+   [31m❯[39m claims, races and guards [2m(6)[22m
+[31m     [31m×[31m the inline update and the sweeper racing on one row count it once[39m[32m 8[2mms[22m[39m
+     [32m✓[39m a rollback after the claim leaves the row in place[32m 7[2mms[22m[39m
+[31m     [31m×[31m a row locked by another claimer is skipped, not waited for[39m[33m 5002[2mms[22m[39m
+     [32m✓[39m a replay after the row was applied adds nothing[32m 33[2mms[22m[39m
+     [32m✓[39m wallet_reserve and wallet_settle still insert the outbox row (a later CREATE OR REPLACE cannot drop it silently)[32m 1[2mms[22m[39m
+[31m     [31m×[31m the pending query can use the created_at index and the table is tuned as a queue[39m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 23:26:49
+[2m   Duration [22m 66.65s[2m (tests 99%, transform 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/risk/risk-outbox.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m [ test/risk/risk-outbox.test.ts ][22m
+[31m[1mHookTimeoutError[22m: Hook timed out in 60000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".[39m
+[36m [2m❯[22m useTestDatabase test/db/test-database.ts:[2m69:3[22m[39m
+    [90m 67|[39m   }[33m,[39m [33mSETUP_TIMEOUT_MS[39m)[33m;[39m
+    [90m 68|[39m
+    [90m 69|[39m   [34mafterAll[39m([35masync[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m 70|[39m     [35mawait[39m pool[33m?.[39m[34mend[39m()[33m;[39m
+    [90m 71|[39m     [35mawait[39m [34mrunAdmin[39m([32m`DROP DATABASE IF EXISTS [39m[36m${[39mname[36m}[39m[32m WITH (FORCE)`[39m)[33m;[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m21:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22ma swept event keeps the time of the bet[2m > [22ma backlog applied late is not a burst; the same backlog bunched in time is
+[31m[1mReferenceError[22m: pointsOf is not defined[39m
+[36m [2m❯[22m test/risk/risk-outbox.test.ts:[2m188:5[22m[39m
+    [90m186|[39m     )[33m;[39m
+    [90m187|[39m     [35mawait[39m risk[33m.[39m[34mdrainOutbox[39m([34m0[39m)[33m;[39m
+    [90m188|[39m     expect(pointsOf(await storedRisk(db.pool, bunched), 'BURST_CADENCE…
+    [90m   |[39m     [31m^[39m
+    [90m189|[39m     expect(pointsOf(await storedRisk(db.pool, spaced), 'BURST_CADENCE'…
+    [90m190|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22ma poison row blocks nobody[2m > [22mis retried a bounded number of times, then moved to the dead letters; the rows after it apply
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "stakeMinor"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "isLive"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "odds"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "reasonCodes"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+][39m
+[36m [2m❯[22m observationOf src/risk/risk.service.ts:[2m36:33[22m[39m
+    [90m 34|[39m
+    [90m 35|[39m function observationOf(event: OutboxEvent, atMs: number): ReserveObser…
+    [90m 36|[39m   [35mconst[39m payload [33m=[39m [33mPayloadSchema[39m[33m.[39m[34mparse[39m(event[33m.[39mpayload)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m 37|[39m   [35mreturn[39m {
+    [90m 38|[39m     stakeMinor[33m:[39m [33mBigInt[39m(payload[33m.[39mstakeMinor)[33m,[39m
+[90m [2m❯[22m src/risk/risk.service.ts:[2m98:29[22m[39m
+[90m [2m❯[22m RiskRepository.inTransaction src/risk/risk.repository.ts:[2m247:22[22m[39m
+[90m [2m❯[22m RiskService.drainOutbox src/risk/risk.service.ts:[2m83:11[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m203:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mclaims, races and guards[2m > [22mthe inline update and the sweeper racing on one row count it once
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "stakeMinor"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "isLive"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "odds"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "reasonCodes"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+][39m
+[36m [2m❯[22m observationOf src/risk/risk.service.ts:[2m36:33[22m[39m
+    [90m 34|[39m
+    [90m 35|[39m function observationOf(event: OutboxEvent, atMs: number): ReserveObser…
+    [90m 36|[39m   [35mconst[39m payload [33m=[39m [33mPayloadSchema[39m[33m.[39m[34mparse[39m(event[33m.[39mpayload)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m 37|[39m   [35mreturn[39m {
+    [90m 38|[39m     stakeMinor[33m:[39m [33mBigInt[39m(payload[33m.[39mstakeMinor)[33m,[39m
+[90m [2m❯[22m src/risk/risk.service.ts:[2m98:29[22m[39m
+[90m [2m❯[22m RiskRepository.inTransaction src/risk/risk.repository.ts:[2m247:22[22m[39m
+[90m [2m❯[22m RiskService.drainOutbox src/risk/risk.service.ts:[2m83:11[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m222:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mclaims, races and guards[2m > [22ma row locked by another claimer is skipped, not waited for
+[31m[1mTestTimeoutError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/risk/risk-outbox.test.ts:[2m241:3[22m[39m
+    [90m239|[39m   })[33m;[39m
+    [90m240|[39m
+    [90m241|[39m   it('a row locked by another claimer is skipped, not waited for', asy…
+    [90m   |[39m   [31m^[39m
+    [90m242|[39m     [35mconst[39m { crashed } [33m=[39m [34msetup[39m()[33m;[39m
+    [90m243|[39m     [35mconst[39m player [33m=[39m [35mawait[39m [34mrichPlayer[39m(db[33m.[39mpool[33m,[39m [32m'ob-skip'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mclaims, races and guards[2m > [22mthe pending query can use the created_at index and the table is tuned as a queue
+[31m[1mAssertionError[22m: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string[39m
+[36m [2m❯[22m test/risk/risk-outbox.test.ts:[2m296:41[22m[39m
+    [90m294|[39m       [32m`SELECT reloptions FROM pg_class WHERE relname = 'risk_outbox'`[39m[33m,[39m
+    [90m295|[39m     )[33m;[39m
+    [90m296|[39m     expect(options.rows[0]?.reloptions).toContain('autovacuum_vacuum_s…
+    [90m   |[39m                                         [31m^[39m
+    [90m297|[39m   })[33m;[39m
+    [90m298|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

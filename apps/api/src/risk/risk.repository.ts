@@ -76,6 +76,8 @@ export interface OutboxEvent {
   readonly playerId: string;
   /** RESERVE: `{stakeMinor, isLive, odds[], reasonCodes[]}`; SETTLE: `{}` (read from the bet). */
   readonly payload: unknown;
+  /** The database time of the money transaction: when the bet was placed or settled. */
+  readonly createdAt: Date;
 }
 
 interface OutboxRow {
@@ -83,20 +85,35 @@ interface OutboxRow {
   reserve_id: string;
   player_id: string;
   payload: unknown;
+  created_at: Date;
 }
+
+/** Attempts before a failing event is parked in `risk_outbox_dead` (T56a). */
+export const OUTBOX_MAX_ATTEMPTS = 5;
 
 /**
  * Claims an event by deleting it: whoever deletes it applies it, in the same transaction that
  * updates the counters. A concurrent claimer waits for the row lock and then finds nothing.
  */
 const CLAIM_OUTBOX_SQL = `
-  DELETE FROM risk_outbox WHERE kind = $1 AND reserve_id = $2
-  RETURNING kind, reserve_id, player_id, payload`;
+  DELETE FROM risk_outbox
+  WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 FOR UPDATE SKIP LOCKED)
+  RETURNING kind, reserve_id, player_id, payload, created_at`;
 
 const PENDING_OUTBOX_SQL = `
-  SELECT kind, reserve_id, player_id, payload FROM risk_outbox
+  SELECT kind, reserve_id, player_id, payload, created_at FROM risk_outbox
   WHERE created_at < now() - ($1::int * interval '1 millisecond')
-  ORDER BY id LIMIT $2`;
+  ORDER BY created_at, id LIMIT $2`;
+
+const FAIL_OUTBOX_SQL = `
+  UPDATE risk_outbox SET attempts = attempts + 1, last_error = left($3, 500)
+  WHERE kind = $1 AND reserve_id = $2
+  RETURNING attempts`;
+
+const BURY_OUTBOX_SQL = `
+  WITH gone AS (DELETE FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 RETURNING *)
+  INSERT INTO risk_outbox_dead (id, kind, reserve_id, player_id, payload, created_at, attempts, last_error)
+  SELECT id, kind, reserve_id, player_id, payload, created_at, attempts, last_error FROM gone`;
 
 const SETTLEMENT_COLUMNS = 'b.stake::text AS stake, b.payout::text AS payout, b.settle_result';
 
@@ -144,6 +161,7 @@ function toOutboxEvent(row: OutboxRow | undefined): OutboxEvent | undefined {
     reserveId: row.reserve_id,
     playerId: row.player_id,
     payload: row.payload,
+    createdAt: row.created_at,
   };
 }
 
@@ -170,6 +188,17 @@ export class RiskTransaction {
   ): Promise<OutboxEvent | undefined> {
     const { rows } = await this.client.query<OutboxRow>(CLAIM_OUTBOX_SQL, [kind, reserveId]);
     return toOutboxEvent(rows[0]);
+  }
+
+  async failOutbox(kind: OutboxEvent['kind'], reserveId: string, error: string): Promise<boolean> {
+    const { rows } = await this.client.query<{ attempts: number }>(FAIL_OUTBOX_SQL, [
+      kind,
+      reserveId,
+      error,
+    ]);
+    if ((rows[0]?.attempts ?? 0) < OUTBOX_MAX_ATTEMPTS) return false;
+    await this.client.query(BURY_OUTBOX_SQL, [kind, reserveId]);
+    return true;
   }
 
   async drainedSettlement(reserveId: string): Promise<SettlementObservation | undefined> {
@@ -237,6 +266,20 @@ export class RiskRepository {
   async pendingOutbox(minAgeMs: number, limit: number): Promise<OutboxEvent[]> {
     const { rows } = await this.pool.query<OutboxRow>(PENDING_OUTBOX_SQL, [minAgeMs, limit]);
     return rows.flatMap((row) => toOutboxEvent(row) ?? []);
+  }
+
+  /**
+   * Counts a failed attempt on an event and parks it in `risk_outbox_dead` after
+   * {@link OUTBOX_MAX_ATTEMPTS}. Returns true when it was parked.
+   */
+  async recordOutboxFailure(
+    kind: OutboxEvent['kind'],
+    reserveId: string,
+    error: string,
+  ): Promise<boolean> {
+    return this.inTransaction(async (transaction) =>
+      transaction.failOutbox(kind, reserveId, error),
+    );
   }
 
   /** Runs `work` in one transaction (commit on success, rollback on error). */

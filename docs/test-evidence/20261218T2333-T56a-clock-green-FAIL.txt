@@ -1,0 +1,77 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo
+timestamp: 2026-12-18T23:33:44.189Z
+commit:    349b6a5
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1052[2mms[22m[39m
+   [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+     [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 473[2mms[22m[39m
+   [32m✓[39m low: no home bias in ties of the first and last events [2m(1)[22m
+     [33m[2m✓[22m[39m a goal in the same minute is first for either team about equally often[33m 355[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 2649[2mms[22m[39m
+   [32m✓[39m T08 seeded match generator [2m(6)[22m
+     [33m[2m✓[22m[39m emits exactly the catalogue market and selection keys, in every match[33m 568[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[33m 397[2mms[22m[39m
+     [33m[2m✓[22m[39m marks live matches with live markets and upcoming ones without[33m 761[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1238[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 772[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3265[2mms[22m[39m
+   [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+     [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 623[2mms[22m[39m
+     [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 487[2mms[22m[39m
+     [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 475[2mms[22m[39m
+     [33m[2m✓[22m[39m a flood of distinct players cannot make more than the budget of simulations[33m 1678[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2913[2mms[22m[39m
+   [32m✓[39m per-player timelines [2m(4)[22m
+     [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 2892[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1584[2mms[22m[39m
+   [32m✓[39m T47 GET /v1/demo/matches [2m(2)[22m
+     [33m[2m✓[22m[39m lists the seeded catalogue, each match equal to GET match of its id[33m 619[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 564[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 105063[2mms[22m[39m
+   [31m❯[39m when a catalogue match offers markets, at the boundary times [2m(3)[22m
+     [33m[2m✓[22m[39m a pre-match is bettable at every minute of the day[33m 2073[2mms[22m[39m
+[31m     [31m×[31m a live match offers no market only in minute 90 of its instance, never at kickoff or after[39m[33m 25470[2mms[22m[39m
+[31m     [31m×[31m the evening that failed: LM-06 and LM-07 are the live matches of the old N4 test, and are empty only in their last minute[39m[33m 77517[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m75 passed[39m[22m[90m (77)[39m
+[2m   Start at [22m 23:31:54
+[2m   Duration [22m 109.65s[2m (tests 91%, transform 6%, import 2%, setup 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts[2m > [22mwhen a catalogue match offers markets, at the boundary times[2m > [22ma live match offers no market only in minute 90 of its instance, never at kickoff or after
+[31m[1mTestTimeoutError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/demo/clock-boundaries.test.ts:[2m30:3[22m[39m
+    [90m 28|[39m   })[33m;[39m
+    [90m 29|[39m
+    [90m 30|[39m   it('a live match offers no market only in minute 90 of its instance,…
+    [90m   |[39m   [31m^[39m
+    [90m 31|[39m     [35mfor[39m ([35mconst[39m id [35mof[39m [33mCATALOGUE_IDS[39m) {
+    [90m 32|[39m       if (!generateMatch(id, new Date(BASE), null, PLAYER).isLive) con…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts[2m > [22mwhen a catalogue match offers markets, at the boundary times[2m > [22mthe evening that failed: LM-06 and LM-07 are the live matches of the old N4 test, and are empty only in their last minute
+[31m[1mTestTimeoutError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/demo/clock-boundaries.test.ts:[2m53:3[22m[39m
+    [90m 51|[39m   })[33m;[39m
+    [90m 52|[39m
+    [90m 53|[39m   it('the evening that failed: LM-06 and LM-07 are the live matches of…
+    [90m   |[39m   [31m^[39m
+    [90m 54|[39m     [35mconst[39m emptyMinutes [33m=[39m (id[33m:[39m string)[33m:[39m number [33m=>[39m {
+    [90m 55|[39m       [35mlet[39m empty [33m=[39m [34m0[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

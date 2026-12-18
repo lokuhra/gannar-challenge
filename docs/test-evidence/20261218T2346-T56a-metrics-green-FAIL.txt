@@ -1,0 +1,161 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/observability test/risk test/demo test/db
+timestamp: 2026-12-18T23:46:11.239Z
+commit:    349b6a5
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/db/shard-event-liability.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 456[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3401[2mms[22m[39m
+   [32m✓[39m per-player timelines [2m(4)[22m
+     [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 3377[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3849[2mms[22m[39m
+   [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+     [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 579[2mms[22m[39m
+     [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 618[2mms[22m[39m
+     [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 637[2mms[22m[39m
+     [33m[2m✓[22m[39m a flood of distinct players cannot make more than the budget of simulations[33m 2013[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/observability/client-ip.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2109[2mms[22m[39m
+   [32m✓[39m client IP and trusted proxies [2m(4)[22m
+     [33m[2m✓[22m[39m ignores a spoofed X-Forwarded-For from an untrusted peer: rotating it does not reset the limit[33m 320[2mms[22m[39m
+     [33m[2m✓[22m[39m with the proxy trusted, the limit is per forwarded client, not per proxy[33m 350[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 3125[2mms[22m[39m
+   [32m✓[39m T08 seeded match generator [2m(6)[22m
+     [33m[2m✓[22m[39m emits exactly the catalogue market and selection keys, in every match[33m 740[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[33m 524[2mms[22m[39m
+     [33m[2m✓[22m[39m marks live matches with live markets and upcoming ones without[33m 882[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/observability/explain.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1061[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 899[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/observability/body-limits.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1220[2mms[22m[39m
+   [32m✓[39m per-route body limits [2m(4)[22m
+     [33m[2m✓[22m[39m POST /v1/demo/players accepts the contract maximum of 1,000 players[33m 670[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1317[2mms[22m[39m
+   [32m✓[39m T47 GET /v1/demo/matches [2m(2)[22m
+     [33m[2m✓[22m[39m lists the seeded catalogue, each match equal to GET match of its id[33m 417[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 6299[2mms[22m[39m
+   [32m✓[39m when a catalogue match offers markets, at the boundary times [2m(3)[22m
+     [33m[2m✓[22m[39m a pre-match is bettable at every minute of the day[33m 3390[2mms[22m[39m
+     [33m[2m✓[22m[39m a live match offers no market only in minute 90 of its instance, never at kickoff or after[33m 1386[2mms[22m[39m
+     [33m[2m✓[22m[39m the evening that failed: LM-06 and LM-07 are live matches, empty only in minute 90 of each instance[33m 1518[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 917[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1135[2mms[22m[39m
+   [32m✓[39m migrations [2m(3)[22m
+     [33m[2m✓[22m[39m are reversible and re-runnable[33m 329[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1101[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/observability/load-shedding.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 5923[2mms[22m[39m
+   [31m❯[39m load shedding [2m(1)[22m
+[31m     [31m×[31m sheds with 503 OVERLOADED and Retry-After past the queue threshold, keeps probes, then recovers[39m[33m 5015[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/signals.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 2000[2mms[22m[39m
+   [32m✓[39m spec 002 CA-4: a casual player stays LOW [2m(1)[22m
+     [33m[2m✓[22m[39m 30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout[33m 428[2mms[22m[39m
+   [32m✓[39m spec 002 CA-4: each signal flags the simulator profile it targets (sharp, bot, prober) [2m(3)[22m
+     [33m[2m✓[22m[39m sharp (wins 85% on singles) -> SHARP_PROFIT once 20 bets are settled, level MEDIUM[33m 318[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/observability/metrics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1086[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 700[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 1415[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 1238[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 808[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/levels.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1300[2mms[22m[39m
+[33m[Nest] 312  - [39m12/18/2026, 11:46:09 PM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+  message: [32m'risk event failed'[39m,
+  kind: [32m'RESERVE'[39m,
+  reserveId: [32m'poison-1'[39m,
+  error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+}
+[33m[Nest] 312  - [39m12/18/2026, 11:46:09 PM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+  message: [32m'risk event failed'[39m,
+  kind: [32m'RESERVE'[39m,
+  reserveId: [32m'poison-1'[39m,
+  error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+}
+[33m[Nest] 312  - [39m12/18/2026, 11:46:09 PM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+  message: [32m'risk event failed'[39m,
+  kind: [32m'RESERVE'[39m,
+  reserveId: [32m'poison-1'[39m,
+  error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+}
+[33m[Nest] 312  - [39m12/18/2026, 11:46:09 PM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+  message: [32m'risk event failed'[39m,
+  kind: [32m'RESERVE'[39m,
+  reserveId: [32m'poison-1'[39m,
+  error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+}
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 891[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 658[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1155[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 437[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 990[2mms[22m[39m
+   [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+     [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 493[2mms[22m[39m
+   [32m✓[39m low: no home bias in ties of the first and last events [2m(1)[22m
+     [33m[2m✓[22m[39m a goal in the same minute is first for either team about equally often[33m 318[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/audit-trail-immutable.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 780[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 701[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 606[2mms[22m[39m
+[33m[Nest] 422  - [39m12/18/2026, 11:46:10 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+  message: [32m'risk update failed, retrying'[39m,
+  event: [32m'reserve'[39m,
+  attempt: [33m1[39m,
+  error: [32m'Error: transient failure 1'[39m
+}
+[33m[Nest] 422  - [39m12/18/2026, 11:46:10 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+  message: [32m'risk update failed, retrying'[39m,
+  event: [32m'reserve'[39m,
+  attempt: [33m2[39m,
+  error: [32m'Error: transient failure 2'[39m
+}
+[33m[Nest] 422  - [39m12/18/2026, 11:46:10 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+  message: [32m'risk update failed, retrying'[39m,
+  event: [32m'settle'[39m,
+  attempt: [33m1[39m,
+  error: [32m'Error: transient failure 1'[39m
+}
+[33m[Nest] 422  - [39m12/18/2026, 11:46:10 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+  message: [32m'risk update failed, retrying'[39m,
+  event: [32m'settle'[39m,
+  attempt: [33m2[39m,
+  error: [32m'Error: transient failure 2'[39m
+}
+ [32m✓[39m [30m[46m api [49m[39m test/risk/risk-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/currency-conversion.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 510[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m33 passed[39m[22m[90m (34)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m323 passed[39m[22m[90m (324)[39m
+[2m   Start at [22m 23:45:58
+[2m   Duration [22m 12.64s[2m (tests 71%, transform 12%, import 10%, setup 6%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/observability test/risk test/demo test/db
+[31m[Nest] 312  - [39m12/18/2026, 11:46:09 PM [31m  ERROR[39m [38;5;3m[RiskService] [39mObject(4) {
+  message: [32m'risk event parked in the dead letters'[39m,
+  kind: [32m'RESERVE'[39m,
+  reserveId: [32m'poison-1'[39m,
+  error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+}
+[31m[Nest] 422  - [39m12/18/2026, 11:46:10 PM [31m  ERROR[39m [38;5;3m[RiskEvents] [39mObject(4) {
+  message: [32m'risk update failed'[39m,
+  event: [32m'settle'[39m,
+  attempt: [33m3[39m,
+  error: [32m'Error: transient failure 3'[39m
+}
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/load-shedding.test.ts[2m > [22mload shedding[2m > [22msheds with 503 OVERLOADED and Retry-After past the queue threshold, keeps probes, then recovers
+[31m[1mTestTimeoutError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/observability/load-shedding.test.ts:[2m38:3[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m [34mdescribe[39m([32m'load shedding'[39m[33m,[39m () [33m=>[39m {
+    [90m 38|[39m   it('sheds with 503 OVERLOADED and Retry-After past the queue thresho…
+    [90m   |[39m   [31m^[39m
+    [90m 39|[39m     [35mconst[39m pool [33m=[39m app[33m.[39m[35mget[39m([33mDatabaseService[39m)[33m.[39mpool[33m;[39m
+    [90m 40|[39m     // The rule-set listener keeps one of the two connections: taking …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

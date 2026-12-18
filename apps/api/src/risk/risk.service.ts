@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import {
   parseOdds,
   ReasonCodeSchema,
@@ -43,6 +44,8 @@ function observationOf(event: OutboxEvent, atMs: number): ReserveObservation {
   };
 }
 
+const logger = new Logger('RiskService');
+
 /** Pending events fetched per sweep pass; the sweeper repeats while a pass comes back full. */
 const SWEEP_BATCH = 100;
 
@@ -80,12 +83,34 @@ export class RiskService implements RiskEvents {
     const events = await this.repository.pendingOutbox(minAgeMs, limit);
     let applied = 0;
     for (const event of events) {
-      if (await this.apply(event.kind, event.reserveId)) applied += 1;
+      try {
+        if (await this.apply(event.kind, event.reserveId, 'sweep')) applied += 1;
+      } catch (error) {
+        // One failing event must not stall the others: count the attempt, park it after a few.
+        const isParked = await this.repository
+          .recordOutboxFailure(event.kind, event.reserveId, String(error))
+          .catch(() => false);
+        logger[isParked ? 'error' : 'warn']({
+          message: isParked ? 'risk event parked in the dead letters' : 'risk event failed',
+          kind: event.kind,
+          reserveId: event.reserveId,
+          error: String(error),
+        });
+      }
     }
     return applied;
   }
 
-  private async apply(kind: OutboxEvent['kind'], reserveId: string): Promise<boolean> {
+  /**
+   * `source` decides the time of a reserve event: inline it is now (the bet was just placed); swept
+   * it is the time of the money transaction, so a backlog applied after a crash does not look like a
+   * burst of requests at the time of the sweep (T56a).
+   */
+  private async apply(
+    kind: OutboxEvent['kind'],
+    reserveId: string,
+    source: 'inline' | 'sweep' = 'inline',
+  ): Promise<boolean> {
     const { rules } = await this.ruleSets.current();
     const now = this.clock.now();
     return this.repository.inTransaction(async (transaction) => {
@@ -95,7 +120,8 @@ export class RiskService implements RiskEvents {
       if (!row) return true;
       let counters = parseCounters(row.counters);
       if (event.kind === 'RESERVE') {
-        const observation = observationOf(event, now.getTime());
+        const atMs = source === 'sweep' ? event.createdAt.getTime() : now.getTime();
+        const observation = observationOf(event, atMs);
         counters = recordReserve(counters, observation, rules);
         // A settle parked before this reserve was applied by its inbox drain: count it once, here.
         if (observation.reasonCodes.length === 0) {
