@@ -72,3 +72,9 @@ Format:
 **Context:** owner wants this session to manage the coding agents entirely, including which model each one uses, and to be notified of every finished task.
 **Decision:** `conventions/12-models-and-orchestration.md`. Both lanes run in their own worktree so each has its own `settings.local.json` model without touching the supervisor's `opusplan`. The plan has a *Model per task* table; a loop delegates a task to one subagent when the task's model differs from its session model. Policy: opus for money, idempotency, concurrency, durability, risk engine, auth and tuning; sonnet for the rest; haiku only for mechanical work.
 **Alternatives discarded:** one model for everything (wastes Opus on UI work or risks Sonnet on disqualifying code); lane A in the main tree (would share the supervisor's index and settings).
+
+## D014 - The supervisor drives the loops by message instead of two Ralph loops (2026-12-17, T00)
+**Context:** the owner opened the two agent sessions in the repo root. The Ralph plugin keeps its state in `.claude/ralph-loop.local.md` of the session's folder, so two loops in one folder would overwrite each other.
+**Decision:** the supervisor runs the loop: one task per `SendMessage`, the agent works only inside its worktree (absolute paths, `git -C`), replies when done or blocked; the supervisor verifies the evidence, merges, reports to the owner and sends the next task. Cap: 3 attempts per task, then re-plan.
+**Alternatives discarded:** reopening the agents inside the worktree folders (the owner prefers the sessions already open); one Ralph loop plus one manual agent (inconsistent control).
+**How to revert:** open each agent in its worktree folder and launch `/ralph-loop:ralph-loop "Follow PROMPT.md. Your lane is A." --max-iterations 20`.

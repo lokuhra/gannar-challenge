@@ -2,6 +2,11 @@
 
 The **supervisor session controls the coding loops completely**: which lane takes which task, which model runs each lane and each task, when a loop stops, is relaunched or re-planned. Loops follow supervisor messages over anything else except the hard limits of PROMPT.md and conventions/03.
 
+## How the loop runs (D014)
+The owner keeps three sessions open in the repo root: the supervisor, **agent 1 (lane A)** and **agent 2 (lane B)**. The Ralph plugin keeps one state file per folder, so two Ralph loops cannot share the root. Instead **the supervisor is the loop driver**: it sends one task per message (`SendMessage`), the agent does exactly that task in its worktree and replies, the supervisor checks the evidence, merges, reports to the owner and sends the next task. The iteration cap is the supervisor's (max 3 attempts per task before re-planning). Ralph stays available for a loop launched from inside a worktree folder.
+
+Agents whose session runs in the repo root must work **only inside their worktree**: absolute paths under `D:\dev\gannar - prueba tecnica\.worktrees\loop-a\` (or `loop-b`), `git -C <worktree>` for every git command, and `<worktree>\scripts\pnpm.cmd` / `node <worktree>/scripts/evidence.ts` run from the worktree folder. They never edit files outside their worktree.
+
 ## Where each one runs
 | Session | Tree | Branch | Session model |
 |---|---|---|---|

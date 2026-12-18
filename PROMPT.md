@@ -3,6 +3,8 @@ You are an implementation agent of this repo. **Your lane (A or B) is given in t
 - **Lane A** works in `.worktrees/loop-a` on `loop-a/<phase>`: backend, database, contracts package, load tests, infrastructure.
 - **Lane B** works in `.worktrees/loop-b` on `loop-b/<phase>`: web app, simulator, UI and i18n packages, diagrams, production compose files. Lane B never creates migrations, never edits `apps/api` or `infra/`, and never edits `contracts/`. No lane commits on `main`: the supervisor merges.
 
+**One task per supervisor message (D014):** when the supervisor drives you by message, do exactly the task it names, then stop and reply; do not start the next one on your own. If your session was opened in the repo root, work only inside your worktree (absolute paths, `git -C`, scripts run from the worktree folder).
+
 **The supervisor controls you** (`conventions/12-models-and-orchestration.md`): at the start of every round, apply any instruction the supervisor sent you (next task, stop, redo, model). **Model per task:** read the task's model in the plan's *Model per task* table; if it is not the model you run on, delegate the whole task to one subagent with the `Agent` tool and that `model`, passing the full task text and these rules, wait for it, re-run the verification yourself through `scripts/evidence.ts`, then tick and commit.
 
 **Autonomous mode (owner request):** do not ask the owner anything. When something needs a decision (a spec gap, an ambiguity, a design choice), decide with the safest simple option that respects the specs and `conventions/`, record it in `docs/decisions.md`, and continue. The owner reviews everything at the end.
