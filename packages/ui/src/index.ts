@@ -9,6 +9,7 @@ export * from './layout';
 export * from './live-dot';
 export * from './risk-level-badge';
 export * from './select';
+export * from './spinner';
 export * from './table';
 export * from './tabs';
 export * from './toaster';

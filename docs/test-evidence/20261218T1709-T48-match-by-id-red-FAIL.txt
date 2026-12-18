@@ -1,0 +1,93 @@
+command:   scripts\pnpm.cmd --filter web test player/handlers
+timestamp: 2026-12-18T17:09:29.073Z
+commit:    64fc2e4
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run player/handlers
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 74[2mms[22m[39m
+   [32m✓[39m session (T40b H1, D913) [2m(3)[22m
+     [32m✓[39m creates one demo player on the first visit and sets its signed cookie[32m 26[2mms[22m[39m
+     [32m✓[39m reuses the session player and sets no new cookie[32m 2[2mms[22m[39m
+     [32m✓[39m answers 429 when this address created too many players[32m 1[2mms[22m[39m
+   [32m✓[39m wallet [2m(1)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 2[2mms[22m[39m
+   [31m❯[39m match by id (T48): the event page reloads the same match [2m(2)[22m
+[31m     [31m×[31m forwards a valid matchId, so the id derives the same match[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m without an id it asks for a new match, and an invalid id is refused[39m[32m 2[2mms[22m[39m
+   [32m✓[39m bet [2m(1)[22m
+     [32m✓[39m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[32m 8[2mms[22m[39m
+   [32m✓[39m bet: rejections and refusals [2m(2)[22m
+     [32m✓[39m never debits a rejected bet[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a body that names a player, odds or a payout, an unknown pick, or no session[32m 4[2mms[22m[39m
+   [32m✓[39m settle [2m(1)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 3[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 3[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [32m✓[39m latest bets and sign out (T41b) [2m(3)[22m
+     [32m✓[39m lists only the session player's latest bets, asking the API for that one player[32m 3[2mms[22m[39m
+     [32m✓[39m defaults and clamps the limit, and needs a session[32m 2[2mms[22m[39m
+     [32m✓[39m sign out expires the player cookie server-side and calls nothing upstream[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (15)[39m
+[2m   Start at [22m 17:09:27
+[2m   Duration [22m 876ms[2m (transform 49%, setup 26%, import 13%, tests 11%, worker 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run player/handlers`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797613767458 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mmatch by id (T48): the event page reloads the same match[2m > [22mforwards a valid matchId, so the id derives the same match
+[31m[1mAssertionError[22m: expected [ '/v1/demo/match' ] to deeply equal [ '/v1/demo/match?matchId=E-1' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "/v1/demo/match?matchId=E-1",[39m
+[31m+   "/v1/demo/match",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m212:43[22m[39m
+    [90m210|[39m     const response = await handleMatch(request('/api/demo/match?matchI…
+    [90m211|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m212|[39m     expect(sent.map((call) => call.path)).toEqual(['/v1/demo/match?mat…
+    [90m   |[39m                                           [31m^[39m
+    [90m213|[39m   })[33m;[39m
+    [90m214|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mmatch by id (T48): the event page reloads the same match[2m > [22mwithout an id it asks for a new match, and an invalid id is refused
+[31m[1mAssertionError[22m: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m220:24[22m[39m
+    [90m218|[39m     sent [33m=[39m [][33m;[39m
+    [90m219|[39m     const bad = await handleMatch(request('/api/demo/match?matchId=../…
+    [90m220|[39m     [34mexpect[39m(bad[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m221|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m222|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

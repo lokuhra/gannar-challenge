@@ -6,6 +6,7 @@ import {
   DemoMatchSchema,
   DemoPlayerSchema,
   ErrorSchema,
+  EventIdSchema,
   OperationResponseSchema,
   ReserveResponseSchema,
   type Balance,
@@ -170,10 +171,21 @@ export function handleSignOut(): Promise<Response> {
   );
 }
 
-/** `GET /api/demo/match`: a new match (public data; the browser cannot pick its id here). */
-export async function handleMatch(_request: Request, deps: PlayerDeps): Promise<Response> {
+/**
+ * `GET /api/demo/match`: a new match, or the one named by `?matchId=` (public data derived from the id; the
+ * event page needs it to reload the same match, T48). The id is validated before it reaches the API.
+ */
+export async function handleMatch(request: Request, deps: PlayerDeps): Promise<Response> {
+  const requested = new URL(request.url).searchParams.get('matchId');
+  if (requested !== null && !EventIdSchema.safeParse(requested).success) {
+    return invalid('matchId is not a valid match id');
+  }
+  const path =
+    requested === null
+      ? '/v1/demo/match'
+      : `/v1/demo/match?matchId=${encodeURIComponent(requested)}`;
   try {
-    return Response.json(await clientOf(deps).get('/v1/demo/match', DemoMatchSchema, PROVIDER));
+    return Response.json(await clientOf(deps).get(path, DemoMatchSchema, PROVIDER));
   } catch (error) {
     return fromUpstream(error);
   }

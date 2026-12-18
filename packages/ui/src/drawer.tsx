@@ -6,20 +6,30 @@ import { cn } from './lib/cn';
 export const Drawer = DialogPrimitive.Root;
 export const DrawerTitle = DialogPrimitive.Title;
 
-/** Slide-over panel from the left: focus is trapped, Esc and the overlay close it (Radix Dialog). */
+/**
+ * Slide-over panel, from the left or (`side="bottom"`) a bottom sheet: focus is trapped, Esc and the
+ * overlay close it (Radix Dialog).
+ */
 export function DrawerContent({
   className,
   children,
   closeLabel,
+  side = 'left',
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel: string }): ReactElement {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
+  closeLabel: string;
+  side?: 'left' | 'bottom';
+}): ReactElement {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay" />
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[270px] max-w-[85vw] flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 text-foreground shadow-lg',
+          'fixed z-50 flex flex-col gap-2 overflow-y-auto bg-sidebar p-3 text-foreground shadow-lg',
+          side === 'left'
+            ? 'inset-y-0 left-0 w-[270px] max-w-[85vw] border-r border-sidebar-border'
+            : 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-2xl border-t border-sidebar-border',
           className,
         )}
         {...props}

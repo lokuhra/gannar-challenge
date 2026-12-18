@@ -56,7 +56,16 @@ async function call<S extends z.ZodType>(
  * (session cookie), the odds (the match) and the results. It never sends a player id or a payout.
  */
 export const bettingApi = {
-  getMatch: (): Promise<DemoMatch> => call('/api/demo/match', DemoMatchSchema),
+  /** A new match, or the one the id names (the id derives the whole match, so a reload shows the same one). */
+  getMatch: (matchId?: string): Promise<DemoMatch> =>
+    call(
+      matchId === undefined
+        ? '/api/demo/match'
+        : `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
+      DemoMatchSchema,
+    ),
+  /** The catalogue of the list page. Until T47 serves `GET /v1/demo/matches` it is the one demo match. */
+  getMatches: async (): Promise<DemoMatch[]> => [await bettingApi.getMatch()],
   /** The demo player of this browser, created with its cookie on the first visit. */
   startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),

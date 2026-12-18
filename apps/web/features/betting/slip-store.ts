@@ -12,11 +12,15 @@ export interface SlipSelection {
   label: string;
   odds: string;
   isLive: boolean;
+  /** Display only ("Home vs Away"); the BFF never receives it. */
+  eventName?: string;
 }
 
 interface SlipState {
   selections: SlipSelection[];
   stake: string;
+  /** True after a click was refused because the slip holds the maximum; any later change clears it. */
+  full: boolean;
   /** Click on an odd: adds, replaces the pick of the same market, removes the same pick, or says it is full. */
   toggle: (selection: SlipSelection) => 'added' | 'removed' | 'full';
   remove: (eventId: string, market: string) => void;
@@ -31,28 +35,43 @@ const sameMarket = (a: SlipSelection, b: { eventId: string; market: string }): b
 export const useSlipStore = create<SlipState>()((set, get) => ({
   selections: [],
   stake: DEFAULT_STAKE,
+  full: false,
   toggle: (selection) => {
+    // A bet names one match (spec 004): a pick of another match starts a new slip (D917).
+    if (get().selections.some((item) => item.eventId !== selection.eventId)) {
+      set({ selections: [selection], full: false });
+      return 'added';
+    }
     const current = get().selections;
     const existing = current.find((item) => sameMarket(item, selection));
     if (existing?.selectionId === selection.selectionId) {
-      set({ selections: current.filter((item) => item !== existing) });
+      set({ selections: current.filter((item) => item !== existing), full: false });
       return 'removed';
     }
     if (existing) {
-      set({ selections: current.map((item) => (item === existing ? selection : item)) });
+      set({
+        selections: current.map((item) => (item === existing ? selection : item)),
+        full: false,
+      });
       return 'added';
     }
-    if (current.length >= MAX_SELECTIONS) return 'full';
-    set({ selections: [...current, selection] });
+    if (current.length >= MAX_SELECTIONS) {
+      set({ full: true });
+      return 'full';
+    }
+    set({ selections: [...current, selection], full: false });
     return 'added';
   },
   remove: (eventId, market) => {
-    set({ selections: get().selections.filter((item) => !sameMarket(item, { eventId, market })) });
+    set({
+      selections: get().selections.filter((item) => !sameMarket(item, { eventId, market })),
+      full: false,
+    });
   },
   setStake: (stake) => {
     set({ stake });
   },
   clear: () => {
-    set({ selections: [], stake: DEFAULT_STAKE });
+    set({ selections: [], stake: DEFAULT_STAKE, full: false });
   },
 }));

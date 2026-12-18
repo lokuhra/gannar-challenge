@@ -1,0 +1,68 @@
+command:   scripts\pnpm.cmd --filter web test betting-logic
+timestamp: 2026-12-18T17:09:53.879Z
+commit:    64fc2e4
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run betting-logic
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+   [32m✓[39m slip math (contract helpers, no float) [2m(3)[22m
+     [32m✓[39m multiplies the odds and rounds the payout once, half up[32m 2[2mms[22m[39m
+     [32m✓[39m returns null for an empty slip or an invalid stake[32m 1[2mms[22m[39m
+     [32m✓[39m validates the stake as a positive money string[32m 0[2mms[22m[39m
+   [31m❯[39m slip store [2m(3)[22m
+     [32m✓[39m adds up to three selections and refuses the fourth[32m 1[2mms[22m[39m
+     [32m✓[39m replaces the pick of the same market and removes on a second click[32m 1[2mms[22m[39m
+[31m     [31m×[31m holds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)[39m[32m 6[2mms[22m[39m
+   [32m✓[39m placeBet (through the player BFF, D913) [2m(1)[22m
+     [32m✓[39m sends the match, the stake and the picks only: no player, odds or payout[32m 5[2mms[22m[39m
+   [32m✓[39m placeBet: rejections and errors [2m(3)[22m
+     [32m✓[39m returns the reasons of a rejected bet with the unchanged balance[32m 1[2mms[22m[39m
+     [32m✓[39m reports an API error code[32m 1[2mms[22m[39m
+     [32m✓[39m refuses an invalid stake or an empty slip before calling the BFF[32m 1[2mms[22m[39m
+   [32m✓[39m settleOpenBets [2m(2)[22m
+     [32m✓[39m hands back only the match's tickets; the server decides result and payout[32m 2[2mms[22m[39m
+     [32m✓[39m splits a long list into calls the BFF accepts, and does nothing without bets[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 17:09:52
+[2m   Duration [22m 1.12s[2m (environment 45%, transform 27%, setup 17%, import 9%, tests 3%, worker 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run betting-logic`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797613792293 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip store[2m > [22mholds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)
+[31m[1mAssertionError[22m: expected [ 'E-1:home', 'E-1:over', 'E-2:away' ] to deeply equal [ 'E-2:away' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "E-1:home",[39m
+[31m+   "E-1:over",[39m
+[2m    "E-2:away",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m66:92[22m[39m
+    [90m 64|[39m     [34mtoggle[39m([34mselection[39m([32m'total_goals'[39m[33m,[39m [32m'over'[39m))[33m;[39m
+    [90m 65|[39m     expect(toggle({ ...selection('match_winner', 'away'), eventId: 'E-…
+    [90m 66|[39m     expect(useSlipStore.getState().selections.map((s) => `${s.eventId}…
+    [90m   |[39m                                                                                            [31m^[39m
+    [90m 67|[39m       [32m'E-2:away'[39m[33m,[39m
+    [90m 68|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

@@ -57,6 +57,16 @@ describe('slip store', () => {
     expect(toggle(selection('match_winner', 'away'))).toBe('removed');
     expect(useSlipStore.getState().selections).toEqual([]);
   });
+
+  it('holds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)', () => {
+    const { toggle } = useSlipStore.getState();
+    toggle(selection('match_winner', 'home'));
+    toggle(selection('total_goals', 'over'));
+    expect(toggle({ ...selection('match_winner', 'away'), eventId: 'E-2' })).toBe('added');
+    expect(useSlipStore.getState().selections.map((s) => `${s.eventId}:${s.selectionId}`)).toEqual([
+      'E-2:away',
+    ]);
+  });
 });
 
 const balance = {

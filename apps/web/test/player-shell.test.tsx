@@ -160,18 +160,20 @@ describe('side menu drawer (T41b)', () => {
     renderShell();
     await user.click(screen.getByRole('button', { name: en.menu.open }));
     const drawer = await screen.findByRole('dialog');
-    for (const name of [
-      en.menu.home,
-      en.menu.demoMatch,
-      en.menu.myBets,
-      en.menu.responsibleGaming,
-    ]) {
-      expect(within(drawer).getByRole('link', { name })).toBeInTheDocument();
+    const hrefs: [string, string][] = [
+      [en.menu.football, '/'],
+      [en.menu.live, '/live'],
+      [en.menu.upcoming, '/upcoming'],
+      [en.menu.history, '/bets'], // History is the player's bets
+      [en.menu.responsibleGaming, '/responsible-gaming'],
+    ];
+    for (const [name, href] of hrefs) {
+      const link = within(drawer).getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link.querySelector('svg'), `${name} has an icon`).not.toBeNull(); // every row has one
     }
-    expect(within(drawer).getByRole('link', { name: en.menu.myBets })).toHaveAttribute(
-      'href',
-      '/bets',
-    );
+    // Nothing without a real page behind it (T48: no casino, search, gamification...)
+    expect(within(drawer).queryByRole('link', { name: en.menu.home })).not.toBeInTheDocument();
     expect(within(drawer).queryByRole('link', { name: /back office/i })).not.toBeInTheDocument();
     await user.keyboard('{Escape}');
     await waitFor(() => {
@@ -188,7 +190,7 @@ describe('side menu drawer (T41b)', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(within(drawer).queryByRole('link', { name: en.menu.myBets })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('link', { name: en.menu.football })).not.toBeInTheDocument();
   });
 });
 

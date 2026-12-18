@@ -1,0 +1,98 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import type { ReactElement } from 'react';
+import type { DemoMatch } from 'contracts';
+import { cn } from 'ui';
+import { useSlipStore } from '../betting/slip-store';
+import { useLabels } from './labels';
+import type { Market } from './model';
+
+type Selection = Market['selections'][number];
+
+function Face({
+  variant,
+  active,
+  text,
+  odds,
+}: {
+  variant: 'card' | 'wide';
+  active: boolean;
+  text: string;
+  odds: string;
+}): ReactElement {
+  const price = cn(
+    'font-bold',
+    variant === 'card' && 'text-base',
+    active ? 'text-foreground' : 'text-success',
+  );
+  return variant === 'card' ? (
+    <>
+      <span className="w-full truncate text-sm">{text}</span>
+      <span className={price}>{odds}</span>
+    </>
+  ) : (
+    <>
+      <span className="truncate">{text}</span>
+      <span className={price}>{odds}</span>
+    </>
+  );
+}
+
+/**
+ * One odd. `card` is the compact button of the match card (green odds above a truncated label);
+ * `wide` is the event page one (label on the left, odds on the right). The selected state is brand blue.
+ */
+export function OddsButton({
+  match,
+  market,
+  selection,
+  variant,
+}: {
+  match: DemoMatch;
+  market: Market;
+  selection: Selection;
+  variant: 'card' | 'wide';
+}): ReactElement {
+  const t = useTranslations();
+  const labels = useLabels();
+  const toggle = useSlipStore((state) => state.toggle);
+  const active = useSlipStore((state) =>
+    state.selections.some(
+      (item) =>
+        item.eventId === match.matchId &&
+        item.market === market.market &&
+        item.selectionId === selection.selectionId,
+    ),
+  );
+  const text = labels.selection(match, selection.label);
+  const pick = (): void => {
+    toggle({
+      eventId: match.matchId,
+      market: market.market,
+      selectionId: selection.selectionId,
+      label: selection.label,
+      odds: selection.odds,
+      isLive: market.isLive,
+      eventName: t('sportsbook.vs', { home: match.homeTeam, away: match.awayTeam }),
+    });
+  };
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={pick}
+      className={cn(
+        'min-w-0 rounded-md border border-transparent outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
+        active
+          ? 'bg-primary text-foreground'
+          : 'bg-secondary text-foreground-alt hover:bg-secondary-hover',
+        variant === 'card'
+          ? 'flex flex-col-reverse items-center justify-center px-1.5 py-1.5 text-center'
+          : 'flex h-10 items-center justify-between gap-3 px-3 text-left text-sm',
+      )}
+    >
+      <Face variant={variant} active={active} text={text} odds={selection.odds} />
+    </button>
+  );
+}
