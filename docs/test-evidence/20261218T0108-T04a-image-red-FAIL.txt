@@ -1,0 +1,40 @@
+command:   node scripts/verify-api-image.ts
+timestamp: 2026-12-18T01:08:45.476Z
+commit:    f4a962c
+exit code: 1
+------------------------------------------------------------
+build gannar-api:t04a-1797556078927
+/ready -> 0
+Error: API did not become ready
+node:internal/modules/cjs/loader:1580
+  throw err;
+  ^
+
+Error: Cannot find module 'contracts'
+Require stack:
+- /app/apps/api/dist/wallet/database-rule-set.source.js
+- /app/apps/api/dist/wallet/wallet.module.js
+- /app/apps/api/dist/app.module.js
+- /app/apps/api/dist/create-app.js
+- /app/apps/api/dist/main.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1576:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1343:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1686:12)
+    at require (node:internal/modules/helpers:157:16)
+    at Object.<anonymous> (/app/apps/api/dist/wallet/database-rule-set.source.js:14:21)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/app/apps/api/dist/wallet/database-rule-set.source.js',
+    '/app/apps/api/dist/wallet/wallet.module.js',
+    '/app/apps/api/dist/app.module.js',
+    '/app/apps/api/dist/create-app.js',
+    '/app/apps/api/dist/main.js'
+  ]
+}
+
+Node.js v24.23.0

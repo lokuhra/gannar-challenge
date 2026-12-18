@@ -62,7 +62,7 @@ zod schemas and inferred types for every schema and request/response of `contrac
 **Verification:** `node scripts/evidence.ts T04 reserve -- scripts\pnpm.cmd --filter api test test/wallet test/risk/hard-limits test/http`
 **Dep.:** T02, T03 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
 
-### - [ ] T04a [A]: `contracts` loadable by the compiled API (supervisor follow-up of T04)
+### - [x] T04a [A]: `contracts` loadable by the compiled API (supervisor follow-up of T04)
 The compiled API cannot load `packages/contracts` at runtime (extensionless TS source, devDependency only, absent from the `--prod` image). Give `contracts` a build output (`dist` with `exports`), make it a `dependency` of `apps/api`, build and copy it in the API Dockerfile.
 **Criteria:** the production image starts and `POST /v1/wallet/reserve` answers through the compiled code.
 **Verification:** `node scripts/evidence.ts T04a image -- <command that builds the API image, runs it against the dev Postgres and calls /ready and one reserve>` (red run first: the same command against the current image)
@@ -292,6 +292,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
 | 2026-12-18 | T03 | (this commit) | `20261218T0045-T03-schema-pass.txt` (red: `20261218T0040-T03-schema-red-FAIL.txt`) | 16 tables via node-pg-migrate SQL, wallet/ledger/operation/bet constraints, append-only triggers, enum parity with contracts, rule set v1 (K = 1), operators from env hashes; 74 DB tests, one database per file (D102). API image now installs prod deps from the lockfile and ships migrations (built and smoke-tested) |
 | 2026-12-18 | T04 | (this commit) | `*-T04-reserve-pass.txt`, `*-T04-reserve-red-FAIL.txt`, `*-T04-reserve-naive-red-FAIL.txt`, `*-T04-full-pass.txt` | wallet_reserve + POST /v1/wallet/reserve, 55 tests, D103. Opus subagent. Open: compiled API cannot load `contracts` at runtime (needs build output + dependency + Dockerfile) |
+| 2026-12-18 | T04a | (this commit) | `*-T04a-image-pass.txt`, `*-T04a-image-red-FAIL.txt` | `contracts` builds to `dist` (D104), dependency of api, Dockerfile builds/copies it; image answers /ready and reserve. Sonnet, direct |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
