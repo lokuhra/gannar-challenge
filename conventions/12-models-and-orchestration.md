@@ -7,6 +7,14 @@ The owner keeps three sessions open in the repo root: the supervisor, **agent 1 
 
 Agents whose session runs in the repo root must work **only inside their worktree**: absolute paths under `D:\dev\gannar - prueba tecnica\.worktrees\loop-a\` (or `loop-b`), `git -C <worktree>` for every git command, and `<worktree>\scripts\pnpm.cmd` / `node <worktree>/scripts/evidence.ts` run from the worktree folder. They never edit files outside their worktree.
 
+## Token budget without losing quality (owner rule, 2026-12-17, D017)
+Quality comes from tests, red -> green evidence and the supervisor's review; context size does not add to it. So:
+1. **One fresh session per task.** The supervisor opens each task with `node scripts/launch-agent.ts <A|B> --task "<task>"`, which closes the lane's previous window and starts a clean session in the worktree. Everything an agent needs lives in files (PROMPT.md, plan, specs, code, `git log`), never in an old conversation. Small follow-ups on the task just finished (a lint fix) may still go by `SendMessage` to the live session.
+2. **Every lane session runs on sonnet.** Tasks marked opus in the plan are delegated whole to one opus subagent (see "Model per task"). Coordination, git and verification reruns stay on sonnet.
+3. **Lean supervisor review.** The supervisor reads the evidence files, `git show --stat` and the diff of the risky parts, plus the model counts of the transcripts; not whole transcripts or files it does not need.
+4. **Merge and full verification of `main` every two tasks of a lane**, or sooner when the other lane needs the work or a phase closes. Agents run the full workspace check (typecheck, lint, test) before every report, so nothing red reaches the supervisor.
+5. **Relaunch after an account switch with a fresh session**: `launch-agent.ts <lane> --task "Resume Txx: check git status and docs/test-evidence, do not redo finished steps, finish and report."`. `--continue` reloads the whole old conversation and is the exception. `scripts/watch-agents.ts` (run by the supervisor under Monitor) reports `LOGGED_OUT <lane>`.
+
 ## Where each one runs
 | Session | Tree | Branch | Session model |
 |---|---|---|---|
