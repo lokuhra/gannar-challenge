@@ -83,3 +83,7 @@ Format:
 **Context:** `pnpm dlx @mermaid-js/mermaid-cli` looks for its own puppeteer Chromium, which the dev container does not have; the first T20 run failed (`*-T20-diagram1-FAIL.txt`, kept).
 **Decision:** `docs/diagrams/puppeteer-config.json` points puppeteer at `/ms-playwright/chromium-1255/chrome-linux64/chrome` (already in the image) with `--no-sandbox`, passed with `-p`. A markdown input produces one SVG per Mermaid block (`01-system-1.svg` ... `-8.svg`), not a single `01-system.svg`.
 **Alternatives discarded:** downloading puppeteer's own Chromium on every run (slow, uncached); rendering on the host (forbidden by `conventions/09`). **Revert:** if the image's Playwright version changes, update the path in the config.
+
+## D015 - TDD with saved red runs (2026-12-17, owner)
+**Decision:** `conventions/13-tdd.md`. Every CA is developed red -> green -> refactor, and the failing run is saved with `scripts/evidence.ts` (`<name>-red`) before the passing one, so the evidence history proves test-first. Concurrency, idempotency and crash tests must be shown to fail against a naive implementation once. The supervisor checks the red files before merging.
+**Alternatives discarded:** "write tests first" as advice only (not verifiable by reviewers).

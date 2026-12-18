@@ -31,7 +31,7 @@ Base method: `D:\dev\base-method.md`. Repo rules: `CLAUDE.md` and `conventions/`
 Repeat until the stop condition or the cap:
 
 1. Take the first unchecked task.
-2. Write the test of the CA first, then the code.
+2. TDD (`conventions/13-tdd.md`): write the test of the CA, save the red run (`<name>-red`), then the minimum code to green, then refactor.
 3. **Validate** (backpressure) always through the evidence wrapper:
    - `node scripts/evidence.ts Txx <name> -- scripts\pnpm.cmd --filter <pkg> test <files>`
    - typecheck/lint: `scripts\pnpm.cmd -r typecheck`, `scripts\pnpm.cmd -r lint`

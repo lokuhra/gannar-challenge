@@ -2,7 +2,7 @@
 
 Tasks in priority order **within each lane**. Lane tags: **[A]** backend loop (`.worktrees/loop-a`, branch `loop-a/<phase>`), **[B]** front loop (`.worktrees/loop-b`, branch `loop-b/<phase>`), **[S]** supervisor session (repo root, `main`; the only one that commits on `main`). A loop takes the first unchecked task of its lane whose dependencies are checked (PROMPT.md).
 
-Every task lists: description, criteria (CA of a spec), verification (always through `node scripts/evidence.ts <task> <name> -- <command>`, so the run is saved in `docs/test-evidence/`), dependencies, folders, size (S = 1-2 files, M = 3-5, L = 5-8+). Tick `[x]` only after verifying, in the same commit as the code and the evidence file.
+Every task lists: description, criteria (CA of a spec), verification (always through `node scripts/evidence.ts <task> <name> -- <command>`, so the run is saved in `docs/test-evidence/`), dependencies, folders, size (S = 1-2 files, M = 3-5, L = 5-8+). Tick `[x]` only after verifying, in the same commit as the code and the evidence file. **TDD is mandatory** (`conventions/13-tdd.md`): each CA needs a saved `-red-FAIL` run before its green run; the supervisor rejects merges without it.
 
 Integration tests use the dev PostgreSQL from `infra/dev/docker-compose.yml` (host port 5440, reached from the toolchain container as `host.docker.internal:5440`), one database per test file.
 

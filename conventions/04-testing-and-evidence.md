@@ -1,5 +1,6 @@
 # Testing and test evidence
 
+- Development is test-first (`conventions/13-tdd.md`): the failing run is saved before the passing one.
 - Every behaviour change ships with its test; every fixed bug ships with a test that reproduces it. **Never weaken or delete a test to make it pass.**
 - Test names describe behaviour. Structure: arrange / act / assert.
 - Layers: unit (pure logic: risk rules, state machine, money maths), integration (real PostgreSQL, one schema or database per test file), end-to-end (Playwright, fixed locale, wait for hydration), load (k6), chaos (kill/restart the service mid-run).
