@@ -210,6 +210,7 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 `/metrics` (prom-client: counters per operation/outcome, histograms per stage, pool gauges, in-flight, rule-set version), one structured decision log line (conventions/06), `X-Request-Id`, load shedding (503 + Retry-After when the pool queue passes a threshold), body size limit, graceful shutdown on SIGTERM.
 **Client IP (from T12, D112):** the API trusts `X-Forwarded-For` only from configured internal proxies (Caddy, the web BFF) and keys the login rate limit on the real client IP; tested with a spoofed header from an untrusted peer.
 **Body limits (from T16, D910):** per-route body limits sized from the contract: `POST /v1/demo/players` must accept the contract maximum of 1,000 players (today 413 at the global 64 KiB); provider routes keep the tight limit.
+**Reconciliation breaches (from T11, D113):** compare caps with max(stored total, open-bet total) so a real breach after lost updates is counted in exposureBreaches/capBreaches, not only as a MISMATCH; red with a corrupted counter.
 **Criteria:** spec 005 CA-4, CA-5, CA-6.
 **Verification:** `node scripts/evidence.ts T13 observability -- scripts\pnpm.cmd --filter api test test/observability test/http/graceful-shutdown`
 **Dep.:** T05 · **Folders:** `apps/api/src/observability` · **Size:** M
