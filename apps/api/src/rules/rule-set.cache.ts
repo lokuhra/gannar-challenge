@@ -1,6 +1,7 @@
 import { Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import { RuleSetSchema } from 'contracts';
 import type { Notification, Pool, PoolClient } from 'pg';
+import { DatabaseUnavailableError } from '../http/database-unavailable';
 import type { ActiveRuleSet, RuleSetSource } from '../wallet/rule-set.source';
 
 /** spec 002: every replica re-checks the active version at least every 5 s (NOTIFY fallback). */
@@ -92,7 +93,7 @@ export class RuleSetCache implements RuleSetSource, OnApplicationBootstrap, OnMo
     if (this.cached) return this.cached;
     await this.refresh();
     const loaded = this.loaded();
-    if (!loaded) throw new Error('no rule set available');
+    if (!loaded) throw new DatabaseUnavailableError('no rule set available (database unreachable)');
     return loaded;
   }
 

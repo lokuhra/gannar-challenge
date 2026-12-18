@@ -1,0 +1,106 @@
+command:   scripts\pnpm.cmd --filter api test test/http/db-down
+timestamp: 2026-12-18T11:26:41.310Z
+commit:    d89980f
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/http/db-down
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 149[2mms[22m[39m
+   [31m❯[39m T15a: database unreachable [2m(4)[22m
+[31m     [31m×[31m /v1/wallet/reserve answers 503 with Retry-After, not 500[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m /v1/wallet/debit answers 503 with Retry-After, not 500[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m /v1/wallet/settle answers 503 with Retry-After, not 500[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m /v1/wallet/cancel answers 503 with Retry-After, not 500[39m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 11:26:38
+[2m   Duration [22m 1.97s[2m (transform 65%, import 25%, tests 9%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/http/db-down`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/db-down.test.ts[2m > [22mT15a: database unreachable[2m > [22m/v1/wallet/reserve answers 503 with Retry-After, not 500
+[31m[1mAssertionError[22m: {"code":"INTERNAL","message":"Internal error","requestId":"8f909c79-2520-4f0f-b17f-246ae8bdea95"}: expected 500 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/http/db-down.test.ts:[2m55:48[22m[39m
+    [90m 53|[39m       payload[33m:[39m [33mJSON[39m[33m.[39m[34mstringify[39m(body)[33m,[39m
+    [90m 54|[39m     })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(response[33m.[39mstatusCode[33m,[39m response[33m.[39mbody)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'retry-after'[39m])[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39m[34mjson[39m())[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'OVERLOADED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/db-down.test.ts[2m > [22mT15a: database unreachable[2m > [22m/v1/wallet/debit answers 503 with Retry-After, not 500
+[31m[1mAssertionError[22m: {"code":"INTERNAL","message":"Internal error","requestId":"d7fe0946-700b-4e40-afde-c381a136bf7e"}: expected 500 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/http/db-down.test.ts:[2m55:48[22m[39m
+    [90m 53|[39m       payload[33m:[39m [33mJSON[39m[33m.[39m[34mstringify[39m(body)[33m,[39m
+    [90m 54|[39m     })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(response[33m.[39mstatusCode[33m,[39m response[33m.[39mbody)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'retry-after'[39m])[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39m[34mjson[39m())[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'OVERLOADED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/db-down.test.ts[2m > [22mT15a: database unreachable[2m > [22m/v1/wallet/settle answers 503 with Retry-After, not 500
+[31m[1mAssertionError[22m: {"code":"INTERNAL","message":"Internal error","requestId":"abf1c16d-bc16-4b8a-93b6-faf95447443c"}: expected 500 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/http/db-down.test.ts:[2m55:48[22m[39m
+    [90m 53|[39m       payload[33m:[39m [33mJSON[39m[33m.[39m[34mstringify[39m(body)[33m,[39m
+    [90m 54|[39m     })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(response[33m.[39mstatusCode[33m,[39m response[33m.[39mbody)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'retry-after'[39m])[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39m[34mjson[39m())[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'OVERLOADED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/db-down.test.ts[2m > [22mT15a: database unreachable[2m > [22m/v1/wallet/cancel answers 503 with Retry-After, not 500
+[31m[1mAssertionError[22m: {"code":"INTERNAL","message":"Internal error","requestId":"bd796a77-026b-4b08-b88e-04607dd37cb6"}: expected 500 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/http/db-down.test.ts:[2m55:48[22m[39m
+    [90m 53|[39m       payload[33m:[39m [33mJSON[39m[33m.[39m[34mstringify[39m(body)[33m,[39m
+    [90m 54|[39m     })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(response[33m.[39mstatusCode[33m,[39m response[33m.[39mbody)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'retry-after'[39m])[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39m[34mjson[39m())[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'OVERLOADED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

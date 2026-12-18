@@ -236,9 +236,9 @@ k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, c
 **Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (low rate: add `--scale 0.05 --duration 20s`)
 **Dep.:** T14 · **Folders:** `loadtest/k6`, `loadtest/run.ts` · **Size:** M
 
-### - [ ] T15a [A]: 503, not 500, while the database is down (supervisor follow-up of T15)
+### - [x] T15a [A]: 503, not 500, while the database is down (supervisor follow-up of T15)
 During T15 some calls answered 500 while Postgres was down. Map connection errors (refused, terminated, timeout acquiring a client) to `503 SERVICE_UNAVAILABLE` with `Retry-After`, so providers retry instead of treating it as a bug; money state is unaffected either way.
-**Criteria:** with the database unreachable every provider operation answers 503 with Retry-After, never 500; tested without the stack (dev Postgres stopped or a bad URL).
+**Criteria:** [x] with the database unreachable every provider operation answers 503 with Retry-After, never 500; tested without the stack (dev Postgres stopped or a bad URL).
 **Verification:** `node scripts/evidence.ts T15a db-down -- scripts\pnpm.cmd --filter api test test/http` (red first)
 **Dep.:** T15 · **Folders:** `apps/api` · **Size:** S
 
@@ -363,3 +363,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T13 | (this commit) | `*-T13-observability-red-FAIL.txt`, `*-T13-observability-pass.txt`, `*-T13-full-pass.txt` | /metrics, decision log line, load shedding, trusted proxies (D112), per-route body limits (D910), graceful SIGTERM, reconciliation breach counting (D113); D114 |
 | 2026-12-18 | T14 | (this commit) | `*-T14-smoke-red-FAIL.txt`, `*-T14-smoke-pass.txt`, `*-T14-k6-low-rate-pass.txt`, `*-T14-full-pass.txt` | Multi-replica stack: Postgres 17 tuned, 3 API replicas, Caddy (health checks, idempotent retries, /metrics hidden), TRUSTED_PROXIES, init one-shot, smoke 24 checks; k6 suite passes on it at low rate; D115 |
 | 2026-12-18 | T15 | (this commit) | `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`, `20261218T1115-T15-crash-mid-batch-pass.txt`, `*-T15-harness-pass.txt`, `*-T15-crash-mid-batch.md`, `*-T15-full-pass.txt` | 20,000 settles in 58 s (30% before the debit), all API replicas then Postgres SIGKILLed mid-batch, 2,467 unanswered + 1,734 checkpoint calls re-sent with the same keys: nothing lost or duplicated (0 of 4,000 wallets off, payouts 41,535.30 exact, API reconciliation clean). Naive settle (no claim, no terminal guard): 613 double payouts that the API reconciliation alone does not see; D116. Opus subagent |
+| 2026-12-18 | T15a | (this commit) | `20261218T1126-T15a-db-down-red-FAIL.txt`, `20261218T1127-T15a-db-down-pass.txt`, `*-T15a-full-pass.txt` | Database unreachable answers 503 OVERLOADED + Retry-After on reserve/debit/settle/cancel (was 500); typed error for no cached rule set; pool connect timeout 5 s; D117 |

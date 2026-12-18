@@ -212,3 +212,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
   - Host power loss.
   - A single replica down under load (T17).
   - The commit-but-answer-lost case at scale: only 1 occurrence on the stack; the harness test covers it.
+
+## T15a - database down is 503 (lane A, sonnet)
+- **Used:** red test against a closed port (no stack), classifier of connection errors in the exception filter, typed error for the missing rule-set cache.
+- **Discarded:** a new SERVICE_UNAVAILABLE code (contract frozen, OVERLOADED already fits); mapping every pg error to 503.
+- **Verified:** first red run showed 500 on all four operations; the log of the reserve case showed the real cause (no rule set cached) that my first fix missed. Green on the four operations.
+

@@ -1,0 +1,23 @@
+command:   scripts\pnpm.cmd --filter api test test/http
+timestamp: 2026-12-18T11:27:29.197Z
+commit:    d89980f
+exit code: 0
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/http
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 177[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 714[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3550[2mms[22m[39m
+   [32m✓[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+     [33m[2m✓[22m[39m answers the request in flight, stops taking new ones, then exits 0[33m 738[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 11:27:24
+[2m   Duration [22m 4.65s[2m (tests 52%, transform 33%, import 15%)[22m
+

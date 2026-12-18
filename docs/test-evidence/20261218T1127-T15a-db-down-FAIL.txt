@@ -1,0 +1,53 @@
+command:   scripts\pnpm.cmd --filter api test test/http
+timestamp: 2026-12-18T11:27:03.916Z
+commit:    d89980f
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/http
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 149[2mms[22m[39m
+   [31m❯[39m T15a: database unreachable [2m(4)[22m
+[31m     [31m×[31m /v1/wallet/reserve answers 503 with Retry-After, not 500[39m[32m 24[2mms[22m[39m
+     [32m✓[39m /v1/wallet/debit answers 503 with Retry-After, not 500[32m 4[2mms[22m[39m
+     [32m✓[39m /v1/wallet/settle answers 503 with Retry-After, not 500[32m 2[2mms[22m[39m
+     [32m✓[39m /v1/wallet/cancel answers 503 with Retry-After, not 500[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 601[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3316[2mms[22m[39m
+   [32m✓[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+     [33m[2m✓[22m[39m answers the request in flight, stops taking new ones, then exits 0[33m 729[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 11:26:59
+[2m   Duration [22m 4.13s[2m (tests 54%, transform 32%, import 14%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/http`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/db-down.test.ts[2m > [22mT15a: database unreachable[2m > [22m/v1/wallet/reserve answers 503 with Retry-After, not 500
+[31m[1mAssertionError[22m: {"code":"INTERNAL","message":"Internal error","requestId":"375a692f-3cde-441e-be25-080053aebac7"}: expected 500 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/http/db-down.test.ts:[2m55:48[22m[39m
+    [90m 53|[39m       payload[33m:[39m [33mJSON[39m[33m.[39m[34mstringify[39m(body)[33m,[39m
+    [90m 54|[39m     })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(response[33m.[39mstatusCode[33m,[39m response[33m.[39mbody)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'retry-after'[39m])[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m 57|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39m[34mjson[39m())[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'OVERLOADED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
