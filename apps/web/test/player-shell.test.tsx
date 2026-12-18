@@ -1,0 +1,193 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getMessages, type Locale } from 'i18n';
+import { PlayerShell } from '../components/player-shell';
+import { useOpenBetsStore } from '../features/betting/open-bets-store';
+import { useSlipStore } from '../features/betting/slip-store';
+
+const push = vi.fn();
+const refresh = vi.fn();
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ refresh, push }),
+}));
+
+const en = getMessages('en');
+const wallet = {
+  playerId: 'web-abc',
+  currency: 'EUR',
+  total: '1000.00',
+  held: '10.00',
+  available: '990.00',
+};
+const bets = [
+  {
+    reserveId: 'W-2',
+    state: 'DEBITED',
+    currency: 'EUR',
+    stake: '10.00',
+    potentialPayout: '23.00',
+    payout: null,
+    settleResult: null,
+    selections: [{ eventId: 'E-1', market: 'match_winner', odds: '2.30', isLive: false }],
+    createdAt: '2026-12-18T10:00:00.000Z',
+  },
+  {
+    reserveId: 'W-1',
+    state: 'SETTLED',
+    currency: 'EUR',
+    stake: '5.00',
+    potentialPayout: '10.00',
+    payout: '10.00',
+    settleResult: 'WON',
+    selections: [{ eventId: 'E-1', market: 'total_goals', odds: '2.00', isLive: false }],
+    createdAt: '2026-12-18T09:00:00.000Z',
+  },
+];
+let calls: string[] = [];
+const assign = vi.fn();
+
+function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
+  calls.push(`${init?.method ?? 'GET'} ${url}`);
+  if (url === '/api/demo/session') {
+    return Promise.resolve(
+      Response.json({ playerId: 'web-abc', displayName: 'Guest abc123', balance: wallet }),
+    );
+  }
+  if (url === '/api/demo/wallet') return Promise.resolve(Response.json(wallet));
+  if (url.startsWith('/api/demo/bets')) return Promise.resolve(Response.json(bets));
+  if (url === '/api/demo/signout') return Promise.resolve(new Response(null, { status: 204 }));
+  return Promise.resolve(Response.json({}));
+}
+
+function renderShell(locale: Locale = 'en'): void {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <NextIntlClientProvider locale={locale} messages={getMessages(locale)} timeZone="UTC">
+      <QueryClientProvider client={client}>
+        <PlayerShell>
+          <p>content</p>
+        </PlayerShell>
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  calls = [];
+  vi.stubGlobal('fetch', vi.fn(fakeFetch));
+  vi.stubGlobal('location', { assign });
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  assign.mockClear();
+});
+
+describe('player header (T41b)', () => {
+  it('shows the available balance in the header pill and opens total, held and available', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    const pill = await screen.findByRole('button', { name: new RegExp(en.account.balanceMenu) });
+    await waitFor(() => {
+      expect(pill).toHaveTextContent('€990.00');
+    });
+    await user.click(pill);
+    const details = await screen.findByRole('menu');
+    expect(within(details).getByText(en.account.total).nextSibling).toHaveTextContent('€1,000.00');
+    expect(within(details).getByText(en.account.held).nextSibling).toHaveTextContent('€10.00');
+    expect(within(details).getByText(en.account.available).nextSibling).toHaveTextContent(
+      '€990.00',
+    );
+  });
+
+  it('formats the balance per locale', async () => {
+    renderShell('es');
+    const pill = await screen.findByRole('button', {
+      name: new RegExp(getMessages('es').account.balanceMenu),
+    });
+    await waitFor(() => {
+      expect(pill).toHaveTextContent('990,00');
+    });
+  });
+
+  it('has no cashier, search, bell or chat control (nothing is behind them)', () => {
+    renderShell();
+    for (const name of [/cashier|deposit/i, /search/i, /notification|bell/i, /chat/i]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+  });
+});
+
+describe('account menu (T41b)', () => {
+  it('account menu: demo player name, latest bets with status and result, sign out', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(await screen.findByRole('button', { name: en.account.menuLabel }));
+    const menu = await screen.findByRole('menu');
+    expect(await within(menu).findByText('Guest abc123')).toBeInTheDocument();
+    expect(await within(menu).findByText(en.betState.DEBITED)).toBeInTheDocument();
+    expect(within(menu).getByText(en.settleResult.WON)).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: en.account.seeAll })).toHaveAttribute(
+      'href',
+      '/bets',
+    );
+    expect(calls).toContain('GET /api/demo/bets?limit=5');
+  });
+
+  it('sign out calls the server, drops the local state and starts over', async () => {
+    const user = userEvent.setup();
+    useSlipStore.getState().setStake('55');
+    renderShell();
+    await user.click(await screen.findByRole('button', { name: en.account.menuLabel }));
+    await user.click(await screen.findByRole('menuitem', { name: en.nav.signOut }));
+    await waitFor(() => {
+      expect(calls).toContain('POST /api/demo/signout');
+    });
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/');
+    });
+    expect(useOpenBetsStore.getState().bets).toEqual([]);
+    expect(useSlipStore.getState().stake).not.toBe('55');
+  });
+});
+
+describe('side menu drawer (T41b)', () => {
+  it('opens from the menu button with only real destinations and closes with Escape', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(screen.getByRole('button', { name: en.menu.open }));
+    const drawer = await screen.findByRole('dialog');
+    for (const name of [
+      en.menu.home,
+      en.menu.demoMatch,
+      en.menu.myBets,
+      en.menu.responsibleGaming,
+    ]) {
+      expect(within(drawer).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(within(drawer).getByRole('link', { name: en.menu.myBets })).toHaveAttribute(
+      'href',
+      '/bets',
+    );
+    expect(within(drawer).queryByRole('link', { name: /back office/i })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('the sports group collapses and expands', async () => {
+    const user = userEvent.setup();
+    renderShell();
+    await user.click(screen.getByRole('button', { name: en.menu.open }));
+    const drawer = await screen.findByRole('dialog');
+    const toggle = within(drawer).getByRole('button', { name: /Show or hide Sports/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(drawer).queryByRole('link', { name: en.menu.myBets })).not.toBeInTheDocument();
+  });
+});

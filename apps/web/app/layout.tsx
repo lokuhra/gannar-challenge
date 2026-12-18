@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
@@ -12,6 +12,9 @@ const montserrat = localFont({
   variable: '--font-montserrat',
   display: 'swap',
 });
+
+/** Same GANNAR dark chrome colour on every host (the icons come from app/icon.svg, favicon.ico, apple-icon.png). */
+export const viewport: Viewport = { themeColor: '#0f1329' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common');

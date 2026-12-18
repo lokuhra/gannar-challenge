@@ -1,0 +1,72 @@
+command:   scripts\pnpm.cmd --filter web e2e
+timestamp: 2026-12-18T16:16:53.394Z
+commit:    e15431c
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test
+
+
+Running 19 tests using 1 worker
+
+  ✓   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (1.2s)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (1.9s)
+  ✘   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (1.7s)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.2s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (1.9s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (1.8s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (1.7s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (2.1s)
+  ✓   9 [en] › e2e/account.spec.ts:4:1 › sign out starts over with a new demo player and a fresh balance (727ms)
+  ✓  10 [en] › e2e/account.spec.ts:18:1 › the side menu opens as a drawer on a phone and shows only real destinations (463ms)
+  ✓  11 [en] › e2e/backoffice-risk.spec.ts:34:1 › shows a risky simulated player with level, signals and requests analysed (11.3s)
+  ✓  12 [en] › e2e/icons.spec.ts:4:1 › favicon.ico and icon.svg are served (430ms)
+  ✓  13 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (501ms)
+  ✓  14 [en] › e2e/rejected-bet.spec.ts:13:1 › rejects a stake above the maximum with a localized reason and no debit (485ms)
+  ✓  15 [en] › e2e/roles.spec.ts:4:1 › viewer sees the rules read-only and the API refuses a publish (679ms)
+  ✓  16 [en] › e2e/roles.spec.ts:24:1 › operator sees the edit controls (644ms)
+  ✓  17 [en] › e2e/rules-edit.spec.ts:43:1 › a lowered maximum stake rejects the next bet and shows in the history (2.2s)
+  ✓  18 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (562ms)
+  ✓  19 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (600ms)
+
+
+  1) [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front ──────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "color-contrast: .bg-brand-400",
+    +   "label-content-name-mismatch: #radix-_R_2abtb_",
+    + ]
+
+      20 |     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+      21 |   );
+    > 22 |   expect(summary).toEqual([]);
+         |                   ^
+      23 | }
+      24 |
+      25 | // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
+        at expectNoViolations (/work/apps/web/e2e/a11y.spec.ts:22:19)
+        at /work/apps/web/e2e/a11y.spec.ts:73:5
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front ───────────
+  18 passed (1.2m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test`
+Exit status 1

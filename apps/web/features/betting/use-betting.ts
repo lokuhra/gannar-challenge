@@ -19,6 +19,7 @@ export const bettingKeys = {
   match: ['match'] as const,
   session: ['session'] as const,
   wallet: ['wallet'] as const,
+  bets: ['bets'] as const,
 };
 
 /** One match per page load: it is never refetched, so a reload is the "new match". */
@@ -77,7 +78,10 @@ export function usePlaceBet(
         });
         useSlipStore.getState().clear();
       }
-      await queryClient.invalidateQueries({ queryKey: bettingKeys.wallet });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
+        queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
+      ]);
       onDone(result);
     },
   });
@@ -93,7 +97,10 @@ export function useFinishMatch(
     mutationFn: () => settleOpenBets(matchId, useOpenBetsStore.getState().bets),
     onSuccess: async () => {
       useOpenBetsStore.getState().removeMatch(matchId);
-      await queryClient.invalidateQueries({ queryKey: bettingKeys.wallet });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
+        queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
+      ]);
       onDone();
     },
   });

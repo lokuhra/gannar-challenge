@@ -1,4 +1,4 @@
-import type { DemoPlayer } from 'contracts';
+import type { DemoBet, DemoPlayer } from 'contracts';
 import { DemoProfileSchema } from 'contracts';
 import type { Pool } from 'pg';
 import type { Balance, CreateDemoPlayersRequest } from 'contracts';
@@ -32,6 +32,32 @@ function balanceOf(row: PlayerRow): Balance {
     total: formatMoney(total),
     held: formatMoney(held),
     available: formatMoney(total - held),
+  };
+}
+
+interface BetRow {
+  reserve_id: string;
+  state: DemoBet['state'];
+  currency: string;
+  stake: string;
+  potential_payout: string;
+  payout: string | null;
+  settle_result: DemoBet['settleResult'];
+  selections: DemoBet['selections'];
+  created_at: Date;
+}
+
+function toDemoBet(row: BetRow): DemoBet {
+  return {
+    reserveId: row.reserve_id,
+    state: row.state,
+    currency: row.currency,
+    stake: formatMoney(BigInt(row.stake)),
+    potentialPayout: formatMoney(BigInt(row.potential_payout)),
+    payout: row.payout === null ? null : formatMoney(BigInt(row.payout)),
+    settleResult: row.settle_result,
+    selections: row.selections,
+    createdAt: row.created_at.toISOString(),
   };
 }
 
@@ -102,5 +128,17 @@ export class DemoRepository {
     ]);
     const row = rows[0];
     return row === undefined ? null : balanceOf(row);
+  }
+
+  /** The latest bets of one player, newest first; null when the player does not exist. */
+  async listBets(playerId: string, limit: number): Promise<DemoBet[] | null> {
+    if ((await this.findWallet(playerId)) === null) return null;
+    const { rows } = await this.pool.query<BetRow>(
+      `SELECT reserve_id, state, currency, stake::text, potential_payout::text, payout::text,
+              settle_result, selections, created_at
+       FROM bets WHERE player_id = $1 ORDER BY created_at DESC, reserve_id DESC LIMIT $2`,
+      [playerId, limit],
+    );
+    return rows.map(toDemoBet);
   }
 }

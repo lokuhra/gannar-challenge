@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DemoProfileSchema } from './enums';
+import { BetStateSchema, DemoProfileSchema, SettleResultSchema } from './enums';
 import {
   CurrencySchema,
   DateTimeSchema,
@@ -7,8 +7,9 @@ import {
   MoneySchema,
   OddsSchema,
   PlayerIdSchema,
+  ReserveIdSchema,
 } from './primitives';
-import { BalanceSchema } from './wallet';
+import { BalanceSchema, SelectionSchema } from './wallet';
 
 export const DemoMatchSchema = z.object({
   matchId: EventIdSchema,
@@ -66,3 +67,17 @@ export const DemoMatchResultsSchema = z.object({
   ),
 });
 export type DemoMatchResults = z.infer<typeof DemoMatchResultsSchema>;
+
+/** One bet of a demo player, as the player front's account menu lists it (T41b). */
+export const DemoBetSchema = z.object({
+  reserveId: ReserveIdSchema,
+  state: BetStateSchema,
+  currency: CurrencySchema,
+  stake: MoneySchema,
+  potentialPayout: MoneySchema,
+  payout: MoneySchema.nullable(),
+  settleResult: SettleResultSchema.nullable(),
+  selections: z.array(SelectionSchema),
+  createdAt: DateTimeSchema,
+});
+export type DemoBet = z.infer<typeof DemoBetSchema>;

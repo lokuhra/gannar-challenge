@@ -1,0 +1,110 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player
+timestamp: 2026-12-18T16:08:26.595Z
+commit:    e15431c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 72[2mms[22m[39m
+   [32m✓[39m session (T40b H1, D913) [2m(3)[22m
+     [32m✓[39m creates one demo player on the first visit and sets its signed cookie[32m 36[2mms[22m[39m
+     [32m✓[39m reuses the session player and sets no new cookie[32m 2[2mms[22m[39m
+     [32m✓[39m answers 429 when this address created too many players[32m 1[2mms[22m[39m
+   [32m✓[39m wallet [2m(1)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 2[2mms[22m[39m
+   [32m✓[39m bet [2m(1)[22m
+     [32m✓[39m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[32m 10[2mms[22m[39m
+   [32m✓[39m bet: rejections and refusals [2m(2)[22m
+     [32m✓[39m never debits a rejected bet[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a body that names a player, odds or a payout, an unknown pick, or no session[32m 4[2mms[22m[39m
+   [32m✓[39m settle [2m(1)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 3[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 3[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [31m❯[39m latest bets and sign out (T41b) [2m(3)[22m
+[31m     [31m×[31m lists only the session player's latest bets, asking the API for that one player[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m defaults and clamps the limit, and needs a session[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m sign out expires the player cookie server-side and calls nothing upstream[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 63[2mms[22m[39m
+   [31m❯[39m player BFF routes (T40b H1, deny by default) [2m(5)[22m
+     [32m✓[39m no longer relays raw wallet operations[32m 24[2mms[22m[39m
+     [32m✓[39m does not list or create players, nor finish matches, from the browser[32m 2[2mms[22m[39m
+[31m     [31m×[31m refuses a cross-site sign out and does not accept it as a GET (T41b)[39m[32m 6[2mms[22m[39m
+     [32m✓[39m refuses a cross-site write before doing anything (L1)[32m 3[2mms[22m[39m
+     [32m✓[39m answers 429 with Retry-After once an address spends its budget[32m 26[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m29 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 16:08:24
+[2m   Duration [22m 2.08s[2m (transform 61%, setup 26%, import 8%, tests 4%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797610103849 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mlatest bets and sign out (T41b)[2m > [22mlists only the session player's latest bets, asking the API for that one player
+[31m[1mTypeError[22m: handleBets is not a function[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m375:28[22m[39m
+    [90m373|[39m [34mdescribe[39m([32m'latest bets and sign out (T41b)'[39m[33m,[39m () [33m=>[39m {
+    [90m374|[39m   it("lists only the session player's latest bets, asking the API for …
+    [90m375|[39m     const response = await handleBets(request('/api/demo/bets?limit=3'…
+    [90m   |[39m                            [31m^[39m
+    [90m376|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m377|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoEqual[39m([[33mBET[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mlatest bets and sign out (T41b)[2m > [22mdefaults and clamps the limit, and needs a session
+[31m[1mTypeError[22m: handleBets is not a function[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m383:11[22m[39m
+    [90m381|[39m
+    [90m382|[39m   it('defaults and clamps the limit, and needs a session', async () =>…
+    [90m383|[39m     [35mawait[39m [34mhandleBets[39m([34mrequest[39m([32m'/api/demo/bets'[39m[33m,[39m [32m'web-abc'[39m)[33m,[39m deps)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m384|[39m     await handleBets(request('/api/demo/bets?limit=999', 'web-abc'), d…
+    [90m385|[39m     await handleBets(request('/api/demo/bets?limit=x', 'web-abc'), dep…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mlatest bets and sign out (T41b)[2m > [22msign out expires the player cookie server-side and calls nothing upstream
+[31m[1mTypeError[22m: handleSignOut is not a function[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m395:28[22m[39m
+    [90m393|[39m
+    [90m394|[39m   it('sign out expires the player cookie server-side and calls nothing…
+    [90m395|[39m     const response = await handleSignOut(request('/api/demo/signout', …
+    [90m   |[39m                            [31m^[39m
+    [90m396|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m397|[39m     [35mconst[39m cookie [33m=[39m response[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m) [33m??[39m [32m''[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/routes.test.ts[2m > [22mplayer BFF routes (T40b H1, deny by default)[2m > [22mrefuses a cross-site sign out and does not accept it as a GET (T41b)
+[31m[1mAssertionError[22m: expected 404 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/player/routes.test.ts:[2m49:29[22m[39m
+    [90m 47|[39m     })[33m;[39m
+    [90m 48|[39m     const response = await demoRoute.POST(out, { params: Promise.resol…
+    [90m 49|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 50|[39m     [34mexpect[39m(([35mawait[39m [34mdemo[39m([32m'GET'[39m[33m,[39m [[32m'signout'[39m]))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m 51|[39m     [34mexpect[39m(([35mawait[39m [34mdemo[39m([32m'POST'[39m[33m,[39m [[32m'bets'[39m]))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -1,4 +1,10 @@
-import { handleMatch, handleSession, handleWallet } from '../../../../lib/player/handlers';
+import {
+  handleBets,
+  handleMatch,
+  handleSession,
+  handleSignOut,
+  handleWallet,
+} from '../../../../lib/player/handlers';
 import { runPlayerAction, type PlayerHandler } from '../../../../lib/player/routes';
 import type { RouteContext } from '../../../../lib/proxy-route';
 
@@ -8,11 +14,11 @@ export const runtime = 'nodejs';
 type Actions = Readonly<Record<string, PlayerHandler>>;
 
 /**
- * Player demo BFF (T40b H1, D913): a new match, the session (created on the first visit) and the
- * session player's wallet. Listing or creating players and finishing matches are server-side only.
+ * Player demo BFF (T40b H1, D913): a new match, the session (created on the first visit), the
+ * session player's wallet and latest bets, and sign out (T41b). Listing or creating players and finishing matches are server-side only.
  */
-const READS: Actions = { match: handleMatch, wallet: handleWallet };
-const WRITES: Actions = { session: handleSession };
+const READS: Actions = { bets: handleBets, match: handleMatch, wallet: handleWallet };
+const WRITES: Actions = { session: handleSession, signout: handleSignOut };
 
 function pick(actions: Actions, path: readonly string[]): PlayerHandler | undefined {
   const [action, ...rest] = path;

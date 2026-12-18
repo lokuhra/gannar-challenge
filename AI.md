@@ -319,6 +319,11 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** rounded or remembered numbers (each was checked against the evidence file); a README claim about the T40 reviews' exact wording (the reviews are summarised from decisions D913 and D120-D127).
 - **Verified:** by reading the cited evidence files (final k6 run, T15, T17, T18, T40 files) against the text. A small script checked that every relative link and every evidence file name in both files exists. **Not verified:** external claims about AWS prices beyond `docs/aws-cost.md`; the supervisor reviews both files before they are ticked.
 
+### T41b - Player header, account menus, flag locale switcher, favicon (lane A, web exception)
+- **Asked:** a gannar.com-style player header (balance pill, account menu with latest bets and sign out, flag locale menu, side drawer), an account menu in the back office, a favicon set, all keyboard accessible and in en/es/pt.
+- **Kept:** a new read-only API endpoint scoped to one player (additive contract) instead of exposing provider operations; sign out as a server-side cookie expiry; inline SVG flags; Radix dropdown and dialog wrapped in `packages/ui`; the axe e2e as the accessibility judge (it found two real defects).
+- **Discarded:** emoji flags, a cashier or search or bell control with nothing behind it, deleting the player on sign out, building "my bets" from browser state.
+- **Verified:** red then green for the API and BFF; full workspace check, web Playwright e2e in three locales and react-doctor on the whole app (no new findings). **Not verified:** pixel-level match with gannar.com (checked by eye on screenshots at 1440 and 390 px only).
 ### T41a - two hostnames (lane B, Sonnet)
 - **Asked:** split the player front and the back office onto two hostnames of one deployment, enforced in the app and in Caddy.
 - **Kept:** a pure `decideHost` with exact allowlists (unit-tested, red run saved first); Caddy `handle @play / @backoffice / @local`; smoke-prod sending real Host headers through Caddy.

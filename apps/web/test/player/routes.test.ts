@@ -39,6 +39,18 @@ describe('player BFF routes (T40b H1, deny by default)', () => {
     expect((await demo('POST', ['wallet'])).status).toBe(404);
   });
 
+  it('refuses a cross-site sign out and does not accept it as a GET (T41b)', async () => {
+    const out = new Request(`${WEB}/api/demo/signout`, {
+      method: 'POST',
+      headers: { 'sec-fetch-site': 'cross-site' },
+      body: '{}',
+    });
+    const response = await demoRoute.POST(out, { params: Promise.resolve({ path: ['signout'] }) });
+    expect(response.status).toBe(403);
+    expect((await demo('GET', ['signout'])).status).toBe(404);
+    expect((await demo('POST', ['bets'])).status).toBe(404);
+  });
+
   it('refuses a cross-site write before doing anything (L1)', async () => {
     const response = await wallet('bet', { 'sec-fetch-site': 'cross-site' });
     expect(response.status).toBe(403);

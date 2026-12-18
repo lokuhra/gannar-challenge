@@ -38,3 +38,8 @@ export function readPlayerSession(request: Request, secret: string): string | nu
 export function playerSessionCookie(playerId: string, secret: string): string {
   return `${PLAYER_SESSION_COOKIE}=${sign(secret, 'player', playerId)}; Path=/; Max-Age=${String(SESSION_MAX_AGE_SECONDS)}; HttpOnly; Secure; SameSite=Strict`;
 }
+
+/** Expires the cookie in the browser: the next visit has no session and gets a new demo player. */
+export function clearedPlayerSessionCookie(): string {
+  return `${PLAYER_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
+}

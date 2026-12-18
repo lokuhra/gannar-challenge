@@ -4,7 +4,7 @@ import { CircleCheck, CircleX, Flag, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
 import { MARKET_KEYS, SELECTION_KEYS, formatMoneyForLocale, isLocale, DEFAULT_LOCALE } from 'i18n';
-import type { Balance, DemoMatch, ReasonCode } from 'contracts';
+import type { DemoMatch, ReasonCode } from 'contracts';
 import { Badge, Button, Card, CardBody, Input } from 'ui';
 import { ApiFailure } from './betting-api';
 import { useOpenBetsStore } from './open-bets-store';
@@ -324,31 +324,6 @@ function OpenBets({
   );
 }
 
-/** Who is playing: the demo player of this browser's session (D913), and its balance. */
-function PlayerBar({
-  displayName,
-  balance,
-}: {
-  displayName: string | undefined;
-  balance: Balance | undefined;
-}): ReactElement {
-  const t = useTranslations();
-  const money = useMoney();
-  return (
-    <div className="flex flex-wrap items-end gap-4">
-      <p>
-        {t('player.playingAs')}: <strong>{displayName ?? '—'}</strong>
-      </p>
-      <p>
-        {t('player.balance')}:{' '}
-        <strong aria-live="polite">
-          {balance ? money(balance.available, balance.currency) : '—'}
-        </strong>
-      </p>
-    </div>
-  );
-}
-
 export function BettingPage(): ReactElement {
   const t = useTranslations();
   const match = useMatch();
@@ -376,10 +351,11 @@ export function BettingPage(): ReactElement {
         <h1 className="text-2xl font-extrabold">{t('player.title')}</h1>
         <p className="text-muted-foreground">{t('player.newMatchHint')}</p>
       </div>
-      <PlayerBar displayName={session.data.displayName} balance={balance} />
       <FeedbackBanner feedback={feedback} />
       <div className="grid gap-4 min-[1101px]:grid-cols-[2fr_1fr]">
-        <MatchBoard match={match.data} />
+        <div id="match" className="scroll-mt-24">
+          <MatchBoard match={match.data} />
+        </div>
         <div className="space-y-4">
           <BetSlip
             hasSession={session.isSuccess}

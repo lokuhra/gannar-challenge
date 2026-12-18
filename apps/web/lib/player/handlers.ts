@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   BalanceSchema,
+  DemoBetSchema,
   DemoMatchResultsSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
@@ -27,6 +28,7 @@ import { errorResponse } from '../error-response';
 import { betOutcome } from './bet-outcome';
 import { tooManyRequests } from './limits';
 import {
+  clearedPlayerSessionCookie,
   DEMO_CURRENCY,
   DEMO_OPENING_BALANCE,
   displayNameOf,
@@ -131,6 +133,41 @@ export async function handleWallet(request: Request, deps: PlayerDeps): Promise<
   } catch (error) {
     return fromUpstream(error);
   }
+}
+
+const DEFAULT_BETS = 5;
+const MAX_BETS = 20;
+
+function betLimit(request: Request): number {
+  const raw = Number(new URL(request.url).searchParams.get('limit'));
+  if (!Number.isInteger(raw) || raw < 1) return DEFAULT_BETS;
+  return Math.min(raw, MAX_BETS);
+}
+
+/** `GET /api/demo/bets`: the latest bets of the session's player only (T41b, D913). */
+export async function handleBets(request: Request, deps: PlayerDeps): Promise<Response> {
+  const playerId = readPlayerSession(request, deps.secret);
+  if (playerId === null) return noSession();
+  try {
+    const bets = await clientOf(deps).get(
+      `/v1/demo/players/${playerId}/bets?limit=${String(betLimit(request))}`,
+      z.array(DemoBetSchema),
+      PROVIDER,
+    );
+    return Response.json(bets, { headers: { 'cache-control': 'no-store' } });
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `POST /api/demo/signout`: forgets the demo player; the next visit creates a new one (D128). */
+export function handleSignOut(): Promise<Response> {
+  return Promise.resolve(
+    new Response(null, {
+      status: 204,
+      headers: { 'set-cookie': clearedPlayerSessionCookie(), 'cache-control': 'no-store' },
+    }),
+  );
 }
 
 /** `GET /api/demo/match`: a new match (public data; the browser cannot pick its id here). */

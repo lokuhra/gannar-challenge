@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMessages } from 'i18n';
+import { BalancePill } from '../features/account/balance-pill';
 import { BettingPage } from '../features/betting/betting-page';
 import { useSlipStore } from '../features/betting/slip-store';
 import { useOpenBetsStore } from '../features/betting/open-bets-store';
@@ -99,6 +100,7 @@ function renderPage(): void {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <QueryClientProvider client={client}>
+        <BalancePill />
         <BettingPage />
       </QueryClientProvider>
     </NextIntlClientProvider>,
@@ -127,7 +129,6 @@ describe('player front', () => {
     expect(await screen.findByText(messages.market.match_winner)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Home.*2\.30/ })).toBeInTheDocument();
     expect(await screen.findByText('$100.00')).toBeInTheDocument();
-    expect(screen.getByText('Guest abc123')).toBeInTheDocument();
     expect(calls.find((c) => c.url === '/api/demo/session')).toBeDefined();
   });
 

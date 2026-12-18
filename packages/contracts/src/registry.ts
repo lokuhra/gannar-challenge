@@ -10,6 +10,7 @@ import {
 } from './backoffice';
 import {
   CreateDemoPlayersRequestSchema,
+  DemoBetSchema,
   DemoMatchResultsSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
@@ -102,6 +103,7 @@ export const schemaRegistry: Record<string, ZodType> = {
   Overview: OverviewSchema,
   Reconciliation: ReconciliationSchema,
   Operator: OperatorSchema,
+  DemoBet: DemoBetSchema,
   DemoMatch: DemoMatchSchema,
   DemoPlayer: DemoPlayerSchema,
 };
@@ -183,4 +185,6 @@ export const bodyRegistry: Record<string, ZodType> = {
   ...errors('createDemoPlayers', ['400']),
   'getDemoWallet.200': BalanceSchema,
   ...errors('getDemoWallet', ['404']),
+  'listDemoBets.200': DemoBetSchema.array(),
+  ...errors('listDemoBets', ['404']),
 };
