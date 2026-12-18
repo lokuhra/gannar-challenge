@@ -236,6 +236,12 @@ k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, c
 **Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (low rate: add `--scale 0.05 --duration 20s`)
 **Dep.:** T14 · **Folders:** `loadtest/k6`, `loadtest/run.ts` · **Size:** M
 
+### - [ ] T15a [A]: 503, not 500, while the database is down (supervisor follow-up of T15)
+During T15 some calls answered 500 while Postgres was down. Map connection errors (refused, terminated, timeout acquiring a client) to `503 SERVICE_UNAVAILABLE` with `Retry-After`, so providers retry instead of treating it as a bug; money state is unaffected either way.
+**Criteria:** with the database unreachable every provider operation answers 503 with Retry-After, never 500; tested without the stack (dev Postgres stopped or a bad URL).
+**Verification:** `node scripts/evidence.ts T15a db-down -- scripts\pnpm.cmd --filter api test test/http` (red first)
+**Dep.:** T15 · **Folders:** `apps/api` · **Size:** S
+
 ### - [ ] T17 [A]: Chaos under load
 `kill-replica` (kill one API replica at 30 s, restart at 60 s, during `reserve-1000rps`) and `restart-stack` (restart everything mid-run). Success rate, latency during the event, reconciliation.
 **Criteria:** spec 005 CA-2, CA-3.
