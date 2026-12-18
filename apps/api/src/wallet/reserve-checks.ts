@@ -1,0 +1,98 @@
+import {
+  expectedPayout,
+  formatMoney,
+  formatOdds,
+  isPayoutMismatch,
+  parseMoney,
+  parseOdds,
+  REASON_CODES,
+  type LimitCheck,
+  type LimitValue,
+  type ReasonCode,
+  type ReserveRequest,
+  type RuleSet,
+} from 'contracts';
+
+/** Outcome of the checks that need no database state (spec 003 hot path, step 2). */
+export interface PureCheckResult {
+  /** Failed reason codes, once each, in contract enum order. */
+  readonly reasonCodes: ReasonCode[];
+  /** Every check evaluated, passed or not (spec 002 decision explanation). */
+  readonly limitChecks: LimitCheck[];
+}
+
+/** True when any selection is live: live bets use the lower `live` limits (spec 002). */
+export function isLiveBet(request: ReserveRequest): boolean {
+  return request.selections.some((selection) => selection.isLive);
+}
+
+function limitFor(limit: LimitValue, isLive: boolean): string {
+  return isLive && limit.live !== undefined ? limit.live : limit.base;
+}
+
+function check(code: ReasonCode, value: string, limit: string, isPassed: boolean): LimitCheck {
+  return { code, value, limit, isPassed };
+}
+
+/** TOO_MANY_SELECTIONS (spec 002): selections > maxSelections. */
+function checkSelectionCount(request: ReserveRequest, rules: RuleSet, isLive: boolean): LimitCheck {
+  const limit = BigInt(limitFor(rules.limits.maxSelections, isLive));
+  const count = BigInt(request.selections.length);
+  return check('TOO_MANY_SELECTIONS', count.toString(), limit.toString(), count <= limit);
+}
+
+/** ODDS_OUT_OF_RANGE (spec 002): any odds < minOdds or > maxOdds; reports the extremes. */
+function checkOddsRange(
+  oddsScaled: readonly bigint[],
+  rules: RuleSet,
+  isLive: boolean,
+): LimitCheck[] {
+  const minOdds = parseOdds(limitFor(rules.limits.minOdds, isLive));
+  const maxOdds = parseOdds(limitFor(rules.limits.maxOdds, isLive));
+  const lowest = oddsScaled.reduce((low, odds) => (odds < low ? odds : low));
+  const highest = oddsScaled.reduce((high, odds) => (odds > high ? odds : high));
+  return [
+    check('ODDS_OUT_OF_RANGE', formatOdds(lowest), formatOdds(minOdds), lowest >= minOdds),
+    check('ODDS_OUT_OF_RANGE', formatOdds(highest), formatOdds(maxOdds), highest <= maxOdds),
+  ];
+}
+
+/**
+ * PAYOUT_MISMATCH (spec 002, D101): the declared payout is more than one cent away from
+ * stake x product(odds). A declared payout below the stake is also a mismatch: odds are >= 1, so
+ * it can only come from rounding abuse, and the bet would carry a negative liability.
+ */
+function checkPayout(request: ReserveRequest, oddsScaled: readonly bigint[]): LimitCheck {
+  const stake = parseMoney(request.stake);
+  const declared = parseMoney(request.potentialPayout);
+  const expected = expectedPayout(stake, oddsScaled);
+  const isPassed = !isPayoutMismatch(declared, stake, oddsScaled) && declared >= stake;
+  return check('PAYOUT_MISMATCH', formatMoney(declared), formatMoney(expected), isPassed);
+}
+
+/** DUPLICATE_SELECTION (spec 002): the same event and market twice. */
+function checkDuplicates(request: ReserveRequest): LimitCheck {
+  const keys = request.selections.map((selection) =>
+    JSON.stringify([selection.eventId, selection.market]),
+  );
+  const duplicates = keys.length - new Set(keys).size;
+  return check('DUPLICATE_SELECTION', duplicates.toString(), '0', duplicates === 0);
+}
+
+/**
+ * Runs the checks of a reserve that depend only on the request and the rule set. Their result is
+ * passed to `wallet_reserve`, which adds the stateful hard limits under the wallet lock and writes
+ * the decision either way (a rejected bet is still recorded, spec 002 CA-7).
+ */
+export function evaluatePureChecks(request: ReserveRequest, rules: RuleSet): PureCheckResult {
+  const isLive = isLiveBet(request);
+  const oddsScaled = request.selections.map((selection) => parseOdds(selection.odds));
+  const limitChecks = [
+    checkSelectionCount(request, rules, isLive),
+    ...checkOddsRange(oddsScaled, rules, isLive),
+    checkPayout(request, oddsScaled),
+    checkDuplicates(request),
+  ];
+  const failed = new Set(limitChecks.filter((item) => !item.isPassed).map((item) => item.code));
+  return { reasonCodes: REASON_CODES.filter((code) => failed.has(code)), limitChecks };
+}

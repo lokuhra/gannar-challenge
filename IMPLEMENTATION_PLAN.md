@@ -56,7 +56,7 @@ zod schemas and inferred types for every schema and request/response of `contrac
 
 ## Phase 1 - Money core (25 points + disqualifying conditions)
 
-### - [ ] T04 [A]: reserve
+### - [x] T04 [A]: reserve
 `wallet_reserve` PL/pgSQL (idempotent insert, wallet `FOR UPDATE`, hard limits against stored level, event-liability shards, HOLD ledger row, bet, decision) + `POST /v1/wallet/reserve` (provider-key guard with constant-time compare, zod pipe, pure checks: payout mismatch, odds range, selection count, duplicates). Decision row with limit checks and stage timings.
 **Criteria:** spec 003 CA-1, CA-12; spec 002 CA-1, CA-7.
 **Verification:** `node scripts/evidence.ts T04 reserve -- scripts\pnpm.cmd --filter api test test/wallet test/risk/hard-limits test/http`
@@ -292,3 +292,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |
 | 2026-12-18 | T20a | (this commit) | `*-T20a-diagram1-pass.txt` | Late debit `200 ALREADY_APPLIED`, cancel-before-reserve `202 PARKED`; SVGs re-rendered. TDD exception (conventions/13): diagram/docs task, no red step. Done by me (Sonnet) directly, no haiku subagent: a 2-line edit |
 | 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
+| 2026-12-18 | T04 | (this commit) | `*-T04-reserve-pass.txt`, `*-T04-reserve-red-FAIL.txt`, `*-T04-reserve-naive-red-FAIL.txt`, `*-T04-full-pass.txt` | wallet_reserve + POST /v1/wallet/reserve, 55 tests, D103. Opus subagent. Open: compiled API cannot load `contracts` at runtime (needs build output + dependency + Dockerfile) |
