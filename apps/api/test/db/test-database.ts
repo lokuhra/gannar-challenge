@@ -4,14 +4,19 @@ import { afterAll, beforeAll } from 'vitest';
 import { migrate } from '../../db/migrate';
 
 /**
- * Admin connection to the dev PostgreSQL of `infra/dev` (host port 5440). From the toolchain
- * container the host is `host.docker.internal`. Development credentials only.
+ * Admin connection to the dev PostgreSQL of `infra/dev`. `scripts\pnpm.cmd` joins the compose
+ * network and sets TEST_DATABASE_ADMIN_URL to the service name; without it the fallback is the
+ * host port 5440 through `host.docker.internal`. Development credentials only.
  */
-const ADMIN_URL =
+export const ADMIN_URL =
   process.env.TEST_DATABASE_ADMIN_URL ??
   'postgres://gannar:gannar_dev@host.docker.internal:5440/postgres';
 
 const SETUP_TIMEOUT_MS = 60_000;
+
+export const TEST_DB_PREFIX = 'gannar_t_';
+/** A database nobody is connected to and older than this is a leftover of a dead run (global-setup). */
+export const STALE_AFTER_SECONDS = 600;
 
 export interface TestDatabase {
   readonly pool: Pool;
@@ -51,7 +56,7 @@ async function runAdmin(sql: string): Promise<void> {
  * dropped in `afterAll`), so files never share state and can run in parallel.
  */
 export function useTestDatabase(): TestDatabase {
-  const name = `gannar_t_${randomBytes(6).toString('hex')}`;
+  const name = `${TEST_DB_PREFIX}${Math.floor(Date.now() / 1000)}_${randomBytes(6).toString('hex')}`;
   const url = databaseUrl(name);
   let pool: Pool | undefined;
 

@@ -100,7 +100,7 @@ Versioned immutable rule sets, zod validation (ranges, `LOW >= MEDIUM >= HIGH` m
 **Verification:** `node scripts/evidence.ts T09 rules -- scripts\pnpm.cmd --filter api test test/rules`
 **Dep.:** T04 · **Folders:** `apps/api/src/rules`, `apps/api/test/rules` · **Size:** M
 
-### - [ ] T09a [A]: Stable database tests (supervisor follow-up)
+### - [x] T09a [A]: Stable database tests (supervisor follow-up)
 The full suite on main fails about 1 run in 3 with `HookTimeoutError` in database setup hooks (`docs/test-evidence/20261218T0808-T09-merged-main-rerun-FAIL.txt`, `20261218T0811-...-FAIL.txt`), while the run in between passes. The toolchain container reaches the dev Postgres through `host.docker.internal` (Windows port forwarding), which stalls under load. Connect the toolchain container to the dev compose network and reach Postgres by service name (`scripts/pnpm.cmd` joins the network when it exists; the database URL in tests follows); keep a fallback to `host.docker.internal`. Then size workers and hook timeouts from measurement, and make leftover `gannar_t_*` databases impossible to accumulate (drop stale ones at suite start).
 **Criteria:** five consecutive full runs green; no `gannar_t_*` database left after a run.
 **Verification:** `node scripts/evidence.ts T09a stable -- <command that runs the full workspace test 5 times and fails on the first failure>` (red: the existing FAIL files above)
@@ -321,6 +321,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T06 | c3b1a3a | `*-T06-idempotency-pass.txt`, `*-T06-idempotency-red-FAIL.txt`, `*-T06-idempotency-naive-red-FAIL.txt`, `*-T06-conflict-naive-red-FAIL.txt`, `*-T06-full-pass.txt` | CA-3/4/5 proven (100 concurrent reserves, replays after restart, 409 conflicts); odds normalised in reserve fingerprint (D106) |
 | 2026-12-18 | T07 | (this commit) | `*-T07-reconciliation-pass.txt`, `*-T07-reconciliation-red-FAIL.txt`, `*-T07-reconciliation-detects-corruption-red-FAIL.txt`, `*-T07-full-rerun-pass.txt` | Reconciliation service (one SQL snapshot), GET /v1/backoffice/reconciliation, assertReconciled helper wired into money tests; corruption detected (D107) |
 | 2026-12-18 | T09 | (this commit) | `*-T09-rules-pass.txt`, `*-T09-rules-red-FAIL.txt`, `*-T09-rules-concurrency-naive-red-FAIL.txt`, `*-T09-full-pass.txt` | Versioned immutable rule sets: validation, publish with baseVersion (STALE→409, one of 12 concurrent wins), audit with diff, cache via LISTEN/NOTIFY + 5 s poll (D109). HTTP routes wait for T12. |
+| 2026-12-18 | T09a | (this commit) | `20261218T0815-T09a-stable-pass.txt` (red: the main `*-T09-merged-main-*FAIL.txt` runs), `*-T09a-full-pass.txt` | Toolchain container joins the dev compose network and reaches Postgres by service name (fallback `host.docker.internal`); globalSetup drops stale `gannar_t_<epoch>_*` databases; `scripts/repeat.ts`; 5 consecutive full runs green (D110). Sonnet, direct |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
