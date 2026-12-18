@@ -33,7 +33,7 @@ Repeat until the stop condition or the cap:
 1. Take the first unchecked task.
 2. Write the test of the CA first, then the code.
 3. **Validate** (backpressure) always through the evidence wrapper:
-   - `node scripts/evidence.mjs Txx <name> -- scripts\pnpm.cmd --filter <pkg> test <files>`
+   - `node scripts/evidence.ts Txx <name> -- scripts\pnpm.cmd --filter <pkg> test <files>`
    - typecheck/lint: `scripts\pnpm.cmd -r typecheck`, `scripts\pnpm.cmd -r lint`
    - Only the tests of what you touch while iterating; the full suite once at the end of the task.
 4. If red: read the error, fix, validate again. Never tick on red.

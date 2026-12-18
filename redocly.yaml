@@ -1,0 +1,8 @@
+# OpenAPI lint configuration for contracts/openapi.yaml.
+extends:
+  - recommended
+rules:
+  # The only server is the local development one; public URLs are environment-specific (spec 005).
+  no-server-example.com: off
+  # Health, readiness, metrics and logout have no client error case worth a 4XX response.
+  operation-4xx-response: off

@@ -1,0 +1,39 @@
+# 004 - Apps: player front, simulator, back office
+
+**Status:** Approved (supervisor decision) · **Date:** 2026-12-17 · **Tasks:** T20-T28 (lane B) and T08 (lane A API)
+
+## Goal
+Three user-facing pieces in GANNAR style (`docs/design-tokens.md`), all i18n `en`/`es`/`pt`, all in one Next.js app (front at `/`, back office at `/backoffice`) plus a CLI simulator. Stack in `conventions/11-stack.md` (Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand, next-intl).
+
+## Player front (`/`)
+- Shows a generated match (teams, markets) with decimal odds from the demo API (`GET /demo/match`, new match and odds on reload); live flag per market.
+- Bet slip with up to 3 selections, stake input, potential payout; a player picker (demo players with balances).
+- Placing a bet runs the **provider flow through server routes** (the API key never reaches the browser): `reserve` -> if accepted `debit` -> show accepted; if rejected show the localized reason and the **unchanged balance**. A "Finish match" action triggers `settle` for open bets (win/lose from the demo API).
+- Locale switcher (en/es/pt) persisted in a cookie; balance and odds formatted with `Intl`.
+
+## Simulator (`apps/simulator`, CLI and a "start simulation" control in the back office)
+- Generates players with profiles: `casual`, `high_roller`, `sharp` (wins too much), `bot` (bursts), `prober` (stakes just under caps), `chaser` (escalating stakes after losses).
+- Drives the real provider API with configurable rate, duration, retry behaviour (duplicate sends, resend after 2 s, resend after response), out-of-order results (settle before debit) and a **match-end mode of 20,000 results per minute**. Seeded RNG: the same seed gives the same traffic.
+- Prints a summary (requests, accepted, rejected by reason, replays, p50/p95/p99) and a final reconciliation check against the API.
+
+## Back office (`/backoffice`)
+- Operator login (session cookie), roles `viewer` and `operator` (only operator edits rules).
+- **Players:** table with risk yes/no, level badge (text + color), score, top signals, requests analysed, balance, exposure; detail page with the signal breakdown (value vs threshold) and bet list.
+- **Decisions:** per-bet decision with filters (player, decision, reason code, time); detail shows the explanation (limit checks, signals, rule-set version, per-stage timings).
+- **Rules:** form with the current rule set (limits, multipliers, thresholds), required reason on save, validation errors per field; **history** with diff and author; operator override of a player's level.
+- **Overview:** requests per second, accept/reject split, p99 from `/metrics`, reconciliation status, dead-letter count.
+
+## Acceptance criteria
+- **CA-1:** The three locales have identical keys and every UI string comes from i18n - `packages/i18n/test/keys.test.ts`, `apps/web/test/no-literals.test.ts`
+- **CA-2:** Player places an accepted bet end to end; balance drops by the stake and the bet shows accepted - `apps/web/e2e/place-bet.spec.ts`
+- **CA-3:** A rejected bet shows the localized reason and the balance is unchanged - `apps/web/e2e/rejected-bet.spec.ts`
+- **CA-4:** Back office shows risk level, signals and requests analysed for a risky simulated player - `apps/web/e2e/backoffice-risk.spec.ts`
+- **CA-5:** Operator edits a limit, the next bet follows the new rule, and the history lists the change with reason and author - `apps/web/e2e/rules-edit.spec.ts`
+- **CA-6:** Viewer cannot edit rules (UI hidden and API 403) - `apps/web/e2e/roles.spec.ts`
+- **CA-7:** Simulator with a fixed seed produces identical request sequences; summary and reconciliation are printed - `apps/simulator/test/determinism.test.ts`
+- **CA-8:** Simulator duplicates and reorders requests and the end reconciliation still holds - `apps/simulator/test/chaos-mode.test.ts`
+- **CA-9:** Keyboard-only use of the bet slip and the rules form; labels on all controls; AA contrast - `apps/web/e2e/a11y.spec.ts`
+- **CA-10:** Components use only tokens from `packages/ui` - `packages/ui/test/tokens.test.ts`
+
+## Threats
+T-05 (operator auth), T-04 (rule tampering), XSS in decision explanations (all values rendered escaped; CSP without `unsafe-inline`).

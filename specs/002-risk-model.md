@@ -1,0 +1,78 @@
+# 002 - Risk model
+
+**Status:** Approved (supervisor decision, owner reviews at the end) · **Date:** 2026-12-17 · **Tasks:** T02, T03, T06, T07, T08, T10
+
+## Goal
+Control how much the house can lose before accepting a bet and committing funds. Every decision is deterministic, explainable and editable at runtime.
+
+## Model in one paragraph
+Two layers. **Hard limits** are absolute caps checked **atomically inside the database transaction** that holds the wallet row, so concurrent requests can never jointly exceed them. A **player risk score** built from behavioural signals maps to a **level**; the level scales the hard limits (multiplier) or blocks the player. Level lives in `player_risk` and the database function reads it under the same lock, so the limit applied is always the stored level at the instant of the decision. Level recomputation runs right after reserve and settle events (lag of at most one event, documented trade-off: level changes affect the next bet, never silently skip a hard limit).
+
+## Hard limits (rule set v1 defaults; money in USD minor units shown as decimals)
+
+All limits are `base value x level multiplier`; live selections use the lower `live` value where present.
+
+| Reason code | Rule | LOW base | Why |
+|---|---|---|---|
+| `INSUFFICIENT_FUNDS` | stake > available (balance - held) | n/a | Never go negative |
+| `STAKE_BELOW_MIN` | stake < 0.10 | 0.10 | Dust and probing |
+| `STAKE_ABOVE_MAX` | stake > max stake | 500.00 (live 250.00) | Caps single-bet loss; live prices move faster so half |
+| `PAYOUT_ABOVE_MAX` | potentialPayout > max payout per bet | 50,000.00 | Caps single-bet liability |
+| `PLAYER_EXPOSURE_LIMIT` | open (reserved+debited, unsettled) net liability of the player + this bet > cap | 100,000.00 | Limits what one account can win at once |
+| `EVENT_LIABILITY_LIMIT` | house net liability on any event/market in the bet + this bet > cap | 2,000,000.00 | Limits correlated loss on a single match |
+| `VELOCITY_LIMIT` | accepted+attempted bets in the last 10 s > cap | 20 | Bot / burst protection |
+| `TOO_MANY_SELECTIONS` | selections > 10 | 10 | Accumulator blow-up |
+| `ODDS_OUT_OF_RANGE` | any odds < 1.01 or > 1000.00 | n/a | Bad price data |
+| `PAYOUT_MISMATCH` | potentialPayout differs from stake x product(odds) by more than 1 cent | n/a | Provider integrity; prevents under-declared liability |
+| `CURRENCY_MISMATCH` | currency differs from the wallet's | n/a | Single currency per wallet |
+| `PLAYER_BLOCKED` | level = BLOCKED | n/a | Operator or score block |
+| `DUPLICATE_SELECTION` | same event+market twice | n/a | Correlated legs |
+
+Net liability of a bet = `potentialPayout - stake`. Event liability charges **the full net liability to every event in the bet** (conservative for accumulators; documented over-estimate). Event liability is kept in **K=16 shard rows** per event so a hot match does not serialise on one row: shard = hash(reserveId) mod K, cap per shard = ceil(cap / K). This can reject slightly early when one shard is full (conservative, never unsafe).
+
+## Player risk score and levels
+
+Score = min(100, sum of signal points). Signals are computed from rolling counters on `player_risk` (EWMA and fixed windows), never from a full scan.
+
+| Signal | Condition (v1) | Points | Rationale |
+|---|---|---|---|
+| `STAKE_SPIKE` | stake >= 5x player EWMA stake (>= 5 bets history) / >= 10x | 20 / 35 | Sudden escalation, chasing losses or account takeover |
+| `SHARP_PROFIT` | profit ratio over last 50 settled bets >= 0.5 / >= 1.0 (>= 20 settled) | 25 / 40 | Consistent winner, informed or arbitrage player |
+| `LIVE_HEAVY` | live share of last 50 bets >= 0.8 (>= 10 bets) | 10 | Latency-arbitrage profile |
+| `BURST_CADENCE` | >= 10 / >= 20 bets in 10 s | 15 / 30 | Bot-like automation |
+| `LIMIT_PROBING` | >= 3 limit rejections in 5 min | 20 | Testing where the cap is |
+| `LONGSHOT_ACCA` | share of bets with combined odds >= 50 in last 50 >= 0.5 (>= 10 bets) | 10 | Exposure concentrated in tail payouts |
+| `HIGH_REJECT_RATIO` | rejected / requests >= 0.5 in last 20 (>= 10 requests) | 10 | Persistent limit pushing |
+
+| Level | Score | Limit multiplier |
+|---|---|---|
+| LOW | 0-24 | 1.0 |
+| MEDIUM | 25-49 | 0.5 |
+| HIGH | 50-74 | 0.2 |
+| BLOCKED | >= 75 or operator override | 0 (all bets rejected) |
+
+Escalation is immediate; **de-escalation only after a 15 minute cool-down below the threshold** (stops flapping and probing). An operator can set an override level with a reason (audited). "Does this player represent risk" = level != LOW.
+
+## Runtime editing
+- A **rule set** is an immutable, versioned JSON document (base limits per rule, live overrides, multipliers, thresholds and points). The operator publishes a new version with a mandatory reason; the old version stays queryable. `rule_audit` is append-only (who, when, old, new, reason, diff).
+- API instances cache the active version in memory and refresh on Postgres `LISTEN/NOTIFY` plus a 5 s poll fallback. Each decision stores the rule-set version it used.
+- Values are validated (ranges, monotonic multipliers, `LOW >= MEDIUM >= HIGH`); invalid versions are rejected with field errors.
+
+## Decision explanation (persisted for every reserve)
+`decisions` row: `decisionId, reserveId, playerId, decision, reasonCodes[], riskLevel, score, signals[{code, value, threshold, points}], limitChecks[{code, value, limit, passed}], ruleSetVersion, requestCountForPlayer, timings{parseMs, riskMs, dbMs, totalMs}, createdAt`. The back office renders it per bet; the same JSON goes to the structured log line.
+
+## Acceptance criteria
+- **CA-1:** Every hard-limit reason code above rejects exactly when its condition holds and passes when it does not (boundary values) - `apps/api/test/risk/hard-limits.test.ts`
+- **CA-2:** `reserve` for N concurrent bets of one player never lets `sum(open exposure)` exceed the cap, nor balance go negative - `apps/api/test/concurrency/same-player.test.ts`
+- **CA-3:** Event liability never exceeds the cap under concurrent bets on one event - `apps/api/test/concurrency/event-liability.test.ts`
+- **CA-4:** Each signal contributes exactly its points at its thresholds; score maps to the right level; multipliers scale limits - `apps/api/test/risk/signals.test.ts`
+- **CA-5:** De-escalation obeys the 15 minute cool-down; escalation is immediate - `apps/api/test/risk/levels.test.ts`
+- **CA-6:** Publishing a rule set changes decisions of the next request without restart, on every instance; version and reason are audited; invalid sets rejected - `apps/api/test/rules/runtime-rules.test.ts`
+- **CA-7:** A rejected reserve writes a decision with reason codes, signal values and limits compared, and no ledger row - `apps/api/test/risk/explanations.test.ts`
+- **CA-8:** Operator override level takes effect on the next bet and is audited - `apps/api/test/rules/override.test.ts`
+
+## Threats
+See `docs/threat-model.md` (T-01 race to exceed limits, T-04 rule tampering).
+
+## Design notes
+Why hard limits in SQL and score in TypeScript: the part that must be exactly-once and race-free is small, arithmetic and per-row, which the database does best under a lock; the scoring is evolving business logic that is easier to test and change in TypeScript. Alternatives considered and discarded: all-in-SQL (hard to test/iterate), all-in-memory with in-process locks (wrong with several instances), a distributed lock in Redis (extra failure domain, no atomicity with the ledger).

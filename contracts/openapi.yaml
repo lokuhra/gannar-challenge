@@ -1,0 +1,1128 @@
+openapi: 3.1.0
+info:
+  title: Betting risk wallet
+  version: 1.0.0
+  license:
+    name: UNLICENSED (technical challenge; licence decided at publication, T46)
+  description: |
+    Frozen contract between the API (lane A), the web app / simulator (lane B) and the betting provider.
+    Changes are additive only and made by the supervisor (conventions/10). Specs: 002 risk, 003 wallet, 004 apps, 005 ops.
+    Money is a decimal string with exactly two decimals; odds a decimal string with up to two decimals. No floats.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: provider
+    description: Operations the betting provider calls (spec 003)
+  - name: backoffice
+    description: Operator API used by the back office (spec 004)
+  - name: demo
+    description: Demo data for the player front and the simulator (spec 004)
+  - name: ops
+    description: Health and metrics (spec 005)
+
+paths:
+  /v1/wallet/reserve:
+    post:
+      tags: [provider]
+      operationId: reserve
+      summary: Decide whether to accept a bet and hold the stake
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReserveRequest' }
+      responses:
+        '200':
+          description: Decision taken (accepted or rejected). Replays return the stored decision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReserveResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Overloaded' }
+
+  /v1/wallet/debit:
+    post:
+      tags: [provider]
+      operationId: debit
+      summary: Confirm the charge of an accepted bet
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DebitRequest' }
+      responses:
+        '200':
+          description: Applied, or an idempotent replay / already debited by an earlier settle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperationResponse' }
+        '202': { $ref: '#/components/responses/Parked' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Overloaded' }
+
+  /v1/wallet/settle:
+    post:
+      tags: [provider]
+      operationId: settle
+      summary: Settle the result of a bet (pays when won; implicit debit when the charge was not confirmed yet)
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettleRequest' }
+      responses:
+        '200':
+          description: Applied or idempotent replay
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperationResponse' }
+        '202': { $ref: '#/components/responses/Parked' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '503': { $ref: '#/components/responses/Overloaded' }
+
+  /v1/wallet/cancel:
+    post:
+      tags: [provider]
+      operationId: cancel
+      summary: Void a bet and return the money to the player
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/RequestId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelRequest' }
+      responses:
+        '200':
+          description: Applied or idempotent replay
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperationResponse' }
+        '202': { $ref: '#/components/responses/Parked' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/Overloaded' }
+
+  /v1/backoffice/auth/login:
+    post:
+      tags: [backoffice]
+      operationId: login
+      summary: Start an operator session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username, password]
+              properties:
+                username: { type: string, minLength: 1, maxLength: 64 }
+                password: { type: string, minLength: 1, maxLength: 256 }
+      responses:
+        '200':
+          description: Session started; sets an HttpOnly, Secure, SameSite=Strict cookie
+          headers:
+            Set-Cookie: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Operator' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /v1/backoffice/auth/logout:
+    post:
+      tags: [backoffice]
+      operationId: logout
+      summary: End the operator session
+      security: [{ operatorSession: [] }]
+      responses:
+        '204': { description: 'Session ended' }
+
+  /v1/backoffice/auth/me:
+    get:
+      tags: [backoffice]
+      operationId: me
+      summary: Current operator
+      security: [{ operatorSession: [] }]
+      responses:
+        '200':
+          description: Current operator
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Operator' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/overview:
+    get:
+      tags: [backoffice]
+      operationId: getOverview
+      summary: Live figures for the overview page
+      security: [{ operatorSession: [] }]
+      responses:
+        '200':
+          description: Live figures for the overview page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Overview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/stream:
+    get:
+      tags: [backoffice]
+      operationId: streamOverview
+      summary: Server-Sent Events with an `overview` event every second and a `decision` event per decision (sampled under load)
+      security: [{ operatorSession: [] }]
+      responses:
+        '200':
+          description: SSE stream; `data` of `overview` is an Overview, of `decision` a DecisionSummary
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/players:
+    get:
+      tags: [backoffice]
+      operationId: listPlayers
+      summary: Players with their risk level and signals
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { name: level, in: query, schema: { $ref: '#/components/schemas/RiskLevel' } }
+        - { name: isRisky, in: query, schema: { type: boolean } }
+        - { name: search, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: sort, in: query, schema: { type: string, enum: [score, requests, exposure, lastActivity], default: score } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Page of players
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/PlayerRiskSummary' } }
+                  nextCursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/players/{playerId}:
+    get:
+      tags: [backoffice]
+      operationId: getPlayer
+      summary: Risk detail of one player
+      security: [{ operatorSession: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      responses:
+        '200':
+          description: Player risk detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerRiskDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/backoffice/players/{playerId}/level-override:
+    put:
+      tags: [backoffice]
+      operationId: setLevelOverride
+      summary: Set or clear (level null) an operator override of the player's risk level (operator role)
+      security: [{ operatorSession: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [level, reason]
+              properties:
+                level: { oneOf: [{ $ref: '#/components/schemas/RiskLevel' }, { type: 'null' }] }
+                reason: { type: string, minLength: 5, maxLength: 500 }
+      responses:
+        '200':
+          description: Override stored and audited
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlayerRiskDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/backoffice/decisions:
+    get:
+      tags: [backoffice]
+      operationId: listDecisions
+      summary: Decisions per bet, newest first
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { name: playerId, in: query, schema: { $ref: '#/components/schemas/PlayerId' } }
+        - { name: reserveId, in: query, schema: { $ref: '#/components/schemas/ReserveId' } }
+        - { name: decision, in: query, schema: { $ref: '#/components/schemas/Decision' } }
+        - { name: reasonCode, in: query, schema: { $ref: '#/components/schemas/ReasonCode' } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Page of decisions, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/DecisionSummary' } }
+                  nextCursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/decisions/{decisionId}:
+    get:
+      tags: [backoffice]
+      operationId: getDecision
+      summary: Full explanation of one decision
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { name: decisionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Full explanation of one decision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/backoffice/rules/active:
+    get:
+      tags: [backoffice]
+      operationId: getActiveRuleSet
+      summary: Rule set in force
+      security: [{ operatorSession: [] }]
+      responses:
+        '200':
+          description: Rule set in force
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleSetVersion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/rules:
+    post:
+      tags: [backoffice]
+      operationId: publishRuleSet
+      summary: Publish a new rule-set version (operator role). Takes effect on every instance within seconds, no deploy.
+      security: [{ operatorSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [baseVersion, rules, reason]
+              properties:
+                baseVersion: { type: integer, minimum: 1, description: 'Version the operator edited; 409 if it is no longer active' }
+                rules: { $ref: '#/components/schemas/RuleSet' }
+                reason: { type: string, minLength: 5, maxLength: 500 }
+      responses:
+        '201':
+          description: New version active
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleSetVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /v1/backoffice/rules/history:
+    get:
+      tags: [backoffice]
+      operationId: listRuleChanges
+      summary: History of rule and override changes
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Audit trail of rule and override changes, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/RuleChange' } }
+                  nextCursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/rules/{version}:
+    get:
+      tags: [backoffice]
+      operationId: getRuleSetVersion
+      summary: One rule-set version
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: A past or current version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleSetVersion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/backoffice/reconciliation:
+    get:
+      tags: [backoffice]
+      operationId: getReconciliation
+      summary: Ledger versus wallet invariant check
+      security: [{ operatorSession: [] }]
+      responses:
+        '200':
+          description: Result of the ledger vs wallet invariant check
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reconciliation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/backoffice/dead-letters:
+    get:
+      tags: [backoffice]
+      operationId: listDeadLetters
+      summary: Events that could not be applied
+      security: [{ operatorSession: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Parked events that could not be applied within 24 h
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ParkedEvent' } }
+                  nextCursor: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /v1/demo/match:
+    get:
+      tags: [demo]
+      operationId: getDemoMatch
+      summary: A generated match with markets and odds; a new one per call unless matchId is given
+      security: [{ providerKey: [] }]
+      parameters:
+        - { name: matchId, in: query, schema: { $ref: '#/components/schemas/EventId' } }
+      responses:
+        '200':
+          description: Match
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DemoMatch' }
+
+  /v1/demo/matches/{matchId}/results:
+    post:
+      tags: [demo]
+      operationId: finishDemoMatch
+      summary: Decide the outcome of every market of a match. Returns outcomes only; callers settle through /v1/wallet/settle.
+      security: [{ providerKey: [] }]
+      parameters:
+        - { name: matchId, in: path, required: true, schema: { $ref: '#/components/schemas/EventId' } }
+      responses:
+        '200':
+          description: Outcome per market
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matchId, outcomes]
+                properties:
+                  matchId: { $ref: '#/components/schemas/EventId' }
+                  outcomes:
+                    type: array
+                    items:
+                      type: object
+                      required: [market, isWinning]
+                      properties:
+                        market: { type: string }
+                        selectionId: { type: string }
+                        isWinning: { type: boolean }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/demo/players:
+    get:
+      tags: [demo]
+      operationId: listDemoPlayers
+      summary: Demo players with their wallets
+      security: [{ providerKey: [] }]
+      responses:
+        '200':
+          description: Demo players with their wallets
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/DemoPlayer' } }
+    post:
+      tags: [demo]
+      operationId: createDemoPlayers
+      summary: Create simulated players with an opening balance (simulator and seed)
+      security: [{ providerKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [players]
+              properties:
+                players:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [playerId, displayName, openingBalance, currency]
+                    properties:
+                      playerId: { $ref: '#/components/schemas/PlayerId' }
+                      displayName: { type: string, maxLength: 64 }
+                      openingBalance: { $ref: '#/components/schemas/Money' }
+                      currency: { $ref: '#/components/schemas/Currency' }
+                      profile: { type: string, enum: [casual, high_roller, sharp, bot, prober, chaser] }
+      responses:
+        '201':
+          description: Created (existing ids are left unchanged; idempotent)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/DemoPlayer' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /v1/demo/players/{playerId}/wallet:
+    get:
+      tags: [demo]
+      operationId: getDemoWallet
+      summary: Wallet of a demo player
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      responses:
+        '200':
+          description: Wallet balance
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Balance' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /health:
+    get:
+      tags: [ops]
+      operationId: health
+      summary: Liveness
+      security: []
+      responses:
+        '200': { description: 'Process is up' }
+  /ready:
+    get:
+      tags: [ops]
+      operationId: ready
+      summary: Readiness
+      security: []
+      responses:
+        '200': { description: 'Database reachable and migrations current' }
+        '503': { description: 'Not ready' }
+  /metrics:
+    get:
+      tags: [ops]
+      operationId: metrics
+      summary: Prometheus metrics
+      security: []
+      responses:
+        '200':
+          description: Prometheus text format
+          content:
+            text/plain: { schema: { type: string } }
+
+components:
+  securitySchemes:
+    providerKey:
+      type: apiKey
+      in: header
+      name: X-Provider-Key
+    operatorSession:
+      type: apiKey
+      in: cookie
+      name: __Host-bo_session
+
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Correlation id; generated when absent and echoed in responses and logs
+      schema: { type: string, maxLength: 64 }
+    PlayerId:
+      name: playerId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/PlayerId' }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 200 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+
+  responses:
+    BadRequest:
+      description: Malformed request
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Missing or invalid credentials
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Role not allowed
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Conflict:
+      description: IDEMPOTENCY_CONFLICT, INVALID_STATE, RESERVE_EXPIRED or RULESET_STALE
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unprocessable:
+      description: Semantically invalid (for example PAYOUT_EXCEEDS_POTENTIAL)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    TooManyRequests:
+      description: Rate limited
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Overloaded:
+      description: Load shedding; retry after the Retry-After header
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Parked:
+      description: The bet is not known yet; the event is stored durably and will be applied exactly once when the reserve arrives
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ParkedResponse' }
+
+  schemas:
+    Money:
+      type: string
+      pattern: '^(0|[1-9][0-9]{0,11})\.[0-9]{2}$'
+      examples: ['20.00']
+    Odds:
+      type: string
+      pattern: '^[1-9][0-9]{0,3}(\.[0-9]{1,2})?$'
+      examples: ['2.30']
+    Currency:
+      type: string
+      pattern: '^[A-Z]{3}$'
+      examples: [USD]
+    PlayerId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      examples: [P-1001]
+    ReserveId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      examples: [R-900213]
+    EventId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      examples: [E-55]
+    RiskLevel:
+      type: string
+      enum: [LOW, MEDIUM, HIGH, BLOCKED]
+    Decision:
+      type: string
+      enum: [ACCEPTED, REJECTED]
+    BetState:
+      type: string
+      enum: [RESERVED, DEBITED, SETTLED, CANCELLED, EXPIRED]
+    ReasonCode:
+      type: string
+      enum:
+        - INSUFFICIENT_FUNDS
+        - STAKE_BELOW_MIN
+        - STAKE_ABOVE_MAX
+        - PAYOUT_ABOVE_MAX
+        - PLAYER_EXPOSURE_LIMIT
+        - EVENT_LIABILITY_LIMIT
+        - VELOCITY_LIMIT
+        - TOO_MANY_SELECTIONS
+        - ODDS_OUT_OF_RANGE
+        - PAYOUT_MISMATCH
+        - CURRENCY_MISMATCH
+        - PLAYER_BLOCKED
+        - DUPLICATE_SELECTION
+        - ALREADY_CANCELLED
+        - UNKNOWN_PLAYER
+    SignalCode:
+      type: string
+      enum: [STAKE_SPIKE, SHARP_PROFIT, LIVE_HEAVY, BURST_CADENCE, LIMIT_PROBING, LONGSHOT_ACCA, HIGH_REJECT_RATIO]
+    ErrorCode:
+      type: string
+      enum:
+        - VALIDATION_FAILED
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - NOT_FOUND
+        - IDEMPOTENCY_CONFLICT
+        - INVALID_STATE
+        - RESERVE_EXPIRED
+        - PAYOUT_EXCEEDS_POTENTIAL
+        - RULESET_STALE
+        - RULESET_INVALID
+        - RATE_LIMITED
+        - OVERLOADED
+        - INTERNAL
+
+    Selection:
+      type: object
+      additionalProperties: false
+      required: [eventId, market, odds, isLive]
+      properties:
+        eventId: { $ref: '#/components/schemas/EventId' }
+        market: { type: string, minLength: 1, maxLength: 120 }
+        odds: { $ref: '#/components/schemas/Odds' }
+        isLive: { type: boolean }
+
+    ReserveRequest:
+      type: object
+      additionalProperties: false
+      required: [reserveId, playerId, currency, stake, potentialPayout, selections]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        currency: { $ref: '#/components/schemas/Currency' }
+        stake: { $ref: '#/components/schemas/Money' }
+        potentialPayout: { $ref: '#/components/schemas/Money' }
+        selections:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Selection' }
+      examples:
+        - reserveId: R-900213
+          playerId: P-1001
+          currency: USD
+          stake: '20.00'
+          potentialPayout: '184.00'
+          selections:
+            - { eventId: E-55, market: Match winner, odds: '2.30', isLive: false }
+            - { eventId: E-71, market: Over 2.5 goals, odds: '4.00', isLive: true }
+
+    Balance:
+      type: object
+      required: [playerId, currency, total, held, available]
+      properties:
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        currency: { $ref: '#/components/schemas/Currency' }
+        total: { $ref: '#/components/schemas/Money' }
+        held: { $ref: '#/components/schemas/Money' }
+        available: { $ref: '#/components/schemas/Money' }
+
+    ReserveResponse:
+      type: object
+      required: [reserveId, decisionId, decision, reasonCodes, riskLevel, ruleSetVersion, balance, idempotentReplay, decidedAt]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        decisionId: { type: string, format: uuid }
+        decision: { $ref: '#/components/schemas/Decision' }
+        reasonCodes: { type: array, items: { $ref: '#/components/schemas/ReasonCode' } }
+        riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        ruleSetVersion: { type: integer }
+        balance: { $ref: '#/components/schemas/Balance' }
+        holdExpiresAt: { type: [string, 'null'], format: date-time }
+        idempotentReplay: { type: boolean }
+        decidedAt: { type: string, format: date-time }
+
+    DebitRequest:
+      type: object
+      additionalProperties: false
+      required: [reserveId, playerId, amount]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        amount: { $ref: '#/components/schemas/Money', description: 'Must equal the reserved stake' }
+
+    SettleRequest:
+      type: object
+      additionalProperties: false
+      required: [reserveId, playerId, result, payout]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        result: { type: string, enum: [WON, LOST, VOID] }
+        payout: { $ref: '#/components/schemas/Money', description: 'WON: amount to pay, at most potentialPayout. LOST and VOID: 0.00' }
+
+    CancelRequest:
+      type: object
+      additionalProperties: false
+      required: [reserveId, playerId]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        reason: { type: string, maxLength: 200 }
+
+    OperationResponse:
+      type: object
+      required: [reserveId, operation, outcome, betState, balance, idempotentReplay, processedAt]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        operation: { type: string, enum: [DEBIT, SETTLE, CANCEL] }
+        outcome: { type: string, enum: [APPLIED, ALREADY_APPLIED] , description: 'ALREADY_APPLIED for a debit that an earlier settle already charged' }
+        betState: { $ref: '#/components/schemas/BetState' }
+        balance: { $ref: '#/components/schemas/Balance' }
+        idempotentReplay: { type: boolean }
+        processedAt: { type: string, format: date-time }
+
+    ParkedResponse:
+      type: object
+      required: [reserveId, operation, status, parkedAt]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        operation: { type: string, enum: [DEBIT, SETTLE, CANCEL] }
+        status: { type: string, const: PARKED }
+        parkedAt: { type: string, format: date-time }
+
+    ParkedEvent:
+      type: object
+      required: [reserveId, operation, payload, parkedAt]
+      properties:
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        operation: { type: string, enum: [DEBIT, SETTLE, CANCEL] }
+        payload: { type: object }
+        parkedAt: { type: string, format: date-time }
+        deadLetteredAt: { type: [string, 'null'], format: date-time }
+
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string, description: 'English, for developers; the UI translates by code' }
+        requestId: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            required: [path, issue]
+            properties:
+              path: { type: string }
+              issue: { type: string }
+
+    SignalValue:
+      type: object
+      required: [code, value, threshold, points]
+      properties:
+        code: { $ref: '#/components/schemas/SignalCode' }
+        value: { type: number }
+        threshold: { type: number }
+        points: { type: integer, minimum: 0 }
+
+    LimitCheck:
+      type: object
+      required: [code, value, limit, isPassed]
+      properties:
+        code: { $ref: '#/components/schemas/ReasonCode' }
+        value: { type: string, description: 'Compared value (money or count as decimal string)' }
+        limit: { type: string }
+        isPassed: { type: boolean }
+
+    StageTimings:
+      type: object
+      required: [parseMs, riskMs, dbMs, totalMs]
+      properties:
+        parseMs: { type: number }
+        riskMs: { type: number }
+        dbMs: { type: number }
+        totalMs: { type: number }
+
+    DecisionSummary:
+      type: object
+      required: [decisionId, reserveId, playerId, decision, reasonCodes, riskLevel, stake, potentialPayout, createdAt]
+      properties:
+        decisionId: { type: string, format: uuid }
+        reserveId: { $ref: '#/components/schemas/ReserveId' }
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        decision: { $ref: '#/components/schemas/Decision' }
+        reasonCodes: { type: array, items: { $ref: '#/components/schemas/ReasonCode' } }
+        riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        stake: { $ref: '#/components/schemas/Money' }
+        potentialPayout: { $ref: '#/components/schemas/Money' }
+        betState: { oneOf: [{ $ref: '#/components/schemas/BetState' }, { type: 'null' }] }
+        createdAt: { type: string, format: date-time }
+
+    DecisionDetail:
+      allOf:
+        - $ref: '#/components/schemas/DecisionSummary'
+        - type: object
+          required: [score, signals, limitChecks, ruleSetVersion, requestCountForPlayer, timings, selections, balanceBefore, balanceAfter]
+          properties:
+            score: { type: integer, minimum: 0, maximum: 100 }
+            signals: { type: array, items: { $ref: '#/components/schemas/SignalValue' } }
+            limitChecks: { type: array, items: { $ref: '#/components/schemas/LimitCheck' } }
+            ruleSetVersion: { type: integer }
+            requestCountForPlayer: { type: integer }
+            timings: { $ref: '#/components/schemas/StageTimings' }
+            selections: { type: array, items: { $ref: '#/components/schemas/Selection' } }
+            balanceBefore: { $ref: '#/components/schemas/Balance' }
+            balanceAfter: { $ref: '#/components/schemas/Balance' }
+
+    PlayerRiskSummary:
+      type: object
+      required: [playerId, displayName, isRisky, level, score, topSignals, requestsAnalysed, acceptedCount, rejectedCount, balance, openExposure, lastActivityAt]
+      properties:
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        displayName: { type: string }
+        isRisky: { type: boolean, description: 'level is not LOW' }
+        level: { $ref: '#/components/schemas/RiskLevel' }
+        isLevelOverridden: { type: boolean }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        topSignals: { type: array, items: { $ref: '#/components/schemas/SignalCode' } }
+        requestsAnalysed: { type: integer }
+        acceptedCount: { type: integer }
+        rejectedCount: { type: integer }
+        balance: { $ref: '#/components/schemas/Balance' }
+        openExposure: { $ref: '#/components/schemas/Money' }
+        lastActivityAt: { type: [string, 'null'], format: date-time }
+
+    PlayerRiskDetail:
+      allOf:
+        - $ref: '#/components/schemas/PlayerRiskSummary'
+        - type: object
+          required: [signals, effectiveLimits, levelHistory, recentDecisions]
+          properties:
+            signals: { type: array, items: { $ref: '#/components/schemas/SignalValue' } }
+            effectiveLimits:
+              type: object
+              description: Hard limits after the level multiplier, keyed by reason code
+              additionalProperties: { type: string }
+            override:
+              type: [object, 'null']
+              properties:
+                level: { $ref: '#/components/schemas/RiskLevel' }
+                reason: { type: string }
+                setBy: { type: string }
+                setAt: { type: string, format: date-time }
+            levelHistory:
+              type: array
+              items:
+                type: object
+                required: [level, score, changedAt]
+                properties:
+                  level: { $ref: '#/components/schemas/RiskLevel' }
+                  score: { type: integer }
+                  changedAt: { type: string, format: date-time }
+            recentDecisions: { type: array, items: { $ref: '#/components/schemas/DecisionSummary' } }
+
+    LimitValue:
+      type: object
+      additionalProperties: false
+      required: [base]
+      properties:
+        base: { type: string, description: 'Money or count as decimal string' }
+        live: { type: string, description: 'Optional lower value for bets with a live selection' }
+
+    SignalRule:
+      type: object
+      additionalProperties: false
+      required: [isEnabled, tiers]
+      properties:
+        isEnabled: { type: boolean }
+        minSample: { type: integer, minimum: 0 }
+        windowSeconds: { type: integer, minimum: 1 }
+        tiers:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [threshold, points]
+            properties:
+              threshold: { type: number }
+              points: { type: integer, minimum: 0, maximum: 100 }
+
+    RuleSet:
+      type: object
+      additionalProperties: false
+      required: [limits, levelMultipliers, levelThresholds, signals, deEscalationCooldownSeconds, eventLiabilityShards, holdTtlSeconds]
+      properties:
+        limits:
+          type: object
+          additionalProperties: false
+          required: [minStake, maxStake, maxPayout, playerExposure, eventLiability, velocityPer10s, maxSelections, minOdds, maxOdds]
+          properties:
+            minStake: { $ref: '#/components/schemas/LimitValue' }
+            maxStake: { $ref: '#/components/schemas/LimitValue' }
+            maxPayout: { $ref: '#/components/schemas/LimitValue' }
+            playerExposure: { $ref: '#/components/schemas/LimitValue' }
+            eventLiability: { $ref: '#/components/schemas/LimitValue' }
+            velocityPer10s: { $ref: '#/components/schemas/LimitValue' }
+            maxSelections: { $ref: '#/components/schemas/LimitValue' }
+            minOdds: { $ref: '#/components/schemas/LimitValue' }
+            maxOdds: { $ref: '#/components/schemas/LimitValue' }
+        levelMultipliers:
+          type: object
+          additionalProperties: false
+          required: [LOW, MEDIUM, HIGH]
+          properties:
+            LOW: { type: number, minimum: 0, maximum: 1 }
+            MEDIUM: { type: number, minimum: 0, maximum: 1 }
+            HIGH: { type: number, minimum: 0, maximum: 1 }
+        levelThresholds:
+          type: object
+          additionalProperties: false
+          required: [MEDIUM, HIGH, BLOCKED]
+          properties:
+            MEDIUM: { type: integer, minimum: 1, maximum: 100 }
+            HIGH: { type: integer, minimum: 1, maximum: 100 }
+            BLOCKED: { type: integer, minimum: 1, maximum: 101, description: '101 disables automatic blocking' }
+        signals:
+          type: object
+          additionalProperties: false
+          required: [STAKE_SPIKE, SHARP_PROFIT, LIVE_HEAVY, BURST_CADENCE, LIMIT_PROBING, LONGSHOT_ACCA, HIGH_REJECT_RATIO]
+          properties:
+            STAKE_SPIKE: { $ref: '#/components/schemas/SignalRule' }
+            SHARP_PROFIT: { $ref: '#/components/schemas/SignalRule' }
+            LIVE_HEAVY: { $ref: '#/components/schemas/SignalRule' }
+            BURST_CADENCE: { $ref: '#/components/schemas/SignalRule' }
+            LIMIT_PROBING: { $ref: '#/components/schemas/SignalRule' }
+            LONGSHOT_ACCA: { $ref: '#/components/schemas/SignalRule' }
+            HIGH_REJECT_RATIO: { $ref: '#/components/schemas/SignalRule' }
+        deEscalationCooldownSeconds: { type: integer, minimum: 0 }
+        eventLiabilityShards: { type: integer, minimum: 1, maximum: 256 }
+        holdTtlSeconds: { type: integer, minimum: 10 }
+
+    RuleSetVersion:
+      type: object
+      required: [version, rules, publishedBy, publishedAt, reason]
+      properties:
+        version: { type: integer, minimum: 1 }
+        rules: { $ref: '#/components/schemas/RuleSet' }
+        publishedBy: { type: string }
+        publishedAt: { type: string, format: date-time }
+        reason: { type: string }
+
+    RuleChange:
+      type: object
+      required: [changeId, kind, actor, reason, changedAt, diff]
+      properties:
+        changeId: { type: string, format: uuid }
+        kind: { type: string, enum: [RULESET_PUBLISHED, LEVEL_OVERRIDE_SET, LEVEL_OVERRIDE_CLEARED] }
+        actor: { type: string }
+        reason: { type: string }
+        changedAt: { type: string, format: date-time }
+        fromVersion: { type: [integer, 'null'] }
+        toVersion: { type: [integer, 'null'] }
+        playerId: { oneOf: [{ $ref: '#/components/schemas/PlayerId' }, { type: 'null' }] }
+        diff:
+          type: array
+          items:
+            type: object
+            required: [path, before, after]
+            properties:
+              path: { type: string }
+              before: {}
+              after: {}
+
+    Overview:
+      type: object
+      required: [requestsPerSecond, acceptedLastMinute, rejectedLastMinute, rejectionsByReason, p99Ms, playersByLevel, reconciliationStatus, deadLetterCount, activeRuleSetVersion, instances]
+      properties:
+        requestsPerSecond: { type: number }
+        acceptedLastMinute: { type: integer }
+        rejectedLastMinute: { type: integer }
+        rejectionsByReason:
+          type: object
+          additionalProperties: { type: integer }
+        p99Ms: { type: number }
+        playersByLevel:
+          type: object
+          additionalProperties: { type: integer }
+        reconciliationStatus: { type: string, enum: [OK, MISMATCH, UNKNOWN] }
+        deadLetterCount: { type: integer }
+        activeRuleSetVersion: { type: integer }
+        instances: { type: integer, description: 'API instances that reported in the last 10 s' }
+
+    Reconciliation:
+      type: object
+      required: [status, checkedAt, walletsChecked, mismatches, negativeBalances, exposureBreaches]
+      properties:
+        status: { type: string, enum: [OK, MISMATCH] }
+        checkedAt: { type: string, format: date-time }
+        walletsChecked: { type: integer }
+        mismatches: { type: integer }
+        negativeBalances: { type: integer }
+        exposureBreaches: { type: integer }
+
+    Operator:
+      type: object
+      required: [username, role]
+      properties:
+        username: { type: string }
+        role: { type: string, enum: [viewer, operator] }
+
+    DemoMatch:
+      type: object
+      required: [matchId, homeTeam, awayTeam, startsAt, isLive, markets]
+      properties:
+        matchId: { $ref: '#/components/schemas/EventId' }
+        competition: { type: string }
+        homeTeam: { type: string }
+        awayTeam: { type: string }
+        startsAt: { type: string, format: date-time }
+        isLive: { type: boolean }
+        markets:
+          type: array
+          items:
+            type: object
+            required: [market, isLive, selections]
+            properties:
+              market: { type: string, description: 'Stable market key, translated by the UI' }
+              isLive: { type: boolean }
+              selections:
+                type: array
+                items:
+                  type: object
+                  required: [selectionId, label, odds]
+                  properties:
+                    selectionId: { type: string }
+                    label: { type: string, description: 'Stable key (home, draw, away, over, under...)' }
+                    odds: { $ref: '#/components/schemas/Odds' }
+
+    DemoPlayer:
+      type: object
+      required: [playerId, displayName, profile, balance]
+      properties:
+        playerId: { $ref: '#/components/schemas/PlayerId' }
+        displayName: { type: string }
+        profile: { type: string, enum: [casual, high_roller, sharp, bot, prober, chaser] }
+        balance: { $ref: '#/components/schemas/Balance' }

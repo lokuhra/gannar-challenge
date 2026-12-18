@@ -22,10 +22,53 @@ Format:
 
 ## D002 - Method copied from another-project, adapted to Node/TypeScript (2026-12-17, setup)
 **Context:** owner wants the same Ralph-loop method, with every test saved.
-**Decision:** `CLAUDE.md` + `conventions/`, `PROMPT.md`, `loop-task` skill, `IMPLEMENTATION_PLAN.md`, `opusplan`, JS toolchain only in a container, plus `scripts/evidence.mjs` which saves every counted test run under `docs/test-evidence/`.
+**Decision:** `CLAUDE.md` + `conventions/`, `PROMPT.md`, `loop-task` skill, `IMPLEMENTATION_PLAN.md`, `opusplan`, JS toolchain only in a container, plus `scripts/evidence.ts` which saves every counted test run under `docs/test-evidence/`.
 **Alternatives discarded:** copying the Rust tooling (not used here).
 **How to revert:** n/a.
 
 ## D003 - Skills added (2026-12-17, setup)
 **Decision:** installed `fastify-best-practices` (mcollina), `vercel-react-best-practices` (vercel-labs), `k6-load-testing` (sickn33), `aws-architecture-diagram` (awslabs), pinned in `skills-lock.json`; content scanned for suspicious instructions. Playwright skill install did not complete; Playwright is driven directly (it is in the dev container).
 **Alternatives discarded:** installing every search hit (unvetted authors).
+
+## D004 - Deploy on BOSGAME behind Cloudflare Tunnel (2026-12-17, T00, owner)
+**Context:** public HTTPS URL that survives an instance dying and a restart under review traffic.
+**Decision:** owner's BOSGAME E5 server, docker compose with 3 API replicas, 2 web replicas, Caddy load balancer with health checks, 2 `cloudflared` replicas, PostgreSQL 17. Same pattern as another-project. AWS is proposed only as diagram 2 with a cost estimate.
+**Alternatives discarded:** Fly.io (cost, less control), AWS ECS + RDS (cost and setup time for 3 days).
+**How to revert:** the compose and images are portable to any Docker host or ECS.
+
+## D005 - Bilingual README (2026-12-17, T00, owner)
+**Decision:** `README.md` in English and `README.es.md` in Spanish, kept in sync. The only Spanish files besides the `es` locale (conventions/01).
+
+## D006 - Stack: NestJS (Fastify adapter), Next.js, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand (2026-12-17, T00, owner)
+**Context:** owner fixed the stack; it also matches what gannar.com runs and the job description.
+**Decision:** as in `conventions/11-stack.md`. NestJS runs on Fastify (not Express) for throughput; zod schemas shared with the front instead of class-validator; `pg` + PL/pgSQL instead of an ORM on the hot path; next-intl for i18n; Vitest everywhere.
+**Alternatives discarded:** Nest on Express (slower), TypeORM/Prisma on the hot path (less control over locks and round trips), class-validator (would duplicate the zod schemas the front uses).
+
+## D007 - Money-critical steps in PL/pgSQL, scoring in TypeScript (2026-12-17, T00)
+**Context:** p99 < 300 ms at 1,000 req/s with several instances and same-player bursts.
+**Decision:** one PL/pgSQL function per provider operation does the atomic part in one round trip under the wallet row lock; TypeScript does validation, scoring and level computation. Details in specs 002 and 003.
+**Alternatives discarded:** all in TypeScript inside a transaction (5-6 round trips with the lock held), all in SQL (scoring hard to test and change), Redis locks (second source of truth).
+**How to revert:** move the function body into the repository as a transaction; tests stay the same.
+
+## D008 - Settle before debit applies an implicit debit; unknown-bet events parked (2026-12-17, T00)
+**Decision:** spec 003 "Out of order". A settle for a reserved bet charges and settles atomically; a late debit is a no-op replay. Events for unknown bets go to a durable inbox and are applied when the reserve arrives; cancel before reserve leaves a tombstone.
+**Alternatives discarded:** rejecting early settles (loses results, breaks the guarantee), parking settles until debit arrives (bets can hang forever if the debit is lost).
+
+## D009 - GANNAR branding with a demo banner; display font not redistributed (2026-12-17, T00)
+**Context:** the brief asks for GANNAR's colors, typography and components; the repo and URL are public.
+**Decision:** use the tokens, wordmark and Montserrat (OFL) from `design/gannar/`; always show "Technical challenge demo - simulated balances"; do not ship the commercial NewJuneHeavy font (display styles use Montserrat 800). Notices in `THIRD_PARTY_NOTICES.md`. The owner's raw scraping stays in `scrapp/` (git-ignored).
+**Alternatives discarded:** a generic look (loses rubric points), redistributing the display font (licence unknown).
+
+## D010 - Event liability in 16 sharded counters (2026-12-17, T00)
+**Decision:** spec 002. Avoids one hot row per match at 1,000 req/s; can reject slightly early near the cap, never late. K is a rule-set parameter so T13 can tune it from measurements.
+
+## D011 - Two coding loops plus a supervisor session (2026-12-17, T00, owner)
+**Decision:** this chat supervises (specs, contract, merges, reviews, deploy with OK, reports each ticket to the owner). Lane A (backend and all infrastructure, `.worktrees/loop-a`) and lane B (front, simulator, diagrams, `.worktrees/loop-b`) run Ralph loops in other chats; only the supervisor commits on `main`. Decision numbers: supervisor D001-D099, lane A D100-D899, lane B D900+.
+
+## D012 - Additional skills (2026-12-17, T00)
+**Decision:** installed and reviewed `shadcn` (shadcn-ui), `nestjs-best-practices` (kadajett), `tanstack-query-best-practices` (deckardger), `zustand-state-management` (mindrally), `tailwind-v4-shadcn` (secondsky); pinned in `skills-lock.json`.
+
+## D013 - The supervisor controls the loops and their models (2026-12-17, T00, owner)
+**Context:** owner wants this session to manage the coding agents entirely, including which model each one uses, and to be notified of every finished task.
+**Decision:** `conventions/12-models-and-orchestration.md`. Both lanes run in their own worktree so each has its own `settings.local.json` model without touching the supervisor's `opusplan`. The plan has a *Model per task* table; a loop delegates a task to one subagent when the task's model differs from its session model. Policy: opus for money, idempotency, concurrency, durability, risk engine, auth and tuning; sonnet for the rest; haiku only for mechanical work.
+**Alternatives discarded:** one model for everything (wastes Opus on UI work or risks Sonnet on disqualifying code); lane A in the main tree (would share the supervisor's index and settings).

@@ -2,8 +2,8 @@
 
 The player front and the back office use GANNAR's colors, typography and visual components (the brief says so explicitly; see https://gannar.com).
 
-- Extract design tokens once into `packages/ui` (colors, type scale, radii, spacing) and reuse them in both apps. Do not hand-pick colors per component.
-- Reference values seen in the brief PDF (confirm against the site in the design task): very dark navy background (~`#0F1424`), raised card surface (~`#1A1F3A`), accent blue (~`#4DAAEB`), white/soft grey text, Montserrat typeface, rounded cards, uppercase small labels.
-- Take structure and tokens from the public brand; do not copy logos or assets we have no right to use. Use a text wordmark unless an official asset is available from the public site.
+- The tokens, logos and font are in `design/gannar/` and documented in `docs/design-tokens.md` (from the owner's scraping of gannar.com). `packages/ui` imports `design/gannar/tokens.css` and maps it to the shadcn variables; both apps use only those tokens. Never hand-pick a color in a component.
+- Follow the component specs of `docs/design-tokens.md` section 3 (header, sidebar, buttons with the hover rim, cards, badges, inputs, pill-row tables).
+- The wordmark is shown only next to a visible "Technical challenge demo - simulated balances" banner (D009). The site's commercial display font is not redistributed.
 - Accessibility: every control labelled and keyboard reachable, visible focus, AA contrast on the dark theme, no information by color alone (risk levels also carry a text label).
 - Use the `impeccable`, `frontend-design`, `accessibility` and `web-design-guidelines` skills for UI work.
