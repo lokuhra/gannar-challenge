@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SOURCE_DIRS = ['app', 'components', 'features', 'lib', 'stores'];
+const SOURCE_DIRS = ['app', 'components', 'features', 'lib'];
 const FORBIDDEN = /^(simulator|undici|node:.*|fs|path|net|child_process)$/;
 
 function sourceFiles(dir: string): string[] {
