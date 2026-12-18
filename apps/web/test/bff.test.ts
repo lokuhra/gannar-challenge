@@ -60,3 +60,36 @@ describe('forwardRequest', () => {
     expect(response.status).toBe(502);
   });
 });
+
+describe('forwardRequest client address (D112)', () => {
+  it('forwards the browser IP in X-Forwarded-For so the API limits per client (D112)', async () => {
+    const upstream = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    await forwardRequest(
+      new Request('http://localhost/api/backoffice/auth/login', {
+        method: 'POST',
+        headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.2', 'content-type': 'application/json' },
+        body: '{}',
+      }),
+      {
+        upstreamPath: '/v1/backoffice/auth/login',
+        auth: 'operator',
+        settings,
+        fetchImpl: upstream,
+      },
+    );
+    const [, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(init.headers).get('x-forwarded-for')).toBe('203.0.113.7, 10.0.0.2');
+  });
+
+  it('sends no X-Forwarded-For when the request carried none', async () => {
+    const upstream = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    await forwardRequest(new Request('http://localhost/api/demo/match'), {
+      upstreamPath: '/v1/demo/match',
+      auth: 'provider',
+      settings,
+      fetchImpl: upstream,
+    });
+    const [, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(init.headers).get('x-forwarded-for')).toBeNull();
+  });
+});

@@ -1,0 +1,60 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T10:24:39.906Z
+commit:    a9bb27f
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.7s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: [[33mwarn[39m] apps/web/app/layout.tsx
+. lint: [[33mwarn[39m] apps/web/e2e/a11y.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/backoffice-risk.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/global-setup.ts
+. lint: [[33mwarn[39m] apps/web/e2e/place-bet.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/rejected-bet.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/roles.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/rules-edit.spec.ts
+. lint: [[33mwarn[39m] apps/web/e2e/support.ts
+. lint: [[33mwarn[39m] apps/web/features/simulation/limits.ts
+. lint: [[33mwarn[39m] apps/web/features/simulation/manager.ts
+. lint: [[33mwarn[39m] apps/web/features/simulation/simulation-config.ts
+. lint: [[33mwarn[39m] apps/web/lib/bff.ts
+. lint: [[33mwarn[39m] apps/web/next-env.d.ts
+. lint: [[33mwarn[39m] apps/web/package.json
+. lint: [[33mwarn[39m] apps/web/playwright.config.ts
+. lint: [[33mwarn[39m] apps/web/test/bff.test.ts
+. lint: [[33mwarn[39m] apps/web/test/client-bundle.test.ts
+. lint: [[33mwarn[39m] apps/web/test/simulation/limits.test.ts
+. lint: [[33mwarn[39m] packages/ui/src/styles.css
+. lint: [[33mwarn[39m] Code style issues found in 20 files. Run Prettier with --write to fix.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1
