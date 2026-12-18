@@ -207,12 +207,20 @@ export class DemoRepository {
   }
 
   /** Revokes one session token until it would have expired; also forgets the expired ones. False for an unknown player. */
-  async revokeToken(playerId: string, jti: string, expiresAt: Date): Promise<boolean> {
+  async revokeToken(
+    playerId: string,
+    jti: string,
+    expiresAt: Date,
+    minimumSeconds: number,
+  ): Promise<boolean> {
     if (!(await this.tokenExists(playerId))) return false;
+    // The expiry is the later of what the caller says and now + the longest a token can live (plus skew), by
+    // the database clock: a wrong or hostile value can never make a revocation shorter than the token.
     await this.pool.query(
-      `INSERT INTO player_revoked_tokens (player_id, jti, expires_at) VALUES ($1, $2, $3)
+      `INSERT INTO player_revoked_tokens (player_id, jti, expires_at)
+       VALUES ($1, $2, greatest($3::timestamptz, now() + $4 * interval '1 second'))
        ON CONFLICT (player_id, jti) DO NOTHING`,
-      [playerId, jti, expiresAt],
+      [playerId, jti, expiresAt, minimumSeconds],
     );
     await this.pool.query(
       `DELETE FROM player_revoked_tokens WHERE (player_id, jti) IN (
@@ -229,18 +237,26 @@ export class DemoRepository {
     return (rowCount ?? 0) > 0;
   }
 
-  /** `demo_topup` (migration 1766016001600): the decision and the credit happen under the wallet lock. */
+  /** `demo_topup` (migration 1766016003100): the decision and the ledger credit happen under the wallet lock. */
   async topUp(
     playerId: string,
     key: string,
     rules: { thresholdMinor: bigint; targetMinor: bigint; cooldownSeconds: number },
-  ): Promise<{ outcome: string; amount: bigint; retryAfterSeconds: number } | null> {
+  ): Promise<{
+    outcome: string;
+    amount: bigint;
+    balance: bigint;
+    held: bigint;
+    retryAfterSeconds: number;
+  } | null> {
     const { rows } = await this.pool.query<{
       outcome: string;
       amount: string;
+      balance: string;
+      held: string;
       retry_after_seconds: number;
     }>(
-      'SELECT outcome, amount::text, retry_after_seconds FROM demo_topup($1, $2, $3::bigint, $4::bigint, $5::int)',
+      'SELECT outcome, amount::text, balance::text, held::text, retry_after_seconds FROM demo_topup($1, $2, $3::bigint, $4::bigint, $5::int)',
       [
         playerId,
         key,
@@ -254,6 +270,8 @@ export class DemoRepository {
     return {
       outcome: row.outcome,
       amount: BigInt(row.amount),
+      balance: BigInt(row.balance),
+      held: BigInt(row.held),
       retryAfterSeconds: row.retry_after_seconds,
     };
   }

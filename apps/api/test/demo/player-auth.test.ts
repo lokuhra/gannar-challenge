@@ -227,13 +227,36 @@ describe('revoking one session token (T55a)', () => {
       ).status,
     ).toBe(401);
   });
+});
 
-  it('forgets a token once its expiry has passed (the table does not grow for ever)', async () => {
-    await revoke('player4', 'old-session', new Date(Date.now() - 1000).toISOString());
-    await revoke('player4', 'fresh-session');
+describe('how long a revocation is kept (T55b)', () => {
+  const revoke = (playerId: string, jti: string, expiresAt: string): ReturnType<typeof request> =>
+    request('PUT', `/v1/demo/players/${playerId}/revoked-tokens/${jti}`, { expiresAt });
+
+  it('keeps a revocation for at least the token lifetime plus skew, whatever the caller sent', async () => {
+    await revoke('player4', 'short-lived', new Date(Date.now() + 1000).toISOString());
+    const { rows } = await db.pool.query<{ seconds: number }>(
+      "SELECT extract(epoch FROM expires_at - now())::int AS seconds FROM player_revoked_tokens WHERE jti = 'short-lived'",
+    );
+    // 8 h token lifetime + 5 min of clock skew between the BFF and the database, minus the test's own time
+    expect(rows[0]?.seconds).toBeGreaterThanOrEqual(8 * 3600 + 290);
+  });
+
+  it('forgets a token once its (floored) expiry has passed, so the table does not grow for ever', async () => {
+    await db.pool.query(
+      "INSERT INTO player_revoked_tokens (player_id, jti, expires_at) VALUES ('player4', 'old-session', now() - interval '1 second')",
+    );
+    await revoke('player4', 'fresh-session', new Date().toISOString());
     const { rows } = await db.pool.query<{ jti: string }>(
-      "SELECT jti FROM player_revoked_tokens WHERE player_id = 'player4'",
+      "SELECT jti FROM player_revoked_tokens WHERE player_id = 'player4' AND jti IN ('old-session', 'fresh-session')",
     );
     expect(rows.map((row) => row.jti)).toEqual(['fresh-session']);
+  });
+
+  it('cannot be rewritten by the app role (revocations are insert and delete only)', async () => {
+    const { rows } = await db.pool.query<{ p: string }>(
+      "SELECT privilege_type AS p FROM information_schema.role_table_grants WHERE grantee = 'gannar_app' AND table_name = 'player_revoked_tokens'",
+    );
+    expect(rows.map((row) => row.p)).not.toContain('UPDATE');
   });
 });

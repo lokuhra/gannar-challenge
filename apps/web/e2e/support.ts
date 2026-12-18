@@ -98,16 +98,19 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
 }
 
 /**
- * The first odds button of the first match card that offers odds (its name ends in the odds, in every
- * language). A live match whose markets are "Not offered" has none, and the list is time dependent.
+ * The first odds button of the page that offers odds. Odds buttons are toggles (`aria-pressed`) whose name ends
+ * in the price, in every language; a live match whose markets are "Not offered" has none, and the list is time
+ * dependent. Works on the list, whatever element a card is (article or group), and on the event page.
  */
 export function firstOdds(page: Page): Locator {
-  const odds = page.getByRole('button', { name: /\d\.\d\d$/ });
-  return page
-    .getByRole('article')
+  const odds = page.locator('button[aria-pressed]').filter({ hasText: /\d\.\d\d$/ });
+  // A card is an article (list rows) or a group; the featured carousel is skipped (its slides scroll sideways).
+  const cards = page.locator('main :is(article, [role="group"]):not(section[aria-label] *)');
+  return cards
     .filter({ has: odds })
     .first()
-    .getByRole('button', { name: /\d\.\d\d$/ })
+    .locator('button[aria-pressed]')
+    .filter({ hasText: /\d\.\d\d$/ })
     .first();
 }
 

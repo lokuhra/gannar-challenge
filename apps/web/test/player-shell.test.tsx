@@ -189,7 +189,7 @@ describe('demo balance and sessions in the account menu (T55a)', () => {
     renderShell();
     await openMenu(user);
     await user.click(await screen.findByRole('menuitem', { name: en.account.resetBalance }));
-    expect(await screen.findByRole('status')).toHaveTextContent('$800.00');
+    expect(await screen.findByRole('status')).toHaveTextContent('Balance back to $1,000.00');
     topup = { outcome: 'COOLDOWN', amount: '0.00', balance: wallet, retryAfterSeconds: 42 };
     await user.click(await screen.findByRole('menuitem', { name: en.account.resetBalance }));
     await waitFor(() => {

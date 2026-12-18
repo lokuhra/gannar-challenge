@@ -170,6 +170,9 @@ function Detail({ player }: { player: PlayerRiskDetail }): ReactElement {
       <Block title={t('backoffice.players.levelHistory')}>
         <LevelHistoryTable player={player} />
       </Block>
+      <Block title={t('backoffice.players.topups')}>
+        <TopupsTable player={player} />
+      </Block>
       <Block title={t('backoffice.players.recentDecisions')}>
         <DecisionsTable
           label={t('backoffice.players.recentDecisions')}
@@ -177,6 +180,41 @@ function Detail({ player }: { player: PlayerRiskDetail }): ReactElement {
         />
       </Block>
     </div>
+  );
+}
+
+/** Demo top-ups of the player, each its own ledger entry (T55b). */
+function TopupsTable({ player }: { player: PlayerRiskDetail }): ReactElement {
+  const t = useTranslations();
+  const { dateTime, money } = useFormatters();
+  const currency = player.balance.currency;
+  if (player.topups.length === 0)
+    return <p className="text-sm">{t('backoffice.players.noTopups')}</p>;
+  return (
+    <TablePanel>
+      <Table aria-label={t('backoffice.players.topups')} stacked={true}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('common.time')}</TableHead>
+            <TableHead>{t('backoffice.players.topupAmount')}</TableHead>
+            <TableHead>{t('backoffice.players.topupBalanceAfter')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {player.topups.map((entry) => (
+            <TableRow key={entry.createdAt}>
+              <TableCell label={t('common.time')}>{dateTime(entry.createdAt)}</TableCell>
+              <TableCell label={t('backoffice.players.topupAmount')}>
+                {money(entry.amount, currency)}
+              </TableCell>
+              <TableCell label={t('backoffice.players.topupBalanceAfter')}>
+                {money(entry.balanceAfter, currency)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TablePanel>
   );
 }
 

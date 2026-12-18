@@ -12,7 +12,10 @@ import { hashPassword, verifyPassword } from '../backoffice/auth/password';
 import { ApiException } from '../http/api-exception';
 import type { DemoRepository } from './demo.repository';
 
-/** 500.00 available or more: no top-up; the wallet goes back to 1,000.00; one top-up a minute per account. */
+/** Session tokens live 8 h (apps/web/lib/player/session.ts); a revocation is kept that long plus 5 min of clock skew. */
+const REVOCATION_MIN_SECONDS = 8 * 60 * 60 + 5 * 60;
+
+/** a balance of 500.00 or more counting the stake of open bets: no top-up; the wallet goes back to 1,000.00; one top-up a minute per account. */
 const TOPUP_RULES = {
   thresholdMinor: 50_000n,
   targetMinor: 100_000n,
@@ -75,7 +78,9 @@ export class PlayerAuthService {
 
   /** Logout of one session: only this token id is refused, until the token would have expired. */
   async revokeToken(playerId: string, jti: string, expiresAt: string): Promise<void> {
-    if (!(await this.players.revokeToken(playerId, jti, new Date(expiresAt))))
+    if (
+      !(await this.players.revokeToken(playerId, jti, new Date(expiresAt), REVOCATION_MIN_SECONDS))
+    )
       throw unknownPlayer();
   }
 
@@ -85,12 +90,18 @@ export class PlayerAuthService {
    */
   async topUp(playerId: string, key: string): Promise<PlayerTopupResult> {
     const result = await this.players.topUp(playerId, key, TOPUP_RULES);
-    const balance = await this.players.findWallet(playerId);
-    if (result === null || balance === null) throw unknownPlayer();
+    const wallet = await this.players.findWallet(playerId);
+    if (result === null || wallet === null) throw unknownPlayer();
     return {
       outcome: result.outcome as PlayerTopupResult['outcome'],
       amount: formatMoney(result.amount),
-      balance,
+      // what the wallet was right after this top-up (a replay answers as it did then), not "now"
+      balance: {
+        ...wallet,
+        total: formatMoney(result.balance),
+        held: formatMoney(result.held),
+        available: formatMoney(result.balance - result.held),
+      },
       ...(result.retryAfterSeconds > 0 ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
     };
   }

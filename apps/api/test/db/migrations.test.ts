@@ -25,7 +25,6 @@ const EXPECTED_TABLES = [
   'rule_sets',
   'sessions',
   'tombstones',
-  'wallet_topups',
   'wallets',
 ];
 

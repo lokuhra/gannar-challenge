@@ -3,7 +3,8 @@ import type { Locator, Page } from '@playwright/test';
 import { firstOdds, expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const MAX_TABS = 80;
+// Measured (T53a/T55b): 75 presses to the first odds (the featured carousel comes first) and 88 on to the stake.
+const MAX_TABS = 100;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
 async function tabTo(page: Page, target: Locator): Promise<void> {

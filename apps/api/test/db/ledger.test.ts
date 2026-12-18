@@ -50,6 +50,7 @@ describe('ledger: entry kinds and deltas', () => {
       'DEBIT',
       'PAYOUT',
       'REFUND',
+      'DEMO_TOPUP',
     ]);
   });
 

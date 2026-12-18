@@ -48,7 +48,9 @@ function ResetBalanceItem(): ReactElement {
     const result = reset.data;
     if (result === undefined) return null;
     if (result.outcome === 'TOPPED_UP')
-      return t('account.resetDone', { amount: money(result.amount, result.balance.currency) });
+      return t('account.resetDone', {
+        balance: money(result.balance.total, result.balance.currency),
+      });
     if (result.outcome === 'COOLDOWN')
       return t('account.resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
     return t('account.resetNotNeeded');

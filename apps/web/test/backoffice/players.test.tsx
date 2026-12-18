@@ -164,6 +164,33 @@ describe('PlayerDetail (CA-4)', () => {
   });
 });
 
+describe('PlayerDetail top-ups (T55b)', () => {
+  it('lists top-ups as their own entries with the balance after each, or says there are none', async () => {
+    mockBackoffice({
+      ...detailRoutes(),
+      'GET /players/P-risky': () =>
+        ok(
+          'getPlayer',
+          playerDetail({
+            topups: [
+              { amount: '800.00', balanceAfter: '1000.00', createdAt: '2026-12-18T10:00:00.000Z' },
+            ],
+          }),
+        ),
+    });
+    renderPage(<PlayerDetail playerId="P-risky" />);
+    const table = within(await screen.findByRole('table', { name: t.players.topups }));
+    expect(table.getByText('$800.00')).toBeInTheDocument();
+    expect(table.getByText('$1,000.00')).toBeInTheDocument();
+  });
+
+  it('says so when the player never topped up', async () => {
+    mockBackoffice(detailRoutes());
+    renderPage(<PlayerDetail playerId="P-risky" />);
+    expect(await screen.findByText(t.players.noTopups)).toBeInTheDocument();
+  });
+});
+
 describe('PlayerDetail override (CA-5, CA-6)', () => {
   it('lets the operator override the level with a required reason', async () => {
     const api = mockBackoffice({

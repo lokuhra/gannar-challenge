@@ -104,5 +104,7 @@ export const PlayerRiskDetailSchema = PlayerRiskSummarySchema.extend({
     z.object({ level: RiskLevelSchema, score: z.int(), changedAt: DateTimeSchema }),
   ),
   recentDecisions: z.array(DecisionSummarySchema),
+  /** Demo top-ups (ledger entries of kind DEMO_TOPUP), newest first (T55b). */
+  topups: z.array(z.object({ amount: MoneySchema, balanceAfter: MoneySchema, createdAt: DateTimeSchema })),
 });
 export type PlayerRiskDetail = z.infer<typeof PlayerRiskDetailSchema>;

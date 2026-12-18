@@ -1092,7 +1092,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/PlayerRiskSummary'
         - type: object
-          required: [signals, effectiveLimits, levelHistory, recentDecisions]
+          required: [signals, effectiveLimits, levelHistory, recentDecisions, topups]
           properties:
             signals: { type: array, items: { $ref: '#/components/schemas/SignalValue' } }
             effectiveLimits:
@@ -1116,6 +1116,16 @@ components:
                   score: { type: integer }
                   changedAt: { type: string, format: date-time }
             recentDecisions: { type: array, items: { $ref: '#/components/schemas/DecisionSummary' } }
+            topups:
+              type: array
+              description: Demo top-ups (ledger kind DEMO_TOPUP), newest first
+              items:
+                type: object
+                required: [amount, balanceAfter, createdAt]
+                properties:
+                  amount: { $ref: '#/components/schemas/Money' }
+                  balanceAfter: { $ref: '#/components/schemas/Money' }
+                  createdAt: { type: string, format: date-time }
 
     LimitValue:
       type: object
