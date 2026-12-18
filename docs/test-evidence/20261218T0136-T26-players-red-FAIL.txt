@@ -1,0 +1,231 @@
+command:   scripts\pnpm.cmd --filter web test test/backoffice/players
+timestamp: 2026-12-18T01:36:15.818Z
+commit:    cdd9925
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/backoffice/players
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 8046[2mms[22m[39m
+   [31m❯[39m PlayersPage (CA-4) [2m(4)[22m
+[31m     [31m×[31m shows risk, level badge, score, top signals, requests analysed, balance and exposure[39m[33m 1019[2mms[22m[39m
+[31m     [31m×[31m links each player to its detail page[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m sends the filters to the API and drops the empty ones[39m[33m 1006[2mms[22m[39m
+[31m     [31m×[31m shows a retry button when the list cannot be loaded[39m[33m 1004[2mms[22m[39m
+   [31m❯[39m PlayerDetail (CA-4) [2m(4)[22m
+[31m     [31m×[31m shows the signal breakdown with value against threshold, effective limits, level history and decisions[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m lets the operator override the level with a required reason[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m offers to clear an existing override[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m hides the override control from the viewer role (CA-6)[39m[33m 1002[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[90m (8)[39m
+[2m   Start at [22m 01:36:06
+[2m   Duration [22m 9.36s[2m (tests 87%, environment 5%, transform 5%, import 2%, setup 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/backoffice/players`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797557765950 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayersPage (CA-4)[2m > [22mshows risk, level badge, score, top signals, requests analysed, balance and exposure
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Rita Risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m45:31[22m[39m
+    [90m 43|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 44|[39m     [34mrenderPage[39m([33m<[39m[33mPlayersPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 45|[39m     [35mconst[39m row [33m=[39m ([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'Rita Risky'[39m))[33m.[39m[34mclosest[39m([32m'tr'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 46|[39m     [34mexpect[39m(row)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 47|[39m     [35mconst[39m cells [33m=[39m [34mwithin[39m(row [35mas[39m [33mHTMLElement[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayersPage (CA-4)[2m > [22mlinks each player to its detail page
+[31m[1mTestingLibraryElementError[22m: Unable to find role="link" and name "Rita Risky"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m64:31[22m[39m
+    [90m 62|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 63|[39m     [34mrenderPage[39m([33m<[39m[33mPlayersPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 64|[39m     const link = await screen.findByRole('link', { name: 'Rita Risky' …
+    [90m   |[39m                               [31m^[39m
+    [90m 65|[39m     expect(link).toHaveAttribute('href', '/backoffice/players/P-risky'…
+    [90m 66|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayersPage (CA-4)[2m > [22msends the filters to the API and drops the empty ones
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Rita Risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m71:18[22m[39m
+    [90m 69|[39m     [35mconst[39m api [33m=[39m [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 70|[39m     [34mrenderPage[39m([33m<[39m[33mPlayersPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 71|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'Rita Risky'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 72|[39m     await userEvent.selectOptions(screen.getByLabelText(messages.commo…
+    [90m 73|[39m     [35mawait[39m userEvent[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByLabelText[39m(t[33m.[39mplayers[33m.[39monlyRisky))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayersPage (CA-4)[2m > [22mshows a retry button when the list cannot be loaded
+[31m[1mTestingLibraryElementError[22m: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m85:25[22m[39m
+    [90m 83|[39m     mockBackoffice({ ...routes(), 'GET /players': () => failure('listP…
+    [90m 84|[39m     [34mrenderPage[39m([33m<[39m[33mPlayersPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 85|[39m     expect(await screen.findByRole('alert')).toHaveTextContent(t.loadE…
+    [90m   |[39m                         [31m^[39m
+    [90m 86|[39m     expect(screen.getByRole('button', { name: messages.common.retry })…
+    [90m 87|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayerDetail (CA-4)[2m > [22mshows the signal breakdown with value against threshold, effective limits, level history and decisions
+[31m[1mTestingLibraryElementError[22m: Unable to find role="table" and name "Signal breakdown"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m101:41[22m[39m
+    [90m 99|[39m     [34mmockBackoffice[39m([34mdetailRoutes[39m())[33m;[39m
+    [90m100|[39m     [34mrenderPage[39m([33m<[39m[33mPlayerDetail[39m [33mplayerId[39m[33m=[39m[32m"P-risky"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m101|[39m     const signals = within(await screen.findByRole('table', { name: t.…
+    [90m   |[39m                                         [31m^[39m
+    [90m102|[39m     const spike = within(signals.getByText(messages.signal.STAKE_SPIKE…
+    [90m103|[39m     [34mexpect[39m(spike[33m.[39m[34mgetByText[39m([32m'7.5'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayerDetail (CA-4)[2m > [22mlets the operator override the level with a required reason
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name "Override risk level"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m122:40[22m[39m
+    [90m120|[39m     })[33m;[39m
+    [90m121|[39m     [34mrenderPage[39m([33m<[39m[33mPlayerDetail[39m [33mplayerId[39m[33m=[39m[32m"P-risky"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m122|[39m     await userEvent.click(await screen.findByRole('button', { name: t.…
+    [90m   |[39m                                        [31m^[39m
+    [90m123|[39m     [35mconst[39m dialog [33m=[39m [34mwithin[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'dialog'[39m))[33m;[39m
+    [90m124|[39m     await userEvent.selectOptions(dialog.getByLabelText(t.players.over…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayerDetail (CA-4)[2m > [22moffers to clear an existing override
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Level set by an operator. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m156:25[22m[39m
+    [90m154|[39m     })[33m;[39m
+    [90m155|[39m     [34mrenderPage[39m([33m<[39m[33mPlayerDetail[39m [33mplayerId[39m[33m=[39m[32m"P-risky"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m156|[39m     expect(await screen.findByText(t.players.overridden)).toBeInTheDoc…
+    [90m   |[39m                         [31m^[39m
+    [90m157|[39m     await userEvent.click(screen.getByRole('button', { name: t.players…
+    [90m158|[39m     [35mconst[39m dialog [33m=[39m [34mwithin[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'dialog'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/players.test.tsx[2m > [22mPlayerDetail (CA-4)[2m > [22mhides the override control from the viewer role (CA-6)
+[31m[1mTestingLibraryElementError[22m: Unable to find role="table" and name "Signal breakdown"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/players.test.tsx:[2m172:18[22m[39m
+    [90m170|[39m     [34mmockBackoffice[39m([34mdetailRoutes[39m([33mVIEWER[39m))[33m;[39m
+    [90m171|[39m     [34mrenderPage[39m([33m<[39m[33mPlayerDetail[39m [33mplayerId[39m[33m=[39m[32m"P-risky"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m172|[39m     await screen.findByRole('table', { name: t.players.signalBreakdown…
+    [90m   |[39m                  [31m^[39m
+    [90m173|[39m     expect(screen.queryByRole('button', { name: t.players.overrideTitl…
+    [90m174|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

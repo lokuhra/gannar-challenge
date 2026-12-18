@@ -1,0 +1,49 @@
+command:   scripts\pnpm.cmd --filter simulator test chaos-mode
+timestamp: 2026-12-18T01:29:36.984Z
+commit:    d181174
+exit code: 1
+------------------------------------------------------------
+
+> simulator@0.0.0 test /work/apps/simulator
+> vitest run chaos-mode
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+
+ [31m❯[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 118[2mms[22m[39m
+   [31m❯[39m CA-8: duplicates and reorders, reconciliation holds [2m(4)[22m
+     [32m✓[39m plans resends of every kind and settles before the debit[32m 9[2mms[22m[39m
+[31m     [31m×[31m sends more requests than bets, charges each bet once and reconciles[39m[32m 55[2mms[22m[39m
+     [32m✓[39m counts rejections by reason instead of failing the run[32m 24[2mms[22m[39m
+     [32m✓[39m flags a mismatch when the wallet charges twice (detector self-check)[32m 28[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 01:29:36
+[2m   Duration [22m 637ms[2m (transform 54%, tests 24%, import 21%, worker 1%)[22m
+
+/work/apps/simulator:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  simulator@0.0.0 test: `vitest run chaos-mode`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/chaos-mode.test.ts[2m > [22mCA-8: duplicates and reorders, reconciliation holds[2m > [22msends more requests than bets, charges each bet once and reconciles
+[31m[1mAssertionError[22m: S5-000002: expected 2 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m test/chaos-mode.test.ts:[2m49:32[22m[39m
+    [90m 47|[39m     [34mexpect[39m(wallet[33m.[39m[34msettleBeforeDebit[39m())[33m.[39m[34mtoBeGreaterThan[39m([34m10[39m)[33m;[39m
+    [90m 48|[39m     for (const [reserveId, count] of wallet.ledgerChargesPerReserve())…
+    [90m 49|[39m       [34mexpect[39m(count[33m,[39m reserveId)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 50|[39m     }
+    [90m 51|[39m     [34mexpect[39m(report[33m.[39mreconciliation[33m.[39mserver[33m?.[39mstatus)[33m.[39m[34mtoBe[39m([32m'OK'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

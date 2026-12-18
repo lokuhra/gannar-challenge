@@ -1,0 +1,155 @@
+command:   scripts\pnpm.cmd --filter web test test/backoffice/decisions
+timestamp: 2026-12-18T01:39:52.517Z
+commit:    cdd9925
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/backoffice/decisions
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 5037[2mms[22m[39m
+   [31m❯[39m DecisionsPage (CA-4, CA-9) [2m(5)[22m
+[31m     [31m×[31m lists decisions with outcome, localized reasons and level[39m[33m 1019[2mms[22m[39m
+[31m     [31m×[31m sends the filters to the API[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m loads the next page with the cursor[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[39m[33m 1002[2mms[22m[39m
+[31m     [31m×[31m shows an error inside the drawer when the explanation cannot be loaded[39m[33m 1005[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m   Start at [22m 01:39:45
+[2m   Duration [22m 6.23s[2m (tests 83%, environment 7%, transform 5%, import 2%, setup 2%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/backoffice/decisions`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797557985797 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecisionsPage (CA-4, CA-9)[2m > [22mlists decisions with outcome, localized reasons and level
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: P-risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m46:43[22m[39m
+    [90m 44|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 45|[39m     [34mrenderPage[39m([33m<[39m[33mDecisionsPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 46|[39m     const rejected = within((await screen.findByText('P-risky')).close…
+    [90m   |[39m                                           [31m^[39m
+    [90m 47|[39m     expect(rejected.getByText(messages.decision.REJECTED)).toBeInTheDo…
+    [90m 48|[39m     expect(rejected.getByText(messages.reason.STAKE_ABOVE_MAX)).toBeIn…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecisionsPage (CA-4, CA-9)[2m > [22msends the filters to the API
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: P-risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m56:18[22m[39m
+    [90m 54|[39m     [35mconst[39m api [33m=[39m [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 55|[39m     [34mrenderPage[39m([33m<[39m[33mDecisionsPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 56|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'P-risky'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 57|[39m     await userEvent.selectOptions(screen.getByLabelText(t.decision), '…
+    [90m 58|[39m     await userEvent.selectOptions(screen.getByLabelText(t.reasonCode),…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecisionsPage (CA-4, CA-9)[2m > [22mloads the next page with the cursor
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name "Load more"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m71:40[22m[39m
+    [90m 69|[39m     [35mconst[39m api [33m=[39m [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 70|[39m     [34mrenderPage[39m([33m<[39m[33mDecisionsPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 71|[39m     await userEvent.click(await screen.findByRole('button', { name: t.…
+    [90m   |[39m                                        [31m^[39m
+    [90m 72|[39m     [35mawait[39m vi[33m.[39m[34mwaitFor[39m(() [33m=>[39m {
+    [90m 73|[39m       expect(api.callsTo('GET', '/decisions').at(-1)?.search.get('curs…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecisionsPage (CA-4, CA-9)[2m > [22mopens the explanation drawer: limit checks, signals, rule-set version and stage timings
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: P-risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m80:31[22m[39m
+    [90m 78|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 79|[39m     [34mrenderPage[39m([33m<[39m[33mDecisionsPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 80|[39m     const row = (await screen.findByText('P-risky')).closest('tr') as …
+    [90m   |[39m                               [31m^[39m
+    [90m 81|[39m     await userEvent.click(within(row).getByRole('button', { name: t.de…
+    [90m 82|[39m     [35mconst[39m drawer [33m=[39m [34mwithin[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'dialog'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecisionsPage (CA-4, CA-9)[2m > [22mshows an error inside the drawer when the explanation cannot be loaded
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: P-risky. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m105:31[22m[39m
+    [90m103|[39m     })[33m;[39m
+    [90m104|[39m     [34mrenderPage[39m([33m<[39m[33mDecisionsPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m105|[39m     const row = (await screen.findByText('P-risky')).closest('tr') as …
+    [90m   |[39m                               [31m^[39m
+    [90m106|[39m     await userEvent.click(within(row).getByRole('button', { name: t.de…
+    [90m107|[39m     [35mconst[39m drawer [33m=[39m [34mwithin[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'dialog'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

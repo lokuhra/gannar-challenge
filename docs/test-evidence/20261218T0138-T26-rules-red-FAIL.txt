@@ -1,0 +1,257 @@
+command:   scripts\pnpm.cmd --filter web test test/backoffice/rules
+timestamp: 2026-12-18T01:38:21.527Z
+commit:    cdd9925
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/backoffice/rules
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[33m 9050[2mms[22m[39m
+   [31m❯[39m RulesPage editor (CA-5) [2m(6)[22m
+[31m     [31m×[31m shows the active rule set in a form built from the schema[39m[33m 1019[2mms[22m[39m
+[31m     [31m×[31m requires a reason before it publishes anything[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m publishes the edited rules with the base version and the reason, then shows success[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m flags an invalid field locally and does not call the API[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m maps API field errors (400) to the field they name[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m handles a stale version (409): explains, and reloads the current rules on demand[39m[33m 1003[2mms[22m[39m
+   [31m❯[39m RulesPage history (CA-5) [2m(1)[22m
+[31m     [31m×[31m lists each change with author, reason, version and the field diff[39m[33m 1003[2mms[22m[39m
+   [31m❯[39m RulesPage as viewer (CA-6) [2m(2)[22m
+[31m     [31m×[31m shows the values but no edit controls[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m shows no edit controls while the role is still unknown (deny by default)[39m[33m 1004[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[90m (9)[39m
+[2m   Start at [22m 01:38:10
+[2m   Duration [22m 10.21s[2m (tests 90%, environment 4%, transform 3%, import 1%, setup 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/backoffice/rules`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797557890828 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mshows the active rule set in a form built from the schema
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Version 4. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m55:25[22m[39m
+    [90m 53|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 54|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 55|[39m     expect(await screen.findByText(`Version 4`, { exact: false })).toB…
+    [90m   |[39m                         [31m^[39m
+    [90m 56|[39m     expect(group(t.limit.maxStake).getByLabelText(t.base)).toHaveValue…
+    [90m 57|[39m     expect(group(t.limit.maxStake).getByLabelText(t.live)).toHaveValue…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mrequires a reason before it publishes anything
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Reason for the change
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m68:18[22m[39m
+    [90m 66|[39m     [35mconst[39m api [33m=[39m [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m 67|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 68|[39m     [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mreasonLabel)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 69|[39m     [35mawait[39m [34meditMaxStake[39m([32m'80.00'[39m)[33m;[39m
+    [90m 70|[39m     await userEvent.click(screen.getByRole('button', { name: t.save })…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mpublishes the edited rules with the base version and the reason, then shows success
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Reason for the change
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m82:18[22m[39m
+    [90m 80|[39m     })[33m;[39m
+    [90m 81|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 82|[39m     [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mreasonLabel)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 83|[39m     [35mawait[39m [34meditMaxStake[39m([32m'80.00'[39m)[33m;[39m
+    [90m 84|[39m     await userEvent.type(screen.getByLabelText(t.reasonLabel), 'Tighte…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mflags an invalid field locally and does not call the API
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Multiplier for Low
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m104:32[22m[39m
+    [90m102|[39m     [35mconst[39m api [33m=[39m [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m103|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m104|[39m     const field = await screen.findByLabelText(t.levelMultiplier.repla…
+    [90m   |[39m                                [31m^[39m
+    [90m105|[39m     [35mawait[39m userEvent[33m.[39m[34mclear[39m(field)[33m;[39m
+    [90m106|[39m     [35mawait[39m userEvent[33m.[39m[34mtype[39m(field[33m,[39m [32m'2'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mmaps API field errors (400) to the field they name
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Reason for the change
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m123:18[22m[39m
+    [90m121|[39m     })[33m;[39m
+    [90m122|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m123|[39m     [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mreasonLabel)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m124|[39m     [35mawait[39m [34meditMaxStake[39m([32m'0.50'[39m)[33m;[39m
+    [90m125|[39m     await userEvent.type(screen.getByLabelText(t.reasonLabel), 'Test i…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage editor (CA-5)[2m > [22mhandles a stale version (409): explains, and reloads the current rules on demand
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Reason for the change
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m142:18[22m[39m
+    [90m140|[39m     })[33m;[39m
+    [90m141|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m142|[39m     [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mreasonLabel)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m143|[39m     [35mawait[39m [34meditMaxStake[39m([32m'80.00'[39m)[33m;[39m
+    [90m144|[39m     await userEvent.type(screen.getByLabelText(t.reasonLabel), 'Tighte…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage history (CA-5)[2m > [22mlists each change with author, reason, version and the field diff
+[31m[1mTestingLibraryElementError[22m: Unable to find role="table" and name "History"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m163:39[22m[39m
+    [90m161|[39m     [34mmockBackoffice[39m([34mroutes[39m())[33m;[39m
+    [90m162|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m163|[39m     const table = within(await screen.findByRole('table', { name: t.hi…
+    [90m   |[39m                                       [31m^[39m
+    [90m164|[39m     const published = within(table.getByText('Tighten stake cap').clos…
+    [90m165|[39m     [34mexpect[39m(published[33m.[39m[34mgetByText[39m([32m'operator'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage as viewer (CA-6)[2m > [22mshows the values but no edit controls
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Your role can only view the rules. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m181:25[22m[39m
+    [90m179|[39m     [34mmockBackoffice[39m([34mroutes[39m([33mVIEWER[39m))[33m;[39m
+    [90m180|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m181|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mreadOnly))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m182|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m'100.00'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m183|[39m     [34mexpect[39m(screen[33m.[39m[34mqueryAllByRole[39m([32m'textbox'[39m))[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/rules.test.tsx[2m > [22mRulesPage as viewer (CA-6)[2m > [22mshows no edit controls while the role is still unknown (deny by default)
+[31m[1mTestingLibraryElementError[22m: Unable to find role="table" and name "History"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/rules.test.tsx:[2m195:18[22m[39m
+    [90m193|[39m     })[33m;[39m
+    [90m194|[39m     [34mrenderPage[39m([33m<[39m[33mRulesPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m195|[39m     [35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'table'[39m[33m,[39m { name[33m:[39m t[33m.[39mhistory })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m196|[39m     expect(screen.queryByRole('button', { name: t.save })).not.toBeInT…
+    [90m197|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+
