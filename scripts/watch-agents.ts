@@ -13,7 +13,8 @@ import path from 'node:path';
 const POLL_INTERVAL_MS = 15_000;
 const STALL_AFTER_MS = 10 * 60_000;
 const TAIL_BYTES = 4_000;
-const LOGOUT_MARKER = 'Not logged in';
+// An account switch shows up either as a logout or as requests refused for the old account.
+const LOGOUT_MARKERS = ['Not logged in', 'This session belongs to another account'];
 const PENDING_TOOL_MARKER = '"stop_reason":"tool_use"';
 
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -59,7 +60,7 @@ function checkLanes(): void {
       continue;
     }
     const tail = readTail(file);
-    if (tail.includes(LOGOUT_MARKER)) {
+    if (LOGOUT_MARKERS.some((marker) => tail.includes(marker))) {
       reported.set(file, size);
       console.log(`LOGGED_OUT ${lane} ${file}`);
       continue;
