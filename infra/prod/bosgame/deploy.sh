@@ -69,8 +69,9 @@ fi
 "${compose[@]}" build
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 # Compose does not recreate the proxy when only the Caddyfile changed, and Caddy does not watch its file:
-# reload it so every deploy serves the routes of this commit (a stale Caddyfile once hid new pages, T48).
-"${compose[@]}" exec -T proxy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+# recreate it so every deploy serves the routes of this commit (a stale Caddyfile once hid new pages, T48).
+# `caddy reload` cannot be used: the Caddyfile sets `admin off`, so Caddy has no admin endpoint to reload through.
+"${compose[@]}" up -d --force-recreate --no-deps --wait --wait-timeout 120 proxy
 "${compose[@]}" ps
 env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2; }
 port=$(env_value GANNAR_HTTP_PORT); port=${port:-8580}
@@ -78,8 +79,8 @@ play_host=$(env_value PLAY_HOST); play_host=${play_host:-gannar.sealwise.org}
 backoffice_host=$(env_value BACKOFFICE_HOST); backoffice_host=${backoffice_host:-gannar-backoffice.sealwise.org}
 # Loopback answers only /health and /ready (D914); the app is checked with each public Host header.
 for path in /health /ready; do
-  curl -fsS -o /dev/null -w "GET $path -> %{http_code}\n" "http://127.0.0.1:$port$path"
+  curl -fsS --retry 10 --retry-all-errors --retry-delay 2 -o /dev/null -w "GET $path -> %{http_code}\n" "http://127.0.0.1:$port$path"
 done
-curl -fsS -o /dev/null -H "Host: $play_host" -w "GET / (Host $play_host) -> %{http_code}\n" "http://127.0.0.1:$port/"
-curl -fsS -o /dev/null -H "Host: $backoffice_host" -w "GET /backoffice/login (Host $backoffice_host) -> %{http_code}\n" \
+curl -fsS --retry 10 --retry-all-errors --retry-delay 2 -o /dev/null -H "Host: $play_host" -w "GET / (Host $play_host) -> %{http_code}\n" "http://127.0.0.1:$port/"
+curl -fsS --retry 10 --retry-all-errors --retry-delay 2 -o /dev/null -H "Host: $backoffice_host" -w "GET /backoffice/login (Host $backoffice_host) -> %{http_code}\n" \
   "http://127.0.0.1:$port/backoffice/login"
