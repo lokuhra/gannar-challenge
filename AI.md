@@ -237,3 +237,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
   - The numbers over the public tunnel or on separate hosts.
   - The overhead of `pg_stat_statements` itself: it was on in every run, so the runs compare like for like.
 - **Found:** `settle-storm` at `--scale 0.05 --duration 30s` settles one bet more than it prepared (2 failed requests, no 5xx), a suite edge case for lane B.
+
+## T16a (lane B)
+- **Used:** pure `settlePlan` extracted from `settle-storm.ts` and unit-tested (red first); the T18 evidence showed the 501st settle had no prepared bet.
+- **Discarded:** skipping settles beyond the expected count (hides the extra arrival) and starting the T14 stack (lane A is using it).
+- **Verified:** Vitest (unit only). **Not verified:** a k6 run; the official full-rate T16 rerun follows.
