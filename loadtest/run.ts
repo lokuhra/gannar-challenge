@@ -1,0 +1,155 @@
+// Runs the k6 load scenarios in the pinned k6 container and checks reconciliation after each one.
+// Usage: node loadtest/run.ts all|<scenario> [--rate N | --scale 0.05] [--duration 30s|5m]
+//   env: PROVIDER_KEY (required), API_URL (default http://127.0.0.1:8080),
+//        OPERATOR_USER / OPERATOR_PASSWORD (back-office login, when the API guards reconciliation)
+// Writes <stamp>-T16-<scenario>-summary.json and .md to docs/test-evidence/. Exit code 1 when a
+// threshold is crossed or reconciliation is not clean. Runs on the host Node (no dependencies);
+// k6 itself only ever runs in Docker (conventions/09).
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import {
+  SCENARIOS,
+  effectiveRate,
+  containerUrl,
+  parseArgs,
+  reconciliationClean,
+  renderMarkdown,
+  runPassed,
+  type ReconciliationResult,
+  type RunArgs,
+  type RunReport,
+  type Summary,
+} from './k6/src/report.ts';
+
+/** k6 official image, pinned by digest (v2.4.0, TypeScript run natively). */
+const K6_IMAGE =
+  'grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e';
+const THRESHOLDS_CROSSED = 99;
+const root = path.resolve(import.meta.dirname, '..');
+const evidenceDir = path.join(root, 'docs', 'test-evidence');
+
+function env(name: string): string | undefined {
+  const value = process.env[name];
+  return value === undefined || value === '' ? undefined : value;
+}
+
+async function fetchReconciliation(apiUrl: string): Promise<ReconciliationResult | null> {
+  try {
+    const headers: Record<string, string> = {};
+    const user = env('OPERATOR_USER');
+    if (user !== undefined) {
+      const login = await fetch(`${apiUrl}/v1/backoffice/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: user, password: env('OPERATOR_PASSWORD') ?? '' }),
+      });
+      const cookie = login.headers.get('set-cookie')?.split(';')[0];
+      if (!login.ok || cookie === undefined) return null;
+      headers['cookie'] = cookie;
+    }
+    const response = await fetch(`${apiUrl}/v1/backoffice/reconciliation`, { headers });
+    return response.ok ? ((await response.json()) as ReconciliationResult) : null;
+  } catch {
+    return null;
+  }
+}
+
+function runK6(scenario: string, settings: Record<string, string>, prefix: string): number {
+  const environment = Object.entries({ ...settings, EVIDENCE_PREFIX: prefix }).flatMap(
+    ([name, value]) => ['-e', `${name}=${value}`],
+  );
+  const result = spawnSync(
+    'docker',
+    [
+      'run',
+      '--rm',
+      '--add-host',
+      'host.docker.internal:host-gateway',
+      '-v',
+      `${path.join(root, 'loadtest', 'k6', 'src')}:/scripts:ro`,
+      '-v',
+      `${evidenceDir}:/out`,
+      ...environment,
+      K6_IMAGE,
+      'run',
+      '--quiet',
+      `/scripts/${scenario}.ts`,
+    ],
+    { stdio: 'inherit' },
+  );
+  return result.status ?? 1;
+}
+
+async function runScenario(
+  scenario: string,
+  options: RunArgs,
+  apiUrl: string,
+  providerKey: string,
+): Promise<boolean> {
+  const info = SCENARIOS.find((s) => s.name === scenario);
+  if (info === undefined) throw new Error(`unknown scenario ${scenario}`);
+  const startedAt = new Date().toISOString();
+  const prefix = `${startedAt.replace(/[-:]/g, '').slice(0, 13)}-T16-${scenario}`;
+  const rate = effectiveRate(info, options);
+  const duration = options.duration ?? info.defaultDuration;
+  const before = await fetchReconciliation(apiUrl);
+  console.log(
+    `\n== ${scenario}: rate ${String(rate)} ${info.unit}, ${duration}; reconciliation before: ${before?.status ?? 'unreadable'}`,
+  );
+
+  const code = runK6(
+    scenario,
+    {
+      API_URL: containerUrl(apiUrl),
+      PROVIDER_KEY: providerKey,
+      RUN_ID: Date.now().toString(36),
+      LOAD_RATE: String(rate),
+      LOAD_DURATION: duration,
+    },
+    prefix,
+  );
+  const summaryFile = path.join(evidenceDir, `${prefix}-summary.json`);
+  if (code !== 0 && code !== THRESHOLDS_CROSSED) {
+    console.error(`k6 failed to run (exit ${String(code)})`);
+    return false;
+  }
+  const summary = JSON.parse(readFileSync(summaryFile, 'utf8')) as Summary;
+  const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], {
+    encoding: 'utf8',
+    cwd: root,
+  }).stdout.trim();
+  const report: RunReport = {
+    scenario,
+    commit,
+    startedAt,
+    params: { rate, duration, apiUrl },
+    summary,
+    reconciliation: await fetchReconciliation(apiUrl),
+  };
+  writeFileSync(path.join(evidenceDir, `${prefix}.md`), renderMarkdown(report));
+  console.log(
+    `reconciliation after: ${report.reconciliation?.status ?? 'unreadable'} (clean: ${String(reconciliationClean(report.reconciliation))}); saved ${prefix}.md`,
+  );
+  return runPassed(report);
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs(process.argv.slice(2));
+  const providerKey = env('PROVIDER_KEY');
+  if (providerKey === undefined) throw new Error('PROVIDER_KEY is required');
+  mkdirSync(evidenceDir, { recursive: true });
+  const apiUrl = env('API_URL') ?? 'http://127.0.0.1:8080';
+  let allPassed = true;
+  for (const scenario of args.scenarios) {
+    const passed = await runScenario(scenario, args, apiUrl, providerKey);
+    allPassed &&= passed;
+  }
+  console.log(allPassed ? '\nALL SCENARIOS PASSED' : '\nSOME SCENARIOS FAILED');
+  process.exitCode = allPassed ? 0 : 1;
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
