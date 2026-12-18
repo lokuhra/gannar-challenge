@@ -97,7 +97,13 @@ describe('spec 003 CA-7b: parked event, then the reserve is rejected', () => {
       { operation: 'SETTLE', reason: 'RESERVE_REJECTED' },
     ]);
     await expectNoMoney(bet);
-    expect(parked(await operations.settle(settleRequest(bet, 'WON', '200.00')))).toEqual(first);
+    expect(first).toMatchObject({ operation: 'SETTLE', status: 'PARKED' });
+    // T40a (D120): a dead-lettered key no longer replays its 202 PARKED; it is refused.
+    expectRejected(
+      await operations.settle(settleRequest(bet, 'WON', '200.00')),
+      409,
+      'INVALID_STATE',
+    );
     await expectNoMoney(bet);
   });
 

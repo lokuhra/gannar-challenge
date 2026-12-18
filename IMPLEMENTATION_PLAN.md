@@ -280,7 +280,7 @@ Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): Clou
 ### - [ ] T40 [S]: Phase reviews
 After phases 1, 2, 3 and 4: fresh-context `code-review` (standards + spec) and `security-review` on money/auth code; real findings become tasks for the owning lane.
 
-### - [ ] T40a [A]: Fixes from the T40 reviews, API side (supervisor)
+### - [x] T40a [A]: Fixes from the T40 reviews, API side (supervisor)
 From the fresh-context security and spec reviews (2026-12-18):
 1. Long-odds accumulator answers 500 instead of REJECTED: `reserve-checks.ts:70` formats an expected payout above the money maximum (`money.ts:32` throws). Clamp or report it as a string; the bet must be REJECTED with a decision row. Boundary test (5 legs at odds 100, stake 500.00).
 2. A dead-lettered parked event keeps its operations row (202) forever: a retry of a dead-lettered key must answer `409 INVALID_STATE` (D105); decide and document what a corrected payload gets. Tests for a retry after dead-letter (INVALID_EVENT and RESERVE_REJECTED).
@@ -397,3 +397,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T15a | (this commit) | `20261218T1126-T15a-db-down-red-FAIL.txt`, `20261218T1127-T15a-db-down-pass.txt`, `*-T15a-full-pass.txt` | Database unreachable answers 503 OVERLOADED + Retry-After on reserve/debit/settle/cancel (was 500); typed error for no cached rule set; pool connect timeout 5 s; D117 |
 | 2026-12-18 | T16a | (this commit) | `20261218T1230-T16a-settle-plan-red-FAIL.txt`, `20261218T1230-T16a-settle-plan-pass.txt`, `*-T16a-full-pass.txt` | settle-storm prepares floor(rate*s/60)+1 bets: k6 fires one extra arrival at t=0; pure `settle-plan.ts` unit-tested. |
 | 2026-12-18 | T40b | (this commit) | `20261218T1328-T40b-bff-red-FAIL.txt`, `20261218T1351-T40b-bff-pass.txt`, `*-T40b-full-pass.txt`, `*-T40b-e2e-pass.txt` | H1 signed per-visitor player session (D913), server-side payout/results, per-IP limits; L1 cross-site check on non-GET; L3 token 0400; Caddy `request_buffers` on prod API proxy (D119) + smoke check |
+| 2026-12-18 | T40a | (this commit) | `*-T40a-*-red-FAIL.txt`, `*-T40a-app-role-pass.txt`, `*-T40a-login-limit-pg-pass.txt`, `*-T40a-demo-reset-pass.txt`, `*-T40a-demo-secret-pass.txt`, `*-T40a-stack-smoke-pass.txt`, `*-T40a-full-pass.txt` | Review fixes, API side: long-odds 500 -> REJECTED, dead-lettered key 409, risk update retry, no liability decrease with K>1, missing tests (D120-D123); limited DB role (D124), login limiter in Postgres (D125), hourly demo reset (D126), HMAC demo outcomes and DEMO_SESSION_SECRET (D127) |

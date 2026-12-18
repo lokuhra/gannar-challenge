@@ -1,0 +1,23 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T14:40:35.140Z
+commit:    0b72cdf
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/api/test/backoffice/login-rate-limit.test.ts
+. lint:   66:33  error  Arrow function has too many lines (78). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/api/test/db/app-role.test.ts
+. lint:   42:29  error  Arrow function has too many lines (75). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/api/test/demo/demo-reset.test.ts
+. lint:   57:31  error  Arrow function has too many lines (65). Maximum allowed is 60  max-lines-per-function
+. lint: ✖ 3 problems (3 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

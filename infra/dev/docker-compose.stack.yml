@@ -23,8 +23,11 @@ x-api: &api
   environment: &api-env
     NODE_ENV: production
     LOG_LEVEL: ${LOG_LEVEL:-warn}
-    DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:-gannar_stack}@postgres:5432/gannar
+    # T40a (D124): the API connects as the limited role `gannar_api` (DML and EXECUTE only); the
+    # owner `gannar` is used only by `init` for migrations.
+    DATABASE_URL: postgres://gannar_api:${APP_DB_PASSWORD:-gannar_api_stack_dev}@postgres:5432/gannar
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:-gannar-stack-provider-key-dev-0001}
+    DEMO_RESULT_SECRET: ${DEMO_RESULT_SECRET:-gannar-stack-demo-result-secret-dev}
     # D112: X-Forwarded-For is believed only from this internal network (Caddy, the web replicas).
     TRUSTED_PROXIES: 172.30.77.0/24
     # One pool slot is taken for good by the rule-set LISTEN connection (D114); 20 per replica,
@@ -106,6 +109,7 @@ services:
     env_file: stack-operators.env
     environment:
       DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:-gannar_stack}@postgres:5432/gannar
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-gannar_api_stack_dev}
     command:
       - node
       - -e
@@ -117,6 +121,7 @@ services:
             count: Infinity, migrationsTable: 'pgmigrations', checkOrder: true, singleTransaction: true,
             log: () => undefined });
           const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+          await pool.query('SELECT provision_app_login($1, $2)', ['gannar_api', process.env.APP_DB_PASSWORD]);
           const upsert = 'INSERT INTO operators (username, role, password_hash) VALUES ($1, $2, $3) ' +
             'ON CONFLICT (username) DO UPDATE SET role = EXCLUDED.role, password_hash = EXCLUDED.password_hash, updated_at = now()';
           await pool.query(upsert, ['operator', 'operator', process.env.OPERATOR_OPERATOR_PASSWORD_HASH]);
@@ -167,6 +172,9 @@ services:
       # Straight to the replicas' balancer inside the network, same path the browser's calls take.
       API_BASE_URL: http://caddy:8080
       PROVIDER_API_KEY: ${PROVIDER_API_KEY:-gannar-stack-provider-key-dev-0001}
+      # Signs the demo player session cookie (T40b); the same value on both replicas, so a visitor
+      # sent to the other replica keeps their player.
+      DEMO_SESSION_SECRET: ${DEMO_SESSION_SECRET:-gannar-stack-demo-session-secret-dev-0001}
     networks: [stack]
   web-2:
     <<: *web

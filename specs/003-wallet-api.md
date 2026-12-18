@@ -38,6 +38,7 @@ Four idempotent operations that move simulated money correctly under concurrency
 - **Parked events whose reserve is rejected:** if the reserve that arrives later is **REJECTED** (or the bet never becomes payable), the parked debit/settle for that `reserveId` is moved to `dead_letters` with reason `RESERVE_REJECTED`, in the same transaction as the rejection. It is **never** applied: no charge, no payout on a rejected bet.
 - Inbox events not applicable after 24 h move to `dead_letter` and show in the back office.
 - **Parked event that does not fit its bet** (debit amount different from the stake, another `playerId`, WON payout above the potential payout): when the reserve is accepted it is moved to `dead_letters` with reason `INVALID_EVENT` and never applied (autonomous decision, see D105).
+- **Retry of a dead-lettered key** (any reason): `409 INVALID_STATE` with the reason in the detail, for the same payload and for a corrected one; nothing is stored and no money moves. The stored `202 PARKED` is no longer replayed once the event is dead-lettered (it would claim the event is still pending). A corrected payload is not applied under the used key; the bet can still be cancelled (own key) or expire (autonomous decision, see D120).
 - **Operation on a reserve that was rejected** (decision stored, no bet): `409 INVALID_STATE`, nothing parked (autonomous decision, see D105).
 
 ## Refusals (autonomous decision, see D105)

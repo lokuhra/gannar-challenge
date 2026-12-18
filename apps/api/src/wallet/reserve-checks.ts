@@ -67,7 +67,19 @@ function checkPayout(request: ReserveRequest, oddsScaled: readonly bigint[]): Li
   const declared = parseMoney(request.potentialPayout);
   const expected = expectedPayout(stake, oddsScaled);
   const isPassed = !isPayoutMismatch(declared, stake, oddsScaled) && declared >= stake;
-  return check('PAYOUT_MISMATCH', formatMoney(declared), formatMoney(expected), isPassed);
+  return check('PAYOUT_MISMATCH', formatMoney(declared), formatCents(expected), isPassed);
+}
+
+/**
+ * Exact decimal string of a non-negative amount of cents with no upper bound. The expected payout
+ * of a long-odds accumulator can pass the largest Money (500.00 over five legs at odds 100 is
+ * 5,000,000,000,000.00); `formatMoney` would throw and turn a REJECTED bet into a 500 (T40a). The
+ * declared payout is always valid Money, so a payout that large is a PAYOUT_MISMATCH anyway, and
+ * `LimitCheck.limit` is a plain string in the contract.
+ */
+function formatCents(minor: bigint): string {
+  const digits = minor.toString().padStart(3, '0');
+  return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
 }
 
 /** DUPLICATE_SELECTION (spec 002): the same event and market twice. */

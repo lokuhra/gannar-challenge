@@ -11,6 +11,7 @@ const EXPECTED_TABLES = [
   'event_liability',
   'inbox_events',
   'ledger',
+  'login_rate_windows',
   'operations',
   'operators',
   'player_level_history',

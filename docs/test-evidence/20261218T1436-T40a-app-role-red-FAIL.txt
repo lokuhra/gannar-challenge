@@ -1,0 +1,65 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/db/app-role.test.ts
+timestamp: 2026-12-18T14:36:00.030Z
+commit:    0b72cdf
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m | [22m[33m18 skipped[39m[2m)[22m[32m 197[2mms[22m[39m
+   [2m[90m↓[39m[22m the API role [2m(18)[22m
+     [2m[90m↓[39m[22m is not a superuser and owns nothing
+     [2m[90m↓[39m[22m runs a whole bet and a back-office login with DML and EXECUTE only
+     [2m[90m↓[39m[22m cannot DROP TABLE
+     [2m[90m↓[39m[22m cannot TRUNCATE (skips row triggers)
+     [2m[90m↓[39m[22m cannot TRUNCATE a mutable table
+     [2m[90m↓[39m[22m cannot CREATE TABLE
+     [2m[90m↓[39m[22m cannot ALTER TABLE
+     [2m[90m↓[39m[22m cannot DISABLE TRIGGER
+     [2m[90m↓[39m[22m cannot UPDATE of the ledger
+     [2m[90m↓[39m[22m cannot DELETE of a decision
+     [2m[90m↓[39m[22m cannot DELETE of an operation
+     [2m[90m↓[39m[22m cannot UPDATE of a rule set
+     [2m[90m↓[39m[22m cannot write to the migrations table
+     [2m[90m↓[39m[22m cannot CREATE ROLE
+     [2m[90m↓[39m[22m cannot provisioning a login
+     [2m[90m↓[39m[22m reaches tables added by later migrations (default privileges)
+     [2m[90m↓[39m[22m provisioning again rotates the password and keeps the grants
+     [2m[90m↓[39m[22m refuses a weak password and an unsafe role name
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [33m18 skipped[39m[90m (18)[39m
+[2m   Start at [22m 14:35:57
+[2m   Duration [22m 2.30s[2m (transform 68%, import 22%, tests 10%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db/app-role.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/app-role.test.ts[2m [ test/db/app-role.test.ts ][22m
+[31m[1merror[22m: function provision_app_login(unknown, unknown) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/app-role.test.ts:[2m30:3[22m[39m
+    [90m 28|[39m
+    [90m 29|[39m [34mbeforeAll[39m([35masync[39m () [33m=>[39m {
+    [90m 30|[39m   await db.pool.query('SELECT provision_app_login($1, $2)', [ROLE, PAS…
+    [90m   |[39m   [31m^[39m
+    [90m 31|[39m   appUrl [33m=[39m [34murlFor[39m([33mROLE[39m[33m,[39m [33mPASSWORD[39m)[33m;[39m
+    [90m 32|[39m   app [33m=[39m [35mawait[39m [34mstartApi[39m(appUrl)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/app-role.test.ts[2m [ test/db/app-role.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'close')[39m
+[36m [2m❯[22m test/db/app-role.test.ts:[2m36:13[22m[39m
+    [90m 34|[39m
+    [90m 35|[39m [34mafterAll[39m([35masync[39m () [33m=>[39m {
+    [90m 36|[39m   [35mawait[39m app[33m.[39m[34mclose[39m()[33m;[39m
+    [90m   |[39m             [31m^[39m
+    [90m 37|[39m   // Privileges in this database depend on the role: drop them before …
+    [90m 38|[39m   [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([32m`DROP OWNED BY "[39m[36m${[39m[33mROLE[39m[36m}[39m[32m"`[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

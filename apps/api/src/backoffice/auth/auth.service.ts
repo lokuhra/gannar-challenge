@@ -44,20 +44,20 @@ export class AuthService {
   }
 
   async login(command: LoginCommand): Promise<LoginOutcome> {
-    const decision = this.limiter.check(command.client, command.username);
+    const decision = await this.limiter.check(command.client, command.username);
     if (!decision.isAllowed) {
       return { kind: 'RATE_LIMITED', retryAfterSeconds: decision.retryAfterSeconds };
     }
-    this.limiter.recordAttempt(command.client);
+    await this.limiter.recordAttempt(command.client);
 
     const stored = await this.repository.findOperator(command.username);
     const hash = stored?.passwordHash ?? (await this.decoyHash);
     const isMatch = await verifyPassword(hash, command.password);
     if (!stored || !isMatch) {
-      this.limiter.recordFailure(command.client, command.username);
+      await this.limiter.recordFailure(command.client, command.username);
       return { kind: 'INVALID_CREDENTIALS' };
     }
-    this.limiter.recordSuccess(command.client, command.username);
+    await this.limiter.recordSuccess(command.client, command.username);
 
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
     await this.repository.createSession(digestOf(token), stored.username, SESSION_TTL_SECONDS);

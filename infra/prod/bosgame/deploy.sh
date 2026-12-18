@@ -26,16 +26,24 @@ if [ ! -f "$PROD/.env" ]; then
   umask 077
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
-    echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
+    echo "APP_DB_PASSWORD=$(openssl rand -hex 24)"
+    echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)"
     echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)"
+    echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
     echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
   } > "$PROD/.env"
   echo "created $PROD/.env"
 fi
-# Signs the demo player cookie and bet tickets (D913); both web replicas must share it. Added once to an older .env.
-if ! grep -qE '^DEMO_SESSION_SECRET=.+' "$PROD/.env"; then
+# An .env of an earlier deploy: add the secrets introduced later
+# (D124 limited API login, D127 demo results, D913 demo player cookie and tickets, shared by both web replicas).
+if ! grep -q '^APP_DB_PASSWORD=.' "$PROD/.env"; then
+  echo "APP_DB_PASSWORD=$(openssl rand -hex 24)" >> "$PROD/.env"
+fi
+if ! grep -q '^DEMO_RESULT_SECRET=.' "$PROD/.env"; then
+  echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)" >> "$PROD/.env"
+fi
+if ! grep -q '^DEMO_SESSION_SECRET=.' "$PROD/.env"; then
   echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
-  echo "added DEMO_SESSION_SECRET to $PROD/.env"
 fi
 mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"

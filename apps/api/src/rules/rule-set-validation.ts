@@ -231,11 +231,38 @@ function checkTimings(rules: RuleSet, issues: IssueList): void {
  * runtime could let the sum of shards pass the cap (spec 002 CA-3). Changing K needs a migration.
  */
 function checkTransition(rules: RuleSet, base: RuleSet | undefined, issues: IssueList): void {
-  if (base && rules.eventLiabilityShards !== base.eventLiabilityShards) {
+  if (!base) return;
+  if (rules.eventLiabilityShards !== base.eventLiabilityShards) {
     issues.add(
       'eventLiabilityShards',
       `Cannot change at runtime (active value ${base.eventLiabilityShards.toString()}); needs a data migration`,
     );
+    return;
+  }
+  if (base.eventLiabilityShards > 1) checkShardedLiabilityDecrease(rules, base, issues);
+}
+
+/**
+ * With K > 1 a lower event-liability cap cannot be published (T40a, D122): a shard filled under
+ * the old cap keeps up to `floor(old / K)` while the other shards fill up to `floor(new / K)`, so
+ * the sum of shards could pass the new cap (spec 002 CA-3). With K = 1 the single row is checked
+ * against the new cap by the next bet, so lowering is safe. The live cap is compared as applied
+ * (`live ?? base`). Lowering with K > 1 needs a data step that rebalances the shards first.
+ */
+function checkShardedLiabilityDecrease(rules: RuleSet, base: RuleSet, issues: IssueList): void {
+  const next = rules.limits.eventLiability;
+  const previous = base.limits.eventLiability;
+  if (!MONEY_PATTERN.test(next.base) || !MONEY_PATTERN.test(previous.base)) return;
+  const reason = `Cannot be lowered at runtime with ${base.eventLiabilityShards.toString()} shards (sum of shards could pass the new cap)`;
+  if (parseMoney(next.base) < parseMoney(previous.base)) {
+    issues.add('limits.eventLiability.base', reason);
+    return;
+  }
+  const nextLive = next.live ?? next.base;
+  const previousLive = previous.live ?? previous.base;
+  if (!MONEY_PATTERN.test(nextLive) || !MONEY_PATTERN.test(previousLive)) return;
+  if (parseMoney(nextLive) < parseMoney(previousLive)) {
+    issues.add('limits.eventLiability.live', reason);
   }
 }
 

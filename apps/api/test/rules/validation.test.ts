@@ -175,3 +175,46 @@ describe('rule set validation: signals, timings and transitions', () => {
     );
   });
 });
+
+// T40a item 4 (D122): with K > 1 a shard filled under the old cap keeps up to floor(old / K)
+// while the others fill to floor(new / K), so the sum could pass the lowered cap (CA-3).
+describe('lowering the event-liability cap with K > 1 shards', () => {
+  const sharded = (cap: string, live?: string): RuleSet =>
+    ruleSetWith((r) => {
+      r.eventLiabilityShards = 4;
+      r.limits.eventLiability = live === undefined ? { base: cap } : { base: cap, live };
+    });
+
+  it('is refused for the base cap', () => {
+    expect(issuePaths(sharded('1000000.00'), sharded('2000000.00'))).toEqual([
+      'rules.limits.eventLiability.base',
+    ]);
+  });
+
+  it('is refused for the live cap (a new or lower live value)', () => {
+    expect(issuePaths(sharded('2000000.00', '1500000.00'), sharded('2000000.00'))).toEqual([
+      'rules.limits.eventLiability.live',
+    ]);
+    expect(
+      issuePaths(sharded('2000000.00', '1000000.00'), sharded('2000000.00', '1500000.00')),
+    ).toEqual(['rules.limits.eventLiability.live']);
+  });
+
+  it('allows raising or keeping the cap', () => {
+    expectValid(sharded('3000000.00'), sharded('2000000.00'));
+    expectValid(
+      ruleSetWith((r) => {
+        r.eventLiabilityShards = 4;
+        r.limits.maxStake = { base: '400.00', live: '250.00' };
+      }),
+      sharded('2000000.00'),
+    );
+  });
+
+  it('stays allowed with K = 1 (one row per event, the next bet sees the new cap)', () => {
+    expectValid(
+      ruleSetWith((r) => (r.limits.eventLiability = { base: '1000000.00' })),
+      ruleSetV1(),
+    );
+  });
+});

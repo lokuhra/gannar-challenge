@@ -1,0 +1,605 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/expiry.test.ts -t racing with settle and cancel
+timestamp: 2026-12-18T14:03:41.430Z
+commit:    129b04f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 845[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m3 failed[39m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 1001[2mms[22m[39m
+   [2m[90m↓[39m[22m spec 003 CA-10: expiry job [2m(3)[22m
+     [2m[90m↓[39m[22m releases an expired hold once: RELEASE row, held, exposure and event liability back
+     [2m[90m↓[39m[22m leaves holds within their TTL and bets already debited untouched
+     [2m[90m↓[39m[22m the Nest job runs one pass through the same SQL
+   [31m❯[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+     [2m[90m↓[39m[22m 8 jobs at once release every hold exactly once
+[31m     [31m×[31m jobs racing with debits of the same wallets: no deadlock, no lost or double release[39m[32m 275[2mms[22m[39m
+   [31m❯[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+[31m     [31m×[31m holds already past their TTL: settle and cancel are 409 RESERVE_EXPIRED, one release[39m[32m 38[2mms[22m[39m
+[31m     [31m×[31m deadlines inside the race window: every bet is closed exactly once[39m[33m 324[2mms[22m[39m
+   [2m[90m↓[39m[22m spec 003: parked events older than 24 h move to dead letters [2m(1)[22m
+     [2m[90m↓[39m[22m INBOX_EXPIRED for stale events; fresh ones stay parked
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m8 skipped[39m[90m (12)[39m
+[2m   Start at [22m 14:03:39
+[2m   Duration [22m 1.84s[2m (tests 63%, transform 20%, import 17%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/expiry.test.ts -t racing with settle and cancel
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: concurrent expiry jobs[2m > [22mjobs racing with debits of the same wallets: no deadlock, no lost or double release
+[31m[1mAssertionError[22m: expected [ { status: 'rejected', …(1) }, …(9) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 491,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 100000, -1000, 0, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.450971+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 491,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 100000, -1000, 0, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.454431+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.459412+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 550,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.46153+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.461379+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.462482+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.462173+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 550,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.46278+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.463774+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 551,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 97000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.463022+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(p_bet, 'DEBIT', -p_bet.stake, -p_bet.stake)\"[39m
+[31m+ PL/pgSQL function apply_debit(bets) line 6 at PERFORM[39m
+[31m+ PL/pgSQL function wallet_debit(jsonb,text) line 17 at RETURN",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m156:70[22m[39m
+    [90m154|[39m     ][33m;[39m
+    [90m155|[39m     [35mconst[39m results [33m=[39m [35mawait[39m [33mPromise[39m[33m.[39m[34mallSettled[39m(work)[33m;[39m
+    [90m156|[39m     expect(results.filter((result) => result.status === 'rejected')).t…
+    [90m   |[39m                                                                      [31m^[39m
+    [90m157|[39m     [35mawait[39m expiry[33m.[39m[34mexpireHolds[39m([34m1_000[39m)[33m;[39m
+    [90m158|[39m     for (const bet of due) expect(await releaseCount(bet.reserveId)).t…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: concurrent expiry jobs[2m > [22mjobs racing with debits of the same wallets: no deadlock, no lost or double release
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry racing with settle and cancel[2m > [22mholds already past their TTL: settle and cancel are 409 RESERVE_EXPIRED, one release
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry racing with settle and cancel[2m > [22mdeadlines inside the race window: every bet is closed exactly once
+[31m[1mError[22m: reconciliation MISMATCH (3 mismatches, 0 negatives, 0 cap breaches):
+[
+  {
+    "kind": "EVENT_LIABILITY_MISMATCH",
+    "shard": 0,
+    "actual": "2000",
+    "eventId": "EXR-E",
+    "expected": "17000",
+    "playerId": null
+  },
+  {
+    "kind": "EXPOSURE_MISMATCH",
+    "shard": null,
+    "actual": "2000",
+    "eventId": null,
+    "expected": "17000",
+    "playerId": "exr-1"
+  },
+  {
+    "kind": "OPEN_HOLDS_MISMATCH",
+    "shard": null,
+    "actual": "0",
+    "eventId": null,
+    "expected": "15000",
+    "playerId": "exr-1"
+  }
+][39m
+[36m [2m❯[22m assertReconciled test/wallet/reconciliation-helper.ts:[2m16:11[22m[39m
+    [90m 14|[39m   [35mconst[39m report [33m=[39m [35mawait[39m [35mnew[39m [33mReconciliationService[39m(database)[33m.[39m[34mreconcile[39m()[33m;[39m
+    [90m 15|[39m   [35mif[39m (report[33m.[39mstatus [33m!==[39m [32m'OK'[39m) {
+    [90m 16|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m 17|[39m       `reconciliation MISMATCH (${String(report.mismatches)} mismatche…
+    [90m 18|[39m         `${String(report.negativeBalances)} negatives, ${String(report…
+[90m [2m❯[22m test/wallet/reconciliation-helper.ts:[2m32:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry racing with settle and cancel[2m > [22mholds already past their TTL: settle and cancel are 409 RESERVE_EXPIRED, one release
+[31m[1merror[22m: new row for relation "wallets" violates check constraint "wallets_held_non_negative"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m ExpiryRepository.expireHolds src/wallet/expiry.repository.ts:[2m13:22[22m[39m
+    [90m 11|[39m    */[39m
+    [90m 12|[39m   [35masync[39m [34mexpireHolds[39m(batchSize[33m:[39m number)[33m:[39m [33mPromise[39m[33m<[39mnumber[33m>[39m {
+    [90m 13|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m [35mthis[39m[33m.[39mpool[33m.[39mquery[33m<[39m{ expired[33m:[39m number }[33m>[39m(
+    [90m   |[39m                      [31m^[39m
+    [90m 14|[39m       [32m'SELECT wallet_expire_holds($1) AS expired'[39m[33m,[39m
+    [90m 15|[39m       [batchSize][33m,[39m
+[90m [2m❯[22m test/wallet/expiry.test.ts:[2m210:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry racing with settle and cancel[2m > [22mdeadlines inside the race window: every bet is closed exactly once
+[31m[1mAssertionError[22m: expected [ { status: 'rejected', …(1) }, …(7) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.775625+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.776368+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.777276+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.779421+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.781923+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.780548+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.786102+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "reason": error {[39m
+[31m+       "message": "new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\"",[39m
+[31m+       "length": 493,[39m
+[31m+       "name": "error",[39m
+[31m+       "severity": "ERROR",[39m
+[31m+       "code": "23514",[39m
+[31m+       "detail": "Failing row contains (exr-1, USD, 100000, 98000, -1000, 2000, 2026-12-18 14:03:40.322492+00, 2026-12-18 14:03:40.785438+00).",[39m
+[31m+       "hint": undefined,[39m
+[31m+       "position": undefined,[39m
+[31m+       "internalPosition": undefined,[39m
+[31m+       "internalQuery": undefined,[39m
+[31m+       "where": "SQL function \"post_ledger\" statement 2[39m
+[31m+ SQL statement \"SELECT post_ledger(v_bet, 'RELEASE', 0, -v_bet.stake)\"[39m
+[31m+ PL/pgSQL function wallet_expire_holds(integer) line 11 at PERFORM",[39m
+[31m+       "schema": "public",[39m
+[31m+       "table": "wallets",[39m
+[31m+       "column": undefined,[39m
+[31m+       "dataType": undefined,[39m
+[31m+       "constraint": "wallets_held_non_negative",[39m
+[31m+       "file": "execMain.c",[39m
+[31m+       "line": "2090",[39m
+[31m+       "routine": "ExecConstraints",[39m
+[31m+     },[39m
+[31m+     "status": "rejected",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m252:61[22m[39m
+    [90m250|[39m     const jobs = await Promise.allSettled(Array.from({ length: JOBS },…
+    [90m251|[39m     [35mconst[39m answers [33m=[39m [35mawait[39m operationsRun[33m;[39m
+    [90m252|[39m     expect(jobs.filter((job) => job.status === 'rejected')).toEqual([]…
+    [90m   |[39m                                                             [31m^[39m
+    [90m253|[39m     [35mawait[39m expiry[33m.[39m[34mexpireHolds[39m([34m1_000[39m)[33m;[39m
+    [90m254|[39m     [35mfor[39m ([35mconst[39m [index[33m,[39m bet] [35mof[39m bets[33m.[39m[34mentries[39m()) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

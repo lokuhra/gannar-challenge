@@ -1,5 +1,5 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_FAILURES_PER_ACCOUNT } from '../../src/backoffice/auth/login-rate-limiter';
 import { useTestDatabase } from '../db/test-database';
 import { DEMO_OPERATOR } from '../backoffice/backoffice-helpers';
@@ -20,6 +20,12 @@ beforeAll(async () => {
     env: { TRUSTED_PROXIES: '10.0.0.0/8, 192.168.0.0/16' },
   });
 }, 60_000);
+
+// The two apps share one database and so, since T40a (D125), the login counters: every test starts
+// with clean ones, as it did when each app counted in its own memory.
+beforeEach(async () => {
+  await db.pool.query('DELETE FROM login_rate_windows');
+});
 
 afterAll(async () => {
   await untrusting.close();

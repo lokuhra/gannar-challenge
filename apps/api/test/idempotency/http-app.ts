@@ -14,12 +14,16 @@ const POOL_MAX = '60';
  * another one on the same database is what "the service restarted" means in spec 003 CA-4: nothing
  * survives in memory, only what PostgreSQL committed.
  */
-export async function startApi(databaseUrl: string): Promise<NestFastifyApplication> {
+export async function startApi(
+  databaseUrl: string,
+  extraEnvironment: Record<string, string> = {},
+): Promise<NestFastifyApplication> {
   const config = loadAppConfig({
     DATABASE_URL: databaseUrl,
     DB_POOL_MAX: POOL_MAX,
     LOG_LEVEL: 'silent',
     PROVIDER_API_KEY: PROVIDER_KEY,
+    ...extraEnvironment,
   });
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(APP_CONFIG)
