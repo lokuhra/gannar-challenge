@@ -20,19 +20,28 @@ if (!/^[A-Za-z0-9_-]+$/.test(taskId) || !/^[A-Za-z0-9_-]+$/.test(name)) {
   process.exit(2);
 }
 
-const result = spawnSync(command, args, { encoding: 'utf8', shell: true, maxBuffer: 256 * 1024 * 1024 });
-const commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim() || 'no-commit';
+const result = spawnSync(command, args, {
+  encoding: 'utf8',
+  shell: true,
+  maxBuffer: 256 * 1024 * 1024,
+});
+const commit =
+  spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim() ||
+  'no-commit';
 const startedAt = new Date().toISOString();
 const exitCode = result.status ?? 1;
-const output: string = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+const output: string = `${result.stdout}${result.stderr}`;
 
 const directory = path.join('docs', 'test-evidence');
 mkdirSync(directory, { recursive: true });
 const stamp = startedAt.replace(/[-:]/g, '').slice(0, 13);
-const file = path.join(directory, `${stamp}-${taskId}-${name}-${exitCode === 0 ? 'pass' : 'FAIL'}.txt`);
+const file = path.join(
+  directory,
+  `${stamp}-${taskId}-${name}-${exitCode === 0 ? 'pass' : 'FAIL'}.txt`,
+);
 writeFileSync(
   file,
-  `command:   ${[command, ...args].join(' ')}\ntimestamp: ${startedAt}\ncommit:    ${commit}\nexit code: ${exitCode}\n${'-'.repeat(60)}\n${output}`,
+  `command:   ${[command, ...args].join(' ')}\ntimestamp: ${startedAt}\ncommit:    ${commit}\nexit code: ${exitCode.toString()}\n${'-'.repeat(60)}\n${output}`,
 );
 process.stdout.write(output);
 console.error(`\n[evidence] saved ${file}`);

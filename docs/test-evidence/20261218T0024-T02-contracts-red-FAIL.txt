@@ -1,0 +1,587 @@
+command:   scripts\pnpm.cmd --filter contracts test
+timestamp: 2026-12-18T00:24:59.797Z
+commit:    e327116
+exit code: 1
+------------------------------------------------------------
+
+> contracts@0.0.0 test /work/packages/contracts
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+
+ [31m❯[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m13 failed[39m[2m)[22m[32m 56[2mms[22m[39m
+   [31m❯[39m parseMoney / formatMoney [2m(6)[22m
+[31m     [31m×[31m parses a known value to minor units[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m round trips format(parse(x)) for generated valid strings[39m[32m 7[2mms[22m[39m
+     [32m✓[39m round trips parse(format(n)) for generated bigints[32m 3[2mms[22m[39m
+[31m     [31m×[31m rejects three or more decimals, missing decimals and an empty fraction[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m rejects negatives, signs, exponents, whitespace and leading zeros[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m accepts 12 integer digits and rejects 13[39m[32m 1[2mms[22m[39m
+   [31m❯[39m parseOdds / formatOdds [2m(3)[22m
+[31m     [31m×[31m scales odds by 100[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects values outside the contract pattern[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m round trips parse(format(n))[39m[32m 2[2mms[22m[39m
+   [31m❯[39m expectedPayout and isPayoutMismatch [2m(5)[22m
+[31m     [31m×[31m computes the example of the contract (20.00 x 2.30 x 4.00 = 184.00)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rounds half up to the cent[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m matches an independent bigint reference[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m is a no-op for empty odds rejection[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m tolerates exactly 1 cent and flags 2 cents, in both directions[39m[32m 3[2mms[22m[39m
+   [32m✓[39m no float path [2m(1)[22m
+     [32m✓[39m the money helpers source has no parseFloat, Number( or toFixed[32m 11[2mms[22m[39m
+ [31m❯[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+   [31m❯[39m enum parity with contracts/openapi.yaml [2m(3)[22m
+[31m     [31m×[31m every named enum component equals its zod counterpart exactly[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m every enum anywhere in the document (inline ones too) is matched by a registered enum[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m every registered enum is used by the document (no extras)[39m[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 30[2mms[22m[39m
+   [31m❯[39m schema coverage [2m(3)[22m
+[31m     [31m×[31m every components.schemas entry has a zod counterpart, and no extras exist[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m every JSON request/response body of every operation has a zod schema[39m[32m 3[2mms[22m[39m
+     [32m✓[39m bodies that reference a component use that component schema[32m 3[2mms[22m[39m
+   [31m❯[39m schema shape parity [2m(2)[22m
+[31m     [31m×[31m object schemas have the same property names and required set as the OpenAPI schema[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m string patterns of the primitives are identical to the OpenAPI ones[39m[32m 1[2mms[22m[39m
+   [31m❯[39m OpenAPI examples validate against the zod schemas [2m(1)[22m
+[31m     [31m×[31m every example/examples entry is mapped to a schema and passes it[39m[32m 2[2mms[22m[39m
+   [31m❯[39m behaviour of the money and request schemas [2m(1)[22m
+[31m     [31m×[31m rejects malformed money, odds and unknown keys[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m22 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 00:24:57
+[2m   Duration [22m 1.52s[2m (transform 62%, import 34%, tests 4%, worker 1%)[22m
+
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 22 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/enum-parity.test.ts[2m > [22menum parity with contracts/openapi.yaml[2m > [22mevery named enum component equals its zod counterpart exactly
+[31m[1mAssertionError[22m: enum RiskLevel is registered: expected undefined to be defined[39m
+[36m [2m❯[22m test/enum-parity.test.ts:[2m22:56[22m[39m
+    [90m 20|[39m     [35mfor[39m ([35mconst[39m [name[33m,[39m node] [35mof[39m named) {
+    [90m 21|[39m       [35mconst[39m registered [33m=[39m enumRegistry[name][33m;[39m
+    [90m 22|[39m       [34mexpect[39m(registered[33m,[39m [32m`enum [39m[36m${[39mname[36m}[39m[32m is registered`[39m)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                                                        [31m^[39m
+    [90m 23|[39m       expect(sorted(registered ?? []), name).toEqual(sorted(enumValues…
+    [90m 24|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/enum-parity.test.ts[2m > [22menum parity with contracts/openapi.yaml[2m > [22mevery enum anywhere in the document (inline ones too) is matched by a registered enum
+[31m[1mAssertionError[22m: no registered enum for paths./v1/backoffice/players.get.parameters.3.schema: expected [] to include 'exposure|lastActivity|requests|score'[39m
+[36m [2m❯[22m test/enum-parity.test.ts:[2m35:76[22m[39m
+    [90m 33|[39m       if (values !== undefined && path[path.length - 1] !== 'propertie…
+    [90m 34|[39m         found[33m.[39m[34mpush[39m([32m`[39m[36m${[39mpath[33m.[39m[34mjoin[39m([32m'.'[39m)[36m}[39m[32m = [39m[36m${[39m[34msorted[39m(values)[33m.[39m[34mjoin[39m([32m'|'[39m)[36m}[39m[32m`[39m)[33m;[39m
+    [90m 35|[39m         expect(registeredSets, `no registered enum for ${path.join('.'…
+    [90m   |[39m                                                                            [31m^[39m
+    [90m 36|[39m           [34msorted[39m(values)[33m.[39m[34mjoin[39m([32m'|'[39m)[33m,[39m
+    [90m 37|[39m         )[33m;[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m47:3[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+[90m [2m❯[22m test/openapi-document.ts:[2m50:7[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m49:10[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/enum-parity.test.ts[2m > [22menum parity with contracts/openapi.yaml[2m > [22mevery registered enum is used by the document (no extras)
+[31m[1mAssertionError[22m: expected 0 to be greater than or equal to 6[39m
+[36m [2m❯[22m test/enum-parity.test.ts:[2m54:46[22m[39m
+    [90m 52|[39m       )[33m;[39m
+    [90m 53|[39m     }
+    [90m 54|[39m     [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(enumRegistry)[33m.[39mlength)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m6[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 55|[39m   })[33m;[39m
+    [90m 56|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseMoney / formatMoney[2m > [22mparses a known value to minor units
+[31m[1mAssertionError[22m: expected 0n to be 2000n // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2000n[39m
+[31m+ 0n[39m
+
+[36m [2m❯[22m test/money.test.ts:[2m36:33[22m[39m
+    [90m 34|[39m [34mdescribe[39m([32m'parseMoney / formatMoney'[39m[33m,[39m () [33m=>[39m {
+    [90m 35|[39m   [34mit[39m([32m'parses a known value to minor units'[39m[33m,[39m () [33m=>[39m {
+    [90m 36|[39m     [34mexpect[39m([34mparseMoney[39m([32m'20.00'[39m))[33m.[39m[34mtoBe[39m([34m2000n[39m)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m 37|[39m     [34mexpect[39m([34mparseMoney[39m([32m'0.05'[39m))[33m.[39m[34mtoBe[39m([34m5n[39m)[33m;[39m
+    [90m 38|[39m     [34mexpect[39m([34mformatMoney[39m([34m2000n[39m))[33m.[39m[34mtoBe[39m([32m'20.00'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseMoney / formatMoney[2m > [22mround trips format(parse(x)) for generated valid strings
+[31m[1mError[22m: Property failed after 1 tests
+{ seed: 810332112, path: "0:0:0", endOnFailure: true }
+Counterexample: ["0.00"]
+Shrunk 2 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run[39m
+[90m [2m❯[22m buildError ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2497:16[22m[39m
+[90m [2m❯[22m throwIfFailed ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2504:8[22m[39m
+[90m [2m❯[22m reportRunDetails ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2520:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2711:53[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m44:8[22m[39m
+    [90m 42|[39m
+    [90m 43|[39m   it('round trips format(parse(x)) for generated valid strings', () =>…
+    [90m 44|[39m     fc.assert(fc.property(moneyString, (s) => formatMoney(parseMoney(s…
+    [90m   |[39m        [31m^[39m
+    [90m 45|[39m   })[33m;[39m
+    [90m 46|[39m
+
+[31m[1mCaused by: Error[22m: Property failed by returning false[39m
+[90m [2m❯[22m Property.run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m1349:66[22m[39m
+[90m [2m❯[22m propertyExecution ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2589:23[22m[39m
+[90m [2m❯[22m run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2685:91[22m[39m
+[90m [2m❯[22m runIt ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2582:15[22m[39m
+[90m [2m❯[22m check ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2701:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2706:14[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m44:8[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseMoney / formatMoney[2m > [22mrejects three or more decimals, missing decimals and an empty fraction
+[31m[1mAssertionError[22m: 1.234: expected [Function] to throw an error[39m
+[36m [2m❯[22m test/money.test.ts:[2m55:42[22m[39m
+    [90m 53|[39m   it('rejects three or more decimals, missing decimals and an empty fr…
+    [90m 54|[39m     [35mfor[39m ([35mconst[39m bad [35mof[39m [[32m'1.234'[39m[33m,[39m [32m'1.000'[39m[33m,[39m [32m'1'[39m[33m,[39m [32m'1.'[39m[33m,[39m [32m'.50'[39m[33m,[39m [32m'1.5'[39m]) {
+    [90m 55|[39m       [34mexpect[39m(() [33m=>[39m [34mparseMoney[39m(bad)[33m,[39m bad)[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 56|[39m     }
+    [90m 57|[39m     fc[33m.[39m[34massert[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseMoney / formatMoney[2m > [22mrejects negatives, signs, exponents, whitespace and leading zeros
+[31m[1mAssertionError[22m: "-1.00": expected [Function] to throw an error[39m
+[36m [2m❯[22m test/money.test.ts:[2m66:58[22m[39m
+    [90m 64|[39m   it('rejects negatives, signs, exponents, whitespace and leading zero…
+    [90m 65|[39m     for (const bad of ['-1.00', '+1.00', '1e2.00', '1.00e2', ' 1.00', …
+    [90m 66|[39m       [34mexpect[39m(() [33m=>[39m [34mparseMoney[39m(bad)[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(bad))[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                                          [31m^[39m
+    [90m 67|[39m     }
+    [90m 68|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseMoney / formatMoney[2m > [22maccepts 12 integer digits and rejects 13
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+[36m [2m❯[22m test/money.test.ts:[2m72:50[22m[39m
+    [90m 70|[39m   [34mit[39m([32m'accepts 12 integer digits and rejects 13'[39m[33m,[39m () [33m=>[39m {
+    [90m 71|[39m     [34mexpect[39m([34mparseMoney[39m([32m'999999999999.99'[39m))[33m.[39m[34mtoBe[39m([33mMAX_MONEY_MINOR[39m)[33m;[39m
+    [90m 72|[39m     [34mexpect[39m(() [33m=>[39m [34mparseMoney[39m([32m'1000000000000.00'[39m))[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m 73|[39m     [34mexpect[39m([34mformatMoney[39m([33mMAX_MONEY_MINOR[39m))[33m.[39m[34mtoBe[39m([32m'999999999999.99'[39m)[33m;[39m
+    [90m 74|[39m     [34mexpect[39m(() [33m=>[39m [34mformatMoney[39m([33mMAX_MONEY_MINOR[39m [33m+[39m [34m1n[39m))[33m.[39m[34mtoThrow[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseOdds / formatOdds[2m > [22mscales odds by 100
+[31m[1mAssertionError[22m: expected 0n to be 230n // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 230n[39m
+[31m+ 0n[39m
+
+[36m [2m❯[22m test/money.test.ts:[2m81:31[22m[39m
+    [90m 79|[39m [34mdescribe[39m([32m'parseOdds / formatOdds'[39m[33m,[39m () [33m=>[39m {
+    [90m 80|[39m   [34mit[39m([32m'scales odds by 100'[39m[33m,[39m () [33m=>[39m {
+    [90m 81|[39m     [34mexpect[39m([34mparseOdds[39m([32m'2.30'[39m))[33m.[39m[34mtoBe[39m([34m230n[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 82|[39m     [34mexpect[39m([34mparseOdds[39m([32m'2.3'[39m))[33m.[39m[34mtoBe[39m([34m230n[39m)[33m;[39m
+    [90m 83|[39m     [34mexpect[39m([34mparseOdds[39m([32m'4'[39m))[33m.[39m[34mtoBe[39m([34m400n[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseOdds / formatOdds[2m > [22mrejects values outside the contract pattern
+[31m[1mAssertionError[22m: "0.99": expected [Function] to throw an error[39m
+[36m [2m❯[22m test/money.test.ts:[2m90:57[22m[39m
+    [90m 88|[39m   [34mit[39m([32m'rejects values outside the contract pattern'[39m[33m,[39m () [33m=>[39m {
+    [90m 89|[39m     for (const bad of ['0.99', '0', '-2.00', '2.345', '10000', '1.', '…
+    [90m 90|[39m       [34mexpect[39m(() [33m=>[39m [34mparseOdds[39m(bad)[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(bad))[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                                         [31m^[39m
+    [90m 91|[39m     }
+    [90m 92|[39m     [34mexpect[39m([34mparseOdds[39m([32m'9999.99'[39m))[33m.[39m[34mtoBe[39m([34m999_999n[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mparseOdds / formatOdds[2m > [22mround trips parse(format(n))
+[31m[1mError[22m: Property failed after 1 tests
+{ seed: -694850985, path: "0:0", endOnFailure: true }
+Counterexample: [100n]
+Shrunk 1 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run[39m
+[90m [2m❯[22m buildError ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2497:16[22m[39m
+[90m [2m❯[22m throwIfFailed ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2504:8[22m[39m
+[90m [2m❯[22m reportRunDetails ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2520:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2711:53[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m96:8[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m   [34mit[39m([32m'round trips parse(format(n))'[39m[33m,[39m () [33m=>[39m {
+    [90m 96|[39m     fc.assert(fc.property(fc.bigInt({ min: 100n, max: 999_999n }), (n)…
+    [90m   |[39m        [31m^[39m
+    [90m 97|[39m   })[33m;[39m
+    [90m 98|[39m })[33m;[39m
+
+[31m[1mCaused by: Error[22m: Property failed by returning false[39m
+[90m [2m❯[22m Property.run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m1349:66[22m[39m
+[90m [2m❯[22m propertyExecution ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2589:23[22m[39m
+[90m [2m❯[22m run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2685:91[22m[39m
+[90m [2m❯[22m runIt ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2582:15[22m[39m
+[90m [2m❯[22m check ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2701:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2706:14[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m96:8[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mexpectedPayout and isPayoutMismatch[2m > [22mcomputes the example of the contract (20.00 x 2.30 x 4.00 = 184.00)
+[31m[1mAssertionError[22m: expected 0n to be 18400n // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 18400n[39m
+[31m+ 0n[39m
+
+[36m [2m❯[22m test/money.test.ts:[2m102:49[22m[39m
+    [90m100|[39m [34mdescribe[39m([32m'expectedPayout and isPayoutMismatch'[39m[33m,[39m () [33m=>[39m {
+    [90m101|[39m   it('computes the example of the contract (20.00 x 2.30 x 4.00 = 184.…
+    [90m102|[39m     [34mexpect[39m([34mexpectedPayout[39m([34m2000n[39m[33m,[39m [[34m230n[39m[33m,[39m [34m400n[39m]))[33m.[39m[34mtoBe[39m([34m18_400n[39m)[33m;[39m
+    [90m   |[39m                                                 [31m^[39m
+    [90m103|[39m   })[33m;[39m
+    [90m104|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mexpectedPayout and isPayoutMismatch[2m > [22mrounds half up to the cent
+[31m[1mAssertionError[22m: expected 0n to be 2n // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2n[39m
+[31m+ 0n[39m
+
+[36m [2m❯[22m test/money.test.ts:[2m107:40[22m[39m
+    [90m105|[39m   [34mit[39m([32m'rounds half up to the cent'[39m[33m,[39m () [33m=>[39m {
+    [90m106|[39m     [90m// 0.01 x 1.50 = 0.015 -> 0.02 ; 0.01 x 1.49 = 0.0149 -> 0.01[39m
+    [90m107|[39m     [34mexpect[39m([34mexpectedPayout[39m([34m1n[39m[33m,[39m [[34m150n[39m]))[33m.[39m[34mtoBe[39m([34m2n[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m108|[39m     [34mexpect[39m([34mexpectedPayout[39m([34m1n[39m[33m,[39m [[34m149n[39m]))[33m.[39m[34mtoBe[39m([34m1n[39m)[33m;[39m
+    [90m109|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mexpectedPayout and isPayoutMismatch[2m > [22mmatches an independent bigint reference
+[31m[1mError[22m: Property failed after 1 tests
+{ seed: -340822044, path: "0:0:0:0", endOnFailure: true }
+Counterexample: [1n,[100n]]
+Shrunk 3 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run[39m
+[90m [2m❯[22m buildError ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2497:16[22m[39m
+[90m [2m❯[22m throwIfFailed ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2504:8[22m[39m
+[90m [2m❯[22m reportRunDetails ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2520:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2711:53[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m112:8[22m[39m
+    [90m110|[39m
+    [90m111|[39m   [34mit[39m([32m'matches an independent bigint reference'[39m[33m,[39m () [33m=>[39m {
+    [90m112|[39m     fc.assert(fc.property(stakeMinor, oddsList, (s, o) => expectedPayo…
+    [90m   |[39m        [31m^[39m
+    [90m113|[39m   })[33m;[39m
+    [90m114|[39m
+
+[31m[1mCaused by: Error[22m: Property failed by returning false[39m
+[90m [2m❯[22m Property.run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m1349:66[22m[39m
+[90m [2m❯[22m propertyExecution ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2589:23[22m[39m
+[90m [2m❯[22m run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2685:91[22m[39m
+[90m [2m❯[22m runIt ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2582:15[22m[39m
+[90m [2m❯[22m check ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2701:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2706:14[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m112:8[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mexpectedPayout and isPayoutMismatch[2m > [22mis a no-op for empty odds rejection
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+[36m [2m❯[22m test/money.test.ts:[2m116:44[22m[39m
+    [90m114|[39m
+    [90m115|[39m   [34mit[39m([32m'is a no-op for empty odds rejection'[39m[33m,[39m () [33m=>[39m {
+    [90m116|[39m     [34mexpect[39m(() [33m=>[39m [34mexpectedPayout[39m([34m100n[39m[33m,[39m []))[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                            [31m^[39m
+    [90m117|[39m   })[33m;[39m
+    [90m118|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/money.test.ts[2m > [22mexpectedPayout and isPayoutMismatch[2m > [22mtolerates exactly 1 cent and flags 2 cents, in both directions
+[31m[1mError[22m: Property failed after 1 tests
+{ seed: 1589565044, path: "0:0:0:0", endOnFailure: true }
+Counterexample: [1n,[100n]]
+Shrunk 3 time(s)
+
+Hint: Enable verbose mode in order to have the list of all failing values encountered during the run[39m
+[90m [2m❯[22m buildError ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2497:16[22m[39m
+[90m [2m❯[22m throwIfFailed ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2504:8[22m[39m
+[90m [2m❯[22m reportRunDetails ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2520:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2711:53[22m[39m
+[36m [2m❯[22m test/money.test.ts:[2m120:8[22m[39m
+    [90m118|[39m
+    [90m119|[39m   it('tolerates exactly 1 cent and flags 2 cents, in both directions',…
+    [90m120|[39m     fc[33m.[39m[34massert[39m(
+    [90m   |[39m        [31m^[39m
+    [90m121|[39m       fc[33m.[39m[34mproperty[39m(stakeMinor[33m,[39m oddsList[33m,[39m (s[33m,[39m o) [33m=>[39m {
+    [90m122|[39m         [35mconst[39m e [33m=[39m [34mreference[39m(s[33m,[39m o)[33m;[39m
+
+[31m[1mCaused by: AssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/money.test.ts:[2m126:48[22m[39m
+[90m [2m❯[22m Property.predicate ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m1379:99[22m[39m
+[90m [2m❯[22m Property.run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m1348:24[22m[39m
+[90m [2m❯[22m propertyExecution ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2589:23[22m[39m
+[90m [2m❯[22m run ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2685:91[22m[39m
+[90m [2m❯[22m runIt ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2582:15[22m[39m
+[90m [2m❯[22m check ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2701:14[22m[39m
+[90m [2m❯[22m Module.assert ../../node_modules/.pnpm/fast-check@4.11.1/node_modules/fast-check/lib/fast-check.js:[2m2706:14[22m[39m
+[90m [2m❯[22m test/money.test.ts:[2m120:8[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema coverage[2m > [22mevery components.schemas entry has a zod counterpart, and no extras exist
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'Balance', 'BetState', …(38) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "Balance",[39m
+[32m-   "BetState",[39m
+[32m-   "CancelRequest",[39m
+[32m-   "Currency",[39m
+[32m-   "DebitRequest",[39m
+[32m-   "Decision",[39m
+[32m-   "DecisionDetail",[39m
+[32m-   "DecisionSummary",[39m
+[32m-   "DemoMatch",[39m
+[32m-   "DemoPlayer",[39m
+[32m-   "Error",[39m
+[32m-   "ErrorCode",[39m
+[32m-   "EventId",[39m
+[32m-   "LimitCheck",[39m
+[32m-   "LimitValue",[39m
+[32m-   "Money",[39m
+[32m-   "Odds",[39m
+[32m-   "OperationResponse",[39m
+[32m-   "Operator",[39m
+[32m-   "Overview",[39m
+[32m-   "ParkedEvent",[39m
+[32m-   "ParkedResponse",[39m
+[32m-   "PlayerId",[39m
+[32m-   "PlayerRiskDetail",[39m
+[32m-   "PlayerRiskSummary",[39m
+[32m-   "ReasonCode",[39m
+[32m-   "Reconciliation",[39m
+[32m-   "ReserveId",[39m
+[32m-   "ReserveRequest",[39m
+[32m-   "ReserveResponse",[39m
+[32m-   "RiskLevel",[39m
+[32m-   "RuleChange",[39m
+[32m-   "RuleSet",[39m
+[32m-   "RuleSetVersion",[39m
+[32m-   "Selection",[39m
+[32m-   "SettleRequest",[39m
+[32m-   "SignalCode",[39m
+[32m-   "SignalRule",[39m
+[32m-   "SignalValue",[39m
+[32m-   "StageTimings",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/schemas.test.ts:[2m18:48[22m[39m
+    [90m 16|[39m [34mdescribe[39m([32m'schema coverage'[39m[33m,[39m () [33m=>[39m {
+    [90m 17|[39m   it('every components.schemas entry has a zod counterpart, and no ext…
+    [90m 18|[39m     expect(Object.keys(schemaRegistry).sort()).toEqual(Object.keys(com…
+    [90m   |[39m                                                [31m^[39m
+    [90m 19|[39m   })[33m;[39m
+    [90m 20|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema coverage[2m > [22mevery JSON request/response body of every operation has a zod schema
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'cancel.200', 'cancel.202', …(77) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "cancel.200",[39m
+[32m-   "cancel.202",[39m
+[32m-   "cancel.400",[39m
+[32m-   "cancel.401",[39m
+[32m-   "cancel.409",[39m
+[32m-   "cancel.503",[39m
+[32m-   "cancel.request",[39m
+[32m-   "createDemoPlayers.201",[39m
+[32m-   "createDemoPlayers.400",[39m
+[32m-   "createDemoPlayers.request",[39m
+[32m-   "debit.200",[39m
+[32m-   "debit.202",[39m
+[32m-   "debit.400",[39m
+[32m-   "debit.401",[39m
+[32m-   "debit.409",[39m
+[32m-   "debit.503",[39m
+[32m-   "debit.request",[39m
+[32m-   "finishDemoMatch.200",[39m
+[32m-   "finishDemoMatch.404",[39m
+[32m-   "getActiveRuleSet.200",[39m
+[32m-   "getActiveRuleSet.401",[39m
+[32m-   "getDecision.200",[39m
+[32m-   "getDecision.401",[39m
+[32m-   "getDecision.404",[39m
+[32m-   "getDemoMatch.200",[39m
+[32m-   "getDemoWallet.200",[39m
+[32m-   "getDemoWallet.404",[39m
+[32m-   "getOverview.200",[39m
+[32m-   "getOverview.401",[39m
+[32m-   "getPlayer.200",[39m
+[32m-   "getPlayer.401",[39m
+[32m-   "getPlayer.404",[39m
+[32m-   "getReconciliation.200",[39m
+[32m-   "getReconciliation.401",[39m
+[32m-   "getRuleSetVersion.200",[39m
+[32m-   "getRuleSetVersion.401",[39m
+[32m-   "getRuleSetVersion.404",[39m
+[32m-   "listDeadLetters.200",[39m
+[32m-   "listDeadLetters.401",[39m
+[32m-   "listDecisions.200",[39m
+[32m-   "listDecisions.401",[39m
+[32m-   "listDemoPlayers.200",[39m
+[32m-   "listPlayers.200",[39m
+[32m-   "listPlayers.401",[39m
+[32m-   "listRuleChanges.200",[39m
+[32m-   "listRuleChanges.401",[39m
+[32m-   "login.200",[39m
+[32m-   "login.401",[39m
+[32m-   "login.429",[39m
+[32m-   "login.request",[39m
+[32m-   "me.200",[39m
+[32m-   "me.401",[39m
+[32m-   "publishRuleSet.201",[39m
+[32m-   "publishRuleSet.400",[39m
+[32m-   "publishRuleSet.401",[39m
+[32m-   "publishRuleSet.403",[39m
+[32m-   "publishRuleSet.409",[39m
+[32m-   "publishRuleSet.request",[39m
+[32m-   "reserve.200",[39m
+[32m-   "reserve.400",[39m
+[32m-   "reserve.401",[39m
+[32m-   "reserve.409",[39m
+[32m-   "reserve.503",[39m
+[32m-   "reserve.request",[39m
+[32m-   "setLevelOverride.200",[39m
+[32m-   "setLevelOverride.400",[39m
+[32m-   "setLevelOverride.401",[39m
+[32m-   "setLevelOverride.403",[39m
+[32m-   "setLevelOverride.404",[39m
+[32m-   "setLevelOverride.request",[39m
+[32m-   "settle.200",[39m
+[32m-   "settle.202",[39m
+[32m-   "settle.400",[39m
+[32m-   "settle.401",[39m
+[32m-   "settle.409",[39m
+[32m-   "settle.422",[39m
+[32m-   "settle.503",[39m
+[32m-   "settle.request",[39m
+[32m-   "streamOverview.401",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/schemas.test.ts:[2m24:46[22m[39m
+    [90m 22|[39m     [35mconst[39m expected [33m=[39m [34mjsonBodies[39m()[33m.[39m[34mmap[39m((entry) [33m=>[39m entry[33m.[39mkey)[33m;[39m
+    [90m 23|[39m     [34mexpect[39m(expected[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m25[39m)[33m;[39m
+    [90m 24|[39m     [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(bodyRegistry)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m(expected[33m.[39m[34msort[39m())[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 25|[39m   })[33m;[39m
+    [90m 26|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema shape parity[2m > [22mobject schemas have the same property names and required set as the OpenAPI schema
+[31m[1mAssertionError[22m: Selection: expected undefined to be defined[39m
+[36m [2m❯[22m test/schemas.test.ts:[2m64:28[22m[39m
+    [90m 62|[39m       [35mif[39m (expected[33m.[39mkeys[33m.[39mlength [33m===[39m [34m0[39m) [35mcontinue[39m[33m;[39m
+    [90m 63|[39m       [35mconst[39m schema [33m=[39m schemaRegistry[name][33m;[39m
+    [90m 64|[39m       [34mexpect[39m(schema[33m,[39m name)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 65|[39m       [35mif[39m (schema [33m===[39m undefined) [35mcontinue[39m[33m;[39m
+    [90m 66|[39m       const json = toJSONSchema(schema, { io: 'input', unrepresentable…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema shape parity[2m > [22mstring patterns of the primitives are identical to the OpenAPI ones
+[31m[1mAssertionError[22m: Money: expected undefined to be defined[39m
+[36m [2m❯[22m test/schemas.test.ts:[2m78:28[22m[39m
+    [90m 76|[39m     for (const name of ['Money', 'Odds', 'Currency', 'PlayerId', 'Rese…
+    [90m 77|[39m       [35mconst[39m schema [33m=[39m schemaRegistry[name][33m;[39m
+    [90m 78|[39m       [34mexpect[39m(schema[33m,[39m name)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 79|[39m       [35mif[39m (schema [33m===[39m undefined) [35mcontinue[39m[33m;[39m
+    [90m 80|[39m       [35mconst[39m json [33m=[39m [34mtoJSONSchema[39m(schema[33m,[39m { io[33m:[39m [32m'input'[39m }) [35mas[39m [33mJsonObject[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mOpenAPI examples validate against the zod schemas[2m > [22mevery example/examples entry is mapped to a schema and passes it
+[31m[1mAssertionError[22m: no zod schema for Money: expected undefined to be defined[39m
+[36m [2m❯[22m test/schemas.test.ts:[2m108:58[22m[39m
+    [90m106|[39m       expect(name, `example at ${path.join('.')} has no mapped schema`…
+    [90m107|[39m       const schema = name === undefined ? undefined : schemaRegistry[n…
+    [90m108|[39m       [34mexpect[39m(schema[33m,[39m [32m`no zod schema for [39m[36m${[39mname [33m??[39m [32m'?'[39m[36m}[39m[32m`[39m)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   |[39m                                                          [31m^[39m
+    [90m109|[39m       const items: Json[] = last === 'examples' && Array.isArray(node)…
+    [90m110|[39m       [35mfor[39m ([35mconst[39m item [35mof[39m items) {
+[90m [2m❯[22m walk test/openapi-document.ts:[2m47:3[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+[90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+[90m [2m❯[22m test/schemas.test.ts:[2m90:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/22]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mbehaviour of the money and request schemas[2m > [22mrejects malformed money, odds and unknown keys
+[31m[1mAssertionError[22m: expected undefined to be true // Object.is equality[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/schemas.test.ts:[2m125:47[22m[39m
+    [90m123|[39m     [35mconst[39m odds [33m=[39m schemaRegistry[[32m'Odds'[39m][33m;[39m
+    [90m124|[39m     [35mconst[39m reserve [33m=[39m schemaRegistry[[32m'ReserveRequest'[39m][33m;[39m
+    [90m125|[39m     [34mexpect[39m(money[33m?.[39m[34msafeParse[39m([32m'20.00'[39m)[33m.[39msuccess)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                                               [31m^[39m
+    [90m126|[39m     [34mexpect[39m(money[33m?.[39m[34msafeParse[39m([32m'20.0'[39m)[33m.[39msuccess)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m127|[39m     [34mexpect[39m(money[33m?.[39m[34msafeParse[39m([32m'-1.00'[39m)[33m.[39msuccess)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/22]⎯[22m[39m
+

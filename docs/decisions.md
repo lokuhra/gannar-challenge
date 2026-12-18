@@ -97,3 +97,8 @@ Format:
 - BOSGAME isolation (own compose project, networks, volumes, tunnel; other stacks untouched) and Cloudflare without WAF/bot/rate-limit on the review hostnames; README reports p99 local vs public (spec 005).
 - T29 verification checks the exported diagram files instead of a CLI version.
 **Kept against the review's suggestion:** three locales and the bilingual README stay (owner requirement); operator auth stays (rule tampering is a threat in the model), made reviewer-friendly instead of removed.
+
+## D101 - Payout rounding: exact product, one half-up rounding to the cent (2026-12-18, T02, lane A)
+**Context:** `PAYOUT_MISMATCH` (spec 002) compares the declared `potentialPayout` with stake x product(odds) and tolerates 1 cent. The result must be reproducible in TypeScript and in PL/pgSQL, with no floats.
+**Decision:** `packages/contracts/src/money.ts` (`expectedPayout`) keeps money as `bigint` cents and odds as `bigint` hundredths, multiplies everything exactly (`stake x o1 x ... x on` over `100^n`) and rounds **once**, half up, at the end: `(2*num + den) / (2*den)` with integer division. No rounding between selections. `isPayoutMismatch` is true when `|declared - expected| > 1` cent. Property tests compare it with an independent remainder-based reference and check the 1-cent / 2-cent boundaries. A test guards that the helpers contain no `parseFloat`, `Number(`, `toFixed` or `Math.`.
+**Alternatives discarded:** rounding after each selection (accumulates up to n/2 cents of error and differs from providers that multiply once); banker's rounding (surprising for money shown to players, no benefit with a 1-cent tolerance); floats (forbidden by `conventions/03`). The SQL implementation (T04) must use the same formula on `numeric`/`bigint`.
