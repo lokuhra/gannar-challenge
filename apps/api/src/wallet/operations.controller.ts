@@ -21,6 +21,7 @@ import {
 import type { FastifyReply } from 'fastify';
 import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
+import { MetricsService } from '../observability/metrics.service';
 import type { OperationResult } from './operations.repository';
 import { OperationsService } from './operations.service';
 import { ProviderKeyGuard } from './provider-key.guard';
@@ -62,7 +63,20 @@ function answer(result: OperationResult, reply: FastifyReply): OperationBody {
 @Controller('v1/wallet')
 @UseGuards(ProviderKeyGuard)
 export class OperationsController {
-  constructor(@Inject(OperationsService) private readonly operations: OperationsService) {}
+  constructor(
+    @Inject(OperationsService) private readonly operations: OperationsService,
+    @Inject(MetricsService) private readonly metrics: MetricsService,
+  ) {}
+
+  private async run(
+    operation: 'debit' | 'settle' | 'cancel',
+    execute: () => Promise<OperationResult>,
+    reply: FastifyReply,
+  ): Promise<OperationBody> {
+    const result = await execute();
+    this.metrics.recordOperation(operation, result.kind);
+    return answer(result, reply);
+  }
 
   /** Confirm the charge of an accepted bet. 202 when the bet is not known yet (parked). */
   @Post('debit')
@@ -71,7 +85,7 @@ export class OperationsController {
     @Body(new ZodValidationPipe(DebitRequestSchema)) request: DebitRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<OperationBody> {
-    return answer(await this.operations.debit(request), reply);
+    return this.run('debit', () => this.operations.debit(request), reply);
   }
 
   /** Settle a bet; implicit debit when the charge was not confirmed yet. 422 above potential. */
@@ -81,7 +95,7 @@ export class OperationsController {
     @Body(new ZodValidationPipe(SettleBodySchema)) request: SettleRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<OperationBody> {
-    return answer(await this.operations.settle(request), reply);
+    return this.run('settle', () => this.operations.settle(request), reply);
   }
 
   /** Void a bet. Before its reserve: tombstone (202) and the late reserve is rejected. */
@@ -91,6 +105,6 @@ export class OperationsController {
     @Body(new ZodValidationPipe(CancelRequestSchema)) request: CancelRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<OperationBody> {
-    return answer(await this.operations.cancel(request), reply);
+    return this.run('cancel', () => this.operations.cancel(request), reply);
   }
 }

@@ -56,7 +56,9 @@ export interface ReconciliationReport extends Reconciliation {
  * - event liability: each (event, shard) row = sum(net_liability) of the open bets charged to it,
  *   never below zero;
  * - caps (spec 002): player exposure and the event liability total within the loosest cap any
- *   level could have had under the rule-set versions of the open bets (D107).
+ *   level could have had under the rule-set versions of the open bets (D107). A cap is compared
+ *   with max(stored counter, total of the open bets), so a breach after lost counter updates is
+ *   counted as a breach and not only as a mismatch (D113).
  */
 const RECONCILIATION_SQL = `
 WITH open_bets AS (
@@ -119,10 +121,12 @@ event_caps AS (
   GROUP BY e.event_id
 ),
 event_totals AS (
-  SELECT el.event_id, sum(el.used) AS used,
-    coalesce(max(ec.cap), (SELECT event_cap FROM active_caps)) AS cap
-  FROM event_liability el LEFT JOIN event_caps ec ON ec.event_id = el.event_id
-  GROUP BY el.event_id
+  SELECT t.event_id, greatest(t.used, coalesce(ot.used, 0)) AS used,
+    coalesce(ec.cap, (SELECT event_cap FROM active_caps)) AS cap
+  FROM (SELECT event_id, sum(used) AS used FROM event_liability GROUP BY event_id) t
+  FULL JOIN (SELECT event_id, sum(used) AS used FROM shard_open GROUP BY event_id) ot
+    ON ot.event_id = t.event_id
+  LEFT JOIN event_caps ec ON ec.event_id = coalesce(t.event_id, ot.event_id)
 ),
 violations (kind, player_id, event_id, shard, expected, actual) AS (
   SELECT 'BALANCE_MISMATCH', player_id, NULL::text, NULL::int, ledger_balance, balance
@@ -141,8 +145,8 @@ violations (kind, player_id, event_id, shard, expected, actual) AS (
     FROM wallet_rows WHERE held > balance
   UNION ALL SELECT 'NEGATIVE_EXPOSURE', player_id, NULL, NULL, NULL, exposure
     FROM wallet_rows WHERE exposure < 0
-  UNION ALL SELECT 'PLAYER_EXPOSURE_ABOVE_CAP', player_id, NULL, NULL, exposure_cap, exposure
-    FROM wallet_rows WHERE exposure > exposure_cap
+  UNION ALL SELECT 'PLAYER_EXPOSURE_ABOVE_CAP', player_id, NULL, NULL, exposure_cap, greatest(exposure, open_exposure)
+    FROM wallet_rows WHERE greatest(exposure, open_exposure) > exposure_cap
   UNION ALL SELECT 'EVENT_LIABILITY_MISMATCH', NULL, event_id, shard::int, open_used, coalesce(used, 0)
     FROM shard_rows WHERE used IS DISTINCT FROM open_used AND NOT (used IS NULL AND open_used = 0)
   UNION ALL SELECT 'NEGATIVE_EVENT_LIABILITY', NULL, event_id, shard::int, NULL, used

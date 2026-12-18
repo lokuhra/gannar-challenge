@@ -206,7 +206,7 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 
 ## Phase 4 - Performance and resilience (15 points)
 
-### - [ ] T13 [A]: Observability and protection
+### - [x] T13 [A]: Observability and protection
 `/metrics` (prom-client: counters per operation/outcome, histograms per stage, pool gauges, in-flight, rule-set version), one structured decision log line (conventions/06), `X-Request-Id`, load shedding (503 + Retry-After when the pool queue passes a threshold), body size limit, graceful shutdown on SIGTERM.
 **Client IP (from T12, D112):** the API trusts `X-Forwarded-For` only from configured internal proxies (Caddy, the web BFF) and keys the login rate limit on the real client IP; tested with a spoofed header from an untrusted peer.
 **Body limits (from T16, D910):** per-route body limits sized from the contract: `POST /v1/demo/players` must accept the contract maximum of 1,000 players (today 413 at the global 64 KiB); provider routes keep the tight limit.
@@ -350,3 +350,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T16 | (this commit) | `*-T16-k6-stub-red-FAIL.txt`, `*-T16-k6-low-rate-pass.txt`, `*-T16-full-pass.txt` | k6 suite (4 scenarios, TS, image by digest) + `run.ts` with reconciliation after each run; red against a slow 500 stub; green at 5% scale and 400 req/s on one local API (reserve p99 47 ms). Full-rate run pending T14 (D910) |
 | 2026-12-18 | T11 | (this commit) | `*-T11-*-naive-red-FAIL.txt` (4 scenarios), `*-T11-concurrency-lane-pass.txt`, `*-T11-full-pass.txt` | Concurrency suite: 200 reserves of one player, event liability cap (K=1 and 4), multi-event lock order, retry storm; each proven against a naive variant and ends with assertReconciled. Reconciliation reports cap breaches via stored totals only (D113). Opus subagent |
 | 2026-12-18 | T28 | (this commit) | `*-T28-e2e-pass.txt`, `*-T28-full-pass.txt`, red: `*-T28-e2e-red-FAIL.txt`, `*-T28-client-ip-red-FAIL.txt`, `*-T28-client-bundle-red-FAIL.txt`, `*-T28-e2e-run3-FAIL.txt` | 16 Playwright tests against the real API + production web build (CA-2..CA-6, CA-9; smoke in en/es/pt; keyboard-only and axe on 6 pages). Found and fixed: overview page crashed on hydration (simulator package in the client bundle) and muted text below AA contrast; BFF forwards X-Forwarded-For. D911 |
+| 2026-12-18 | T13 | (this commit) | `*-T13-observability-red-FAIL.txt`, `*-T13-observability-pass.txt`, `*-T13-full-pass.txt` | /metrics, decision log line, load shedding, trusted proxies (D112), per-route body limits (D910), graceful SIGTERM, reconciliation breach counting (D113); D114 |
