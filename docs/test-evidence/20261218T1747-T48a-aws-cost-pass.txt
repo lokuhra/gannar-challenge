@@ -1,0 +1,40 @@
+command:   node docs/diagrams/02-aws-cost.ts C:/Users/leand/AppData/Local/Temp/aws-price-cache
+timestamp: 2026-12-18T17:47:52.936Z
+commit:    477a688
+exit code: 0
+------------------------------------------------------------
+Provider API requests per month: 437,400,000
+
+| Item | Quantity / month | us-east-1 unit | us-east-1 USD | sa-east-1 unit | sa-east-1 USD |
+|---|---|---|---|---|---|
+| Fargate API vCPU | 2,460 vCPU-h | 0.03238 | $79.65 | 0.0557 | $137.02 |
+| Fargate API memory | 4,920 GB-h | 0.00356 | $17.52 | 0.00612 | $30.11 |
+| Fargate web vCPU | 820 vCPU-h | 0.03238 | $26.55 | 0.0557 | $45.67 |
+| Fargate web memory | 1,640 GB-h | 0.00356 | $5.84 | 0.00612 | $10.04 |
+| RDS PostgreSQL db.r7g.xlarge Multi-AZ | 730 h | 0.956 | $697.88 | 1.52004 | $1,109.63 |
+| RDS gp3 storage Multi-AZ | 800 GB-mo | 0.23 | $184.00 | 0.438 | $350.40 |
+| RDS Proxy | 2,920 vCPU-h | 0.015 | $43.80 | 0.03 | $87.60 |
+| ALB hours | 730 h | 0.0225 | $16.43 | 0.034 | $24.82 |
+| ALB LCU | 678 LCU-h | 0.008 | $5.42 | 0.011 | $7.46 |
+| Public IPv4 (ALB) | 2,190 IP-h | 0.005 | $10.95 | 0.005 | $10.95 |
+| CloudFront data out | 200 GB | 0.085 | $17.00 | 0.11 | $22.00 |
+| CloudFront HTTPS requests | 5,000,000 req | 0.000001 | $5.00 | 0.0000022 | $11.00 |
+| WAF web ACLs | 3 ACL-mo | 5 | $15.00 | 5 | $15.00 |
+| WAF rules | 13 rule-mo | 1 | $13.00 | 1 | $13.00 |
+| WAF requests | 442,400,000 req | 0.0000006 | $265.44 | 0.0000006 | $265.44 |
+| VPC interface endpoints | 10,950 endpoint-AZ-h | 0.01 | $109.50 | 0.021 | $229.95 |
+| VPC endpoint data processed | 320 GB | 0.01 | $3.20 | 0.01 | $3.20 |
+| Data out to internet (API responses) | 350 GB | 0.09 | $31.49 | 0.15 | $52.49 |
+| Cross-AZ app <-> DB (billed both ways) | 1,166 GB | 0.01 | $11.66 | 0.01 | $11.66 |
+| CloudWatch Logs ingestion (Standard) | 262 GB | 0.5 | $131.22 | 0.9 | $236.20 |
+| CloudWatch Logs storage | 262 GB-mo | 0.03 | $7.87 | 0.0408 | $10.71 |
+| CloudWatch custom metrics (EMF) | 60 metric-mo | 0.3 | $18.00 | 0.3 | $18.00 |
+| CloudWatch alarms | 15 alarm-mo | 0.1 | $1.50 | 0.135 | $2.03 |
+| X-Ray traces stored | 4,374,000 traces | 0.000005 | $21.87 | 0.000005 | $21.87 |
+| Secrets Manager secrets | 4 secret-mo | 0.4 | $1.60 | 0.4 | $1.60 |
+| Secrets Manager API calls | 20,000 calls | 0.000005 | $0.10 | 0.000005 | $0.10 |
+| ECR storage | 5 GB-mo | 0.1 | $0.50 | 0.1 | $0.50 |
+| Route 53 hosted zone | 1 zone-mo | 0.5 | $0.50 | 0.5 | $0.50 |
+| **Total** | | | **$1,742.50** | | **$2,728.94** |
+
+Price list publication dates: {"AmazonECS":"2026-12-10T17:55:00Z","AmazonRDS":"2026-12-17T23:09:13Z","AWSELB":"2026-12-10T17:54:11Z","AmazonVPC":"2026-12-14T17:14:13Z","AmazonCloudFront":"2026-10-19T15:05:00Z","awswaf":"2026-12-03T02:08:26Z","AWSDataTransfer":"2026-12-16T20:12:15Z","AmazonCloudWatch":"2026-12-17T17:17:58Z","AWSXRay":"2026-12-10T17:54:42Z","AWSSecretsManager":"2026-12-10T17:54:28Z","AmazonECR":"2026-12-10T17:54:57Z","AmazonRoute53":"2026-12-10T17:55:29Z"}
