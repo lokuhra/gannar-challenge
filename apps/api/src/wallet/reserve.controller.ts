@@ -5,11 +5,12 @@ import {
   HttpStatus,
   Inject,
   Post,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { ReserveRequestSchema, type ReserveRequest, type ReserveResponse } from 'contracts';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from './provider-key.guard';
@@ -26,10 +27,11 @@ export class ReserveController {
   @HttpCode(HttpStatus.OK)
   async reserve(
     @Body(new ZodValidationPipe(ReserveRequestSchema)) request: ReserveRequest,
+    @Req() httpRequest: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<ReserveResponse> {
     // Time since the request arrived: body parsing, authentication and validation.
-    const outcome = await this.reserveService.reserve(request, reply.elapsedTime);
+    const outcome = await this.reserveService.reserve(request, reply.elapsedTime, httpRequest.id);
     if (outcome.kind === 'CONFLICT') {
       throw new ApiException(
         HttpStatus.CONFLICT,

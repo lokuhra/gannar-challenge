@@ -174,3 +174,15 @@ Used: Playwright 1.65.1 (pinned like the dev image) + `@axe-core/playwright`, a 
 
 ## T19 - Production compose for BOSGAME (lane B, Sonnet)
 Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy 2.11 `validate` in a container for the Caddyfile, a smoke script that brings the real stack up with throwaway secrets. Discarded: DNS-discovered replicas, sharing the otherproject edge, a `smoke.ts` shared with lane A. Verified: smoke 16/16 against the built stack (`*-T19-prod-compose-pass.txt`, red first), web image builds and answers (`*-T19-web-image-pass.txt`). Bug found by the run, not by reading: the first replay check compared whole bodies although `idempotentReplay` differs by design. Not deployed; nothing on BOSGAME was touched.
+
+### T13 - observability and protection (lane A, Sonnet)
+- **Asked:** `/metrics`, one decision log line, request id, load shedding, body limits, graceful SIGTERM, plus trusted-proxy client IP (D112), per-route body limits (D910) and reconciliation breach counting (D113).
+- **Kept:** prom-client registry with the stage histograms and pool gauges; a `DecisionLog` port so tests read the line; Fastify hooks (`onRoute` body limits, `onRequest` shedding and in-flight, `trustProxy`); a real-process SIGTERM test with a request held behind a wallet row lock.
+- **Discarded:** a Nest interceptor for the log line (no stage timings there); a pool of 1 in the shedding test (the rule-set LISTEN connection deadlocks it, found when the beforeAll hung); relying on Fastify's `close()` alone (a keep-alive connection held shutdown for the full timeout, found by dumping active handles; fixed with an idle-connection sweep).
+- **Verified:** red `20261218T1025-T13-observability-red-FAIL.txt`, green `*-T13-observability-pass.txt`, full workspace `*-T13-full-pass.txt`. Decision D114.
+
+### T14 - local multi-replica stack (lane A, Sonnet)
+- **Asked:** compose with Postgres, 3 API replicas, Caddy with health checks and retries, `scripts/smoke.ts`; `TRUSTED_PROXIES` (D112), `/metrics` not routed (D114), pool >= 2.
+- **Kept:** named replicas (killable by name for T15/T17); an `init` one-shot from the API image (inline `node-pg-migrate` + operator upsert) because the compiled image has no `db/cli`; smoke that also brings the stack up so T19 can reuse it with `--compose`.
+- **Discarded:** `deploy.replicas`, DNS dynamic upstreams, compiling `db/` into the production image.
+- **Verified:** red `20261218T1047-T14-smoke-red-FAIL.txt` (nothing listening), green `*-T14-smoke-pass.txt`, whole k6 suite at low rate through Caddy with clean reconciliation `*-T14-k6-low-rate-pass.txt`. Found: `apps/web/Dockerfile` fails in `next build` (a web test imports `apps/api/src`), reported to the supervisor.

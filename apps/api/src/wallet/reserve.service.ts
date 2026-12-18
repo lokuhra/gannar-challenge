@@ -4,6 +4,7 @@ import { reserveFingerprint } from './payload-hash';
 import { evaluatePureChecks, isLiveBet } from './reserve-checks';
 import type { ReserveRepository, ReserveResult } from './reserve.repository';
 import { reportRiskEvent, type RiskEvents } from './risk-events';
+import type { ReserveObserver } from '../observability/reserve-telemetry';
 import type { RuleSetSource } from './rule-set.source';
 
 export type ReserveOutcome = ReserveResult;
@@ -17,14 +18,16 @@ export class ReserveService {
     private readonly repository: ReserveRepository,
     private readonly ruleSets: RuleSetSource,
     private readonly riskEvents?: RiskEvents,
+    private readonly observer?: ReserveObserver,
   ) {}
 
   /** `parseMs` is the time already spent parsing and validating the request (stage timings). */
-  async reserve(request: ReserveRequest, parseMs = 0): Promise<ReserveOutcome> {
+  async reserve(request: ReserveRequest, parseMs = 0, requestId = ''): Promise<ReserveOutcome> {
     const riskStartedAt = performance.now();
     const { version, rules } = await this.ruleSets.current();
     const checks = evaluatePureChecks(request, rules);
     const riskMs = performance.now() - riskStartedAt;
+    const dbStartedAt = performance.now();
     const outcome = await this.repository.reserve({
       reserveId: request.reserveId,
       playerId: request.playerId,
@@ -39,6 +42,20 @@ export class ReserveService {
       precheckReasons: checks.reasonCodes,
       precheckLimitChecks: checks.limitChecks,
       timings: { parseMs: roundMs(parseMs), riskMs: roundMs(riskMs) },
+    });
+    const dbMs = performance.now() - dbStartedAt;
+    this.observer?.observed({
+      requestId,
+      request,
+      kind: outcome.kind,
+      ...(outcome.kind === 'CONFLICT' ? {} : { response: outcome.response }),
+      limitChecks: checks.limitChecks,
+      timings: {
+        parseMs: roundMs(parseMs),
+        riskMs: roundMs(riskMs),
+        dbMs: roundMs(dbMs),
+        totalMs: roundMs(parseMs + riskMs + dbMs),
+      },
     });
     // spec 002: the level is recomputed right after the event; replays are not new events.
     const { riskEvents } = this;

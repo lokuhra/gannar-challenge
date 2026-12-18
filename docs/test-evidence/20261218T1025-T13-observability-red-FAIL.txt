@@ -1,0 +1,190 @@
+command:   scripts\pnpm.cmd --filter api test test/observability test/http/graceful-shutdown test/wallet/reconciliation
+timestamp: 2026-12-18T10:25:21.329Z
+commit:    e885965
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/observability test/http/graceful-shutdown test/wallet/reconciliation
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/observability/metrics.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/observability/client-ip.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/observability/load-shedding.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/observability/explain.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/observability/body-limits.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 733[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation of consistent data [2m(2)[22m
+     [32m✓[39m reports OK with every wallet checked after every bet state of spec 003[32m 6[2mms[22m[39m
+     [32m✓[39m assertReconciled passes on consistent data[32m 4[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: wallet amounts [2m(2)[22m
+     [32m✓[39m a balance changed without a ledger row is a BALANCE_MISMATCH of that player[32m 4[2mms[22m[39m
+     [32m✓[39m a held amount changed without a ledger row is a HELD_MISMATCH and an OPEN_HOLDS_MISMATCH[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: ledger and exposure counters [2m(2)[22m
+     [32m✓[39m a ledger row without the wallet change is a BALANCE_MISMATCH of that player[32m 3[2mms[22m[39m
+     [32m✓[39m an exposure counter that drifted from the open bets is an EXPOSURE_MISMATCH[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: negative amounts [2m(2)[22m
+     [32m✓[39m a negative balance (constraints dropped) is reported as NEGATIVE_BALANCE[32m 4[2mms[22m[39m
+     [32m✓[39m a hold above the balance is reported as NEGATIVE_AVAILABLE[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: risk caps [2m(2)[22m
+     [32m✓[39m player exposure above the cap is a PLAYER_EXPOSURE_ABOVE_CAP with the cap and the value[32m 3[2mms[22m[39m
+     [32m✓[39m event liability above the cap is an EVENT_LIABILITY_ABOVE_CAP of that event[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: the test helper [2m(2)[22m
+     [32m✓[39m after every rollback the data reconciles again[32m 2[2mms[22m[39m
+     [32m✓[39m assertReconciled throws with the violation list on corrupted data[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: GET /v1/backoffice/reconciliation [2m(1)[22m
+     [32m✓[39m answers 200 with exactly the contract Reconciliation shape (operator session, T12)[32m 71[2mms[22m[39m
+   [31m❯[39m D113 (T13): caps are compared with max(stored counter, open-bet total) [2m(2)[22m
+[31m     [31m×[31m a player breach hidden by a lost update of the exposure counter is still a PLAYER_EXPOSURE_ABOVE_CAP[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m an event breach hidden by a lost update of the liability rows is still an EVENT_LIABILITY_ABOVE_CAP[39m[32m 6[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 62550[2mms[22m[39m
+   [31m❯[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+[31m     [31m×[31m answers the request in flight, stops taking new ones, then exits 0[39m[33m 60007[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m7 failed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 10:24:16
+[2m   Duration [22m 64.78s[2m (tests 90%, transform 9%, import 1%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/observability test/http/graceful-shutdown test/wallet/reconciliation`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/body-limits.test.ts[2m [ test/observability/body-limits.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/decision-log' imported from /work/apps/api/test/observability/obs-app.ts[39m
+[36m [2m❯[22m test/observability/obs-app.ts:[2m6:1[22m[39m
+    [90m  4|[39m import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config…
+    [90m  5|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  6|[39m import { DECISION_LOG, type DecisionLog, type DecisionLogLine } from '…
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m
+    [90m  8|[39m [35mexport[39m [35mconst[39m [33mPROVIDER_KEY[39m [33m=[39m [32m'test-provider-key-0123456789abcdef'[39m[33m;[39m
+[90m [2m❯[22m test/observability/body-limits.test.ts:[2m5:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/client-ip.test.ts[2m [ test/observability/client-ip.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/decision-log' imported from /work/apps/api/test/observability/obs-app.ts[39m
+[36m [2m❯[22m test/observability/obs-app.ts:[2m6:1[22m[39m
+    [90m  4|[39m import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config…
+    [90m  5|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  6|[39m import { DECISION_LOG, type DecisionLog, type DecisionLogLine } from '…
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m
+    [90m  8|[39m [35mexport[39m [35mconst[39m [33mPROVIDER_KEY[39m [33m=[39m [32m'test-provider-key-0123456789abcdef'[39m[33m;[39m
+[90m [2m❯[22m test/observability/client-ip.test.ts:[2m6:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/explain.test.ts[2m [ test/observability/explain.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/decision-log' imported from /work/apps/api/test/observability/obs-app.ts[39m
+[36m [2m❯[22m test/observability/obs-app.ts:[2m6:1[22m[39m
+    [90m  4|[39m import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config…
+    [90m  5|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  6|[39m import { DECISION_LOG, type DecisionLog, type DecisionLogLine } from '…
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m
+    [90m  8|[39m [35mexport[39m [35mconst[39m [33mPROVIDER_KEY[39m [33m=[39m [32m'test-provider-key-0123456789abcdef'[39m[33m;[39m
+[90m [2m❯[22m test/observability/explain.test.ts:[2m7:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/load-shedding.test.ts[2m [ test/observability/load-shedding.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/decision-log' imported from /work/apps/api/test/observability/obs-app.ts[39m
+[36m [2m❯[22m test/observability/obs-app.ts:[2m6:1[22m[39m
+    [90m  4|[39m import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config…
+    [90m  5|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  6|[39m import { DECISION_LOG, type DecisionLog, type DecisionLogLine } from '…
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m
+    [90m  8|[39m [35mexport[39m [35mconst[39m [33mPROVIDER_KEY[39m [33m=[39m [32m'test-provider-key-0123456789abcdef'[39m[33m;[39m
+[90m [2m❯[22m test/observability/load-shedding.test.ts:[2m9:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/metrics.test.ts[2m [ test/observability/metrics.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/decision-log' imported from /work/apps/api/test/observability/obs-app.ts[39m
+[36m [2m❯[22m test/observability/obs-app.ts:[2m6:1[22m[39m
+    [90m  4|[39m import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config…
+    [90m  5|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  6|[39m import { DECISION_LOG, type DecisionLog, type DecisionLogLine } from '…
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m
+    [90m  8|[39m [35mexport[39m [35mconst[39m [33mPROVIDER_KEY[39m [33m=[39m [32m'test-provider-key-0123456789abcdef'[39m[33m;[39m
+[90m [2m❯[22m test/observability/metrics.test.ts:[2m7:1[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts[2m > [22mspec 005 CA-6: graceful shutdown[2m > [22manswers the request in flight, stops taking new ones, then exits 0
+[31m[1mTestTimeoutError[22m: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/http/graceful-shutdown.test.ts:[2m76:3[22m[39m
+    [90m 74|[39m
+    [90m 75|[39m [34mdescribe[39m([32m'spec 005 CA-6: graceful shutdown'[39m[33m,[39m () [33m=>[39m {
+    [90m 76|[39m   it('answers the request in flight, stops taking new ones, then exits…
+    [90m   |[39m   [31m^[39m
+    [90m 77|[39m     [35mconst[39m lock [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39m[34mconnect[39m()[33m;[39m
+    [90m 78|[39m     [35mtry[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mD113 (T13): caps are compared with max(stored counter, open-bet total)[2m > [22ma player breach hidden by a lost update of the exposure counter is still a PLAYER_EXPOSURE_ABOVE_CAP
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m416:37[22m[39m
+    [90m414|[39m
+    [90m415|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m416|[39m     [34mexpect[39m(report[33m.[39mexposureBreaches)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m417|[39m     expect(report.mismatches).toBeGreaterThanOrEqual(1); // the counte…
+    [90m418|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mD113 (T13): caps are compared with max(stored counter, open-bet total)[2m > [22man event breach hidden by a lost update of the liability rows is still an EVENT_LIABILITY_ABOVE_CAP
+[31m[1mAssertionError[22m: expected [ { …(6) }, { …(6) }, { …(6) } ] to deeply equal ArrayContaining{…}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -7,13 +7,13 @@[39m
+[2m      "playerId": null,[22m
+[2m      "shard": 0,[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "actual": "2000",[22m
+[32m-     "eventId": "RC-E1",[39m
+[32m-     "expected": "200000000",[39m
+[32m-     "kind": "EVENT_LIABILITY_ABOVE_CAP",[39m
+[31m+     "eventId": "RC-E2",[39m
+[31m+     "expected": "200000001",[39m
+[31m+     "kind": "EVENT_LIABILITY_MISMATCH",[39m
+[2m      "playerId": null,[22m
+[2m      "shard": 0,[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "actual": "2000",[22m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m439:31[22m[39m
+    [90m437|[39m     })[33m;[39m
+    [90m438|[39m
+    [90m439|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+    [90m   |[39m                               [31m^[39m
+    [90m440|[39m       expect[33m.[39m[34marrayContaining[39m([
+    [90m441|[39m         expect[33m.[39m[34mobjectContaining[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

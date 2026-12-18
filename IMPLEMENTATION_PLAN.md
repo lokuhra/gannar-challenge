@@ -206,7 +206,7 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 
 ## Phase 4 - Performance and resilience (15 points)
 
-### - [ ] T13 [A]: Observability and protection
+### - [x] T13 [A]: Observability and protection
 `/metrics` (prom-client: counters per operation/outcome, histograms per stage, pool gauges, in-flight, rule-set version), one structured decision log line (conventions/06), `X-Request-Id`, load shedding (503 + Retry-After when the pool queue passes a threshold), body size limit, graceful shutdown on SIGTERM.
 **Client IP (from T12, D112):** the API trusts `X-Forwarded-For` only from configured internal proxies (Caddy, the web BFF) and keys the login rate limit on the real client IP; tested with a spoofed header from an untrusted peer.
 **Body limits (from T16, D910):** per-route body limits sized from the contract: `POST /v1/demo/players` must accept the contract maximum of 1,000 players (today 413 at the global 64 KiB); provider routes keep the tight limit.
@@ -215,10 +215,12 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 **Verification:** `node scripts/evidence.ts T13 observability -- scripts\pnpm.cmd --filter api test test/observability test/http/graceful-shutdown`
 **Dep.:** T05 · **Folders:** `apps/api/src/observability` · **Size:** M
 
-### - [ ] T14 [A]: Local multi-replica stack
+### - [x] T14 [A]: Local multi-replica stack
 `infra/dev/docker-compose.stack.yml`: Postgres 17 (tuned), 3 API replicas, Caddy load balancer with health checks and retries of idempotent calls, the web app when present. `scripts/smoke.ts` checks every replica and a reserve/debit/settle round trip.
 **Criteria:** spec 005 CA-1.
 **Verification:** `node scripts/evidence.ts T14 smoke -- node scripts/smoke.ts`
+**Done (D115):** stack `gannar-stack`: Caddy on `127.0.0.1:8080`, API replicas direct on 3001-3003, Postgres on 5441; `TRUSTED_PROXIES` = the stack network (D112), `/metrics` answers 404 through Caddy (D114), pool 20 per API. The web profile (`--profile web`) does not build yet (lane B, see D115).
+**Full-rate k6 run for lane B (T16):** `docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait`, then `$env:PROVIDER_KEY='gannar-stack-provider-key-dev-0001'; $env:OPERATOR_USER='operator'; $env:OPERATOR_PASSWORD='operator-demo'; node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (API_URL defaults to `http://127.0.0.1:8080`). Stop with `docker compose -f infra/dev/docker-compose.stack.yml down -v`. Low-rate check on the stack saved as `*-T14-k6-low-rate-pass.txt`.
 **Dep.:** T13 · **Folders:** `infra/dev`, `scripts/smoke.ts` · **Size:** M
 
 ### - [ ] T15 [A]: Crash durability (20,000 results)
@@ -351,3 +353,5 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T11 | (this commit) | `*-T11-*-naive-red-FAIL.txt` (4 scenarios), `*-T11-concurrency-lane-pass.txt`, `*-T11-full-pass.txt` | Concurrency suite: 200 reserves of one player, event liability cap (K=1 and 4), multi-event lock order, retry storm; each proven against a naive variant and ends with assertReconciled. Reconciliation reports cap breaches via stored totals only (D113). Opus subagent |
 | 2026-12-18 | T28 | (this commit) | `*-T28-e2e-pass.txt`, `*-T28-full-pass.txt`, red: `*-T28-e2e-red-FAIL.txt`, `*-T28-client-ip-red-FAIL.txt`, `*-T28-client-bundle-red-FAIL.txt`, `*-T28-e2e-run3-FAIL.txt` | 16 Playwright tests against the real API + production web build (CA-2..CA-6, CA-9; smoke in en/es/pt; keyboard-only and axe on 6 pages). Found and fixed: overview page crashed on hydration (simulator package in the client bundle) and muted text below AA contrast; BFF forwards X-Forwarded-For. D911 |
 | 2026-12-18 | T19 | (this commit) | `*-T19-prod-compose-red-FAIL.txt`, `*-T19-prod-compose-pass.txt`, `*-T19-web-image-pass.txt`, `*-T19-full-pass.txt` | Production compose (D912): 3 api + 2 web + Caddy (sticky simulator route, /metrics 404, trusted proxies) + Postgres 17 + backups + 2 cloudflared (profile `tunnel`), deploy script, web image build fix + guard |
+| 2026-12-18 | T13 | (this commit) | `*-T13-observability-red-FAIL.txt`, `*-T13-observability-pass.txt`, `*-T13-full-pass.txt` | /metrics, decision log line, load shedding, trusted proxies (D112), per-route body limits (D910), graceful SIGTERM, reconciliation breach counting (D113); D114 |
+| 2026-12-18 | T14 | (this commit) | `*-T14-smoke-red-FAIL.txt`, `*-T14-smoke-pass.txt`, `*-T14-k6-low-rate-pass.txt`, `*-T14-full-pass.txt` | Multi-replica stack: Postgres 17 tuned, 3 API replicas, Caddy (health checks, idempotent retries, /metrics hidden), TRUSTED_PROXIES, init one-shot, smoke 24 checks; k6 suite passes on it at low rate; D115 |
