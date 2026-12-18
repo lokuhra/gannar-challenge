@@ -1,0 +1,76 @@
+command:   scripts\pnpm.cmd --filter web test host-routing shell
+timestamp: 2026-12-18T16:04:34.186Z
+commit:    9bf2319
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run host-routing shell
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 236[2mms[22m[39m
+   [32m✓[39m AppShell [2m(3)[22m
+     [32m✓[39m shows the permanent demo banner in the active locale[32m 132[2mms[22m[39m
+     [32m✓[39m marks the current back office page in the navigation[32m 50[2mms[22m[39m
+     [32m✓[39m renders the page content and the locale switcher[32m 24[2mms[22m[39m
+   [31m❯[39m AppShell cross links [2m(1)[22m
+[31m     [31m×[31m points the play and back office entries at the other host when URLs are given[39m[32m 27[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:04:31
+[2m   Duration [22m 2.29s[2m (environment 45%, setup 19%, import 17%, transform 11%, tests 7%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run host-routing shell`
+Exit status 1
+(node:23) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797609871350 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/host-routing.test.ts[2m [ test/host-routing.test.ts ][22m
+[31m[1mError[22m: Failed to resolve import "../lib/host-routing" from "test/host-routing.test.ts". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/work/apps/web/test/host-routing.test.ts[39m:3:56
+[33m  1  |  import { describe, expect, it } from "vitest";
+  2  |  import { crossSiteResponse, isCrossSiteRequest } from "../lib/same-origin";
+  3  |  import { crossLinks, decideHost, parseHostConfig } from "../lib/host-routing";
+     |                                                           ^
+  4  |  const PLAY = "gannar.sealwise.org";
+  5  |  const BACKOFFICE = "gannar-backoffice.sealwise.org";[39m
+[90m [2m❯[22m TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8859:39[22m[39m
+[90m [2m❯[22m TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8856:14[22m[39m
+[90m [2m❯[22m resolveId ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28062:18[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28161:23[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28134:4[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8625:14[22m[39m
+[90m [2m❯[22m loadAndTransform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m19367:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/shell.test.tsx[2m > [22mAppShell cross links[2m > [22mpoints the play and back office entries at the other host when URLs are given
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveAttribute([22m[32m[32m"href"[32m[31m[2m, [22m[32m[32m"https://play.example.org/"[32m[31m[2m) // element.getAttribute("href") === "https://play.example.org/"[22m
+
+Expected the element to have attribute:
+[32m  href="https://play.example.org/"[31m
+Received:
+[31m  href="/"[31m[39m
+[36m [2m❯[22m test/shell.test.tsx:[2m55:43[22m[39m
+    [90m 53|[39m     )[33m;[39m
+    [90m 54|[39m     const play = screen.getAllByRole('link', { name: getMessages('en')…
+    [90m 55|[39m     for (const link of play) expect(link).toHaveAttribute('href', 'htt…
+    [90m   |[39m                                           [31m^[39m
+    [90m 56|[39m     const overview = screen.getAllByRole('link', { name: getMessages('…
+    [90m 57|[39m     for (const link of overview) expect(link).toHaveAttribute('href', …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
