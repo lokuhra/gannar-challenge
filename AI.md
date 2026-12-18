@@ -25,3 +25,9 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Asked:** align section 2.1 with the corrected spec 003 / contract (late debit `200 ALREADY_APPLIED`; cancel before reserve `202 PARKED`).
 - **Kept:** the two-line edit, done directly in this session instead of delegating to a haiku subagent (a subagent would cost more than the edit itself).
 - **Verified:** re-render through `scripts/evidence.ts` (`docs/test-evidence/*-T20a-diagram1-pass.txt`), SVG 4 contains the new text; no red step (docs exception, conventions/13).
+
+### T29 - diagram 2, AWS production and cost (lane B)
+- **Asked:** draw.io AWS diagram, per-service justification and discarded alternatives, guarantee-to-AWS mapping, monthly cost in us-east-1 and sa-east-1.
+- **Used:** one opus subagent (per the model table) with the public AWS price list JSON read on 2026-12-17; `docs/diagrams/02-aws-cost.ts` recomputes the cost.
+- **Discarded:** CloudFront on the provider API, NAT gateway, ElastiCache, SQS (D901).
+- **Verified:** `scripts/check-diagram-exports.ts` (red run first, then green). I fixed its regex, which matched mermaid's embedded CSS. Not verified: the `.drawio` was never opened (no draw.io CLI), only its XML structure was checked; p99 on AWS is unmeasured.
