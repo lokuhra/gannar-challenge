@@ -1,0 +1,27 @@
+{
+  "name": "gannar-challenge",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Sports-betting risk wallet: monorepo root (tooling only, no runtime code).",
+  "packageManager": "pnpm@10.6.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "test": "vitest run --project repo",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

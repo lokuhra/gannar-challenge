@@ -25,3 +25,8 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Asked:** align section 2.1 with the corrected spec 003 / contract (late debit `200 ALREADY_APPLIED`; cancel before reserve `202 PARKED`).
 - **Kept:** the two-line edit, done directly in this session instead of delegating to a haiku subagent (a subagent would cost more than the edit itself).
 - **Verified:** re-render through `scripts/evidence.ts` (`docs/test-evidence/*-T20a-diagram1-pass.txt`), SVG 4 contains the new text; no red step (docs exception, conventions/13).
+### T01 - monorepo scaffold and API skeleton (lane A, Sonnet)
+- **Asked:** pnpm workspace, strict TS, ESLint/Prettier/Vitest, NestJS on Fastify with zod config, `/health` and `/ready`, dev Postgres 17, API Dockerfile.
+- **Kept:** `typescript ~6.0` (typescript-eslint peers stop at <6.1; TS 7 installs with an unmet peer warning); swc plugin for Nest decorators in Vitest; `include-workspace-root=true` so `pnpm -r` also lints and tests the root; a repo test that fails on any `.js/.mjs/.cjs` source.
+- **Discarded:** the plan's verification line `pnpm -r typecheck lint test` (pnpm passes `lint test` as arguments to `typecheck`, so only typecheck ran; chained the three runs instead); ESLint on `scripts/` (supervisor's tooling, not product code); `no-unsafe-class-instance-assignment` rule (false positive on Nest option bags).
+- **Verified:** `docs/test-evidence/20261218T0020-T01-scaffold-pass.txt`; also built the Docker image and ran it against the compose Postgres: `/health` 200 and `/ready` 200, then removed container, volume and image.

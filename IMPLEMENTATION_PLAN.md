@@ -36,10 +36,10 @@ Session models: **lane A = opus**, **lane B = sonnet** (each worktree's `.claude
 Specs 002-005, `contracts/openapi.yaml`, threat model, design tokens and `design/gannar/`, decisions D004-D012, conventions 10-11, this plan.
 **Verification:** `node scripts/evidence.ts T00 openapi-lint -- scripts\pnpm.cmd dlx @redocly/cli@2 lint contracts/openapi.yaml`
 
-### - [ ] T01 [A]: Monorepo scaffold, API skeleton and dev infrastructure
+### - [x] T01 [A]: Monorepo scaffold, API skeleton and dev infrastructure
 Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json` (strict flags of conventions/02), `eslint.config.ts` (`--max-warnings 0`), Prettier, Vitest workspace. `apps/api`: NestJS on Fastify, `nestjs-pino`, config module (env validated with zod), `/health`, `/ready`. `infra/dev/docker-compose.yml`: PostgreSQL 17 on host port 5440 (label `gannar=1`). `apps/api/Dockerfile` (multi-stage, Node 24 slim pinned by digest).
 **Criteria:** `install`, `typecheck`, `lint`, `test` green; `/health` and `/ready` tested with `app.inject()`; no `.js` source files.
-**Verification:** `node scripts/evidence.ts T01 scaffold -- scripts\pnpm.cmd -r --if-present typecheck lint test`
+**Verification:** `node scripts/evidence.ts T01 scaffold -- "scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r --if-present typecheck && scripts\pnpm.cmd -r --if-present lint && scripts\pnpm.cmd -r --if-present test"` (pnpm treats `lint test` after `typecheck` as arguments of the first script, so the three runs are chained)
 **Dep.:** T00 · **Folders:** root configs, `apps/api`, `infra/dev` · **Size:** L
 
 ### - [ ] T02 [A]: `packages/contracts` (zod schemas of the contract)
@@ -282,6 +282,7 @@ Public repository with history, final push, deployment kept up until the review.
 ## Loop log - lane A
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
