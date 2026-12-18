@@ -24,7 +24,7 @@ Written 2026-12-18 by the supervisor, at the owner's request ("quiero llegar a 1
 
 ## Phases and checkpoints
 
-1. **Safety now.** Review T47b, merge T47/T47a/T47b and T48b-e, run the full main verification, then redeploy (owner OK).
+1. **Safety now.** T47b passed its re-review: C1 and N1-N4 are fixed. T47c fixes what the re-review found: a CPU denial of service from per-player live pricing, compatibility with the bets open in prod today, and the instance boundary. Then review T47c, merge T47/T47a/T47b and T48b-e, run the full main verification, then redeploy (owner OK).
    *Checkpoint:* public smoke passes, and a manual attempt at C1 and C2 against prod is refused.
 2. **Money and risk at full marks:** T54, then T56.
    *Checkpoint:* crash test, settle storm and reconciliation are clean, and p99 has not moved.
