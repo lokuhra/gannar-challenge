@@ -20,3 +20,8 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Kept:** 8 Mermaid blocks (components, API instance internals, bet journey, out-of-order events, instance death, Postgres restart, retry storm, crash mid-batch) plus a failure table that links each failure to the acceptance criterion that proves it.
 - **Discarded:** a first run of mermaid-cli with default settings (no Chromium in the container); fixed with a puppeteer config pointing to the image's Playwright Chromium (D900).
 - **Verified:** `docs/test-evidence/*-T20-diagram1-pass.txt` (8 charts rendered, no syntax errors in the SVGs); the earlier FAIL run is kept.
+
+### T20a - diagram 1 follow-up (lane B)
+- **Asked:** align section 2.1 with the corrected spec 003 / contract (late debit `200 ALREADY_APPLIED`; cancel before reserve `202 PARKED`).
+- **Kept:** the two-line edit, done directly in this session instead of delegating to a haiku subagent (a subagent would cost more than the edit itself).
+- **Verified:** re-render through `scripts/evidence.ts` (`docs/test-evidence/*-T20a-diagram1-pass.txt`), SVG 4 contains the new text; no red step (docs exception, conventions/13).
