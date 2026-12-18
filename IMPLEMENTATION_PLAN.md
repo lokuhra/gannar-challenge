@@ -161,9 +161,9 @@ Match and odds (`/v1/demo/match` via BFF, new match on reload), bet slip in Zust
 **Verification:** `node scripts/evidence.ts T25 simulator -- scripts\pnpm.cmd --filter simulator test`
 **Dep.:** T02 (real API: T05, T08) · **Folders:** `apps/simulator` · **Size:** L
 
-### - [ ] T26 [B]: Back office UI
+### - [x] T26 [B]: Back office UI
 Overview (SSE: rps, accept/reject, p99, players by level, reconciliation, dead letters), players table (risk yes/no, level badge, score, top signals, requests analysed, balance, exposure) and detail (signal breakdown value vs threshold, effective limits, level history, decisions), decisions table with filters and explanation drawer (limit checks, signals, rule-set version, stage timings), rules editor (form from the RuleSet schema, required reason, field errors, stale-version handling) and history with diffs, level override dialog. Viewer role sees no edit controls.
-**Criteria:** spec 004 CA-4, CA-5, CA-6 (component tests now; e2e in T28).
+**Criteria:** [x] spec 004 CA-4, [x] CA-5, [x] CA-6 (component tests now; e2e in T28).
 **Verification:** `node scripts/evidence.ts T26 backoffice-ui -- scripts\pnpm.cmd --filter web test`
 **Dep.:** T23 (real API: T12) · **Folders:** `apps/web/app/backoffice`, `apps/web/features/backoffice` · **Size:** L
 
@@ -304,3 +304,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T22 | (this commit) | `*-T22-i18n-pass.txt`, `*-T22-i18n-red-FAIL.txt` | `packages/i18n`: en/es/pt messages for every contract code, key-parity and contract-coverage tests, ICU plurals, Intl money/odds/date helpers; market/selection keys fixed in D902 (lane A demo API must emit them). Sonnet, direct |
 | 2026-12-18 | T23 | (this commit) | `*-T23-web-green-pass.txt`, `*-T23-web-red-FAIL.txt`, `*-T23-build-pass.txt` | `apps/web` shell: layout with demo banner, sidebar, mobile nav, locale switcher (cookie), QueryProvider, Zustand store, server-side typed API client, BFF route handlers (provider key and operator cookie stay server-side), `proxy.ts` with nonce CSP and `/backoffice` guard, operator login with demo accounts, no-literals test (CA-1); `next build` passes. D903. Sonnet, direct |
 | 2026-12-18 | T24 | (this commit) | `*-T24-player-front-pass.txt`, `*-T24-logic-red-FAIL.txt`, `*-T24-page-red-FAIL.txt`, `*-T24-full-pass.txt` | Player front: match board with translated markets/odds, Zustand bet slip (max 3, one pick per market, payout via contract money helpers), player picker, place bet = reserve then debit only if ACCEPTED, localized rejection with unchanged balance, Finish match settles open bets (WON/LOST), balance via React Query invalidated after each mutation. D904. Sonnet, direct |
+| 2026-12-18 | T26 | (this commit) | `*-T26-backoffice-ui-pass.txt`, `*-T26-{players,rules,decisions,overview}-red-FAIL.txt`, `*-T26-full-pass.txt` | Back office UI against the contract through the BFF: overview with SSE, players table and detail with override dialog, decisions with filters and explanation drawer, rules form from the RuleSet schema with required reason, field errors and stale handling, history with diffs; viewer sees no edit controls. Tests use mocked responses validated by the contract zod schemas (`test/backoffice/mock-api.ts`); real API (T12) plugs in with no UI change |

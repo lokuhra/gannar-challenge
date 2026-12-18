@@ -1,0 +1,180 @@
+command:   scripts\pnpm.cmd --filter web test test/backoffice/overview
+timestamp: 2026-12-18T01:40:52.599Z
+commit:    cdd9925
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/backoffice/overview
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 6044[2mms[22m[39m
+   [31m❯[39m OverviewPage (spec 004 overview) [2m(6)[22m
+[31m     [31m×[31m shows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters[39m[33m 1021[2mms[22m[39m
+[31m     [31m×[31m flags a reconciliation mismatch in words, not only in color[39m[33m 1005[2mms[22m[39m
+[31m     [31m×[31m updates from the SSE stream without a reload and lists live decisions[39m[33m 1005[2mms[22m[39m
+[31m     [31m×[31m ignores stream messages that do not match the contract[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m closes the stream when the page goes away[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m shows a retry when the overview cannot be loaded[39m[33m 1003[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m   Start at [22m 01:40:45
+[2m   Duration [22m 7.21s[2m (tests 85%, environment 6%, transform 5%, import 2%, setup 2%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/backoffice/overview`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797558044914 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mshows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Requests per second. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m51:18[22m[39m
+    [90m 49|[39m     mockBackoffice({ 'GET /overview': () => ok('getOverview', overview…
+    [90m 50|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 51|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mrequestsPerSecond)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 52|[39m     expect(within(figure(t.requestsPerSecond)).getByText('812.4')).toB…
+    [90m 53|[39m     expect(within(figure(t.acceptedLastMinute)).getByText('40,100')).t…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mflags a reconciliation mismatch in words, not only in color
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Requests per second. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m70:18[22m[39m
+    [90m 68|[39m     })[33m;[39m
+    [90m 69|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 70|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mrequestsPerSecond)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 71|[39m     [34mexpect[39m(
+    [90m 72|[39m       within(figure(t.reconciliation)).getByText(t.reconciliationMisma…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mupdates from the SSE stream without a reload and lists live decisions
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Requests per second. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m79:18[22m[39m
+    [90m 77|[39m     mockBackoffice({ 'GET /overview': () => ok('getOverview', overview…
+    [90m 78|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 79|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mrequestsPerSecond)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 80|[39m     [34mexpect[39m([33mFakeEventSource[39m[33m.[39minstances)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m 81|[39m     expect(FakeEventSource.instances[0]?.url).toBe('/api/backoffice/st…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mignores stream messages that do not match the contract
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Requests per second. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m96:18[22m[39m
+    [90m 94|[39m     mockBackoffice({ 'GET /overview': () => ok('getOverview', overview…
+    [90m 95|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 96|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mrequestsPerSecond)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 97|[39m     [34mact[39m(() [33m=>[39m {
+    [90m 98|[39m       FakeEventSource.instances[0]?.emit('overview', { requestsPerSeco…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mcloses the stream when the page goes away
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Requests per second. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m106:18[22m[39m
+    [90m104|[39m     mockBackoffice({ 'GET /overview': () => ok('getOverview', overview…
+    [90m105|[39m     [35mconst[39m { unmount } [33m=[39m [34mrenderPageWithUnmount[39m()[33m;[39m
+    [90m106|[39m     [35mawait[39m screen[33m.[39m[34mfindByText[39m(t[33m.[39mrequestsPerSecond)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m107|[39m     [34munmount[39m()[33m;[39m
+    [90m108|[39m     [34mexpect[39m([33mFakeEventSource[39m[33m.[39minstances[[34m0[39m][33m?.[39mclosed)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/overview.test.tsx[2m > [22mOverviewPage (spec 004 overview)[2m > [22mshows a retry when the overview cannot be loaded
+[31m[1mTestingLibraryElementError[22m: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/backoffice/overview.test.tsx:[2m114:25[22m[39m
+    [90m112|[39m     mockBackoffice({ 'GET /overview': () => failure('getOverview', 401…
+    [90m113|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m114|[39m     expect(await screen.findByRole('alert')).toHaveTextContent(message…
+    [90m   |[39m                         [31m^[39m
+    [90m115|[39m   })[33m;[39m
+    [90m116|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
