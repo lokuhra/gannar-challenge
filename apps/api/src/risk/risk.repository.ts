@@ -69,6 +69,35 @@ const LOCK_SQL = `
   ON CONFLICT (player_id) DO UPDATE SET player_id = EXCLUDED.player_id
   RETURNING score, level, below_threshold_since, override_level, counters`;
 
+/** One pending risk event: written by `wallet_reserve` / `wallet_settle` in the money transaction. */
+export interface OutboxEvent {
+  readonly kind: 'RESERVE' | 'SETTLE';
+  readonly reserveId: string;
+  readonly playerId: string;
+  /** RESERVE: `{stakeMinor, isLive, odds[], reasonCodes[]}`; SETTLE: `{}` (read from the bet). */
+  readonly payload: unknown;
+}
+
+interface OutboxRow {
+  kind: 'RESERVE' | 'SETTLE';
+  reserve_id: string;
+  player_id: string;
+  payload: unknown;
+}
+
+/**
+ * Claims an event by deleting it: whoever deletes it applies it, in the same transaction that
+ * updates the counters. A concurrent claimer waits for the row lock and then finds nothing.
+ */
+const CLAIM_OUTBOX_SQL = `
+  DELETE FROM risk_outbox WHERE kind = $1 AND reserve_id = $2
+  RETURNING kind, reserve_id, player_id, payload`;
+
+const PENDING_OUTBOX_SQL = `
+  SELECT kind, reserve_id, player_id, payload FROM risk_outbox
+  WHERE created_at < now() - ($1::int * interval '1 millisecond')
+  ORDER BY id LIMIT $2`;
+
 const SETTLEMENT_COLUMNS = 'b.stake::text AS stake, b.payout::text AS payout, b.settle_result';
 
 /** A settle parked before its reserve and applied by the reserve's inbox drain (spec 003 CA-7). */
@@ -108,6 +137,16 @@ function toSettlement(row: SettlementRow | undefined): SettlementObservation | u
   };
 }
 
+function toOutboxEvent(row: OutboxRow | undefined): OutboxEvent | undefined {
+  if (!row) return undefined;
+  return {
+    kind: row.kind,
+    reserveId: row.reserve_id,
+    playerId: row.player_id,
+    payload: row.payload,
+  };
+}
+
 /** SQL of one risk update, inside the transaction that holds the player's risk row lock. */
 export class RiskTransaction {
   constructor(private readonly client: PoolClient) {}
@@ -123,6 +162,14 @@ export class RiskTransaction {
       overrideLevel: row.override_level,
       counters: row.counters,
     };
+  }
+
+  async claimOutbox(
+    kind: OutboxEvent['kind'],
+    reserveId: string,
+  ): Promise<OutboxEvent | undefined> {
+    const { rows } = await this.client.query<OutboxRow>(CLAIM_OUTBOX_SQL, [kind, reserveId]);
+    return toOutboxEvent(rows[0]);
   }
 
   async drainedSettlement(reserveId: string): Promise<SettlementObservation | undefined> {
@@ -185,6 +232,12 @@ export class RiskTransaction {
 /** SQL access of the risk engine: player risk rows, level history and override audit. */
 export class RiskRepository {
   constructor(private readonly pool: Pool) {}
+
+  /** Events written in a money transaction and not yet applied, older than `minAgeMs` (database clock). */
+  async pendingOutbox(minAgeMs: number, limit: number): Promise<OutboxEvent[]> {
+    const { rows } = await this.pool.query<OutboxRow>(PENDING_OUTBOX_SQL, [minAgeMs, limit]);
+    return rows.flatMap((row) => toOutboxEvent(row) ?? []);
+  }
 
   /** Runs `work` in one transaction (commit on success, rollback on error). */
   async inTransaction<T>(work: (transaction: RiskTransaction) => Promise<T>): Promise<T> {

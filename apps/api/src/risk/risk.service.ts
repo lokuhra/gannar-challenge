@@ -1,12 +1,11 @@
 import {
-  parseMoney,
   parseOdds,
+  ReasonCodeSchema,
   type ReserveRequest,
-  type ReserveResponse,
   type RuleSet,
   type SettleRequest,
 } from 'contracts';
-import { isLiveBet } from '../wallet/reserve-checks';
+import { z } from 'zod';
 import type { RiskEvents } from '../wallet/risk-events';
 import type { RuleSetSource } from '../wallet/rule-set.source';
 import type { Clock } from './clock';
@@ -18,28 +17,44 @@ import {
   type ReserveObservation,
   type RiskCounters,
 } from './risk-counters';
-import type { PlayerRiskRow, RiskRepository, RiskTransaction } from './risk.repository';
+import type {
+  OutboxEvent,
+  PlayerRiskRow,
+  RiskRepository,
+  RiskTransaction,
+} from './risk.repository';
 import { evaluateSignals, scoreOf } from './signals';
 
-function observationOf(
-  request: ReserveRequest,
-  response: ReserveResponse,
-  atMs: number,
-): ReserveObservation {
+const PayloadSchema = z.object({
+  stakeMinor: z.string().regex(/^[0-9]{1,20}$/),
+  isLive: z.boolean(),
+  odds: z.array(z.string()),
+  reasonCodes: z.array(ReasonCodeSchema),
+});
+
+function observationOf(event: OutboxEvent, atMs: number): ReserveObservation {
+  const payload = PayloadSchema.parse(event.payload);
   return {
-    stakeMinor: parseMoney(request.stake),
-    oddsScaled: request.selections.map((selection) => parseOdds(selection.odds)),
-    isLive: isLiveBet(request),
-    reasonCodes: response.reasonCodes,
+    stakeMinor: BigInt(payload.stakeMinor),
+    oddsScaled: payload.odds.map((odds) => parseOdds(odds)),
+    isLive: payload.isLive,
+    reasonCodes: payload.reasonCodes,
     atMs,
   };
 }
+
+/** Pending events fetched per sweep pass; the sweeper repeats while a pass comes back full. */
+const SWEEP_BATCH = 100;
 
 /**
  * Player risk engine (spec 002 "Player risk score and levels"): after each fresh reserve decision
  * and each applied settle, updates the player's rolling counters, re-evaluates the seven signals,
  * the score and the level, under the player's `player_risk` row lock. The reserve function reads
- * the stored level under the wallet lock, so a change applies from the next bet (lag of one event).
+ * the stored level under the wallet lock, so a change applies from the next bet.
+ *
+ * The event itself is a `risk_outbox` row written inside the money transaction (T56, D145); it is
+ * applied here right after the commit, or by `drainOutbox` if the process died in between. Applying
+ * deletes the row in the same transaction as the counters update, so each event counts once.
  */
 export class RiskService implements RiskEvents {
   constructor(
@@ -48,32 +63,52 @@ export class RiskService implements RiskEvents {
     private readonly clock: Clock,
   ) {}
 
-  async reserveDecided(request: ReserveRequest, response: ReserveResponse): Promise<void> {
-    const { rules } = await this.ruleSets.current();
-    const now = this.clock.now();
-    await this.repository.inTransaction(async (transaction) => {
-      const row = await transaction.lockPlayer(request.playerId);
-      if (!row) return;
-      const observation = observationOf(request, response, now.getTime());
-      let counters = recordReserve(parseCounters(row.counters), observation, rules);
-      // A settle parked before this reserve was applied by its inbox drain: count it once, here.
-      if (response.decision === 'ACCEPTED') {
-        const drained = await transaction.drainedSettlement(request.reserveId);
-        if (drained) counters = recordSettlement(counters, drained);
-      }
-      await this.rescore(transaction, { playerId: request.playerId, row, counters, rules, now });
-    });
+  async reserveDecided(request: ReserveRequest): Promise<void> {
+    await this.apply('RESERVE', request.reserveId);
   }
 
   async settled(request: SettleRequest): Promise<void> {
+    await this.apply('SETTLE', request.reserveId);
+  }
+
+  /**
+   * Applies the events no one applied (the process died after the money commit, or every attempt
+   * failed). `minAgeMs` leaves a fresh event to its inline update first. Returns how many this call
+   * applied; an event a concurrent sweeper took is not counted twice.
+   */
+  async drainOutbox(minAgeMs: number, limit = SWEEP_BATCH): Promise<number> {
+    const events = await this.repository.pendingOutbox(minAgeMs, limit);
+    let applied = 0;
+    for (const event of events) {
+      if (await this.apply(event.kind, event.reserveId)) applied += 1;
+    }
+    return applied;
+  }
+
+  private async apply(kind: OutboxEvent['kind'], reserveId: string): Promise<boolean> {
     const { rules } = await this.ruleSets.current();
     const now = this.clock.now();
-    await this.repository.inTransaction(async (transaction) => {
-      const row = await transaction.lockPlayer(request.playerId);
-      const settlement = await transaction.settlement(request.reserveId);
-      if (!row || !settlement) return;
-      const counters = recordSettlement(parseCounters(row.counters), settlement);
-      await this.rescore(transaction, { playerId: request.playerId, row, counters, rules, now });
+    return this.repository.inTransaction(async (transaction) => {
+      const event = await transaction.claimOutbox(kind, reserveId);
+      if (!event) return false; // applied already, by the inline update or by another replica
+      const row = await transaction.lockPlayer(event.playerId);
+      if (!row) return true;
+      let counters = parseCounters(row.counters);
+      if (event.kind === 'RESERVE') {
+        const observation = observationOf(event, now.getTime());
+        counters = recordReserve(counters, observation, rules);
+        // A settle parked before this reserve was applied by its inbox drain: count it once, here.
+        if (observation.reasonCodes.length === 0) {
+          const drained = await transaction.drainedSettlement(event.reserveId);
+          if (drained) counters = recordSettlement(counters, drained);
+        }
+      } else {
+        const settlement = await transaction.settlement(event.reserveId);
+        if (!settlement) return true;
+        counters = recordSettlement(counters, settlement);
+      }
+      await this.rescore(transaction, { playerId: event.playerId, row, counters, rules, now });
+      return true;
     });
   }
 

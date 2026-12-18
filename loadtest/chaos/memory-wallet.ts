@@ -199,6 +199,11 @@ export class MemoryWallet {
       debitKeys: keysOf('DEBIT:'),
       eventLiability: [...this.wallets.values()].reduce((sum, wallet) => sum + wallet.exposure, 0n),
       parkedOrDeadLettered: 0,
+      risk: {
+        pending: 0,
+        reserves: bets.length,
+        settles: settledWith('WON') + settledWith('LOST'),
+      },
       server: { status: 'OK', mismatches: 0, negativeBalances: 0, exposureBreaches: 0 },
     };
   }
