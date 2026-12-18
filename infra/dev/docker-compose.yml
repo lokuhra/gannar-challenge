@@ -1,0 +1,27 @@
+# Development PostgreSQL. Host port 5440 avoids clashes with other projects on this machine.
+# Usage: docker compose -f infra/dev/docker-compose.yml up -d
+name: gannar-dev
+services:
+  postgres:
+    image: postgres:17-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85
+    labels:
+      gannar: '1'
+    environment:
+      POSTGRES_USER: gannar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gannar_dev}
+      POSTGRES_DB: gannar
+    # Money durability (specs/003): never relax synchronous commit.
+    command: ['postgres', '-c', 'synchronous_commit=on', '-c', 'max_connections=200']
+    ports:
+      - '127.0.0.1:5440:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gannar -d gannar']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres-data:
+    labels:
+      gannar: '1'

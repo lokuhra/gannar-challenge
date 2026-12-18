@@ -1,0 +1,32 @@
+import { Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
+import { APP_CONFIG, type AppConfig } from './config/app-config';
+import { ConfigModule } from './config/config.module';
+import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './health/health.module';
+
+@Module({
+  imports: [
+    ConfigModule,
+    LoggerModule.forRootAsync({
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => ({
+        pinoHttp: {
+          level: config.logLevel,
+          // Probes would drown the decision logs (conventions/06).
+          autoLogging: {
+            ignore: (request) => request.url === '/health' || request.url === '/ready',
+          },
+          redact: [
+            'req.headers["x-provider-key"]',
+            'req.headers.authorization',
+            'req.headers.cookie',
+          ],
+        },
+      }),
+    }),
+    DatabaseModule,
+    HealthModule,
+  ],
+})
+export class AppModule {}
