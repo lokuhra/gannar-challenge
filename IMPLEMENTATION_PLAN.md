@@ -248,10 +248,11 @@ During T15 some calls answered 500 while Postgres was down. Map connection error
 **Verification:** `node scripts/evidence.ts T17 chaos -- node loadtest/run.ts chaos`
 **Dep.:** T15, T16 · **Folders:** `loadtest/chaos` · **Size:** M
 
-### - [ ] T18 [A]: Tuning from measurements
+### - [x] T18 [A]: Tuning from measurements
 Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 1 unless the hot-event lock shows up in the histograms; if raised, re-run T11 CA-3 with the new K), indexes, PostgreSQL settings, Node settings; each change with before/after k6 evidence and a decision (D1xx).
 **Hot wallet (from T16, D910):** 50 concurrent bets on one wallet give p50 180 ms / p99 ~1 s (serialized by the wallet lock). Measure the lock hold time of each money function, shorten it where possible without weakening the lock, and document the trade-off and numbers in the README.
-**Criteria:** p99 < 300 ms at 1,000 req/s with margin; no money anomaly.
+**Criteria:** [x] p99 < 300 ms at 1,000 req/s with margin; [x] no money anomaly.
+**Done (D118):** measured first (`loadtest/measure.ts`): the reserve tail was the expiry job (batch of 500 holding wallet and every event-liability row ~0.3-0.9 s), not K = 1, the pool, the Postgres config or the generator. Expiry batch 500 -> 25 with a drain loop: reserve p99 837 -> 62-81 ms in three full-rate runs, 503 sheds 12,638 -> 0, full k6 suite green at full rate, all reconciliations clean. K, pool size, Postgres durability settings and the shed threshold unchanged. Lock hold per money function and the hot-wallet trade-off in D118 and the README.
 **Verification:** `node scripts/evidence.ts T18 tuned -- node loadtest/run.ts reserve-1000rps`
 **Dep.:** T17 · **Folders:** `apps/api`, `infra` · **Size:** M
 
@@ -338,6 +339,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T09a | (this commit) | `20261218T0815-T09a-stable-pass.txt` (red: the main `*-T09-merged-main-*FAIL.txt` runs), `*-T09a-full-pass.txt` | Toolchain container joins the dev compose network and reaches Postgres by service name (fallback `host.docker.internal`); globalSetup drops stale `gannar_t_<epoch>_*` databases; `scripts/repeat.ts`; 5 consecutive full runs green (D110). Sonnet, direct |
 | 2026-12-18 | T10 | (this commit) | `20261218T0923-T10-risk-red-FAIL.txt`, `*-T10-risk-pass.txt`, `*-T10-risk-rerun-pass.txt`, `*-T10-full-rerun-pass.txt` | Seven signals, score, levels, 15 min cool-down, audited override, level history (D111) |
 | 2026-12-18 | T12 | (this commit) | `20261218T0947-T12-backoffice-api-red-FAIL.txt`, `20261218T0954-T12-roles-naive-red-FAIL.txt`, `20261218T0956-T12-backoffice-api-pass.txt`, `20261218T0958-T12-full-pass.txt` | Back office API: argon2id login (built-in `crypto.argon2`), rate limit, `__Host-bo_session`, deny-by-default roles, players/decisions/rules/override/overview/SSE/reconciliation/dead letters, demo accounts by migration; every route tested for 401, writes for viewer 403 (D112). Opus subagent |
+| 2026-12-18 | T18 | (this commit) | `20261218T1147-T18-baseline-FAIL.txt`, `*-T18-measure-*.md`, `20261218T1149-T18-expiry-batches-red-FAIL.txt`, `20261218T1149-T18-expiry-batches-pass.txt`, `20261218T1155-T18-expiry-batch-25-pass.txt`, `20261218T1204-T18-k6-all-pass.txt`, `20261218T1216-T18-tuned-pass.txt`, `*-T18-full-*.txt` | Measured the full-rate failure: the expiry batch of 500 locked wallets and every event row; batches of 25 + drain loop. Reserve p99 837 -> 62-81 ms, 0 sheds, full k6 suite green at full rate; K/pool/Postgres unchanged; D118. Opus subagent |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
