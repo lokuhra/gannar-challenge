@@ -1,0 +1,103 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/host-route-coverage.test.ts test/host-routing.test.ts test/proxy.test.ts
+timestamp: 2026-12-18T16:55:43.417Z
+commit:    becce7d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/host-route-coverage.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m47 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 52[2mms[22m[39m
+   [32m✓[39m parseHostConfig [2m(3)[22m
+     [32m✓[39m is null (one host, as before) when neither host is set[32m 4[2mms[22m[39m
+     [32m✓[39m lowercases and drops the port of each host[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a half configuration or two equal hosts (fail closed)[32m 2[2mms[22m[39m
+   [31m❯[39m decideHost on the play host [2m(18)[22m
+     [32m✓[39m serves /[32m 1[2mms[22m[39m
+     [32m✓[39m serves /api/demo/match[32m 1[2mms[22m[39m
+     [32m✓[39m serves /api/demo/session[32m 1[2mms[22m[39m
+     [32m✓[39m serves /api/wallet/bet[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/locale[32m 1[2mms[22m[39m
+     [32m✓[39m serves /_next/static/chunks/a.js[32m 1[2mms[22m[39m
+     [32m✓[39m serves /favicon.ico[32m 0[2mms[22m[39m
+     [32m✓[39m serves /health[32m 0[2mms[22m[39m
+     [32m✓[39m serves /ready[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /backoffice (no redirect, no leak)[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /backoffice/login (no redirect, no leak)[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /backoffice/players/p-1 (no redirect, no leak)[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/backoffice/rules (no redirect, no leak)[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/simulation (no redirect, no leak)[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/simulation/stream (no redirect, no leak)[32m 0[2mms[22m[39m
+[31m     [31m×[31m answers 404 for /api/demo (no redirect, no leak)[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m answers 404 for /api/wallets (no redirect, no leak)[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m answers 404 for /other (no redirect, no leak)[39m[32m 1[2mms[22m[39m
+   [32m✓[39m decideHost on the back office host [2m(18)[22m
+     [32m✓[39m serves /backoffice[32m 0[2mms[22m[39m
+     [32m✓[39m serves /backoffice/login[32m 0[2mms[22m[39m
+     [32m✓[39m serves /backoffice/players/p-1[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/backoffice/rules[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/backoffice/stream[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/simulation[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/simulation/stream[32m 0[2mms[22m[39m
+     [32m✓[39m serves /api/locale[32m 1[2mms[22m[39m
+     [32m✓[39m serves /_next/static/chunks/a.js[32m 0[2mms[22m[39m
+     [32m✓[39m serves /favicon.ico[32m 0[2mms[22m[39m
+     [32m✓[39m serves /health[32m 0[2mms[22m[39m
+     [32m✓[39m serves /ready[32m 0[2mms[22m[39m
+     [32m✓[39m redirects / to /backoffice[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/demo/match[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/demo/session[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/wallet/bet[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /backofficex[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for /api/simulations[32m 0[2mms[22m[39m
+   [32m✓[39m decideHost on other hosts [2m(3)[22m
+     [32m✓[39m ignores the port and the letter case of the Host header[32m 0[2mms[22m[39m
+     [32m✓[39m answers 404 for an unknown public host or a missing Host header[32m 0[2mms[22m[39m
+     [32m✓[39m lets loopback and internal service names through (container health checks)[32m 0[2mms[22m[39m
+   [32m✓[39m crossLinks [2m(3)[22m
+     [32m✓[39m has no links on a single host[32m 0[2mms[22m[39m
+     [32m✓[39m derives https URLs from the hosts[32m 0[2mms[22m[39m
+     [32m✓[39m takes explicit public URLs over the derived ones[32m 0[2mms[22m[39m
+   [32m✓[39m same-origin check on each host [2m(2)[22m
+     [32m✓[39m accepts a call whose Origin is the host it was addressed to[32m 4[2mms[22m[39m
+     [32m✓[39m refuses the other host as an Origin[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m57 passed[39m[22m[90m (60)[39m
+[2m   Start at [22m 16:55:40
+[2m   Duration [22m 1.93s[2m (environment 56%, setup 28%, transform 9%, import 4%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/host-route-coverage.test.ts test/host-routing.test.ts test/proxy.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797612940699 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/host-routing.test.ts[2m > [22mdecideHost on the play host[2m > [22manswers 404 for /api/demo (no redirect, no leak)
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/host-routing.test.ts[2m > [22mdecideHost on the play host[2m > [22manswers 404 for /api/wallets (no redirect, no leak)
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/host-routing.test.ts[2m > [22mdecideHost on the play host[2m > [22manswers 404 for /other (no redirect, no leak)
+[31m[1mAssertionError[22m: expected { action: 'next' } to deeply equal { action: 'notFound' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "action": "notFound",[39m
+[31m+   "action": "next",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/host-routing.test.ts:[2m62:32[22m[39m
+    [90m 60|[39m     [32m'/other'[39m[33m,[39m
+    [90m 61|[39m   ])([32m'answers 404 for %s (no redirect, no leak)'[39m[33m,[39m (path) [33m=>[39m {
+    [90m 62|[39m     [34mexpect[39m([34mdecide[39m([33mPLAY[39m[33m,[39m path))[33m.[39m[34mtoEqual[39m({ action[33m:[39m [32m'notFound'[39m })[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 63|[39m   })[33m;[39m
+    [90m 64|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
