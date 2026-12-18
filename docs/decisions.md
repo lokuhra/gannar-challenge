@@ -362,3 +362,10 @@ Format:
 - Retrying inside the batch: it hides how many calls the crash left unanswered.
 - Importing the simulator package from the host script: it needs the `contracts` build and zod, and host Node may only run dependency-free scripts (conventions/09).
 - Lengthening the TTL in the compose file: that would change the stack for every user; a rule set is per run and audited.
+
+## D117 - Database down answers 503, not 500 (2026-12-18, T15a, lane A)
+- **Decision:** the global `ApiExceptionFilter` maps a database connection failure to `503` with `Retry-After: 1` and the existing contract code `OVERLOADED`. Detected: socket codes (ECONNREFUSED, ECONNRESET, ETIMEDOUT, ENOTFOUND...), SQLSTATE class 08 and 57P01/02/03, 53300, node-postgres messages ("Connection terminated", "timeout exceeded when trying to connect"), searched through `cause` and `AggregateError.errors`. A replica that booted with the database down has no cached rule set: it throws `DatabaseUnavailableError`, also 503. The pool got `connectionTimeoutMillis: 5000`, so a request that cannot get a client fails (503) instead of hanging.
+- **Why:** providers must retry a transient outage, not log a bug. Money state is the same either way: a failed connection means nothing was written.
+- **Discarded:** a new `SERVICE_UNAVAILABLE` code (`contracts/openapi.yaml` is frozen; its `Overloaded` 503 response, which every provider operation already lists, carries Retry-After and the `OVERLOADED` code). Mapping any `pg` error to 503 (a constraint or syntax error is a real bug and stays 500).
+- **Tested:** `apps/api/test/http/db-down.test.ts` (no stack: the URL points to a closed port) for reserve, debit, settle and cancel.
+

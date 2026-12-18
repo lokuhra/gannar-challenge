@@ -9,6 +9,10 @@ import {
 import type { ErrorCode } from 'contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiException } from './api-exception';
+import { isDatabaseUnavailable } from './database-unavailable';
+
+/** Seconds providers wait before retrying while the database is unreachable. */
+const RETRY_AFTER_SECONDS = '1';
 
 /** Generic HTTP statuses (route not found, bad body...) mapped to stable contract codes. */
 const CODE_BY_STATUS: ReadonlyMap<number, ErrorCode> = new Map<number, ErrorCode>([
@@ -22,8 +26,8 @@ const CODE_BY_STATUS: ReadonlyMap<number, ErrorCode> = new Map<number, ErrorCode
 ]);
 
 /**
- * Renders every error as the contract Error body (`code`, `message`, `requestId`). Unexpected
- * errors become 500 INTERNAL without internals in the body (conventions/05); other framework
+ * Renders every error as the contract Error body (`code`, `message`, `requestId`). Database connection failures
+ * become 503 OVERLOADED with Retry-After (T15a); other unexpected errors become 500 INTERNAL without internals in the body (conventions/05); other framework
  * HttpExceptions (e.g. readiness 503) keep their own body.
  */
 @Catch()
@@ -45,6 +49,18 @@ export class ApiExceptionFilter implements ExceptionFilter {
         ? { code, message: exception.message, requestId: request.id }
         : exception.getResponse();
       void reply.status(status).send(body);
+      return;
+    }
+    if (isDatabaseUnavailable(exception)) {
+      this.logger.warn({ err: exception, requestId: request.id }, 'database unavailable');
+      void reply
+        .status(HttpStatus.SERVICE_UNAVAILABLE)
+        .header('retry-after', RETRY_AFTER_SECONDS)
+        .send({
+          code: 'OVERLOADED',
+          message: 'Service temporarily unavailable, retry shortly',
+          requestId: request.id,
+        });
       return;
     }
     this.logger.error({ err: exception, requestId: request.id }, 'unhandled error');

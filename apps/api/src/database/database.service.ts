@@ -14,6 +14,9 @@ export const DATABASE_PROBE = Symbol('DATABASE_PROBE');
 /** Prefix of `application_name` on every connection of an API replica (back-office overview counts them). */
 export const INSTANCE_APPLICATION_PREFIX = 'gannar-api:';
 
+/** How long a request waits for a pool client before the failure is answered 503. */
+const CONNECTION_TIMEOUT_MS = 5_000;
+
 /** Random id of this process, so each replica's connections are told apart in `pg_stat_activity`. */
 const INSTANCE_ID = randomBytes(6).toString('hex');
 
@@ -26,6 +29,8 @@ export class DatabaseService implements DatabaseProbe, OnApplicationShutdown {
     this.pool = new Pool({
       connectionString: config.databaseUrl,
       max: config.databasePoolMax,
+      // A caller that cannot get a client in time fails (answered 503) instead of hanging.
+      connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
       application_name: `${INSTANCE_APPLICATION_PREFIX}${INSTANCE_ID}`,
     });
     // A terminated idle connection (database restart, 57P01) emits `error` on the pool; unhandled it
