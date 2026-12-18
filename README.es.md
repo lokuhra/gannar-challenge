@@ -1,15 +1,195 @@
-# Billetera con gestión de riesgo - challenge técnico de GANNAR
+# Billetera con gestión de riesgo para apuestas - challenge técnico de GANNAR
 
-> English version: [README.md](README.md)
+> Versión en inglés: [README.md](README.md)
 
-Un servicio que decide en tiempo real si acepta una apuesta deportiva, limita cuánto puede perder la casa y mantiene consistentes los saldos simulados con 1.000 solicitudes por segundo, reintentos, resultados fuera de orden y caídas. Incluye el front del jugador, un simulador de actividad y un back office con la identidad visual de GANNAR.
+Un servicio que decide en tiempo real si acepta una apuesta deportiva, limita cuánto puede perder la casa y mantiene consistentes los saldos simulados con 1.000 solicitudes por segundo, reintentos, resultados fuera de orden y caídas. Incluye un front para el jugador, un simulador de actividad y un back office con la identidad visual de GANNAR.
 
-**Estado:** en desarrollo. Los specs están en [`specs/`](specs/), el contrato de la API en [`contracts/openapi.yaml`](contracts/openapi.yaml), el plan de tareas en [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md), las decisiones en [`docs/decisions.md`](docs/decisions.md) y las ejecuciones de pruebas guardadas en [`docs/test-evidence/`](docs/test-evidence/).
+**URL pública:** PUBLIC_URL (front y back office; se completa después del deploy, T41).
 
-El README final (cómo ejecutarlo, reglas de riesgo y niveles, garantías y cómo se prueban, decisiones y alternativas, supuestos, costo mensual en AWS, resultados de la prueba de carga, qué falta) es la tarea T42.
+Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo produjo (`docs/test-evidence/`, ejecuciones escritas por `scripts/evidence.ts`; las ejecuciones fallidas y en rojo se conservan junto a las verdes). Todo lo que no se midió figura en [Limitaciones conocidas](#limitaciones-conocidas).
 
-## Rendimiento hasta ahora (T18, D118)
+| Mapa | |
+|---|---|
+| Specs y criterios de aceptación | [`specs/`](specs/) ([001 requisitos](specs/001-challenge-requirements.md), [002 riesgo](specs/002-risk-model.md), [003 API de la billetera](specs/003-wallet-api.md), [004 apps](specs/004-apps.md), [005 deploy y operación](specs/005-deploy-and-ops.md)) |
+| Contrato de la API (congelado) | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
+| Cada decisión, con las alternativas descartadas | [`docs/decisions.md`](docs/decisions.md) |
+| Plan de tareas y bitácora del loop | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
+| Cómo se usó la IA | [`AI.md`](AI.md) |
+| Modelo de amenazas | [`docs/threat-model.md`](docs/threat-model.md) |
 
-En el stack local de varias réplicas (3 réplicas de la API, Caddy, PostgreSQL 17, k6 en la misma máquina de 16 núcleos), la suite k6 completa pasa a tasa completa: reserve p50 9,3 ms / p99 62 ms a ~996 req/s durante 5 minutos, cero 5xx, conciliación limpia (`docs/test-evidence/20261218T1204-T18-k6-all-pass.txt`). La cola no venía de las apuestas sino del job que expira holds: un lote de 500 expiraciones retenía cientos de locks de billetera y todas las filas de liability por evento durante ~0,3-0,9 s. Con lotes de 25 el p99 de reserve bajó de 837 ms a 62-67 ms.
+## Acceso a la demo
 
-**Compromiso de la billetera caliente.** Cada operación de dinero sobre una billetera retiene el lock de su fila hasta el commit: reserve ~1,6 ms, debit y settle ~0,8 ms, más ~0,6 ms del commit durable. Así, una billetera procesa ~400 reserves por segundo. 50 apuestas simultáneas sobre la misma billetera se esperan entre sí: p50 ~100-120 ms, p99 ~130-200 ms. Es deliberado. El lock es lo que hace imposible un doble gasto, y la fila de decisión se confirma junto con el dinero. El tráfico mixto sobre muchos jugadores no se ve afectado.
+| Qué | Dónde |
+|---|---|
+| Front del jugador (cupón de apuestas, dinero simulado) | `PUBLIC_URL/` |
+| Back office | `PUBLIC_URL/backoffice` |
+| Operador (puede editar reglas y forzar niveles) | `operator` / `operator-demo` |
+| Viewer (solo lectura) | `viewer` / `viewer-demo` |
+
+- Las credenciales de la demo son públicas a propósito (spec 004), para que el operador pueda cambiar las reglas globales. **Las reglas y cada override de jugador se restauran a la línea base cada hora** mediante un job que publica la línea base como una nueva versión del conjunto de reglas, auditada (D126). Los saldos, el ledger y las decisiones nunca se tocan.
+- **Un jugador de demo por navegador** (D913): la primera visita crea un jugador con 1.000,00 y una cookie `__Host-` firmada. El BFF solo deja que esa sesión actúe sobre su propio jugador; no puede leer ni mover la billetera de nadie más.
+- Los resultados de los partidos de la demo se sortean con un secreto del servidor, así que un visitante no puede calcular el resultado de un partido a partir de su id público (D127).
+
+## Inicio rápido (local)
+
+Requisitos: Docker, Node 24 para los scripts del repositorio. **El toolchain de JS solo corre en un contenedor, mediante `scripts\pnpm.cmd`** (Windows; conventions/09). Nunca ejecutar `pnpm` en el host.
+
+```
+scripts\pnpm.cmd install --frozen-lockfile
+scripts\pnpm.cmd -r typecheck
+scripts\pnpm.cmd -r lint
+scripts\pnpm.cmd -r test            # needs the dev Postgres: docker compose -f infra/dev/docker-compose.yml up -d
+
+# Multi-replica stack (T14): PostgreSQL 17, 3 API replicas, Caddy on 127.0.0.1:8080
+docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait
+docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build   # optional: 2 web replicas
+node scripts/smoke.ts               # brings the stack up if needed, then 24 checks (round trip, replays, reconciliation)
+
+# Load tests (k6 runs in a pinned container); bash syntax, PROVIDER_KEY is the stack's provider key
+PROVIDER_KEY=gannar-stack-provider-key-dev-0001 OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts all
+node loadtest/run.ts all --scale 0.05 --duration 30s     # quick run at 5% of the rate
+node loadtest/chaos/crash-mid-batch.ts                   # 20,000 results with SIGKILL of replicas and of Postgres
+node loadtest/run.ts chaos                               # kill-replica and restart-stack under load
+node scripts/evidence.ts <task-id> <name> -- <command>   # run any command and save it in docs/test-evidence/
+```
+
+Cada ejecución de k6 escribe `docs/test-evidence/<stamp>-T16-<scenario>.md` con los umbrales y el resultado de la conciliación. El smoke check del stack está guardado en [`20261218T1443-T40a-stack-smoke-pass.txt`](docs/test-evidence/20261218T1443-T40a-stack-smoke-pass.txt); el smoke del compose de producción, en [`20261218T1452-T19-prod-smoke-final-pass.txt`](docs/test-evidence/20261218T1452-T19-prod-smoke-final-pass.txt).
+
+## Arquitectura
+
+- **Diagrama 1, sistema** (componentes, recorrido de la apuesta reserve -> debit -> settle con reintentos, eventos fuera de orden, seis escenarios de falla, cada uno enlazado al criterio que lo prueba): [`docs/diagrams/01-system.md`](docs/diagrams/01-system.md).
+- **Diagrama 2, producción en AWS** (fuente draw.io [`02-aws-production.drawio`](docs/diagrams/02-aws-production.drawio), exportaciones [PNG](docs/diagrams/02-aws-production.png) / [SVG](docs/diagrams/02-aws-production.svg), justificación por servicio y alternativas descartadas): [`docs/diagrams/02-aws-production.md`](docs/diagrams/02-aws-production.md).
+- **Costo mensual en AWS, ambas regiones** (On-Demand, lista pública de precios leída el 2026-12-17, cada precio unitario en la tabla): **unos US$1.734/mes en us-east-1 y US$2.720/mes en sa-east-1 (+57%)** - [`docs/aws-cost.md`](docs/aws-cost.md). Los supuestos (1.000 req/s durante 3 h al día, 50 req/s el resto) están en ese archivo; el p99 en AWS no se midió.
+
+Stack (D006): NestJS 11 sobre Fastify, TypeScript en todas partes, PostgreSQL 17 con los pasos críticos para el dinero en PL/pgSQL (D007); Next.js 16, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand; UI en `en`, `es`, `pt`. Deploy de la demo: host BOSGAME detrás de Cloudflare Tunnel (D004); diseño de producción: AWS (diagrama 2).
+
+```
+apps/api  apps/web  apps/simulator  packages/{contracts,ui,i18n}  loadtest/{k6,chaos}  infra/{dev,prod}
+```
+
+## Consistencia del dinero (25 puntos)
+
+Las reglas están en [`conventions/03-money-and-consistency.md`](conventions/03-money-and-consistency.md). Cada garantía de abajo dice cómo se hace cumplir y cómo se prueba. **Todo test de dinero termina con la verificación de conciliación, y cada garantía también se mostró fallando contra una implementación ingenua** (las ejecuciones en rojo están guardadas), de modo que una ejecución verde significa algo.
+
+| Garantía | Cómo se sostiene | Cómo se prueba |
+|---|---|---|
+| **Sin saldo negativo, sin gastar fondos retenidos** | `FOR UPDATE` sobre la fila de la billetera, constraints `CHECK` sobre balance y held, una fila de ledger append-only por movimiento | Tests de constraints (T03: [`0045-T03-schema-pass`](docs/test-evidence/20261218T0045-T03-schema-pass.txt), 74 tests). 200 reserves concurrentes de un mismo jugador: solo se aceptan los que alcanza el saldo; la versión ingenua acepta 200 de 200 y rompe 192 débitos ([`1011-T11-same-player-naive-red-FAIL`](docs/test-evidence/20261218T1011-T11-same-player-naive-red-FAIL.txt)) |
+| **Los límites duros nunca se superan bajo concurrencia, ni por 1 centavo** | Límites evaluados dentro de la transacción de la billetera; liability del evento mediante un `UPDATE ... WHERE used + x <= cap` condicional, filas de evento bloqueadas en orden ascendente de id (sin deadlocks) | Suite de concurrencia ([`1013-T11-concurrency-pass`](docs/test-evidence/20261218T1013-T11-concurrency-pass.txt), [ejecución del lane](docs/test-evidence/20261218T1017-T11-concurrency-lane-pass.txt)). Rojos ingenuos: [liability del evento 131,57 sobre un tope de 100,00](docs/test-evidence/20261218T1011-T11-event-liability-naive-red-FAIL.txt), [locks multi-evento](docs/test-evidence/20261218T1012-T11-multi-event-locks-naive-red-FAIL.txt) |
+| **Sin cobro duplicado, con reintentos, duplicados concurrentes o tras un reinicio** | La idempotency key se reclama primero bajo una clave única `(operation, reserveId)` con el hash canónico del payload; la respuesta se guarda una sola vez (write-once); la misma key con otro payload es `409` (D106) | T06 ([`0218-T06-idempotency-pass`](docs/test-evidence/20261218T0218-T06-idempotency-pass.txt)): 100 reserves idénticos concurrentes, replays también tras reiniciar la API. Rojo ingenuo sin clave única: [fallan 13 de 19](docs/test-evidence/20261218T0214-T06-idempotency-naive-red-FAIL.txt). Retry storm, cada request enviado 3 veces: [`1011-T11-retry-storm-naive-red`](docs/test-evidence/20261218T1012-T11-retry-storm-naive-red-FAIL.txt) vs la suite que pasa; bajo carga, el `retry-storm` de k6 tiene `double_applied == 0` ([ejecución final de k6](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt)) |
+| **Resultados fuera de orden o tardíos** | Un settle antes del debit aplica un debit implícito (D008); los eventos de una apuesta desconocida se estacionan en un inbox durable y se drenan cuando llega el reserve; un debit tardío responde `200 ALREADY_APPLIED`; un cancel antes del reserve deja un tombstone | Rojos de T05 en cada caso ([operaciones](docs/test-evidence/20261218T0125-T05-operations-red-FAIL.txt), [settle antes del debit](docs/test-evidence/20261218T0125-T05-settle-before-debit-red-FAIL.txt), [estacionados](docs/test-evidence/20261218T0125-T05-parked-red-FAIL.txt)) y luego [verde](docs/test-evidence/20261218T0220-T06-full-pass.txt), más los rojos ingenuos en `0129-T05-*-naive-red-FAIL` |
+| **Nada se pierde ni se duplica en una caída** | El commit del dinero y la respuesta guardada son una sola transacción; el provider reenvía las llamadas sin respuesta con las mismas keys | **20.000 settles más 6.000 debits tardíos en 58,3 s con las 3 réplicas de la API con SIGKILL a mitad del lote y Postgres con SIGKILL por separado: 0 perdidos, 0 duplicados, 0 de 4.000 billeteras difieren** ([`1115-T15-crash-mid-batch-pass`](docs/test-evidence/20261218T1115-T15-crash-mid-batch-pass.txt), [resumen](docs/test-evidence/20261218T1115-T15-crash-mid-batch.md)). **La misma ejecución contra un settle ingenuo paga 613 apuestas dos veces y deja 582 de 4.000 jugadores mal** ([`1113-T15-crash-mid-batch-red-FAIL`](docs/test-evidence/20261218T1113-T15-crash-mid-batch-red-FAIL.txt)); la conciliación propia de la API igual decía OK ahí, y por eso el veredicto también compara contra lo que espera el provider (de dos lados, D116) |
+| **Caos bajo carga (D119)** | Una réplica perdida detrás del balanceador es invisible para el cliente (Caddy reintenta los POST porque cada llamada tiene una idempotency key y el body está en buffer) | Cada una de las 3 réplicas con SIGKILL, con 25 s de separación, bajo k6 más un provider testigo: **0 requests fallidos, 0 s de ventana de error por kill, dinero exacto** ([`1346-T17-kill-replica-pass`](docs/test-evidence/20261218T1346-T17-kill-replica-pass.md), [ejecución de caos](docs/test-evidence/20261218T1349-T17-chaos-pass.txt)). Rojo: un settle ingenuo bajo el mismo caos paga doble 106 apuestas ([`1238-T17-chaos-naive-red-FAIL`](docs/test-evidence/20261218T1238-T17-chaos-naive-red-FAIL.txt)). Los reinicios de Postgres y del stack completo no son invisibles (unos 14-19 s de 503/errores de conexión en el cliente); el dinero sigue exacto ([`1348-T17-restart-stack-pass`](docs/test-evidence/20261218T1348-T17-restart-stack-pass.md)) |
+| **Conciliación** | Una consulta de snapshot de solo lectura verifica: billetera = apertura + ledger, held = holds abiertos, sin negativos, exposición y liability del evento dentro de los topes; la sirve `GET /v1/backoffice/reconciliation` y es la verificación final de 16 archivos de tests de dinero (D107) | [`0532-T07-reconciliation-pass`](docs/test-evidence/20261218T0532-T07-reconciliation-pass.txt); se mostró que detecta cada tipo de corrupción inyectada ([ejecución en rojo](docs/test-evidence/20261218T0225-T07-reconciliation-detects-corruption-red-FAIL.txt)); cada escenario de k6 termina con una conciliación limpia |
+| **Base de datos caída es `503`, no corrupción ni `500`** | Los errores de conexión se mapean a `503 OVERLOADED` + `Retry-After` (D117) | [`1127-T15a-db-down-pass`](docs/test-evidence/20261218T1127-T15a-db-down-pass.txt) |
+
+Las reglas de idempotencia y de orden completas: [spec 003](specs/003-wallet-api.md).
+
+## Modelo de riesgo (20 puntos)
+
+Modelo completo y criterios de aceptación: [`specs/002-risk-model.md`](specs/002-risk-model.md) (decisiones [D111](docs/decisions.md), [D121](docs/decisions.md), [D122](docs/decisions.md), [D109](docs/decisions.md)). Dos capas, para que lo que debe ser exacto sea exacto y lo que es criterio siga siendo editable:
+
+1. **Límites duros** (se verifican de forma atómica dentro de la transacción de la billetera; cada rechazo guarda el límite, el valor y el porqué). Valores base del conjunto de reglas v1, escalados por el nivel del jugador:
+
+| Reason code | Regla (nivel LOW) | Por qué |
+|---|---|---|
+| `INSUFFICIENT_FUNDS` | stake > balance - held | nunca negativo |
+| `STAKE_BELOW_MIN` / `STAKE_ABOVE_MAX` | 0,10 / 500,00 (en vivo 250,00) | polvo y sondeo / limita la pérdida de una sola apuesta; los precios en vivo se mueven más rápido |
+| `PAYOUT_ABOVE_MAX` | 50.000,00 por apuesta | limita la liability de una sola apuesta |
+| `PLAYER_EXPOSURE_LIMIT` | 100.000,00 de liability neta abierta por jugador | lo que una cuenta puede ganar de una vez |
+| `EVENT_LIABILITY_LIMIT` | 2.000.000,00 por evento (la liability neta completa se carga a cada evento de una combinada: conservador a propósito) | pérdida correlacionada en un mismo partido |
+| `VELOCITY_LIMIT` | 20 apuestas en 10 s | bots y ráfagas |
+| `TOO_MANY_SELECTIONS`, `ODDS_OUT_OF_RANGE`, `DUPLICATE_SELECTION`, `CURRENCY_MISMATCH` | 10; 1,01-1000,00; mismo evento+mercado dos veces; moneda de la billetera | entrada inválida o correlacionada |
+| `PAYOUT_MISMATCH` | el payout declarado difiere de stake x producto(odds) en más de 1 centavo | el provider no puede declarar de menos la liability |
+| `PLAYER_BLOCKED` | nivel BLOCKED | bloqueo por operador o por score |
+
+2. **Score de comportamiento y nivel.** Siete señales calculadas a partir de contadores móviles (EWMA y ventanas fijas, nunca un escaneo):
+
+| Señal | Condición (v1) | Puntos |
+|---|---|---|
+| `STAKE_SPIKE` | stake >= 5x / >= 10x la EWMA del jugador (>= 5 apuestas de historial) | 20 / 35 |
+| `SHARP_PROFIT` | ratio de ganancia sobre las últimas 50 liquidadas >= 0,5 / >= 1,0 (>= 20 liquidadas) | 25 / 40 |
+| `LIVE_HEAVY` | proporción de apuestas en vivo sobre las últimas 50 >= 0,8 | 10 |
+| `BURST_CADENCE` | >= 10 / >= 20 apuestas en 10 s | 15 / 30 |
+| `LIMIT_PROBING` | >= 3 rechazos por límite en 5 min | 20 |
+| `LONGSHOT_ACCA` | la proporción de apuestas con cuota combinada >= 50 es >= 0,5 | 10 |
+| `HIGH_REJECT_RATIO` | rechazadas / solicitudes >= 0,5 en las últimas 20 | 10 |
+
+Score = min(100, suma). **LOW 0-24 (x1,0), MEDIUM 25-49 (x0,5), HIGH 50-74 (x0,2), BLOCKED >= 75 u override del operador (rechaza todo).** El multiplicador escala los topes de dinero y la velocity. **La escalada es inmediata; la desescalada solo después de 15 minutos de cool-down por debajo del umbral**, para que un jugador que sondea no pueda oscilar entre niveles. Los umbrales y puntos de cada señal están en el conjunto de reglas, de modo que se pueden justificar y ajustar contra los perfiles del simulador en vez de estar escritos a fuego en el código.
+
+3. **Reglas en runtime con auditoría.** Un conjunto de reglas es un documento JSON inmutable y versionado. El operador publica una nueva versión con un motivo obligatorio; los conjuntos inválidos se rechazan con errores por campo; un `baseVersion` desactualizado es `409`, y de 12 publicaciones concurrentes gana exactamente una. Cada réplica la toma mediante `LISTEN/NOTIFY` más un poll de 5 s, sin reiniciar. El `rule_audit` append-only guarda quién, cuándo, antes, después, diff y motivo. Cada decisión guarda la versión del conjunto de reglas, el score, las señales y las verificaciones de límites, y el back office muestra la explicación por apuesta. Un operador puede fijar o quitar el nivel de un jugador con un motivo, también auditado.
+
+Prueba: cada señal marca su perfil del simulador y un jugador casual se mantiene en LOW ([`0932-T10-risk-pass`](docs/test-evidence/20261218T0932-T10-risk-pass.txt), antes 34 fallas de aserción en rojo); publicación de reglas, auditoría, versión desactualizada y concurrencia ([`0801-T09-rules-pass`](docs/test-evidence/20261218T0801-T09-rules-pass.txt), rojo ingenuo de publicación concurrente [ganan 3 de 12](docs/test-evidence/20261218T0557-T09-rules-concurrency-naive-red-FAIL.txt)); escalado por nivel dentro de SQL mostrado contra una variante ingenua que no escala ([`1402-T40a-level-scaling-naive-red-FAIL`](docs/test-evidence/20261218T1402-T40a-level-scaling-naive-red-FAIL.txt)).
+
+## Rendimiento medido (15 puntos)
+
+**Qué se midió:** toda la suite de k6 a tasa completa sobre el stack local multi-réplica (3 réplicas de la API, Caddy, PostgreSQL 17), con k6 en la misma máquina de 16 núcleos, guardada en [`20261218T1500-T16-k6-final-pass.txt`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt). **Los números sobre la URL pública y en AWS están pendientes** (ver limitaciones).
+
+| Escenario (tasa completa) | Requests | p50 / p95 / p99 | Umbrales | Conciliación |
+|---|---|---|---|---|
+| `reserve-1000rps`: reserve + debit mixtos, 1.000 req/s durante 5 min | 299.968 (995,8/s) | reserve 8,7 / 23,3 / **64,4 ms**; debit 4,4 / 9,2 / 21,3 ms | p99 < 300 ms, 0 5xx, 0 fallidos: **pasa** | limpia, 2.000 billeteras ([ejecución](docs/test-evidence/20261218T1452-T16-reserve-1000rps.md)) |
+| `same-player-burst`: una billetera, 400 reserves concurrentes | 402 | reserve 124,2 / 155,2 / 174,5 ms | como máximo 10 aceptados, 0 sobregiros, 0 5xx: **pasa** | limpia ([ejecución](docs/test-evidence/20261218T1457-T16-same-player-burst.md)) |
+| `retry-storm`: cada request duplicado y reenviado, 50 grupos/s durante 1 min | 57.005 (945,4/s) | reserve 5,2 / 14 / 31,6 ms | `double_applied == 0`, respuestas consistentes: **pasa** | limpia ([ejecución](docs/test-evidence/20261218T1458-T16-retry-storm.md)) |
+| `settle-storm`: 20.000 settles/min durante 1 min (con debit implícito) | 56.190 (501,1/s) | settle 5,7 / 7,2 / 11,4 ms; reserve 7,6 / 16,1 / 38,6 ms | p99 < 300 ms, 0 5xx: **pasa** | limpia ([ejecución](docs/test-evidence/20261218T1459-T16-settle-storm.md)) |
+
+**La historia del ajuste (D118).** La primera ejecución a tasa completa **falló**: reserve p99 de 1.113 ms y unos 17,9 mil `503 OVERLOADED` descartados ([`1135-T16-k6-FAIL`](docs/test-evidence/20261218T1135-T16-k6-FAIL.txt)), con el dinero igual consistente. En vez de adivinar, un sampler ([`loadtest/measure.ts`](loadtest/measure.ts): wait events de `pg_stat_activity`, `pg_locks`, gauges del pool, `pg_stat_statements`, estadísticas de WAL) encontró la causa: no eran las apuestas sino el job de expiración de holds. Un lote de 500 expiraciones retenía hasta 500 locks de billetera y todas las filas de liability de evento durante 0,3-0,9 s, y todos los reserves quedaban en cola detrás. Otras cuatro hipótesis se probaron con datos y se **descartaron** (lock de la fila de evento con K = 1, sobresuscripción del pool de conexiones, ajustes de Postgres como `commit_delay`, el generador de carga en el mismo host). El arreglo fue acortar la retención del lock sin debilitar ningún lock: lotes de 25 drenados en un loop, mismo SQL y mismo orden de locks.
+
+| | reserve p50 / p95 / p99 | 5xx (503 descartados) |
+|---|---|---|
+| Antes ([línea base de T18](docs/test-evidence/20261218T1142-T18-measure-baseline.md)) | 9,0 / 458 / **837 ms** | 12.638 |
+| Después, lote de 25 ([`1155-T18-expiry-batch-25-pass`](docs/test-evidence/20261218T1155-T18-expiry-batch-25-pass.txt)) | 9,3 / 26,9 / **66,7 ms** | 0 |
+
+Descartado con datos: más shards de eventos, pools más grandes, `synchronous_commit = off` o `fsync = off` (nunca: durabilidad), un umbral de shed más alto (era un síntoma). Tabla completa y razonamiento: [D118](docs/decisions.md).
+
+**Compromiso de la billetera caliente.** Cada operación de dinero sobre una billetera retiene el lock de la fila de esa billetera hasta que hace commit: reserve unos 1,6 ms, debit y settle unos 0,8 ms, más unos 0,6 ms del commit durable ([`1206-T18-measure-lock-hold-low-rate`](docs/test-evidence/20261218T1206-T18-measure-lock-hold-low-rate.md)). Así, una billetera procesa aproximadamente 400 reserves por segundo, y 400 apuestas concurrentes sobre la misma billetera se esperan entre sí (p99 174,5 ms en la tabla de arriba). Es deliberado: el lock es lo que hace imposible un doble gasto, y la fila de decisión hace commit junto con el dinero. Sacar la escritura de la decisión del lock sería más rápido y rompería "decisión y dinero hacen commit juntos", por eso se rechazó. El tráfico repartido entre muchos jugadores no se ve afectado.
+
+**Capacidad de failover (D119).** Con una réplica caída, las dos que quedan cargan con todo el tráfico. El escenario kill-replica de la suite de caos usa por defecto 700 req/s ofrecidos; matar cada réplica por turno pasó 3 de 3 ejecuciones con 0 requests fallidos (ejecución guardada [`1346-T17-kill-replica-pass`](docs/test-evidence/20261218T1346-T17-kill-replica-pass.md): 58.022 requests a 580 req/s durante 100 s, 0 fallidos, reserve p99 de 41 ms). Con cerca de 1.000 req/s ofrecidos, las dos réplicas sobrevivientes **descartan cerca del 3% de los requests como `503 OVERLOADED` con `Retry-After`** (una ejecución guardada: 2,9% fallidos, todos 503, con 880 req/s ofrecidos, [`1337-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1337-T17-kill-replica-FAIL.md)), con el dinero exacto en todas las ejecuciones. Es decir, kill-replica se prueba a 700 req/s y lo que ocurre por encima es shedding, por diseño, no una falla; la capacidad real con dos réplicas es una pregunta de capacity planning, no de caos. Antes del arreglo se perdía entre el 20% y el 27% de los requests porque el balanceador reintentaba los POST con el body vacío ([`1242-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1242-T17-kill-replica-FAIL.md)); se encontró en el log de Caddy y se arregló con `request_buffers` (D119).
+
+## Seguridad
+
+Encontrado en las revisiones de fase de T40 (incluida una revisión de seguridad); los hallazgos importantes se **arreglaron y cada arreglo se escribió primero como un test que falla**:
+
+- **Cualquier visitante podía mover el dinero de cualquier jugador a través del BFF web** (la provider key se adjuntaba a cada llamada del navegador). Arreglado (D913, [`1351-T40b-bff-pass`](docs/test-evidence/20261218T1351-T40b-bff-pass.txt), rojo [`1328`](docs/test-evidence/20261218T1328-T40b-bff-red-FAIL.txt)): una sesión de jugador firmada por navegador, una lista estrecha de rutas deny-by-default, payout y resultado decididos en el servidor y devueltos como un ticket firmado, límites por IP y una verificación cross-site (`Sec-Fetch-Site`/`Origin`) en cada ruta que no sea GET.
+- **La API corría como dueña de la base de datos.** Ahora usa un rol limitado: sin DDL, sin `TRUNCATE`, sin `DISABLE TRIGGER`, sin UPDATE/DELETE sobre las tablas append-only (D124, [`1436-T40a-app-role-pass`](docs/test-evidence/20261218T1436-T40a-app-role-pass.txt)).
+- **El rate limit de login era por réplica**, así que 3 réplicas daban 3 veces los intentos. Ahora se comparte mediante Postgres (D125).
+- **El operador público podía romper la demo para todos.** El permiso no se puede quitar (las credenciales públicas son el flujo del revisor), así que un job restaura las reglas base y borra los overrides cada hora, con auditoría (D126).
+- **Los resultados de la demo se podían calcular a partir del id del partido.** Ahora se sortean bajo un secreto HMAC (D127).
+- **Arreglos de dinero y riesgo:** un payout de cuota larga por encima del máximo de dinero daba `500`, ahora es una apuesta rechazada con una decisión (D123); una key cuyo evento estacionado terminó en dead-letter respondía `202 PARKED` para siempre, ahora `409` (D120); la actualización de riesgo se reintenta y la afirmación del spec sobre el desfase de nivel se corrigió de "un evento" a "acotado por el tope de velocity" (D121); bajar el tope de liability de evento con K > 1 shards se rechaza (D122).
+- Base: sesiones de operador `HttpOnly; Secure; SameSite=Strict`, argon2id con hash señuelo, roles deny by default, provider key comparada en tiempo constante, CSP con nonces, límites de body y load shedding. Tabla de amenazas: [`docs/threat-model.md`](docs/threat-model.md).
+
+## Decisiones clave y alternativas descartadas
+
+Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón y lo que se descartó. Las que sostienen el diseño:
+
+| Decisión | Elegido | Descartado |
+|---|---|---|
+| [D007](docs/decisions.md) pasos críticos para el dinero en PL/pgSQL | Un round trip, una transacción, locks retenidos unos 1-2 ms | Todo en TypeScript con varios round trips bajo un lock; locks en Redis o colas en memoria (una segunda fuente de verdad, que se pierde en una caída) |
+| [D008](docs/decisions.md) settle antes del debit | Debit implícito; eventos de apuestas desconocidas estacionados en un inbox durable | Rechazar los settles tempranos; estacionarlos hasta el debit (las apuestas podrían quedar colgadas para siempre) |
+| [D010](docs/decisions.md) / [D118](docs/decisions.md) liability de evento | Una fila por evento (K = 1) con update condicional; sharding disponible pero innecesario según las mediciones | K > 1 desde el inicio (agrega una pérdida por redondeo del tope y complejidad sin una necesidad medida) |
+| [D106](docs/decisions.md) idempotencia | Reclamar primero bajo una clave única + hash canónico del payload, respuesta guardada write-once | Check-then-insert (fallan 13 de 19 tests); guardar 409/422 como respuestas reproducibles |
+| [D111](docs/decisions.md) score de riesgo | Contadores y EWMA, el nivel escala los límites, escalada inmediata, cool-down de 15 minutos | Escanear el historial en cada apuesta; un job con timer para desescalar |
+| [D109](docs/decisions.md) reglas en runtime | Versiones inmutables, publicación con guarda, `LISTEN/NOTIFY` + poll | Filas de reglas mutables; un advisory lock para publicar; NOTIFY desde el código de la aplicación |
+| [D116](docs/decisions.md) prueba de caída | Veredicto de dos lados (expectativa del provider y billetera) | Confiar en la conciliación propia de la API (decía OK mientras se pagaban doble 613 apuestas) |
+| [D118](docs/decisions.md) ajuste | Acortar la retención del lock de expiración | Ajustar pools o Postgres, relajar la durabilidad, sacar la fila de decisión del lock |
+| [D119](docs/decisions.md) failover | Caddy bufferiza los bodies para que funcionen los reintentos de POST | Subir los umbrales de falla (oculta una réplica caída por más tiempo) |
+| [D913](docs/decisions.md) BFF del jugador | Cookie de sesión y tickets firmados, sin store | Librería JWT, una tabla de sesiones, confiar en el navegador para el payout o los resultados |
+| [D901](docs/decisions.md) diseño en AWS | ECS Fargate, RDS Multi-AZ, sin NAT | CloudFront sobre la API del provider, NAT gateway, ElastiCache, SQS |
+
+## Pruebas y evidencia
+
+- **Guiado por tests (conventions/13):** para cada criterio de aceptación primero se guarda la ejecución que falla (`*-red-FAIL.txt`) y después la que pasa. Donde el riesgo es una race o una caída, **también se ejecuta una implementación ingenua** para mostrar que el test puede fallar (los rojos ingenuos se conservan). Las ejecuciones fallidas no se borran.
+- **Última ejecución completa del workspace: 817 tests pasando** (api 528, web 155, ui 28, contracts 25, i18n 34, simulator 17, helpers de k6 14, repo 16), más typecheck y lint: [`20261218T1504-T45-workspace-test-final-pass.txt`](docs/test-evidence/20261218T1504-T45-workspace-test-final-pass.txt) y [`1506-T45-merged-main-pass`](docs/test-evidence/20261218T1506-T45-merged-main-pass.txt).
+- **End to end:** Playwright con verificaciones de accesibilidad axe contra la API real y el build de producción de la web ([`1356-T40b-e2e-pass`](docs/test-evidence/20261218T1356-T40b-e2e-pass.txt)).
+- **Carpeta de evidencia:** [`docs/test-evidence/`](docs/test-evidence/) tiene más de 400 ejecuciones guardadas; cerca de un tercio son ejecuciones en rojo o fallidas conservadas a propósito.
+- Contrato: `contracts/openapi.yaml` pasa lint ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) y los schemas zod de `packages/contracts` se prueban contra sus ejemplos, así que la API y el contrato no pueden divergir.
+
+## Limitaciones conocidas
+
+- **Los números públicos están pendientes.** Todas las cifras de latencia son locales (k6 y el stack en una sola máquina de 16 núcleos). La URL pública pasa por Cloudflare Tunnel en un único host y todavía no se midió nada sobre ella. El diseño en AWS es un diseño más un modelo de costos, **no está desplegado ni probado con carga**.
+- **Un único nodo de PostgreSQL en el host de la demo.** Es un punto único de falla ahí; el diseño en AWS usa RDS Multi-AZ. No se probó un corte de energía del host (los tests de caída matan procesos, con `synchronous_commit` activo).
+- **Los reinicios de Postgres o del stack completo son visibles para los clientes** (unos 14-19 s de 503 y errores de conexión en las ejecuciones de caos); solo una réplica perdida es invisible. El dinero sigue exacto en ambos casos.
+- **Capacidad de failover.** Por encima de unos 700 req/s ofrecidos con una de las tres réplicas caída, las demás descartan con `503 Retry-After` (cerca del 3% en la ejecución guardada con 880 req/s ofrecidos). Esa ejecución se conserva como una ejecución fallida de la suite de caos, que ahora usa 700 req/s por defecto para este escenario (enmienda de D119).
+- **Una billetera caliente se serializa** a aproximadamente 400 reserves por segundo, por diseño (ver arriba).
+- **Desfase en la actualización de riesgo.** Los contadores se actualizan en una transacción aparte, después del commit del dinero. Los requests de un mismo jugador decididos mientras una actualización está en curso usan el nivel anterior; el desfase está acotado por el tope de velocity del nivel anterior (D121). Una caída entre las dos transacciones pierde ese evento de los contadores (un outbox lo resolvería; se descartó por desproporcionado).
+- **A los jugadores de k6 se les verifica la consistencia interna**, no contra una expectativa del provider (k6 no guarda registro de lo que envió); el provider testigo de las ejecuciones de caos es exacto de dos lados.
+- **Solo demo:** los resultados de los partidos salen de un generador con semilla, el operador de la demo es público, los límites por IP son por réplica web, una cookie de jugador no se puede revocar antes de que expire (30 días), y las traducciones es/pt no fueron revisadas por un hablante nativo.
+- La ejecución de Playwright y `deploy.sh` en el host BOSGAME están cubiertos por T41; este README es final solo después de ese deploy.
