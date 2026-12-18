@@ -1,0 +1,237 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/state-machine
+timestamp: 2026-12-18T01:25:42.786Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/state-machine
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 364[2mms[22m[39m
+   [31m❯[39m spec 003 CA-9: terminal states reject new operations with 409 [2m(4)[22m
+[31m     [31m×[31m CANCELLED rejects debit and settle[39m[32m 52[2mms[22m[39m
+[31m     [31m×[31m CANCELLED after debit rejects settle (no payout on a refunded bet)[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m SETTLED rejects cancel (no refund after a payout)[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m SETTLED as VOID before any debit rejects a later debit (nothing left to charge)[39m[32m 13[2mms[22m[39m
+   [31m❯[39m spec 003 CA-9: expired holds [2m(2)[22m
+[31m     [31m×[31m EXPIRED rejects debit, settle and cancel with RESERVE_EXPIRED[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m a hold past its TTL is expired for operations even before the job runs[39m[32m 13[2mms[22m[39m
+   [31m❯[39m spec 003 CA-9: a rejected reserve has no bet to operate on [2m(1)[22m
+[31m     [31m×[31m debit, settle and cancel are 409 and park nothing[39m[32m 11[2mms[22m[39m
+   [31m❯[39m spec 003 CA-9: a refused operation does not consume its idempotency key [2m(1)[22m
+[31m     [31m×[31m after a 409 the same key can still apply once the state allows it[39m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[90m (8)[39m
+[2m   Start at [22m 01:25:41
+[2m   Duration [22m 955ms[2m (tests 44%, transform 41%, import 15%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/state-machine`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: terminal states reject new operations with 409[2m > [22mCANCELLED rejects debit and settle
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m68:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: terminal states reject new operations with 409[2m > [22mCANCELLED after debit rejects settle (no payout on a refunded bet)
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m76:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: terminal states reject new operations with 409[2m > [22mSETTLED rejects cancel (no refund after a payout)
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m83:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: terminal states reject new operations with 409[2m > [22mSETTLED as VOID before any debit rejects a later debit (nothing left to charge)
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m89:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: expired holds[2m > [22mEXPIRED rejects debit, settle and cancel with RESERVE_EXPIRED
+[31m[1mAssertionError[22m: expected 0 to be greater than or equal to 1[39m
+[36m [2m❯[22m test/wallet/state-machine.test.ts:[2m97:55[22m[39m
+    [90m 95|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mnewBet[39m()[33m;[39m
+    [90m 96|[39m     [35mawait[39m [34melapseHold[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mreserveId)[33m;[39m
+    [90m 97|[39m     expect(await expiryFor(db.pool).expireHolds(100)).toBeGreaterThanO…
+    [90m   |[39m                                                       [31m^[39m
+    [90m 98|[39m     [35mawait[39m [34mexpectRefused[39m(bet[33m,[39m debit[33m,[39m [34m409[39m[33m,[39m [32m'RESERVE_EXPIRED'[39m)[33m;[39m
+    [90m 99|[39m     [35mawait[39m [34mexpectRefused[39m(bet[33m,[39m settleLost[33m,[39m [34m409[39m[33m,[39m [32m'RESERVE_EXPIRED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: expired holds[2m > [22ma hold past its TTL is expired for operations even before the job runs
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "RESERVE_EXPIRED",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m106:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: a rejected reserve has no bet to operate on[2m > [22mdebit, settle and cancel are 409 and park nothing
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m expectRefused test/wallet/state-machine.test.ts:[2m59:3[22m[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m120:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/state-machine.test.ts[2m > [22mspec 003 CA-9: a refused operation does not consume its idempotency key[2m > [22mafter a 409 the same key can still apply once the state allows it
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/wallet/state-machine.test.ts:[2m129:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

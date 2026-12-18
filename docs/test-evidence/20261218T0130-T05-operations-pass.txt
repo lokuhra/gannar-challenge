@@ -1,0 +1,48 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet test/out-of-order
+timestamp: 2026-12-18T01:30:57.717Z
+commit:    c5b376d
+exit code: 0
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet test/out-of-order
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2127[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2177[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2194[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2195[2mms[22m[39m
+   [32m✓[39m spec 003 CA-9: expired holds [2m(2)[22m
+     [33m[2m✓[22m[39m EXPIRED rejects debit, settle and cancel with RESERVE_EXPIRED[33m 325[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2187[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+     [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 930[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1755[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2196[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7b: settle racing with a reserve that is rejected [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: never a charge or a payout, nothing left pending[33m 685[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2195[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2198[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 868[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2199[2mms[22m[39m
+   [32m✓[39m spec 003 CA-6: debit and settle racing on one bet [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the stake is charged exactly once whichever wins[33m 809[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2345[2mms[22m[39m
+   [32m✓[39m concurrent operations on one bet [2m(2)[22m
+     [33m[2m✓[22m[39m debit, settle WON and cancel at the same instant: one outcome, money moved once[33m 570[2mms[22m[39m
+   [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+     [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 490[2mms[22m[39m
+   [32m✓[39m multi-event bets: closing and opening liability concurrently [2m(1)[22m
+     [33m[2m✓[22m[39m settles, cancels and reserves on the same events never deadlock and add up[33m 347[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2633[2mms[22m[39m
+   [32m✓[39m concurrent reserves of one player [2m(2)[22m
+     [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 507[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m77 passed[39m[22m[90m (77)[39m
+[2m   Start at [22m 01:30:53
+[2m   Duration [22m 3.77s[2m (tests 69%, transform 23%, import 7%)[22m
+

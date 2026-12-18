@@ -12,7 +12,7 @@ COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile --filter api...
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
-RUN pnpm --filter api build
+RUN pnpm --filter contracts build && pnpm --filter api build
 
 # Production dependencies only, installed from the lockfile (reproducible; `pnpm deploy --legacy`
 # re-resolved versions without the lockfile).
@@ -22,14 +22,17 @@ WORKDIR /work
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/api/package.json apps/api/
 COPY packages/contracts/package.json packages/contracts/
-RUN pnpm install --frozen-lockfile --prod --filter api
+RUN pnpm install --frozen-lockfile --prod --filter api...
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps --chown=node:node /work/node_modules ./node_modules
 COPY --from=prod-deps --chown=node:node /work/apps/api/node_modules ./apps/api/node_modules
+COPY --from=prod-deps --chown=node:node /work/packages/contracts/node_modules ./packages/contracts/node_modules
 COPY --from=build --chown=node:node /work/apps/api/dist ./apps/api/dist
+COPY --from=build --chown=node:node /work/packages/contracts/dist ./packages/contracts/dist
+COPY --chown=node:node packages/contracts/package.json ./packages/contracts/
 COPY --chown=node:node apps/api/package.json ./apps/api/
 COPY --chown=node:node apps/api/db/migrations ./apps/api/db/migrations
 WORKDIR /app/apps/api

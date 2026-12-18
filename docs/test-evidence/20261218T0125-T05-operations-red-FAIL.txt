@@ -1,0 +1,536 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/operations
+timestamp: 2026-12-18T01:25:39.705Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/operations
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m12 failed[39m[2m)[22m[33m 701[2mms[22m[39m
+   [31m❯[39m spec 003 debit [2m(4)[22m
+[31m     [31m×[31m turns the hold into a charge: balance and held drop by the stake, bet DEBITED[39m[32m 62[2mms[22m[39m
+[31m     [31m×[31m a replay returns the stored response and moves no money[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m rejects an amount different from the stake with 409 and changes nothing[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m rejects a playerId that does not own the bet with 409 and changes nothing[39m[32m 24[2mms[22m[39m
+   [31m❯[39m spec 003 settle after debit [2m(4)[22m
+[31m     [31m×[31m WON pays the payout once and closes the liability[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m WON may pay less than the potential payout[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m LOST moves no money (the stake was charged) and closes the liability[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m VOID refunds the stake[39m[32m 25[2mms[22m[39m
+   [31m❯[39m spec 003 settle validation [2m(1)[22m
+[31m     [31m×[31m PAYOUT_EXCEEDS_POTENTIAL is 422, changes nothing, and the corrected settle still applies[39m[32m 27[2mms[22m[39m
+   [31m❯[39m spec 003 VOID and cancel [2m(3)[22m
+[31m     [31m×[31m VOID before debit releases the hold without charging[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m cancel before debit releases the hold, exposure and event liability[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m cancel after debit refunds the stake[39m[32m 13[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 1024[2mms[22m[39m
+   [31m❯[39m concurrent operations on one bet [2m(2)[22m
+[31m     [31m×[31m debit, settle WON and cancel at the same instant: one outcome, money moved once[39m[32m 221[2mms[22m[39m
+[31m     [31m×[31m the same settle sent concurrently pays once; the others are replays[39m[32m 30[2mms[22m[39m
+   [31m❯[39m concurrent operations across bets of one wallet [2m(1)[22m
+[31m     [31m×[31m debits and settles of many bets of one player add up exactly[39m[32m 149[2mms[22m[39m
+   [32m✓[39m multi-event bets: closing and opening liability concurrently [2m(1)[22m
+     [32m✓[39m settles, cancels and reserves on the same events never deadlock and add up[32m 268[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 516[2mms[22m[39m
+   [31m❯[39m spec 003: debit, settle and cancel over HTTP [2m(5)[22m
+[31m     [31m×[31m 200 with a contract OperationResponse[39m[32m 60[2mms[22m[39m
+[31m     [31m×[31m 202 with a contract ParkedResponse for a bet not reserved yet[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m 422 PAYOUT_EXCEEDS_POTENTIAL and 409 INVALID_STATE as contract errors[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m 409 IDEMPOTENCY_CONFLICT for the same key with another payload[39m[32m 11[2mms[22m[39m
+     [32m✓[39m 400 for a LOST or VOID settle with a payout, 401 without the provider key[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m19 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 01:25:37
+[2m   Duration [22m 2.07s[2m (transform 45%, tests 41%, import 13%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/operations`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 19 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts[2m > [22mconcurrent operations on one bet[2m > [22mdebit, settle WON and cancel at the same instant: one outcome, money moved once
+[31m[1mError[22m: unexpected final state RESERVED[39m
+[36m [2m❯[22m expectedBalance test/wallet/operations-concurrency.test.ts:[2m62:9[22m[39m
+    [90m 60|[39m   [35mif[39m (state [33m===[39m [32m'SETTLED'[39m) [35mreturn[39m [34m11_000n[39m[33m;[39m
+    [90m 61|[39m   [35mif[39m (state [33m===[39m [32m'CANCELLED'[39m) [35mreturn[39m [34m10_000n[39m[33m;[39m
+    [90m 62|[39m   [35mthrow[39m [35mnew[39m [33mError[39m([32m`unexpected final state [39m[36m${[39m[33mString[39m(state)[36m}[39m[32m`[39m)[33m;[39m
+    [90m   |[39m         [31m^[39m
+    [90m 63|[39m }
+    [90m 64|[39m
+[90m [2m❯[22m test/wallet/operations-concurrency.test.ts:[2m83:71[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts[2m > [22mconcurrent operations on one bet[2m > [22mthe same settle sent concurrently pays once; the others are replays
+[31m[1mAssertionError[22m: expected [ { kind: 'APPLIED', …(2) }, …(29) ] to have a length of 1 but got 30[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 30[39m
+
+[36m [2m❯[22m test/wallet/operations-concurrency.test.ts:[2m96:67[22m[39m
+    [90m 94|[39m       )[33m,[39m
+    [90m 95|[39m     )[33m;[39m
+    [90m 96|[39m     expect(results.filter((result) => result.kind === 'APPLIED')).toHa…
+    [90m   |[39m                                                                   [31m^[39m
+    [90m 97|[39m     expect(results.filter((result) => result.kind === 'REPLAY')).toHav…
+    [90m 98|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts[2m > [22mconcurrent operations across bets of one wallet[2m > [22mdebits and settles of many bets of one player add up exactly
+[31m[1mAssertionError[22m: expected { Object (balance, held, ...) } to deeply equal { balance: 100000n, held: 0n, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "balance": 100000n,[22m
+[32m-   "exposure": 0n,[39m
+[32m-   "held": 0n,[39m
+[31m+   "exposure": 30000n,[39m
+[31m+   "held": 30000n,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/operations-concurrency.test.ts:[2m119:53[22m[39m
+    [90m117|[39m     ])[33m;[39m
+    [90m118|[39m     [90m// 30 stakes of 10.00 charged once each, 15 payouts of 20.00.[39m
+    [90m119|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m [32m'cc-wallet'[39m))[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                                     [31m^[39m
+    [90m120|[39m       balance[33m:[39m [34m100_000n[39m [33m-[39m [34m30_000n[39m [33m+[39m [34m30_000n[39m[33m,[39m
+    [90m121|[39m       held[33m:[39m [34m0n[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-http.test.ts[2m > [22mspec 003: debit, settle and cancel over HTTP[2m > [22m200 with a contract OperationResponse
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "reserveId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "DEBIT",
+      "SETTLE",
+      "CANCEL"
+    ],
+    "path": [
+      "operation"
+    ],
+    "message": "Invalid option: expected one of \"DEBIT\"|\"SETTLE\"|\"CANCEL\""
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "APPLIED",
+      "ALREADY_APPLIED"
+    ],
+    "path": [
+      "outcome"
+    ],
+    "message": "Invalid option: expected one of \"APPLIED\"|\"ALREADY_APPLIED\""
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "RESERVED",
+      "DEBITED",
+      "SETTLED",
+      "CANCELLED",
+      "EXPIRED"
+    ],
+    "path": [
+      "betState"
+    ],
+    "message": "Invalid option: expected one of \"RESERVED\"|\"DEBITED\"|\"SETTLED\"|\"CANCELLED\"|\"EXPIRED\""
+  },
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [
+      "balance"
+    ],
+    "message": "Invalid input: expected object, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "idempotentReplay"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "processedAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m test/wallet/operations-http.test.ts:[2m71:36[22m[39m
+    [90m 69|[39m     const response = await post('debit', { reserveId, playerId: PLAYER…
+    [90m 70|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m 71|[39m     expect(OperationResponseSchema.parse(response.body)).toMatchObject…
+    [90m   |[39m                                    [31m^[39m
+    [90m 72|[39m       outcome[33m:[39m [32m'APPLIED'[39m[33m,[39m
+    [90m 73|[39m       betState[33m:[39m [32m'DEBITED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-http.test.ts[2m > [22mspec 003: debit, settle and cancel over HTTP[2m > [22m202 with a contract ParkedResponse for a bet not reserved yet
+[31m[1mAssertionError[22m: expected 200 to be 202 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 202[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/wallet/operations-http.test.ts:[2m81:29[22m[39m
+    [90m 79|[39m     const body = { reserveId, playerId: PLAYER, result: 'LOST', payout…
+    [90m 80|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mpost[39m([32m'settle'[39m[33m,[39m body)[33m;[39m
+    [90m 81|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m202[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 82|[39m     expect(ParkedResponseSchema.parse(response.body)).toMatchObject({ …
+    [90m 83|[39m     [34mexpect[39m(([35mawait[39m [34mpost[39m([32m'settle'[39m[33m,[39m body))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m202[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-http.test.ts[2m > [22mspec 003: debit, settle and cancel over HTTP[2m > [22m422 PAYOUT_EXCEEDS_POTENTIAL and 409 INVALID_STATE as contract errors
+[31m[1mAssertionError[22m: expected 200 to be 422 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 422[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/wallet/operations-http.test.ts:[2m94:28[22m[39m
+    [90m 92|[39m       payout[33m:[39m [32m'20.01'[39m[33m,[39m
+    [90m 93|[39m     })[33m;[39m
+    [90m 94|[39m     [34mexpect[39m(tooMuch[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m422[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 95|[39m     expect(ErrorSchema.parse(tooMuch.body)).toMatchObject({ code: 'PAY…
+    [90m 96|[39m     expect((await post('cancel', { reserveId, playerId: PLAYER })).sta…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations-http.test.ts[2m > [22mspec 003: debit, settle and cancel over HTTP[2m > [22m409 IDEMPOTENCY_CONFLICT for the same key with another payload
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/wallet/operations-http.test.ts:[2m106:29[22m[39m
+    [90m104|[39m     expect((await post('cancel', { reserveId, playerId: PLAYER, reason…
+    [90m105|[39m     const conflict = await post('cancel', { reserveId, playerId: PLAYE…
+    [90m106|[39m     [34mexpect[39m(conflict[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m107|[39m     expect(ErrorSchema.parse(conflict.body)).toMatchObject({ code: 'ID…
+    [90m108|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 debit[2m > [22mturns the hold into a charge: balance and held drop by the stake, bet DEBITED
+[31m[1mAssertionError[22m: expected {} to match object { Object (reserveId, operation, ...) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "balance": {[39m
+[32m-     "available": "90.00",[39m
+[32m-     "held": "0.00",[39m
+[32m-     "total": "90.00",[39m
+[32m-   },[39m
+[32m-   "betState": "DEBITED",[39m
+[32m-   "idempotentReplay": false,[39m
+[32m-   "operation": "DEBIT",[39m
+[32m-   "outcome": "APPLIED",[39m
+[32m-   "reserveId": "R-1-1797557138408",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m46:22[22m[39m
+    [90m 44|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mplayerWithBet[39m([32m'OP-D1'[39m)[33m;[39m
+    [90m 45|[39m     const response = answered(await operations.debit(debitRequest(bet)…
+    [90m 46|[39m     [34mexpect[39m(response)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                      [31m^[39m
+    [90m 47|[39m       reserveId[33m:[39m bet[33m.[39mreserveId[33m,[39m
+    [90m 48|[39m       operation[33m:[39m [32m'DEBIT'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 debit[2m > [22ma replay returns the stored response and moves no money
+[31m[1mAssertionError[22m: expected 'APPLIED' to be 'REPLAY' // Object.is equality[39m
+
+Expected: [32m"REPLAY"[39m
+Received: [31m"APPLIED"[39m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m68:25[22m[39m
+    [90m 66|[39m     [35mconst[39m first [33m=[39m [34manswered[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m 67|[39m     [35mconst[39m replay [33m=[39m [35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet))[33m;[39m
+    [90m 68|[39m     [34mexpect[39m(replay[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'REPLAY'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m     expect(answered(replay)).toEqual({ ...first, idempotentReplay: tru…
+    [90m 70|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 debit[2m > [22mrejects an amount different from the stake with 409 and changes nothing
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/wallet/operations.test.ts:[2m77:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 debit[2m > [22mrejects a playerId that does not own the bet with 409 and changes nothing
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/wallet/operations.test.ts:[2m87:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 settle after debit[2m > [22mWON pays the payout once and closes the liability
+[31m[1mAssertionError[22m: expected {} to match object { operation: 'SETTLE', …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "balance": {[39m
+[32m-     "held": "0.00",[39m
+[32m-     "total": "110.00",[39m
+[32m-   },[39m
+[32m-   "betState": "SETTLED",[39m
+[32m-   "operation": "SETTLE",[39m
+[32m-   "outcome": "APPLIED",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m97:22[22m[39m
+    [90m 95|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m 96|[39m     const response = answered(await operations.settle(settleRequest(be…
+    [90m 97|[39m     [34mexpect[39m(response)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                      [31m^[39m
+    [90m 98|[39m       operation[33m:[39m [32m'SETTLE'[39m[33m,[39m
+    [90m 99|[39m       outcome[33m:[39m [32m'APPLIED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 settle after debit[2m > [22mWON may pay less than the potential payout
+[31m[1mAssertionError[22m: expected 10000n to be 10500n // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10500n[39m
+[31m+ 10000n[39m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m122:64[22m[39m
+    [90m120|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m121|[39m     answered(await operations.settle(settleRequest(bet, 'WON', '15.00'…
+    [90m122|[39m     expect((await walletState(db.pool, bet.playerId)).balance).toBe(10…
+    [90m   |[39m                                                                [31m^[39m
+    [90m123|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+    [90m124|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 settle after debit[2m > [22mLOST moves no money (the stake was charged) and closes the liability
+[31m[1mAssertionError[22m: expected { balance: 10000n, held: 1000n, …(1) } to deeply equal { balance: 9000n, held: 0n, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "balance": 9000n,[39m
+[32m-   "exposure": 0n,[39m
+[32m-   "held": 0n,[39m
+[31m+   "balance": 10000n,[39m
+[31m+   "exposure": 1000n,[39m
+[31m+   "held": 1000n,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m130:54[22m[39m
+    [90m128|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m129|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34msettle[39m([34msettleRequest[39m(bet[33m,[39m [32m'LOST'[39m)))[33m;[39m
+    [90m130|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                                      [31m^[39m
+    [90m131|[39m       balance[33m:[39m [34m9_000n[39m[33m,[39m
+    [90m132|[39m       held[33m:[39m [34m0n[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 settle after debit[2m > [22mVOID refunds the stake
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT', 'REFUND' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[32m-   "REFUND",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m145:55[22m[39m
+    [90m143|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34msettle[39m([34msettleRequest[39m(bet[33m,[39m [32m'VOID'[39m)))[33m;[39m
+    [90m144|[39m     expect((await walletState(db.pool, bet.playerId)).balance).toBe(10…
+    [90m145|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m   |[39m                                                       [31m^[39m
+    [90m146|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+    [90m147|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 settle validation[2m > [22mPAYOUT_EXCEEDS_POTENTIAL is 422, changes nothing, and the corrected settle still applies
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { kind: 'REJECTED', status: 422, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "PAYOUT_EXCEEDS_POTENTIAL",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 422,[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/wallet/operations.test.ts:[2m156:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 VOID and cancel[2m > [22mVOID before debit releases the hold without charging
+[31m[1mAssertionError[22m: expected undefined to match object { total: '100.00', held: '0.00' }[39m
+
+[32m- Expected:[39m
+{
+  "held": "0.00",
+  "total": "100.00",
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m168:30[22m[39m
+    [90m166|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mplayerWithBet[39m([32m'OP-V1'[39m)[33m;[39m
+    [90m167|[39m     const response = answered(await operations.settle(settleRequest(be…
+    [90m168|[39m     expect(response.balance).toMatchObject({ total: '100.00', held: '0…
+    [90m   |[39m                              [31m^[39m
+    [90m169|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m170|[39m     [34mexpect[39m([35mawait[39m [34mbetRow[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mreserveId))[33m.[39m[34mtoMatchObject[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 VOID and cancel[2m > [22mcancel before debit releases the hold, exposure and event liability
+[31m[1mAssertionError[22m: expected {} to match object { operation: 'CANCEL', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "betState": "CANCELLED",[39m
+[32m-   "operation": "CANCEL",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m181:22[22m[39m
+    [90m179|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mplayerWithBet[39m([32m'OP-C1'[39m)[33m;[39m
+    [90m180|[39m     const response = answered(await operations.cancel(cancelRequest(be…
+    [90m181|[39m     expect(response).toMatchObject({ operation: 'CANCEL', betState: 'C…
+    [90m   |[39m                      [31m^[39m
+    [90m182|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m({
+    [90m183|[39m       balance[33m:[39m [34m10_000n[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/operations.test.ts[2m > [22mspec 003 VOID and cancel[2m > [22mcancel after debit refunds the stake
+[31m[1mAssertionError[22m: expected { balance: 10000n, held: 1000n, …(1) } to deeply equal { balance: 10000n, held: 0n, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "balance": 10000n,[22m
+[32m-   "exposure": 0n,[39m
+[32m-   "held": 0n,[39m
+[31m+   "exposure": 1000n,[39m
+[31m+   "held": 1000n,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/operations.test.ts:[2m196:54[22m[39m
+    [90m194|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m195|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34mcancel[39m([34mcancelRequest[39m(bet)))[33m;[39m
+    [90m196|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                                      [31m^[39m
+    [90m197|[39m       balance[33m:[39m [34m10_000n[39m[33m,[39m
+    [90m198|[39m       held[33m:[39m [34m0n[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯[22m[39m
+

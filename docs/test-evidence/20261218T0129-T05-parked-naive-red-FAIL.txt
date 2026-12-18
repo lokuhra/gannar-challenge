@@ -1,0 +1,148 @@
+command:   scripts\pnpm.cmd --filter api test test/out-of-order/parked.test
+timestamp: 2026-12-18T01:29:03.714Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/out-of-order/parked.test
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 585[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7: settle before reserve [2m(2)[22m
+     [32m✓[39m is parked durably (202) and moves no money while the bet is unknown[32m 42[2mms[22m[39m
+[31m     [31m×[31m is applied exactly once when the reserve is accepted[39m[32m 36[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7: debit before reserve [2m(3)[22m
+[31m     [31m×[31m is parked and charges once when the reserve is accepted[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m debit and settle both parked: charged once, paid once[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m a parked event that is invalid for the bet is dead-lettered, never applied[39m[32m 17[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: cancel before reserve [2m(1)[22m
+     [32m✓[39m leaves a tombstone (202) and the late reserve is rejected ALREADY_CANCELLED[32m 18[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+[31m     [31m×[31m 15 races: the settle is applied exactly once whichever arrives first[39m[32m 191[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: answer of an operation applied directly [2m(1)[22m
+     [32m✓[39m a settle after the reserve is 200, not parked[32m 15[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 01:29:02
+[2m   Duration [22m 1.10s[2m (tests 60%, transform 28%, import 12%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/out-of-order/parked.test`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked.test.ts[2m > [22mspec 003 CA-7: settle before reserve[2m > [22mis applied exactly once when the reserve is accepted
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT', 'PAYOUT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[32m-   "PAYOUT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/out-of-order/parked.test.ts:[2m88:55[22m[39m
+    [90m 86|[39m     parked(await operations.settle(settleRequest(bet, 'WON', '20.00'))…
+    [90m 87|[39m     [34mexpect[39m([35mawait[39m [34mreserveBet[39m(bet))[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m 88|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m   |[39m                                                       [31m^[39m
+    [90m 89|[39m     expect(await betRow(db.pool, bet.reserveId)).toMatchObject({ state…
+    [90m 90|[39m     [34mexpect[39m([35mawait[39m [34mpendingInbox[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked.test.ts[2m > [22mspec 003 CA-7: debit before reserve[2m > [22mis parked and charges once when the reserve is accepted
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/out-of-order/parked.test.ts:[2m107:55[22m[39m
+    [90m105|[39m     [34mparked[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m106|[39m     [34mexpect[39m([35mawait[39m [34mreserveBet[39m(bet))[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m107|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m   |[39m                                                       [31m^[39m
+    [90m108|[39m     expect(await betRow(db.pool, bet.reserveId)).toMatchObject({ state…
+    [90m109|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked.test.ts[2m > [22mspec 003 CA-7: debit before reserve[2m > [22mdebit and settle both parked: charged once, paid once
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT', 'PAYOUT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[32m-   "PAYOUT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/out-of-order/parked.test.ts:[2m117:55[22m[39m
+    [90m115|[39m     [34mparked[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m116|[39m     [34mexpect[39m([35mawait[39m [34mreserveBet[39m(bet))[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m117|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m   |[39m                                                       [31m^[39m
+    [90m118|[39m     expect((await walletState(db.pool, bet.playerId)).balance).toBe(11…
+    [90m119|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked.test.ts[2m > [22mspec 003 CA-7: debit before reserve[2m > [22ma parked event that is invalid for the bet is dead-lettered, never applied
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { reason: 'INVALID_EVENT' } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "reason": "INVALID_EVENT",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/out-of-order/parked.test.ts:[2m132:18[22m[39m
+    [90m130|[39m       [bet[33m.[39mreserveId][33m,[39m
+    [90m131|[39m     )[33m;[39m
+    [90m132|[39m     [34mexpect[39m(rows)[33m.[39m[34mtoEqual[39m([{ reason[33m:[39m [32m'INVALID_EVENT'[39m }])[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m133|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+    [90m134|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked.test.ts[2m > [22mspec 003 CA-7: reserve and settle racing[2m > [22m15 races: the settle is applied exactly once whichever arrives first
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT', 'PAYOUT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[32m-   "PAYOUT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/out-of-order/parked.test.ts:[2m166:57[22m[39m
+    [90m164|[39m     expect(results.filter((result) => result.status === 'rejected')).t…
+    [90m165|[39m     [35mfor[39m ([35mconst[39m bet [35mof[39m bets) {
+    [90m166|[39m       expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD…
+    [90m   |[39m                                                         [31m^[39m
+    [90m167|[39m       [34mexpect[39m([35mawait[39m [34mpendingInbox[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m168|[39m       [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

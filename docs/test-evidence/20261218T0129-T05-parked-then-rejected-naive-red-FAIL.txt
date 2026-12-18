@@ -1,0 +1,181 @@
+command:   scripts\pnpm.cmd --filter api test test/out-of-order/parked-then-rejected
+timestamp: 2026-12-18T01:29:06.855Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/out-of-order/parked-then-rejected
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 559[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7b: parked event, then the reserve is rejected [2m(5)[22m
+[31m     [31m×[31m a parked settle WON is dead-lettered and the payout is never credited[39m[32m 66[2mms[22m[39m
+[31m     [31m×[31m a parked debit is dead-lettered and nothing is charged (blocked player)[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m parked debit and settle, then a cancel: the reserve is rejected and both are dead-lettered[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m after the rejection a new debit for the bet is 409 and moves no money[39m[32m 23[2mms[22m[39m
+[31m     [31m×[31m a parked settle of an unknown player is dead-lettered when the reserve is rejected[39m[32m 24[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7b: settle racing with a reserve that is rejected [2m(1)[22m
+[31m     [31m×[31m 15 races: never a charge or a payout, nothing left pending[39m[32m 145[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m   Start at [22m 01:29:05
+[2m   Duration [22m 1.12s[2m (tests 57%, transform 30%, import 13%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/out-of-order/parked-then-rejected`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked settle WON is dead-lettered and the payout is never credited
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { operation: 'SETTLE', …(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "operation": "SETTLE",[39m
+[32m-     "reason": "RESERVE_REJECTED",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m93:46[22m[39m
+    [90m 91|[39m     const first = parked(await operations.settle(settleRequest(bet, 'W…
+    [90m 92|[39m     [34mexpect[39m([35mawait[39m [34mrejectedReserve[39m(bet))[33m.[39m[34mtoEqual[39m([[32m'INSUFFICIENT_FUNDS'[39m])[33m;[39m
+    [90m 93|[39m     [34mexpect[39m([35mawait[39m [34mdeadLetters[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m 94|[39m       { operation[33m:[39m [32m'SETTLE'[39m[33m,[39m reason[33m:[39m [32m'RESERVE_REJECTED'[39m }[33m,[39m
+    [90m 95|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked debit is dead-lettered and nothing is charged (blocked player)
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { operation: 'DEBIT', …(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "operation": "DEBIT",[39m
+[32m-     "reason": "RESERVE_REJECTED",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m106:46[22m[39m
+    [90m104|[39m     [34mparked[39m([35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet)))[33m;[39m
+    [90m105|[39m     expect(await rejectedReserve(bet, '10.00')).toEqual(['PLAYER_BLOCK…
+    [90m106|[39m     [34mexpect[39m([35mawait[39m [34mdeadLetters[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m107|[39m       { operation[33m:[39m [32m'DEBIT'[39m[33m,[39m reason[33m:[39m [32m'RESERVE_REJECTED'[39m }[33m,[39m
+    [90m108|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22mparked debit and settle, then a cancel: the reserve is rejected and both are dead-lettered
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { operation: 'DEBIT', …(1) }, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "operation": "DEBIT",[39m
+[32m-     "reason": "RESERVE_REJECTED",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "operation": "SETTLE",[39m
+[32m-     "reason": "RESERVE_REJECTED",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m118:46[22m[39m
+    [90m116|[39m     [34mparked[39m([35mawait[39m operations[33m.[39m[34mcancel[39m([34mcancelRequest[39m(bet)))[33m;[39m
+    [90m117|[39m     expect(await rejectedReserve(bet, '10.00')).toEqual(['ALREADY_CANC…
+    [90m118|[39m     [34mexpect[39m([35mawait[39m [34mdeadLetters[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m119|[39m       { operation[33m:[39m [32m'DEBIT'[39m[33m,[39m reason[33m:[39m [32m'RESERVE_REJECTED'[39m }[33m,[39m
+    [90m120|[39m       { operation[33m:[39m [32m'SETTLE'[39m[33m,[39m reason[33m:[39m [32m'RESERVE_REJECTED'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22mafter the rejection a new debit for the bet is 409 and moves no money
+[31m[1mAssertionError[22m: expected [ { '?column?': 1 } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "?column?": 1,[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m expectNoMoney test/out-of-order/parked-then-rejected.test.ts:[2m84:16[22m[39m
+    [90m 82|[39m     [bet[33m.[39mreserveId][33m,[39m
+    [90m 83|[39m   )[33m;[39m
+    [90m 84|[39m   [34mexpect[39m(rows)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                [31m^[39m
+    [90m 85|[39m   [34mexpect[39m([35mawait[39m [34misLedgerConsistent[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 86|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m130:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked settle of an unknown player is dead-lettered when the reserve is rejected
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { operation: 'SETTLE', …(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "operation": "SETTLE",[39m
+[32m-     "reason": "RESERVE_REJECTED",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m137:46[22m[39m
+    [90m135|[39m     parked(await operations.settle(settleRequest(bet, 'WON', '20.00'))…
+    [90m136|[39m     expect(await rejectedReserve(bet, '10.00')).toEqual(['UNKNOWN_PLAY…
+    [90m137|[39m     [34mexpect[39m([35mawait[39m [34mdeadLetters[39m(bet[33m.[39mreserveId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                              [31m^[39m
+    [90m138|[39m       { operation[33m:[39m [32m'SETTLE'[39m[33m,[39m reason[33m:[39m [32m'RESERVE_REJECTED'[39m }[33m,[39m
+    [90m139|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: settle racing with a reserve that is rejected[2m > [22m15 races: never a charge or a payout, nothing left pending
+[31m[1mAssertionError[22m: expected [ { '?column?': 1 } ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "?column?": 1,[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m expectNoMoney test/out-of-order/parked-then-rejected.test.ts:[2m84:16[22m[39m
+    [90m 82|[39m     [bet[33m.[39mreserveId][33m,[39m
+    [90m 83|[39m   )[33m;[39m
+    [90m 84|[39m   [34mexpect[39m(rows)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                [31m^[39m
+    [90m 85|[39m   [34mexpect[39m([35mawait[39m [34misLedgerConsistent[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 86|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m155:29[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

@@ -1,0 +1,168 @@
+command:   scripts\pnpm.cmd --filter api test test/out-of-order/parked-then-rejected
+timestamp: 2026-12-18T01:25:55.589Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/out-of-order/parked-then-rejected
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 586[2mms[22m[39m
+   [31m❯[39m spec 003 CA-7b: parked event, then the reserve is rejected [2m(5)[22m
+[31m     [31m×[31m a parked settle WON is dead-lettered and the payout is never credited[39m[32m 39[2mms[22m[39m
+[31m     [31m×[31m a parked debit is dead-lettered and nothing is charged (blocked player)[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m parked debit and settle, then a cancel: the reserve is rejected and both are dead-lettered[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m after the rejection a new debit for the bet is 409 and moves no money[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m a parked settle of an unknown player is dead-lettered when the reserve is rejected[39m[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7b: settle racing with a reserve that is rejected [2m(1)[22m
+     [32m✓[39m 15 races: never a charge or a payout, nothing left pending[32m 264[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 01:25:54
+[2m   Duration [22m 1.18s[2m (tests 56%, transform 33%, import 11%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/out-of-order/parked-then-rejected`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked settle WON is dead-lettered and the payout is never credited
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { status: 202, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "response": {[39m
+[32m-     "status": "PARKED",[39m
+[32m-   },[39m
+[32m-   "status": 202,[39m
+[31m+   "response": {},[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m parked test/wallet/operations-helpers.ts:[2m72:18[22m[39m
+    [90m 70|[39m [90m/** Asserts a 202 PARKED answer and returns its body. */[39m
+    [90m 71|[39m [35mexport[39m [35mfunction[39m [34mparked[39m(result[33m:[39m [33mOperationResult[39m)[33m:[39m [33mParkedResponse[39m {
+    [90m 72|[39m   expect(result).toMatchObject({ status: 202, response: { status: 'PAR…
+    [90m   |[39m                  [31m^[39m
+    [90m 73|[39m   [35mreturn[39m (result [35mas[39m { response[33m:[39m [33mParkedResponse[39m })[33m.[39mresponse[33m;[39m
+    [90m 74|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m91:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked debit is dead-lettered and nothing is charged (blocked player)
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { status: 202, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "response": {[39m
+[32m-     "status": "PARKED",[39m
+[32m-   },[39m
+[32m-   "status": 202,[39m
+[31m+   "response": {},[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m parked test/wallet/operations-helpers.ts:[2m72:18[22m[39m
+    [90m 70|[39m [90m/** Asserts a 202 PARKED answer and returns its body. */[39m
+    [90m 71|[39m [35mexport[39m [35mfunction[39m [34mparked[39m(result[33m:[39m [33mOperationResult[39m)[33m:[39m [33mParkedResponse[39m {
+    [90m 72|[39m   expect(result).toMatchObject({ status: 202, response: { status: 'PAR…
+    [90m   |[39m                  [31m^[39m
+    [90m 73|[39m   [35mreturn[39m (result [35mas[39m { response[33m:[39m [33mParkedResponse[39m })[33m.[39mresponse[33m;[39m
+    [90m 74|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m104:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22mparked debit and settle, then a cancel: the reserve is rejected and both are dead-lettered
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { status: 202, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "response": {[39m
+[32m-     "status": "PARKED",[39m
+[32m-   },[39m
+[32m-   "status": 202,[39m
+[31m+   "response": {},[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m parked test/wallet/operations-helpers.ts:[2m72:18[22m[39m
+    [90m 70|[39m [90m/** Asserts a 202 PARKED answer and returns its body. */[39m
+    [90m 71|[39m [35mexport[39m [35mfunction[39m [34mparked[39m(result[33m:[39m [33mOperationResult[39m)[33m:[39m [33mParkedResponse[39m {
+    [90m 72|[39m   expect(result).toMatchObject({ status: 202, response: { status: 'PAR…
+    [90m   |[39m                  [31m^[39m
+    [90m 73|[39m   [35mreturn[39m (result [35mas[39m { response[33m:[39m [33mParkedResponse[39m })[33m.[39mresponse[33m;[39m
+    [90m 74|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m114:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22mafter the rejection a new debit for the bet is 409 and moves no money
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { status: 202, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "response": {[39m
+[32m-     "status": "PARKED",[39m
+[32m-   },[39m
+[32m-   "status": 202,[39m
+[31m+   "response": {},[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m parked test/wallet/operations-helpers.ts:[2m72:18[22m[39m
+    [90m 70|[39m [90m/** Asserts a 202 PARKED answer and returns its body. */[39m
+    [90m 71|[39m [35mexport[39m [35mfunction[39m [34mparked[39m(result[33m:[39m [33mOperationResult[39m)[33m:[39m [33mParkedResponse[39m {
+    [90m 72|[39m   expect(result).toMatchObject({ status: 202, response: { status: 'PAR…
+    [90m   |[39m                  [31m^[39m
+    [90m 73|[39m   [35mreturn[39m (result [35mas[39m { response[33m:[39m [33mParkedResponse[39m })[33m.[39mresponse[33m;[39m
+    [90m 74|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m127:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts[2m > [22mspec 003 CA-7b: parked event, then the reserve is rejected[2m > [22ma parked settle of an unknown player is dead-lettered when the reserve is rejected
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', status: 200, …(1) } to match object { status: 202, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "response": {[39m
+[32m-     "status": "PARKED",[39m
+[32m-   },[39m
+[32m-   "status": 202,[39m
+[31m+   "response": {},[39m
+[31m+   "status": 200,[39m
+[2m  }[22m
+
+[36m [2m❯[22m parked test/wallet/operations-helpers.ts:[2m72:18[22m[39m
+    [90m 70|[39m [90m/** Asserts a 202 PARKED answer and returns its body. */[39m
+    [90m 71|[39m [35mexport[39m [35mfunction[39m [34mparked[39m(result[33m:[39m [33mOperationResult[39m)[33m:[39m [33mParkedResponse[39m {
+    [90m 72|[39m   expect(result).toMatchObject({ status: 202, response: { status: 'PAR…
+    [90m   |[39m                  [31m^[39m
+    [90m 73|[39m   [35mreturn[39m (result [35mas[39m { response[33m:[39m [33mParkedResponse[39m })[33m.[39mresponse[33m;[39m
+    [90m 74|[39m }
+[90m [2m❯[22m test/out-of-order/parked-then-rejected.test.ts:[2m135:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

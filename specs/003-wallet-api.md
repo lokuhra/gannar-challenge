@@ -37,6 +37,15 @@ Four idempotent operations that move simulated money correctly under concurrency
 - **Debit before reserve:** parked like settle.
 - **Parked events whose reserve is rejected:** if the reserve that arrives later is **REJECTED** (or the bet never becomes payable), the parked debit/settle for that `reserveId` is moved to `dead_letters` with reason `RESERVE_REJECTED`, in the same transaction as the rejection. It is **never** applied: no charge, no payout on a rejected bet.
 - Inbox events not applicable after 24 h move to `dead_letter` and show in the back office.
+- **Parked event that does not fit its bet** (debit amount different from the stake, another `playerId`, WON payout above the potential payout): when the reserve is accepted it is moved to `dead_letters` with reason `INVALID_EVENT` and never applied (autonomous decision, see D105).
+- **Operation on a reserve that was rejected** (decision stored, no bet): `409 INVALID_STATE`, nothing parked (autonomous decision, see D105).
+
+## Refusals (autonomous decision, see D105)
+- A refused operation changes nothing, not even its idempotency key, so a corrected request with the same `reserveId` can still be applied.
+- `422 PAYOUT_EXCEEDS_POTENTIAL`: WON payout above the bet's potential payout (a lower payout is allowed).
+- `409 INVALID_STATE`: terminal state, debit amount different from the stake, `playerId` that does not own the bet, debit after a VOID that was never charged.
+- `409 RESERVE_EXPIRED`: debit, settle or cancel on an expired hold, also when the TTL has passed and the job has not run yet.
+- `400 VALIDATION_FAILED`: LOST or VOID with a payout other than `0.00`.
 
 ## Expiry
 A reserved bet not debited within `HOLD_TTL` (120 s) is expired by a job that releases the hold (ledger `RELEASE`); the job uses `FOR UPDATE SKIP LOCKED` so several instances can run it. `debit` after expiry returns `409 RESERVE_EXPIRED`.
