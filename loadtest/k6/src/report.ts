@@ -1,5 +1,9 @@
 // Pure helpers of `loadtest/run.ts` (argument parsing, summary reading, the evidence note). No k6 API here.
 
+/** k6 official image, pinned by digest (v2.4.0, TypeScript run natively); T16 run.ts and T17 chaos. */
+export const K6_IMAGE =
+  'grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e';
+
 export interface ScenarioInfo {
   name: string;
   /** Default `LOAD_RATE` and its unit, as the scenario file defines them. */

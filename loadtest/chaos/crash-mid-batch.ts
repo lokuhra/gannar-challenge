@@ -33,14 +33,15 @@ import {
   type Call,
   type Plan,
 } from './plan.ts';
+import { DeliveryLog, replay, runBatch, type Delivery } from './provider.ts';
 import {
-  DeliveryLog,
-  classify,
-  replay,
-  runBatch,
-  type Delivery,
-  type Transport,
-} from './provider.ts';
+  BASE_URL,
+  createPlayers,
+  failureReasons,
+  httpTransport,
+  operatorCookie,
+  publishChaosRules,
+} from './harness.ts';
 import {
   API_SERVICES,
   REPLICA_URLS,
@@ -54,13 +55,8 @@ import {
 import { allChecks, renderChecks } from './verdict.ts';
 import { readWalletSide } from './wallet-side.ts';
 
-const BASE_URL = 'http://127.0.0.1:8080';
-const PROVIDER_KEY = process.env['PROVIDER_API_KEY'] ?? 'gannar-stack-provider-key-dev-0001';
-const OPERATOR = { username: 'operator', password: 'operator-demo' };
 const DOWNTIME_MS = 6_000;
 const CHECKPOINT_WINDOW_MS = 2_000;
-/** D116: holds must outlive the run (setup + batch + outages + replay); the default is 120 s. */
-const CHAOS_HOLD_TTL_SECONDS = 900;
 
 function option(name: string, fallback: number): number {
   const at = process.argv.indexOf(`--${name}`);
@@ -76,104 +72,6 @@ const args = {
   keep: flag('keep'),
   up: !flag('no-up'),
 };
-
-const failureReasons = new Map<string, number>();
-
-function httpTransport(): Transport {
-  return async (call: Call) => {
-    try {
-      const response = await fetch(`${BASE_URL}${call.path}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-provider-key': PROVIDER_KEY },
-        body: JSON.stringify(call.body),
-        signal: AbortSignal.timeout(15_000),
-      });
-      const text = await response.text();
-      const answer = classify(response.status, parseBody(text));
-      if (answer.kind === 'unanswered') countFailure(answer.reason);
-      return answer;
-    } catch (error) {
-      const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-      countFailure(reason);
-      return { kind: 'unanswered', reason };
-    }
-  };
-}
-
-function parseBody(text: string): Record<string, unknown> {
-  try {
-    return JSON.parse(text) as Record<string, unknown>;
-  } catch {
-    return { raw: text.slice(0, 200) };
-  }
-}
-
-function countFailure(reason: string): void {
-  failureReasons.set(reason, (failureReasons.get(reason) ?? 0) + 1);
-}
-
-async function operatorCookie(): Promise<string> {
-  const login = await fetch(`${BASE_URL}/v1/backoffice/auth/login`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(OPERATOR),
-  });
-  const cookie = login.headers.get('set-cookie')?.split(';')[0];
-  if (!login.ok || cookie === undefined)
-    throw new Error(`operator login failed (${String(login.status)})`);
-  return cookie;
-}
-
-async function rulesVersionOf(url: string): Promise<number> {
-  const text = await fetch(`${url}/metrics`).then((r) => r.text());
-  return Number(/^gannar_rule_set_version\s+(\d+)/m.exec(text)?.[1] ?? 0);
-}
-
-/** D116: same rules, longer hold TTL, published like an operator would; every replica must see it. */
-async function publishChaosRules(cookie: string): Promise<number> {
-  const headers = { 'content-type': 'application/json', cookie };
-  const active = (await fetch(`${BASE_URL}/v1/backoffice/rules/active`, { headers }).then((r) =>
-    r.json(),
-  )) as { version: number; rules: Record<string, unknown> };
-  const published = await fetch(`${BASE_URL}/v1/backoffice/rules`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      baseVersion: active.version,
-      rules: { ...active.rules, holdTtlSeconds: CHAOS_HOLD_TTL_SECONDS },
-      reason: 'T15 crash test: holds outlive the batch, the outages and the replay (D116)',
-    }),
-  });
-  if (published.status !== 201)
-    throw new Error(`publish rules: ${String(published.status)} ${await published.text()}`);
-  const version = ((await published.json()) as { version: number }).version;
-  const deadline = Date.now() + 30_000;
-  for (const url of REPLICA_URLS) {
-    while ((await rulesVersionOf(url)) !== version) {
-      if (Date.now() > deadline) throw new Error(`${url} never loaded rule set ${String(version)}`);
-      await sleep(250);
-    }
-  }
-  return version;
-}
-
-async function createPlayers(plan: Plan): Promise<void> {
-  for (let from = 0; from < plan.players.length; from += 1_000) {
-    const players = plan.players.slice(from, from + 1_000).map((player) => ({
-      playerId: player.playerId,
-      displayName: 'Chaos',
-      openingBalance: '100.00',
-      currency: 'USD',
-    }));
-    const response = await fetch(`${BASE_URL}/v1/demo/players`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-provider-key': PROVIDER_KEY },
-      body: JSON.stringify({ players }),
-    });
-    if (response.status !== 201)
-      throw new Error(`create players: ${String(response.status)} ${await response.text()}`);
-  }
-}
 
 /** Setup calls must all succeed: they are the precondition, not what is under test. */
 async function runSetup(
@@ -345,7 +243,7 @@ async function execute(): Promise<boolean> {
   }
   const cookie = await operatorCookie();
   console.log(
-    `run ${runId}: rule set v${String(await publishChaosRules(cookie))} active on every replica`,
+    `run ${runId}: rule set v${String(await publishChaosRules(cookie, 'T15 crash test: holds outlive the batch, the outages and the replay (D116)'))} active on every replica`,
   );
   await createPlayers(plan);
   await runSetup('reserves', plan.bets.map(reserveCall), answeredWith('decision', ['ACCEPTED']));

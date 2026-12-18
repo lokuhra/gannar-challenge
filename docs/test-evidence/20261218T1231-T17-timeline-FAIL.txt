@@ -1,0 +1,66 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo loadtest/chaos/timeline.test.ts
+timestamp: 2026-12-18T12:31:26.534Z
+commit:    d7a5699
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 12[2mms[22m[39m
+   [32m✓[39m successRate [2m(1)[22m
+     [32m✓[39m is the share of ok samples, 1 when there are none[32m 2[2mms[22m[39m
+   [31m❯[39m measureEvent (CA-2, CA-3) [2m(3)[22m
+     [32m✓[39m reports no error window when nothing failed after the event[32m 1[2mms[22m[39m
+[31m     [31m×[31m measures the window from the first to the last failure and the recovery from the event[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m ignores failures outside [event, until] and reports the p99 latency of the successes in it[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 12:31:25
+[2m   Duration [22m 267ms[2m (transform 58%, import 26%, tests 11%, worker 5%)[22m
+
+(node:20) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797597085958 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts[2m > [22mmeasureEvent (CA-2, CA-3)[2m > [22mmeasures the window from the first to the last failure and the recovery from the event
+[31m[1mAssertionError[22m: expected 690 to be 700 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 700[39m
+[31m+ 690[39m
+
+[36m [2m❯[22m loadtest/chaos/timeline.test.ts:[2m37:26[22m[39m
+    [90m 35|[39m     [34mexpect[39m(m[33m.[39mlastFailureAt)[33m.[39m[34mtoBe[39m([34m1_690[39m)[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(m[33m.[39merrorWindowMs)[33m.[39m[34mtoBe[39m([34m490[39m)[33m;[39m
+    [90m 37|[39m     [34mexpect[39m(m[33m.[39mrecoveryMs)[33m.[39m[34mtoBe[39m([34m700[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts[2m > [22mmeasureEvent (CA-2, CA-3)[2m > [22mignores failures outside [event, until] and reports the p99 latency of the successes in it
+[31m[1mAssertionError[22m: expected 20 to be 900 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 900[39m
+[31m+ 20[39m
+
+[36m [2m❯[22m loadtest/chaos/timeline.test.ts:[2m47:28[22m[39m
+    [90m 45|[39m     [35mconst[39m m [33m=[39m [34mmeasureEvent[39m(all[33m,[39m { atMs[33m:[39m [34m1_000[39m[33m,[39m until[33m:[39m [34m3_000[39m })[33m;[39m
+    [90m 46|[39m     [34mexpect[39m(m[33m.[39mfailures)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 47|[39m     [34mexpect[39m(m[33m.[39mp99LatencyMs)[33m.[39m[34mtoBe[39m([34m900[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 48|[39m   })[33m;[39m
+    [90m 49|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
