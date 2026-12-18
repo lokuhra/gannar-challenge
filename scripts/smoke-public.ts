@@ -94,12 +94,21 @@ const player = session.json as { playerId?: string; balance?: Balance };
 check('demo session', session.status === 200 && Boolean(player.playerId), String(session.status));
 const start = player.balance as Balance;
 
-const matchResponse = await call('GET', '/api/demo/match');
-const match = matchResponse.json as {
+// Bets are taken only on catalogue matches (T47); a pre-match one, so no live market is suspended.
+interface SmokeMatch {
   matchId: string;
+  live?: unknown;
   markets: { market: string; selections: { selectionId: string }[] }[];
-};
-check('demo match', matchResponse.status === 200 && Boolean(match.matchId));
+}
+const matchesResponse = await call('GET', '/api/demo/matches');
+const catalogue = Array.isArray(matchesResponse.json) ? (matchesResponse.json as SmokeMatch[]) : [];
+const match = catalogue.find((item) => item.live === undefined && item.markets.length > 0);
+check(
+  'demo match',
+  matchesResponse.status === 200 && match !== undefined,
+  String(catalogue.length),
+);
+if (match === undefined) throw new Error('no pre-match catalogue match with markets');
 const market = match.markets.find((item) => item.market === 'match_winner') ?? match.markets[0];
 const selection = market?.selections[0];
 if (market === undefined || selection === undefined) throw new Error('match without markets');
