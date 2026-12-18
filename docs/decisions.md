@@ -338,3 +338,27 @@ Format:
 - **Web profile:** `docker compose ... --profile web up --build` currently fails inside `next build` of `apps/web/Dockerfile`: `test/real-api/real-api-stack.ts` imports `apps/api/src/...`, which the image does not copy (lane B, T27a/T28). The stack and its Caddy routes for the web are ready; not part of the smoke until the image builds.
 **Alternatives discarded:** `deploy.replicas: 3` (cannot kill one by name, names change); DNS-based dynamic upstreams (slower failure detection than the active check); compiling `db/` into the production image for migrations; publishing `/metrics` through Caddy with an allow-list (one more way to leak it).
 
+
+## D116 - Crash durability test: provider replay from a checkpoint, two-sided verdict, chaos hold TTL (2026-12-18, T15, lane A)
+**Context:** T15 has to show that SIGKILLs of the API replicas and of Postgres in the middle of a 20,000-result batch lose and duplicate nothing (spec 003 CA-8). The test also has to fail against a naive variant (conventions/13).
+**Decision:**
+- **Runner:** `loadtest/chaos/crash-mid-batch.ts` is a host Node script with no dependencies, like `scripts/smoke.ts`. It drives the T14 stack through Caddy. It uses `docker compose kill -s SIGKILL` / `start` for the outages and `psql` inside the Postgres container for the wallet-side facts. It brings the stack up and runs `down -v` at the end, so the stack only exists while it is being tested.
+- **Shape:** 4,000 players and 20,000 bets, all reserved. 70% are charged before the batch. Then 20,000 settles are paced over 60 s; 30% of them arrive before their debit (implicit debit, D008), and that debit follows the answered settle. All 3 API replicas are killed at 25% of the settles and restarted 6 s later. Postgres is killed at 60% and restarted 6 s later. The kills are triggered by progress, not by time, so they land mid-batch whatever the pace. Nothing is retried during the batch.
+- **Replay:** the provider re-sends every unanswered call (5xx, 408, 429, timeout, reset) with the same key and payload. It also re-sends every call answered in the 2 s before each kill: a real provider replays from its last checkpoint and cannot tell those apart from lost ones. This makes the naive variant fail every time, instead of only when a commit lands in the milliseconds before its answer is lost.
+- **Verdict (three independent sides):**
+  - Provider: everything answered, nothing refused, and every re-send answered as `idempotentReplay`.
+  - Wallet, in one SQL snapshot over the run: balance = opening + ledger, no negative balance, at most one ledger row per (bet, kind), payouts per bet and in total as expected, one stored answer per SETTLE/DEBIT key, and exposure, holds and event liability back to 0. It also requires the API's own reconciliation endpoint to be clean.
+  - Two-sided (the simulator's check, D905): each player's balance equals the provider's expectation and holds nothing.
+  The red run shows why all three are needed: with double payouts the ledger and the wallets still agree with each other, so `GET /v1/backoffice/reconciliation` says OK.
+- **Naive variant:** `loadtest/chaos/naive-settle.sql` replaces `wallet_settle` on the throwaway stack database (`--naive`). It drops the idempotency claim and the terminal-state guard, so a re-sent WON settle pays again. Result: 613 duplicated payouts, 582 players off.
+- **Hold TTL:** before placing bets the run publishes rule set v2 with `holdTtlSeconds: 900`, through the operator API like any rule change. With the default 120 s, the setup, the two outages and the replay let early-settle holds expire, and an expired hold refuses its settle by design (`409 RESERVE_EXPIRED`). That would turn a durability test into an expiry test. Expiry is covered by spec 003 CA-10.
+- **Harness test:** `crash-mid-batch.test.ts` (Vitest, `repo` project) runs the same provider/replay/verdict code against an in-memory wallet. It covers down calls and commits whose answer is lost. The verdict passes for an idempotent wallet, catches the duplicates of a naive one, and catches the losses of a provider that does not replay.
+- **Observations, not fixed:**
+  - While Postgres is down the API answers some calls `500 INTERNAL` instead of `503`. Both are 5xx, so they are retryable for a provider; T17 can map pool connection errors to 503.
+  - Lane B's `gannar-challenge_db` network (`172.30.0.0/16`, from a production compose run) overlaps the stack's `172.30.77.0/24`. While it existed, the stack could not start ("Pool overlaps"). The two must not be up at the same time, or one subnet has to change.
+**Alternatives discarded:**
+- Turning `synchronous_commit` off as the naive variant: the loss on a process kill depends on the WAL writer timing, and WAL already written to the OS survives a container kill, so the red would not be reliable.
+- A provider that sends fresh keys: the key is the bet id plus the operation, so there is nothing fresh to send.
+- Retrying inside the batch: it hides how many calls the crash left unanswered.
+- Importing the simulator package from the host script: it needs the `contracts` build and zod, and host Node may only run dependency-free scripts (conventions/09).
+- Lengthening the TTL in the compose file: that would change the stack for every user; a rule set is per run and audited.

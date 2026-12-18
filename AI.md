@@ -186,3 +186,29 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** named replicas (killable by name for T15/T17); an `init` one-shot from the API image (inline `node-pg-migrate` + operator upsert) because the compiled image has no `db/cli`; smoke that also brings the stack up so T19 can reuse it with `--compose`.
 - **Discarded:** `deploy.replicas`, DNS dynamic upstreams, compiling `db/` into the production image.
 - **Verified:** red `20261218T1047-T14-smoke-red-FAIL.txt` (nothing listening), green `*-T14-smoke-pass.txt`, whole k6 suite at low rate through Caddy with clean reconciliation `*-T14-k6-low-rate-pass.txt`. Found: `apps/web/Dockerfile` fails in `next build` (a web test imports `apps/api/src`), reported to the supervisor.
+
+### T15 - crash durability with 20,000 results (lane A, opus subagent)
+- **Asked:** on the T14 stack, 20,000 settles in about 60 s (30% before the debit), SIGKILL of the API replicas and, separately, of Postgres mid-batch, a provider that re-sends everything unanswered with the same keys, then proof that no money was lost or duplicated. Red first against a naive variant.
+- **Kept:**
+  - A dependency-free host script, `loadtest/chaos/crash-mid-batch.ts`, with pure modules for the plan, the provider/replay and the verdict, shared with a Vitest harness test over an in-memory wallet.
+  - Kills triggered by progress, not by time.
+  - A provider replay that also re-sends the calls answered in the 2 s before each kill (checkpoint semantics), which makes the naive red deterministic.
+  - A verdict on three sides: provider, wallet SQL plus the API reconciliation, and two-sided.
+  - A per-run rule set with a 900 s hold TTL so expiry does not interfere (D116).
+- **Discarded:**
+  - `synchronous_commit=off` as the naive variant (an unreliable red on a process kill).
+  - Fresh-key retries (the key is the bet id).
+  - Retries inside the batch.
+  - Importing the simulator package on the host.
+  - Changing the TTL in the compose file.
+- **Verified:**
+  - Red `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`: 613 double payouts and 582 players off. The API reconciliation said OK there; only the exactly-once and two-sided checks caught it.
+  - Green `20261218T1115-T15-crash-mid-batch-pass.txt`: 20,000 settles plus 6,000 late debits in 58.3 s, replicas back in 9.6 s and Postgres in 10.1 s. 2,467 unanswered and 1,734 checkpoint re-sends, all answered after one replay round. 0 of 4,000 wallets differ, every check ok.
+  - Harness `*-T15-harness-pass.txt` (7 tests). Summary note `*-T15-crash-mid-batch.md`.
+- **Found:**
+  - The API answers 500 (not 503) on some calls while Postgres is down.
+  - Lane B's `gannar-challenge_db` network (`172.30.0.0/16`) blocks the stack's `172.30.77.0/24` while it exists.
+- **Not verified:**
+  - Host power loss.
+  - A single replica down under load (T17).
+  - The commit-but-answer-lost case at scale: only 1 occurrence on the stack; the harness test covers it.

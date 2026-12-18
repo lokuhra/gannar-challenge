@@ -1,0 +1,38 @@
+command:   node loadtest/chaos/crash-mid-batch.ts --naive
+timestamp: 2026-12-18T11:13:42.473Z
+commit:    ef72014
+exit code: 1
+------------------------------------------------------------
+T15 crash-mid-batch (NAIVE variant, must fail): {"isNaive":true,"bets":20000,"players":4000,"durationSeconds":60,"keep":false,"up":true}
+bringing up the stack (infra/dev/docker-compose.stack.yml)
+NAIVE: wallet_settle replaced by naive-settle.sql (no idempotency claim, no terminal-state guard)
+run mxsw2bvn: rule set v2 active on every replica
+reserves: 20000 in 12.4 s (1609/s)
+debits: 14000 in 6.3 s (2219/s)
+crash batch: 20000 settles over 60 s, 30% before the debit
+  t=14.9 s: SIGKILL api-1, api-2, api-3 (5008 settles sent)
+  t=24.6 s: API replicas back
+  t=35.2 s: SIGKILL postgres (12001 settles sent)
+  t=46.0 s: postgres back, replicas ready
+batch: 20000 settles + 6000 late debits in 58.8 s (340 settles/s); 1664 calls needed a replay to be answered, 0 of them had been applied before their answer was lost (the replay returned the stored response)
+  kill all API replicas at 14.9 s after 5008 settles, back in 9.6 s
+  kill postgres at 35.2 s after 12001 settles, back in 10.8 s
+unanswered sends by reason: {"HTTP 503":1519,"HTTP 500":124,"HTTP 502":21}
+replay: {"rounds":1,"unansweredResent":1664,"answeredResent":1736,"stillUnanswered":0}
+
+ok   provider: every call answered: 0 unanswered
+ok   provider: no call refused: none
+FAIL provider: re-sent answered calls get the stored response (idempotentReplay): 1736 re-sent, 1335 not a replay
+ok   server reconciliation (GET /v1/backoffice/reconciliation) is clean: {"status":"OK","mismatches":0,"negativeBalances":0,"exposureBreaches":0}
+ok   wallet: balance = opening + sum(ledger), held = sum(ledger holds): 0 of 4000 wallets off the ledger
+ok   wallet: no negative balance, held or available: 0 negative
+FAIL wallet: no money movement applied twice (one ledger row per bet and kind): 613 duplicated (bet, kind) pairs
+ok   wallet: every bet settled once with the provider result: open 0, settled {"WON":9252,"LOST":10044,"VOID":704}, expected WON 9252 LOST 10044 VOID 704
+FAIL wallet: payouts paid exactly once (sum and per bet): paid 44308.86, expected 41535.30, 613 bets off
+FAIL wallet: one stored answer per operation key (SETTLE and DEBIT): SETTLE 0, DEBIT 20000, expected 20000 each
+ok   liability: player exposure, holds and event liability back to zero: 0 wallets with exposure or holds, event liability 0.00
+ok   nothing parked or dead-lettered: 0 rows
+FAIL two-sided: every wallet equals the provider expectation and holds nothing: 582 of 4000 players differ; total expected 403046.30, wallets 405819.86; e.g. CH-mxsw2bvn-P9: expected 100.47, wallet 105.60; CH-mxsw2bvn-P29: expected 104.91, wallet 110.61; CH-mxsw2bvn-P41: expected 102.50, wallet 107.52; CH-mxsw2bvn-P42: expected 103.31, wallet 109.73; CH-mxsw2bvn-P47: expected 101.56, wallet 103.25
+stack down (volumes removed)
+
+CRASH TEST FAILED
