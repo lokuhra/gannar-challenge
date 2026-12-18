@@ -28,7 +28,7 @@ function Face({
   );
   return variant === 'card' ? (
     <>
-      <span className="w-full truncate text-sm">{text}</span>
+      <span className="w-full truncate text-xs">{text}</span>
       <span className={price}>{odds}</span>
     </>
   ) : (
@@ -88,7 +88,7 @@ export function OddsButton({
           ? 'bg-primary text-foreground'
           : 'bg-secondary text-foreground-alt hover:bg-secondary-hover',
         variant === 'card'
-          ? 'flex flex-col-reverse items-center justify-center px-1.5 py-1.5 text-center'
+          ? 'flex flex-col-reverse items-center justify-center px-1 py-1.5 text-center'
           : 'flex h-10 items-center justify-between gap-3 px-3 text-left text-sm',
       )}
     >

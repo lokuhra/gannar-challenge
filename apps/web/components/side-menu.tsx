@@ -1,28 +1,34 @@
 'use client';
 
-import { ChevronDown, Clock, History, Radio, ShieldCheck, Trophy } from 'lucide-react';
+import { Clock, History, Radio, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from 'ui';
-import { BallIcon } from './ball-icon';
 import { LocaleSwitcher } from './locale-switcher';
+import { FootballMenuIcon, SportsMenuIcon } from './menu-icons';
 
 const ROW =
   'flex h-11 items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-semibold text-text-100 outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-brand-300';
 const ICON = 'size-5 shrink-0';
+// Sub items of the Sports group (design/gannar/reference/sidebar-items.md)
+const SUB =
+  'flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white';
+const SUB_ICON = 'size-[18px] shrink-0';
 
 function Row({
   href,
   current,
   icon,
   onNavigate,
+  className = ROW,
   children,
 }: {
   href: string;
   current: boolean;
   icon: ReactNode;
+  className?: string;
   onNavigate?: (() => void) | undefined;
   children: ReactNode;
 }): ReactElement {
@@ -30,11 +36,11 @@ function Row({
     <Link
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={ROW}
+      className={className}
       {...(onNavigate ? { onClick: onNavigate } : {})}
     >
       {icon}
-      {children}
+      <span>{children}</span>
     </Link>
   );
 }
@@ -52,7 +58,8 @@ function SportsRows({
       <Row
         href="/"
         current={pathname === '/' || pathname.startsWith('/match/')}
-        icon={<BallIcon className={ICON} />}
+        icon={<FootballMenuIcon />}
+        className={SUB}
         onNavigate={onNavigate}
       >
         {t('football')}
@@ -60,7 +67,8 @@ function SportsRows({
       <Row
         href="/live"
         current={pathname === '/live'}
-        icon={<Radio aria-hidden={true} className={ICON} />}
+        icon={<Radio aria-hidden={true} className={SUB_ICON} />}
+        className={SUB}
         onNavigate={onNavigate}
       >
         {t('live')}
@@ -68,7 +76,8 @@ function SportsRows({
       <Row
         href="/upcoming"
         current={pathname === '/upcoming'}
-        icon={<Clock aria-hidden={true} className={ICON} />}
+        icon={<Clock aria-hidden={true} className={SUB_ICON} />}
+        className={SUB}
         onNavigate={onNavigate}
       >
         {t('upcoming')}
@@ -76,7 +85,8 @@ function SportsRows({
       <Row
         href="/bets"
         current={pathname === '/bets'}
-        icon={<History aria-hidden={true} className={ICON} />}
+        icon={<History aria-hidden={true} className={SUB_ICON} />}
+        className={SUB}
         onNavigate={onNavigate}
       >
         {t('history')}
@@ -96,25 +106,43 @@ function SportsGroup({
   const [sportsOpen, setSportsOpen] = useState(true);
   return (
     <div className="rounded-xl border border-border bg-box/60 p-1">
-      <div className="flex h-11 items-center gap-3 px-3 text-sm font-semibold text-text-100">
-        <Trophy aria-hidden={true} className={ICON} />
-        <span className="flex-1">{t('sports')}</span>
-        <button
-          type="button"
-          aria-expanded={sportsOpen}
-          aria-controls="side-menu-sports"
-          aria-label={t('toggleGroup', { name: t('sports') })}
-          onClick={() => {
-            setSportsOpen((open) => !open);
-          }}
-          className="grid size-7 place-items-center rounded-md bg-secondary outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+      <button
+        type="button"
+        aria-expanded={sportsOpen}
+        aria-controls="side-menu-sports"
+        onClick={() => {
+          setSportsOpen((open) => !open);
+        }}
+        className="group relative mb-1 flex h-[38px] w-full items-center gap-2 overflow-hidden rounded-md bg-[var(--gnr-overlay-tinted-10)] pr-2 pl-4 text-[13px] font-medium text-white outline outline-1 outline-[var(--gnr-foundation-200)] hover:bg-[var(--gnr-overlay-tinted-15)] focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <span
+          data-shine
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)] opacity-0 transition duration-700 group-hover:translate-x-full group-hover:opacity-100 motion-reduce:hidden"
+        />
+        <SportsMenuIcon />
+        <span className="flex-1 truncate text-left">{t('sports')}</span>
+        <span
+          data-chevron-box
+          className="grid size-[25px] shrink-0 place-items-center rounded-[3px] border border-[var(--gnr-overlay-tinted-40)] bg-[rgba(125,126,151,.2)]"
         >
-          <ChevronDown
-            aria-hidden={true}
-            className={cn('size-4 transition-transform', sportsOpen ? 'rotate-180' : '')}
-          />
-        </button>
-      </div>
+          <svg
+            viewBox="0 0 10 15"
+            fill="none"
+            stroke="#E8E5FF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={cn(
+              'h-[10px] w-[8px] transition-transform duration-200 motion-reduce:transition-none',
+              sportsOpen ? '-rotate-90' : '',
+            )}
+          >
+            <path d="m1.257 13.258 6.589-6-6.59-6" />
+          </svg>
+        </span>
+      </button>
       <div id="side-menu-sports" hidden={!sportsOpen} className="flex flex-col gap-1">
         <SportsRows pathname={pathname} onNavigate={onNavigate} />
       </div>

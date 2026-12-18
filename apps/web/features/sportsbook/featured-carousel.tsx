@@ -51,7 +51,7 @@ export function FeaturedCarousel({
         {featured.map((match) => (
           <li
             key={match.matchId}
-            className="w-[max(10.25rem,calc((100%-3rem)/5))] shrink-0 snap-start max-md:w-[78%]"
+            className="w-[max(11.5rem,calc((100%-2.25rem)/4))] shrink-0 snap-start max-md:w-[78%]"
           >
             <MatchCard match={match} />
           </li>

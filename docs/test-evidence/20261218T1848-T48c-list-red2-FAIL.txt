@@ -1,0 +1,72 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook-polish.test.tsx
+timestamp: 2026-12-18T18:48:58.521Z
+commit:    5da8347
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m23 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 83[2mms[22m[39m
+   [32m✓[39m country flags (T48c) [2m(17)[22m
+     [32m✓[39m CO draws its own flag, not the globe[32m 26[2mms[22m[39m
+     [32m✓[39m GB draws its own flag, not the globe[32m 4[2mms[22m[39m
+     [32m✓[39m GB-ENG draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m US draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m AR draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m BR draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m PT draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m ES draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m IT draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m DE draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m FR draws its own flag, not the globe[32m 1[2mms[22m[39m
+     [32m✓[39m NL draws its own flag, not the globe[32m 1[2mms[22m[39m
+     [32m✓[39m gb-eng draws its own flag, not the globe[32m 1[2mms[22m[39m
+     [32m✓[39m undefined falls back to the globe[32m 3[2mms[22m[39m
+     [32m✓[39m XX falls back to the globe[32m 2[2mms[22m[39m
+     [32m✓[39m CONMEBOL falls back to the globe[32m 2[2mms[22m[39m
+     [32m✓[39m GB and GB-ENG are the same flag (England)[32m 3[2mms[22m[39m
+   [32m✓[39m stars persist in localStorage under a versioned key (T48c) [2m(3)[22m
+     [32m✓[39m writes the starred keys under a versioned key[32m 2[2mms[22m[39m
+     [32m✓[39m restores the stars on the next visit[32m 0[2mms[22m[39m
+     [32m✓[39m ignores a corrupt or foreign value instead of breaking the page[32m 0[2mms[22m[39m
+   [31m❯[39m the match list request (T48c) [2m(3)[22m
+[31m     [31m×[31m reads the catalogue from the list route when the BFF serves it[39m[32m 10[2mms[22m[39m
+     [32m✓[39m falls back to the single demo match while the BFF has no list route yet (404)[32m 2[2mms[22m[39m
+     [32m✓[39m does not hide a real failure behind the fallback[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m22 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 18:48:56
+[2m   Duration [22m 1.41s[2m (environment 40%, transform 23%, import 17%, setup 13%, tests 7%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook-polish.test.tsx
+(node:20) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797619736586 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mthe match list request (T48c)[2m > [22mreads the catalogue from the list route when the BFF serves it
+[31m[1mZodError[22m: [
+  {
+    "expected": "object",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected object, received array"
+  }
+][39m
+[36m [2m❯[22m call features/betting/betting-api.ts:[2m51:17[22m[39m
+    [90m 49|[39m   }
+    [90m 50|[39m   [35mconst[39m payload[33m:[39m unknown [33m=[39m [35mawait[39m response[33m.[39m[34mjson[39m()[33m.[39m[35mcatch[39m(() [33m=>[39m [35mnull[39m)[33m;[39m
+    [90m 51|[39m   [35mreturn[39m schema[33m.[39m[34mparse[39m(payload)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 52|[39m }
+    [90m 53|[39m
+[90m [2m❯[22m Object.getMatches features/betting/betting-api.ts:[2m68:50[22m[39m
+[90m [2m❯[22m test/sportsbook-polish.test.tsx:[2m80:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

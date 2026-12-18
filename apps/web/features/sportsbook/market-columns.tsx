@@ -1,9 +1,9 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 import { useLabels } from './labels';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'ui';
 import { type ColumnOption } from './model';
 
 /** Column widths shared by the dropdown bar and every match row, so each dropdown sits over its odds column. */
@@ -22,28 +22,26 @@ function ColumnSelect({
 }): ReactElement {
   const labels = useLabels();
   return (
-    <div className="relative">
-      <select
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
         aria-label={label}
-        value={value}
-        className="h-10 w-full appearance-none truncate rounded-md border border-input-border bg-secondary pl-3 pr-9 text-center text-sm font-semibold text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
+        // .gnr-input is unlayered, so its height, padding and size need the important modifier to give way
+        className="h-10! w-full justify-center gap-2 border-input-border! bg-secondary px-3! py-0! text-center text-sm! font-semibold text-foreground hover:bg-secondary-hover focus-visible:border-input-border data-[state=open]:border-primary! data-[state=open]:text-brand-300"
       >
-        {options.map((option) => {
-          return (
-            <option key={option.market} value={option.market} className="bg-popover">
-              {labels.short(option)}
-            </option>
-          );
-        })}
-      </select>
-      <ChevronDown
-        aria-hidden={true}
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2"
-      />
-    </div>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="max-h-72 border-input-border bg-secondary">
+        {options.map((option) => (
+          <SelectItem
+            key={option.market}
+            value={option.market}
+            className="py-2 text-sm font-semibold data-[highlighted]:bg-secondary-hover data-[state=checked]:text-brand-100"
+          >
+            {labels.short(option)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 

@@ -5,7 +5,7 @@ import {
   type Balance,
   type DemoMatch,
 } from 'contracts';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   PlaceBetResponseSchema,
   SessionPlayerSchema,
@@ -64,8 +64,18 @@ export const bettingApi = {
         : `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
       DemoMatchSchema,
     ),
-  /** The catalogue of the list page. Until T47 serves `GET /v1/demo/matches` it is the one demo match. */
-  getMatches: async (): Promise<DemoMatch[]> => [await bettingApi.getMatch()],
+  /**
+   * The catalogue of the list page: the BFF list route when it exists. A 404 means the BFF does not
+   * serve the list yet (T47), and the page shows the one demo match; any other failure is real.
+   */
+  getMatches: async (): Promise<DemoMatch[]> => {
+    try {
+      return await call('/api/demo/matches', z.array(DemoMatchSchema));
+    } catch (error) {
+      if (error instanceof ApiFailure && error.status === 404) return [await bettingApi.getMatch()];
+      throw error;
+    }
+  },
   /** The demo player of this browser, created with its cookie on the first visit. */
   startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Star } from 'lucide-react';
+import { ChevronRight, ChevronsRight, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
@@ -96,20 +96,33 @@ function OddsColumn({ match, id }: { match: DemoMatch; id: string }): ReactEleme
     );
   }
   return (
-    <div
-      role="group"
-      aria-label={labels.title(market)}
-      className={cn('grid gap-1.5', market.selections.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}
-    >
-      {market.selections.map((selection) => (
-        <OddsButton
-          key={selection.selectionId}
-          match={match}
-          market={market}
-          selection={selection}
-          variant="card"
-        />
-      ))}
+    <div className="space-y-1">
+      {/* On a phone the two columns stack and the dropdowns are far above: name the market here */}
+      <p
+        aria-hidden={true}
+        className="flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"
+      >
+        <span className="truncate">{labels.short(market)}</span>
+        <ChevronsRight className="size-3.5 shrink-0" />
+      </p>
+      <div
+        role="group"
+        aria-label={labels.title(market)}
+        className={cn(
+          'grid gap-1.5',
+          market.selections.length === 2 ? 'grid-cols-2' : 'grid-cols-3',
+        )}
+      >
+        {market.selections.map((selection) => (
+          <OddsButton
+            key={selection.selectionId}
+            match={match}
+            market={market}
+            selection={selection}
+            variant="card"
+          />
+        ))}
+      </div>
     </div>
   );
 }

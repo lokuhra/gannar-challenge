@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
@@ -95,8 +95,9 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
       {market === undefined ? null : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-xs font-bold text-muted-foreground">
-              {labels.short(market)}
+            <span className="flex min-w-0 items-center gap-1 text-xs font-bold text-muted-foreground">
+              <span className="truncate">{labels.short(market)}</span>
+              <ChevronsRight aria-hidden={true} className="size-3.5 shrink-0" />
             </span>
             {markets.length > 1 ? (
               <Arrows count={markets.length} index={index} onChange={setIndex} />

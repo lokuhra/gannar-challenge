@@ -115,6 +115,12 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     ? (JSON.parse(init.body as string) as Record<string, unknown>)
     : undefined;
   calls.push({ url, ...(body ? { body } : {}) });
+  if (url === '/api/demo/matches') {
+    // this BFF has no list route yet: the page falls back to the single demo match
+    return Promise.resolve(
+      Response.json({ code: 'NOT_FOUND', message: 'x', requestId: 'r' }, { status: 404 }),
+    );
+  }
   if (url.startsWith('/api/demo/match')) {
     if (url.includes('matchId=GONE')) {
       return Promise.resolve(
@@ -307,21 +313,62 @@ describe('match list: tabs, columns and groups (T48b)', () => {
     expect(row()).toBeInTheDocument();
   });
 
-  it('market columns bar: two dropdowns, 1x2 and total goals by default, and the rows follow them', async () => {
+  it('market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them', async () => {
     withCatalogue([italian, liveMatch]);
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
     const first = await screen.findByRole('combobox', { name: messages.sportsbook.marketColumn1 });
     const second = screen.getByRole('combobox', { name: messages.sportsbook.marketColumn2 });
-    expect(first).toHaveValue('match_winner');
-    expect(second).toHaveValue('total_goals_2_5');
+    // a Radix trigger, not a native select, so the open list can be styled like the GANNAR one
+    expect(first.tagName).toBe('BUTTON');
+    expect(first).toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
+    expect(second).toHaveTextContent(`${messages.market.total_goals} 2.5`);
     expect(within(liveRow()).getByRole('button', { name: /Over 2\.5.*1\.63/ })).toBeInTheDocument();
     expect(
       within(liveRow()).getByRole('button', { name: /Under 2\.5.*2\.23/ }),
     ).toBeInTheDocument();
-    await user.selectOptions(second, 'total_goals');
+    await user.click(second);
+    const list = await screen.findByRole('listbox');
+    expect(within(list).getAllByRole('option').length).toBeGreaterThan(1);
+    // options follow the catalogue order: 1x2, the plain total, the total at 2.5
+    await user.click(within(list).getAllByRole('option')[1] as HTMLElement);
+    expect(list).not.toBeInTheDocument();
     // the live match has no plain total: its second column is empty, the odds are gone
     expect(within(liveRow()).queryByRole('button', { name: /Over/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('match list: market select, chevrons and card width (T48c)', () => {
+  it('market select works with the keyboard only', async () => {
+    withCatalogue([italian, liveMatch]);
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    const first = await screen.findByRole('combobox', { name: messages.sportsbook.marketColumn1 });
+    first.focus();
+    await user.keyboard('{Enter}');
+    const list = await screen.findByRole('listbox');
+    expect(within(list).getAllByRole('option').length).toBeGreaterThan(1);
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(first).not.toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
+    expect(first).toHaveFocus();
+  });
+
+  it('the double chevron sits next to the market label on a card and on a row', async () => {
+    withCatalogue([italian, liveMatch]);
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    const label = within(group()).getByText(messages.sportsbook.shortMarket.match_winner);
+    expect(label.parentElement?.querySelector('svg.lucide-chevrons-right')).not.toBeNull();
+    expect(liveRow().querySelectorAll('svg.lucide-chevrons-right')).toHaveLength(2);
+  });
+
+  it('card width: about four cards fit the row at 1440, never the five that squeeze the labels', async () => {
+    withCatalogue([italian]);
+    renderPage(<MatchListPage scope="all" />);
+    const card = (await screen.findByRole('group', { name: /Lions vs Tigers/ })).closest('li');
+    expect(card?.className).toContain('/4)');
+    expect(card?.className).not.toContain('/5)');
   });
 
   it('league group header: star, flag, name and a collapse button; the star floats the league up', async () => {

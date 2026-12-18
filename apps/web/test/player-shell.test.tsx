@@ -186,7 +186,7 @@ describe('side menu drawer (T41b)', () => {
     renderShell();
     await user.click(screen.getByRole('button', { name: en.menu.open }));
     const drawer = await screen.findByRole('dialog');
-    const toggle = within(drawer).getByRole('button', { name: /Show or hide Sports/ });
+    const toggle = within(drawer).getByRole('button', { name: en.menu.sports });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');

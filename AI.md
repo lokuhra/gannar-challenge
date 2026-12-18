@@ -354,3 +354,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** list-page-spec.md and the three owner/live reference screenshots read before coding; the lane A contract (`live`, `countryCode`, market `group`/`line`) merged from loop-a/phase-0; a throw-away list page seeded with a realistic catalogue (removed before the commit) to screenshot live rows and several leagues, because the API still serves one match.
 - **Discarded:** stat icons and the boosted odds carousel (no function, T51); a custom listbox for the dropdowns; persisted stars; wiring `GET /v1/demo/matches` (needs a BFF route and the lane A endpoint, separate task).
 - **Verified:** `*-T48b-list-red-FAIL.txt` then `*-T48b-list-pass.txt`, `*-T48b-full-pass.txt`, `*-T48b-e2e-pass.txt` (axe included), `*-T48b-quality-pass.txt` (react-doctor no issues), `*-T48b-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48b-screens`.
+
+## T48c: list polish and the owner side menu (lane B, 2026-12-18)
+
+- **Used:** sidebar-items.md and the two owner svgs, copied path for path into `menu-icons.tsx` (test compares the markup with the files); owner-14 screenshot for the carousel and column look; Radix Select from shadcn.
+- **Discarded:** redrawing the icons; a flag package; native selects; sessionStorage for stars.
+- **Verified:** `*-T48c-side-menu-red-FAIL.txt` then `*-T48c-side-menu-pass.txt`, `*-T48c-full-pass.txt` (workspace typecheck, lint, test), `*-T48c-e2e-pass.txt` (axe included), `*-T48c-quality-pass.txt`, `*-T48c-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48c-screens`. Remaining differences vs owner-14: no boosted-odds second carousel, no stat icons in rows, no match clock label "1M" prefix, cards show 4 per view instead of 5.

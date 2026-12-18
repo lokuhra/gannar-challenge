@@ -1,0 +1,64 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook.test.tsx test/sportsbook-polish.test.tsx
+timestamp: 2026-12-18T18:48:42.958Z
+commit:    5da8347
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m20 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 87[2mms[22m[39m
+   [31m❯[39m country flags (T48c) [2m(17)[22m
+     [32m✓[39m CO draws its own flag, not the globe[32m 27[2mms[22m[39m
+     [32m✓[39m GB draws its own flag, not the globe[32m 4[2mms[22m[39m
+     [32m✓[39m GB-ENG draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m US draws its own flag, not the globe[32m 4[2mms[22m[39m
+     [32m✓[39m AR draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m BR draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m PT draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m ES draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m IT draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m DE draws its own flag, not the globe[32m 3[2mms[22m[39m
+     [32m✓[39m FR draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m NL draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m gb-eng draws its own flag, not the globe[32m 2[2mms[22m[39m
+     [32m✓[39m undefined falls back to the globe[32m 5[2mms[22m[39m
+     [32m✓[39m XX falls back to the globe[32m 3[2mms[22m[39m
+     [32m✓[39m CONMEBOL falls back to the globe[32m 3[2mms[22m[39m
+[31m     [31m×[31m GB and GB-ENG are the same flag (England)[39m[32m 11[2mms[22m[39m
+   [32m✓[39m stars persist in localStorage under a versioned key (T48c) [2m(3)[22m
+     [32m✓[39m writes the starred keys under a versioned key[32m 1[2mms[22m[39m
+     [32m✓[39m restores the stars on the next visit[32m 0[2mms[22m[39m
+     [32m✓[39m ignores a corrupt or foreign value instead of breaking the page[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 1983[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m43 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 18:48:37
+[2m   Duration [22m 4.68s[2m (tests 36%, transform 24%, environment 18%, import 14%, setup 7%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook.test.tsx test/sportsbook-polish.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797619717765 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx[2m > [22mcountry flags (T48c)[2m > [22mGB and GB-ENG are the same flag (England)
+[31m[1mAssertionError[22m: expected '<svg aria-hidden="true" focusable="fa…' to be '<svg aria-hidden="true" focusable="fa…' // Object.is equality[39m
+
+Expected: [32m"<svg aria-hidden="true" focusable="false" data-flag="GB[7m-ENG[27m" viewBox="0 0 24 24" class="size-4 shrink-0 rounded-full"><rect width="24" height="24" fill="#ffffff"></rect><rect x="10" width="4" height="24" fill="#ce1124"></rect><rect y="10" width="24" height="4" fill="#ce1124"></rect></svg>"[39m
+Received: [31m"<svg aria-hidden="true" focusable="false" data-flag="GB" viewBox="0 0 24 24" class="size-4 shrink-0 rounded-full"><rect width="24" height="24" fill="#ffffff"></rect><rect x="10" width="4" height="24" fill="#ce1124"></rect><rect y="10" width="24" height="4" fill="#ce1124"></rect></svg>"[39m
+
+[36m [2m❯[22m test/sportsbook-polish.test.tsx:[2m29:15[22m[39m
+    [90m 27|[39m     [35mconst[39m a [33m=[39m [34mrender[39m([33m<[39m[33mCountryFlag[39m [33mcode[39m[33m=[39m[32m"GB"[39m [33m/[39m[33m>[39m)[33m.[39mcontainer[33m.[39minnerHTML[33m;[39m
+    [90m 28|[39m     const b = render(<CountryFlag code="GB-ENG" />).container.innerHTM…
+    [90m 29|[39m     [34mexpect[39m(a)[33m.[39m[34mtoBe[39m(b)[33m;[39m
+    [90m   |[39m               [31m^[39m
+    [90m 30|[39m   })[33m;[39m
+    [90m 31|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
