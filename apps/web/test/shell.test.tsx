@@ -54,15 +54,17 @@ describe('AppShell cross links', () => {
   it('points the play and back office entries at the other host when URLs are given', () => {
     render(
       <NextIntlClientProvider locale="en" messages={getMessages('en')}>
-        <AppShell
-          section="backoffice"
-          crossLinks={{
-            playUrl: 'https://play.example.org/',
-            backofficeUrl: 'https://bo.example.org/backoffice',
-          }}
-        >
-          <p>content</p>
-        </AppShell>
+        <QueryClientProvider client={new QueryClient()}>
+          <AppShell
+            section="backoffice"
+            crossLinks={{
+              playUrl: 'https://play.example.org/',
+              backofficeUrl: 'https://bo.example.org/backoffice',
+            }}
+          >
+            <p>content</p>
+          </AppShell>
+        </QueryClientProvider>
       </NextIntlClientProvider>,
     );
     const play = screen.getAllByRole('link', { name: getMessages('en').nav.play });
