@@ -243,7 +243,7 @@ services:
 networks:
   # `app`: caddy, web, api (internal: no way out to the internet). `db`: postgres and who talks to it (internal).
   # `edge`: caddy and cloudflared (the only network with egress, for the tunnel). Subnets are fixed so the
-  # trusted-proxy lists are exact; they do not overlap the other stacks (otherproject uses 172.30.2.0/24).
+  # trusted-proxy lists are exact; they overlap no other stack (T14 uses 172.30.77.0/24, otherproject 172.30.2.0/24, Docker's defaults the rest).
   app:
     internal: true
     labels: { gannar: '1' }
@@ -252,6 +252,8 @@ networks:
   db:
     internal: true
     labels: { gannar: '1' }
+    ipam:
+      config: [{ subnet: 172.31.90.0/24 }]
   edge:
     labels: { gannar: '1' }
     ipam:
