@@ -140,6 +140,50 @@ describe('spec 002 CA-7: explanation of a rejected reserve', () => {
   });
 });
 
+// T40a item 1: 500.00 over five legs at odds 100 expects 5,000,000,000,000.00, above the largest
+// Money (999,999,999,999.99). The check used to format it as Money and throw (500); the bet must
+// be REJECTED with its decision row, the expected payout reported as an exact decimal string.
+describe('spec 002 CA-7: a long-odds accumulator whose expected payout passes the money maximum', () => {
+  const legs = ['ACCA-1', 'ACCA-2', 'ACCA-3', 'ACCA-4', 'ACCA-5'].map((eventId) =>
+    selection(eventId, '100'),
+  );
+  const request = reserveRequest({
+    playerId: 'exp-acca',
+    stake: '500.00',
+    selections: legs,
+    potentialPayout: '999999999999.99',
+  });
+  let response: Awaited<ReturnType<typeof reserve>>;
+  let row: DecisionRow;
+
+  beforeAll(async () => {
+    await createPlayer(db.pool, 'exp-acca', 100_000n);
+    response = await reserve(reserveServiceFor(db.pool), request);
+    row = await decisionRow(request.reserveId);
+  });
+
+  it('is REJECTED (not a server error) with the payout and exposure reasons', () => {
+    expect(response.decision).toBe('REJECTED');
+    expect(response.reasonCodes).toEqual([
+      'PAYOUT_ABOVE_MAX',
+      'PLAYER_EXPOSURE_LIMIT',
+      'PAYOUT_MISMATCH',
+    ]);
+    expect(row.decision).toBe('REJECTED');
+  });
+
+  it('reports the exact expected payout as the PAYOUT_MISMATCH limit', () => {
+    expect(checksOf(row)).toContainEqual(
+      limit('PAYOUT_MISMATCH', '999999999999.99', '5000000000000.00', false),
+    );
+  });
+
+  it('leaves the balance untouched and writes no ledger row', async () => {
+    expect(row.explanation.balanceAfter).toEqual(row.explanation.balanceBefore);
+    expect(await countRows(db.pool, 'ledger', 'exp-acca')).toBe(0);
+  });
+});
+
 describe('spec 002 CA-7: explanation of an accepted reserve', () => {
   const request = reserveRequest({
     playerId: 'exp-1',

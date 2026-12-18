@@ -1,0 +1,36 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order test/db test/idempotency
+timestamp: 2026-12-18T13:58:28.359Z
+commit:    129b04f
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 938[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1028[2mms[22m[39m
+   [32m✓[39m spec 003 CA-6: debit and settle racing on one bet [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the stake is charged exactly once whichever wins[33m 306[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1043[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1025[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 897[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 303[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1612[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1142[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1713[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1403[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1442[2mms[22m[39m
+   [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+     [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 351[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2488[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 694[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 713[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 602[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 797[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 540[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m117 passed[39m[22m[90m (117)[39m
+[2m   Start at [22m 13:58:21
+[2m   Duration [22m 6.45s[2m (tests 54%, transform 27%, import 18%)[22m
+

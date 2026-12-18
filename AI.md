@@ -237,3 +237,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
   - The numbers over the public tunnel or on separate hosts.
   - The overhead of `pg_stat_statements` itself: it was on in every run, so the runs compare like for like.
 - **Found:** `settle-storm` at `--scale 0.05 --duration 30s` settles one bet more than it prepared (2 failed requests, no 5xx), a suite edge case for lane B.
+
+## T40a items 1-5 - Money and risk fixes from the T40 reviews (lane A, opus subagent)
+- **Used:** the review findings as red tests first; naive SQL variants copied in as a temporary last migration to prove the new coverage tests can fail (`t40a-unscaled-sql-limits.sql` generated from `wallet_reserve` with `sed`, three lines changed, checked with `diff`; `t40a-event-liability-least-used.sql`; the existing `t05-expiry-no-skip-locked.sql`).
+- **Discarded:** deleting the operations row of a dead-lettered key (append-only table, one key would answer two payloads); an outbox for risk events (new table and job for a gap the velocity cap already bounds); checking the shard sum at publish time (counters move after the check); clamping the expected payout (wrong number in the explanation).
+- **Verified:** each item red for the expected reason (500 RangeError, 202 replay instead of 409, one call instead of three, decrease accepted, naive variants accepting what the real code rejects or double-releasing), then green. Two scenario errors fixed in the tests, not the code: the long-odds bet also fails PLAYER_EXPOSURE_LIMIT; the CA-7b test asserted the reviewed 202 replay and now asserts the 409 (stricter).
+- **Not verified:** a crash between the money and the risk transaction (the retry covers errors, not a process kill; bounded by the velocity cap, D121).

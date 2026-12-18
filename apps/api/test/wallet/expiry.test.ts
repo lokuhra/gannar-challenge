@@ -10,14 +10,17 @@ import {
   acceptedBet,
   answered,
   betRow,
+  cancelRequest,
   debitRequest,
   elapseHold,
   expectReconciled,
   expiryFor,
   ledgerKinds,
   operationsServiceFor,
+  settleRequest,
   type BetKey,
 } from './operations-helpers';
+import type { OperationResult } from '../../src/wallet/operations.repository';
 import {
   eventLiabilityUsed,
   publishRuleSet,
@@ -157,6 +160,118 @@ describe('spec 003 CA-10: concurrent expiry jobs', () => {
       expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD', 'DEBIT']);
     }
     await expectReconciled(db.pool, 'exr-1');
+  });
+});
+
+const sleep = (milliseconds: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/** The closing operation of the race: settle WON 20.00 for even bets, cancel for odd ones. */
+function closeBet(bet: BetKey, index: number): ReturnType<OperationsService['settle']> {
+  return index % 2 === 0
+    ? operations.settle(settleRequest(bet, 'WON', '20.00'))
+    : operations.cancel(cancelRequest(bet));
+}
+
+/**
+ * Exactly one closing outcome per bet, consistent with the answer the provider got: an applied
+ * settle (charged and paid once) or cancel (released once), or a 409 RESERVE_EXPIRED and one
+ * expiry release. Never a settle or cancel plus an expiry.
+ */
+async function expectOneClose(bet: BetKey, index: number, result: OperationResult): Promise<void> {
+  const kinds = await ledgerKinds(db.pool, bet.reserveId);
+  const state = (await betRow(db.pool, bet.reserveId))?.state;
+  if (result.kind === 'REJECTED') {
+    expect(result, bet.reserveId).toMatchObject({ status: 409, code: 'RESERVE_EXPIRED' });
+    expect({ state, kinds }, bet.reserveId).toEqual({
+      state: 'EXPIRED',
+      kinds: ['HOLD', 'RELEASE'],
+    });
+    return;
+  }
+  expect(result, bet.reserveId).toMatchObject({ kind: 'APPLIED', status: 200 });
+  expect({ state, kinds }, bet.reserveId).toEqual(
+    index % 2 === 0
+      ? { state: 'SETTLED', kinds: ['HOLD', 'DEBIT', 'PAYOUT'] }
+      : { state: 'CANCELLED', kinds: ['HOLD', 'RELEASE'] },
+  );
+}
+
+/** Hold deadlines spread over the race window: 20 ms to 20 + 9 x 15 ms from now (database clock). */
+async function spreadDeadlines(bets: readonly BetKey[]): Promise<void> {
+  for (const [index, bet] of bets.entries()) {
+    await db.pool.query(
+      'UPDATE bets SET expires_at = now() + make_interval(secs => $2) WHERE reserve_id = $1',
+      [bet.reserveId, (20 + (index % 10) * 15) / 1_000],
+    );
+  }
+}
+
+/** One expiry job instance running small batches until `stopAt` (epoch ms). */
+async function expireInLoop(stopAt: number): Promise<number> {
+  const expiry = expiryFor(pool);
+  let expired = 0;
+  while (Date.now() < stopAt) expired += await expiry.expireHolds(3);
+  return expired;
+}
+
+// T40a item 5: expiry raced against settle and cancel. The hold deadlines fall inside the race
+// window, so some operations start before the deadline and some after, while jobs run in a loop.
+describe('spec 003 CA-10: expiry racing with settle and cancel', () => {
+  const RACE_PLAYERS = 3;
+  const RACE_WINDOW_MS = 200;
+
+  it('holds already past their TTL: settle and cancel are 409 RESERVE_EXPIRED, one release', async () => {
+    const bets = await betsOf('exs-0', 6, 'EXS-E0');
+    for (const bet of bets) await elapseHold(db.pool, bet.reserveId);
+    const expiry = expiryFor(pool);
+    const results = await Promise.all([
+      ...Array.from({ length: JOBS }, () => expiry.expireHolds(2)),
+      ...bets.map((bet, index) => closeBet(bet, index)),
+    ]);
+    await expiry.expireHolds(1_000);
+    const answers = results.slice(JOBS) as OperationResult[];
+    for (const [index, bet] of bets.entries()) {
+      const answer = answers[index];
+      if (!answer) throw new Error('missing answer');
+      expect(answer.kind).toBe('REJECTED');
+      await expectOneClose(bet, index, answer);
+    }
+    await expectReconciled(db.pool, 'exs-0');
+  });
+
+  it('deadlines inside the race window: every bet is closed exactly once', async () => {
+    const bets: BetKey[] = [];
+    for (let player = 1; player <= RACE_PLAYERS; player += 1) {
+      bets.push(...(await betsOf(`exs-${String(player)}`, BETS_PER_PLAYER, 'EXS-E1')));
+    }
+    await spreadDeadlines(bets);
+    const operationsRun = Promise.all(
+      bets.map(async (bet, index) => {
+        await sleep((index * 7) % (RACE_WINDOW_MS - 20));
+        return closeBet(bet, index);
+      }),
+    );
+    const jobs = await Promise.allSettled(
+      Array.from({ length: JOBS }, () => expireInLoop(Date.now() + RACE_WINDOW_MS)),
+    );
+    const answers = await operationsRun;
+    expect(jobs.filter((job) => job.status === 'rejected')).toEqual([]);
+    await expiryFor(pool).expireHolds(1_000);
+    for (const [index, bet] of bets.entries()) {
+      const answer = answers[index];
+      if (!answer) throw new Error('missing answer');
+      await expectOneClose(bet, index, answer);
+    }
+    const closings = answers.map((answer) => answer.kind);
+    // The window is wide enough that both sides of the race happen (not a vacuous pass).
+    expect(closings).toContain('APPLIED');
+    expect(closings).toContain('REJECTED');
+    for (let player = 1; player <= RACE_PLAYERS; player += 1) {
+      await expectReconciled(db.pool, `exs-${String(player)}`);
+    }
+    // Every bet is closed, whichever way: nothing is left on the event.
+    expect(await eventLiabilityUsed(db.pool, 'EXS-E1')).toBe(0n);
   });
 });
 

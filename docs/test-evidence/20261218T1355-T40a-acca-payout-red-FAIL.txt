@@ -1,0 +1,50 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/decision-explanation.test.ts
+timestamp: 2026-12-18T13:55:05.428Z
+commit:    129b04f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m9 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m[32m 283[2mms[22m[39m
+   [32m✓[39m spec 002 CA-7: explanation of a rejected reserve [2m(4)[22m
+     [32m✓[39m stores every failed reason code in enum order, level, score and rule-set version[32m 8[2mms[22m[39m
+     [32m✓[39m stores the failed and the passed limit checks with the compared values[32m 4[2mms[22m[39m
+     [32m✓[39m stores signals, the bet, the unchanged balance, the request count and stage timings[32m 3[2mms[22m[39m
+     [32m✓[39m writes no ledger row[32m 2[2mms[22m[39m
+   [31m❯[39m spec 002 CA-7: a long-odds accumulator whose expected payout passes the money maximum [2m(3)[22m
+     [2m[90m↓[39m[22m is REJECTED (not a server error) with PAYOUT_MISMATCH and PAYOUT_ABOVE_MAX
+     [2m[90m↓[39m[22m reports the exact expected payout as the PAYOUT_MISMATCH limit
+     [2m[90m↓[39m[22m leaves the balance untouched and writes no ledger row
+   [32m✓[39m spec 002 CA-7: explanation of an accepted reserve [2m(2)[22m
+     [32m✓[39m stores every evaluated limit as passed, including event liability[32m 4[2mms[22m[39m
+     [32m✓[39m stores the balance after the hold[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (9)[39m
+[2m   Start at [22m 13:55:03
+[2m   Duration [22m 1.24s[2m (transform 40%, tests 32%, import 27%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/decision-explanation.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts[2m > [22mspec 002 CA-7: a long-odds accumulator whose expected payout passes the money maximum
+[31m[1mRangeError[22m: money out of range[39m
+[36m [2m❯[22m formatMoney ../../packages/contracts/src/money.ts:[2m32:52[22m[39m
+    [90m 30|[39m /** `2000n` -> `"20.00"`. Throws when negative or above the 12-integer…
+    [90m 31|[39m [35mexport[39m [35mfunction[39m [34mformatMoney[39m(minor[33m:[39m bigint)[33m:[39m string {
+    [90m 32|[39m   if (minor < 0n || minor > MAX_MONEY_MINOR) throw new RangeError('mon…
+    [90m   |[39m                                                    [31m^[39m
+    [90m 33|[39m   [35mconst[39m digits [33m=[39m minor[33m.[39m[34mtoString[39m()[33m.[39m[34mpadStart[39m([34m3[39m[33m,[39m [32m'0'[39m)[33m;[39m
+    [90m 34|[39m   [35mreturn[39m [32m`[39m[36m${[39mdigits[33m.[39m[34mslice[39m([34m0[39m[33m,[39m [33m-[39m[34m2[39m)[36m}[39m[32m.[39m[36m${[39mdigits[33m.[39m[34mslice[39m([33m-[39m[34m2[39m)[36m}[39m[32m`[39m[33m;[39m
+[90m [2m❯[22m checkPayout src/wallet/reserve-checks.ts:[2m70:58[22m[39m
+[90m [2m❯[22m evaluatePureChecks src/wallet/reserve-checks.ts:[2m93:5[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m28:20[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m test/wallet/decision-explanation.test.ts:[2m161:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

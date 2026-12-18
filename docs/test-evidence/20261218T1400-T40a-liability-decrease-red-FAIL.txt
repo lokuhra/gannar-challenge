@@ -1,0 +1,73 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/rules/validation.test.ts
+timestamp: 2026-12-18T14:00:00.432Z
+commit:    129b04f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/rules/validation.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 46[2mms[22m[39m
+   [32m✓[39m rule set validation (spec 002 "Runtime editing", CA-6 invalid sets rejected) [2m(2)[22m
+     [32m✓[39m accepts the v1 defaults[32m 13[2mms[22m[39m
+     [32m✓[39m rejects unknown fields and missing sections with their paths[32m 3[2mms[22m[39m
+   [32m✓[39m rule set validation: limits [2m(8)[22m
+     [32m✓[39m rejects maxStake with a non-Money value 500[32m 1[2mms[22m[39m
+     [32m✓[39m rejects maxPayout with a non-Money value -1.00[32m 1[2mms[22m[39m
+     [32m✓[39m rejects playerExposure with a non-Money value 1e6[32m 1[2mms[22m[39m
+     [32m✓[39m rejects eventLiability with a non-Money value 2,000,000.00[32m 1[2mms[22m[39m
+     [32m✓[39m rejects counts that are not positive integers and selection caps above the contract[32m 2[2mms[22m[39m
+     [32m✓[39m rejects odds that are not contract Odds and a min not below the max[32m 1[2mms[22m[39m
+     [32m✓[39m rejects a zero minimum stake and a minimum above the maximum[32m 2[2mms[22m[39m
+     [32m✓[39m rejects a live value looser than its base (live never relaxes a limit)[32m 2[2mms[22m[39m
+   [32m✓[39m rule set validation: levels [2m(2)[22m
+     [32m✓[39m requires LOW >= MEDIUM >= HIGH multipliers, LOW above zero, within 0..1, 4 decimals[32m 3[2mms[22m[39m
+     [32m✓[39m requires strictly ordered level thresholds MEDIUM < HIGH < BLOCKED[32m 2[2mms[22m[39m
+   [31m❯[39m rule set validation: signals, timings and transitions [2m(9)[22m
+     [32m✓[39m requires signal tiers with ascending thresholds and non-decreasing points[32m 3[2mms[22m[39m
+     [32m✓[39m caps share signals at 1 and requires the window or sample size each signal needs[32m 2[2mms[22m[39m
+     [32m✓[39m bounds the hold TTL and the de-escalation cool-down[32m 1[2mms[22m[39m
+     [32m✓[39m rejects changing the event-liability shard count at runtime (CA-3 sum of shards <= cap)[32m 0[2mms[22m[39m
+     [31m❯[39m lowering the event-liability cap with K > 1 shards [2m(4)[22m
+[31m       [31m×[31m is refused for the base cap[39m[32m 4[2mms[22m[39m
+[31m       [31m×[31m is refused for the live cap (a new or lower live value)[39m[32m 1[2mms[22m[39m
+       [32m✓[39m allows raising or keeping the cap[32m 1[2mms[22m[39m
+       [32m✓[39m stays allowed with K = 1 (one row per event, the next bet sees the new cap)[32m 0[2mms[22m[39m
+     [32m✓[39m reports every problem of a set at once[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m19 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 13:59:59
+[2m   Duration [22m 845ms[2m (transform 58%, import 31%, tests 10%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/rules/validation.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation: signals, timings and transitions[2m > [22mlowering the event-liability cap with K > 1 shards[2m > [22mis refused for the base cap
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m177:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/validation.test.ts[2m > [22mrule set validation: signals, timings and transitions[2m > [22mlowering the event-liability cap with K > 1 shards[2m > [22mis refused for the live cap (a new or lower live value)
+[31m[1mError[22m: expected the rule set to be rejected[39m
+[36m [2m❯[22m issuePaths test/rules/validation.test.ts:[2m9:29[22m[39m
+    [90m  7|[39m [35mfunction[39m [34missuePaths[39m(input[33m:[39m unknown[33m,[39m base[33m?[39m[33m:[39m [33mRuleSet[39m)[33m:[39m string[] {
+    [90m  8|[39m   [35mconst[39m result [33m=[39m [34mvalidateRuleSet[39m(input[33m,[39m base)[33m;[39m
+    [90m  9|[39m   if (result.isValid) throw new Error('expected the rule set to be rej…
+    [90m   |[39m                             [31m^[39m
+    [90m 10|[39m   [35mreturn[39m result[33m.[39missues[33m.[39m[34mmap[39m((issue) [33m=>[39m issue[33m.[39mpath)[33m;[39m
+    [90m 11|[39m }
+[90m [2m❯[22m test/rules/validation.test.ts:[2m183:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

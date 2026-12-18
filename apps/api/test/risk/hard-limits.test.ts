@@ -5,6 +5,7 @@ import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
 import {
   loadRuleSet,
+  publishRuleSet,
   reserve,
   reserveRequest,
   reserveServiceFor,
@@ -191,6 +192,160 @@ describe('spec 002 CA-1: the stored level scales the money limits', () => {
     await setPlayerLevel(db.pool, playerId, 'HIGH');
     await db.pool.query('UPDATE wallets SET exposure = 1999001 WHERE player_id = $1', [playerId]);
     expect(await reasonsFor({ playerId })).toEqual(['PLAYER_EXPOSURE_LIMIT']);
+  });
+});
+
+// T40a item 5: the limits only `wallet_reserve` applies are scaled by the level inside SQL too.
+describe('spec 002 CA-1: level scaling of maxPayout and velocity inside SQL', () => {
+  it('MEDIUM (x0.5): max payout 25,000.00 passes, 25,000.01 rejects', async () => {
+    const odds100 = [selection('HL-MP-M', '100.00')];
+    const playerId = await freshPlayer();
+    await setPlayerLevel(db.pool, playerId, 'MEDIUM');
+    expect(await reasonsFor({ playerId, stake: '250.00', selections: odds100 })).toEqual([]);
+    expect(
+      await reasonsFor({
+        playerId,
+        stake: '250.00',
+        selections: odds100,
+        potentialPayout: '25000.01',
+      }),
+    ).toEqual(['PAYOUT_ABOVE_MAX']);
+  });
+
+  it('HIGH (x0.2): max payout 10,000.00 passes, 10,000.01 rejects', async () => {
+    const odds100 = [selection('HL-MP-H', '100.00')];
+    const playerId = await freshPlayer();
+    await setPlayerLevel(db.pool, playerId, 'HIGH');
+    expect(await reasonsFor({ playerId, stake: '100.00', selections: odds100 })).toEqual([]);
+    expect(
+      await reasonsFor({
+        playerId,
+        stake: '100.00',
+        selections: odds100,
+        potentialPayout: '10000.01',
+      }),
+    ).toEqual(['PAYOUT_ABOVE_MAX']);
+  });
+
+  it.each([
+    ['MEDIUM', 10],
+    ['HIGH', 4],
+  ] as const)(
+    '%s: velocity cap is floor(20 x multiplier) = %i bets in 10 s',
+    async (level, cap) => {
+      const playerId = await freshPlayer();
+      await setPlayerLevel(db.pool, playerId, level);
+      for (let count = 1; count <= cap; count += 1) {
+        expect(await reasonsFor({ playerId, stake: '0.10' }), `bet ${String(count)}`).toEqual([]);
+      }
+      expect(await reasonsFor({ playerId, stake: '0.10' })).toEqual(['VELOCITY_LIMIT']);
+    },
+  );
+});
+
+/** Shard `wallet_reserve` charges a reserve to with K shards (D016: hash(reserveId) mod K). */
+async function shardOf(reserveId: string, shards: number): Promise<number> {
+  const { rows } = await db.pool.query<{ shard: number }>(
+    'SELECT mod(hashtext($1)::bigint + 2147483648, $2)::int AS shard',
+    [reserveId, shards],
+  );
+  return rows[0]?.shard ?? -1;
+}
+
+async function liabilityOf(eventId: string): Promise<bigint> {
+  const { rows } = await db.pool.query<{ used: string }>(
+    'SELECT coalesce(sum(used), 0)::text AS used FROM event_liability WHERE event_id = $1',
+    [eventId],
+  );
+  return BigInt(rows[0]?.used ?? '0');
+}
+
+async function eventLimitOf(reserveId: string): Promise<string | undefined> {
+  const { rows } = await db.pool.query<{ limit: string }>(
+    `SELECT check_item ->> 'limit' AS limit
+     FROM decisions, jsonb_array_elements(explanation -> 'limitChecks') AS check_item
+     WHERE reserve_id = $1 AND check_item ->> 'code' = 'EVENT_LIABILITY_LIMIT'`,
+    [reserveId],
+  );
+  return rows[0]?.limit;
+}
+
+// T40a item 5: with K shards each shard is capped at floor(scaled cap / K) (spec 002, D016).
+describe('spec 002 CA-1/CA-3: event liability per shard is floor(cap x multiplier / K)', () => {
+  const SHARDS = 4;
+  const SHARDED_VERSION = 2;
+
+  beforeAll(async () => {
+    await publishRuleSet(db.pool, SHARDED_VERSION, (rules) => ({
+      ...rules,
+      eventLiabilityShards: SHARDS,
+    }));
+  });
+
+  it.each([
+    ['LOW', 50_000_000n, '500000.00'],
+    ['MEDIUM', 25_000_000n, '250000.00'],
+    ['HIGH', 10_000_000n, '100000.00'],
+  ] as const)(
+    '%s: the shard cap is %s cents; one cent of room short rejects',
+    async (level, shardCap, shardCapText) => {
+      const playerId = await freshPlayer();
+      await setPlayerLevel(db.pool, playerId, level);
+      const service = reserveServiceFor(db.pool, SHARDED_VERSION);
+      // 10.00 at 2.00: net liability 10.00 = 1000 cents.
+      const fits = reserveRequest({ playerId, selections: [selection(`HL-K-${level}-A`)] });
+      const short = reserveRequest({ playerId, selections: [selection(`HL-K-${level}-B`)] });
+      await db.pool.query(
+        `INSERT INTO event_liability (event_id, shard, used) VALUES ($1, $2, $3), ($4, $5, $6)`,
+        [
+          `HL-K-${level}-A`,
+          await shardOf(fits.reserveId, SHARDS),
+          (shardCap - 1000n).toString(),
+          `HL-K-${level}-B`,
+          await shardOf(short.reserveId, SHARDS),
+          (shardCap - 999n).toString(),
+        ],
+      );
+      expect((await reserve(service, fits)).reasonCodes).toEqual([]);
+      expect(await liabilityOf(`HL-K-${level}-A`)).toBe(shardCap);
+      expect(await eventLimitOf(fits.reserveId)).toBe(shardCapText);
+      expect((await reserve(service, short)).reasonCodes).toEqual(['EVENT_LIABILITY_LIMIT']);
+      expect(await liabilityOf(`HL-K-${level}-B`)).toBe(shardCap - 999n);
+      expect(await eventLimitOf(short.reserveId)).toBe(shardCapText);
+    },
+  );
+});
+
+// T40a item 5: a bet on several events is rejected when any one of them is at its cap, and then
+// none of its events is charged (all-or-nothing under the ascending row locks, D103).
+describe('spec 002 CA-1: a multi-event bet with only one event at its cap', () => {
+  const CAP = 200_000_000n; // 2,000,000.00, level LOW, K = 1
+  // 10.00 at 2.00 x 1.50 = 30.00: net liability 20.00 = 2000 cents on each event.
+  const legs = (first: string, second: string): ReturnType<typeof selection>[] => [
+    selection(first, '2.00'),
+    selection(second, '1.50'),
+  ];
+
+  it('one cent short on one event: rejected, and the other event is not charged', async () => {
+    await db.pool.query(`INSERT INTO event_liability (event_id, shard, used) VALUES ($1, 0, $2)`, [
+      'HL-ME-FULL',
+      (CAP - 2000n + 1n).toString(),
+    ]);
+    expect(await reasonsFor({ selections: legs('HL-ME-FREE', 'HL-ME-FULL') })).toEqual([
+      'EVENT_LIABILITY_LIMIT',
+    ]);
+    expect(await liabilityOf('HL-ME-FULL')).toBe(CAP - 2000n + 1n);
+    expect(await liabilityOf('HL-ME-FREE')).toBe(0n);
+  });
+
+  it('exactly at the cap on one event: accepted, and both events are charged once', async () => {
+    await db.pool.query(`INSERT INTO event_liability (event_id, shard, used) VALUES ($1, 0, $2)`, [
+      'HL-ME-EXACT',
+      (CAP - 2000n).toString(),
+    ]);
+    expect(await reasonsFor({ selections: legs('HL-ME-EXACT', 'HL-ME-OPEN') })).toEqual([]);
+    expect(await liabilityOf('HL-ME-EXACT')).toBe(CAP);
+    expect(await liabilityOf('HL-ME-OPEN')).toBe(2000n);
   });
 });
 

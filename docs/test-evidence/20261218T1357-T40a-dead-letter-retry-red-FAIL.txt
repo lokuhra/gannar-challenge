@@ -1,0 +1,161 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order/dead-lettered-retry.test.ts
+timestamp: 2026-12-18T13:57:40.002Z
+commit:    129b04f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 338[2mms[22m[39m
+   [31m❯[39m T40a: retry of a key dead-lettered RESERVE_REJECTED [2m(2)[22m
+[31m     [31m×[31m the same settle is 409 INVALID_STATE, not the stored 202[39m[32m 49[2mms[22m[39m
+[31m     [31m×[31m the same debit is 409 INVALID_STATE[39m[32m 11[2mms[22m[39m
+   [31m❯[39m T40a: retry of a key dead-lettered INVALID_EVENT [2m(2)[22m
+[31m     [31m×[31m the same settle and a corrected one are 409 INVALID_STATE; the bet is never paid[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m a debit with the wrong amount, retried, is 409 INVALID_STATE and charges nothing[39m[32m 10[2mms[22m[39m
+   [31m❯[39m T40a: retry of a key dead-lettered INBOX_EXPIRED [2m(1)[22m
+[31m     [31m×[31m is 409 INVALID_STATE and is not parked again[39m[32m 9[2mms[22m[39m
+   [32m✓[39m T40a: a parked event that was applied keeps replaying its 202 (D106) [2m(1)[22m
+     [32m✓[39m the retry of an applied parked settle still answers the stored 202[32m 12[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 13:57:38
+[2m   Duration [22m 1.25s[2m (transform 39%, tests 35%, import 25%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/out-of-order/dead-lettered-retry.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts[2m > [22mT40a: retry of a key dead-lettered RESERVE_REJECTED[2m > [22mthe same settle is 409 INVALID_STATE, not the stored 202
+[31m[1mAssertionError[22m: expected { kind: 'REPLAY', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "REPLAY",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/dead-lettered-retry.test.ts:[2m63:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts[2m > [22mT40a: retry of a key dead-lettered RESERVE_REJECTED[2m > [22mthe same debit is 409 INVALID_STATE
+[31m[1mAssertionError[22m: expected { kind: 'REPLAY', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "REPLAY",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/dead-lettered-retry.test.ts:[2m86:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts[2m > [22mT40a: retry of a key dead-lettered INVALID_EVENT[2m > [22mthe same settle and a corrected one are 409 INVALID_STATE; the bet is never paid
+[31m[1mAssertionError[22m: expected { kind: 'REPLAY', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "REPLAY",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/dead-lettered-retry.test.ts:[2m99:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts[2m > [22mT40a: retry of a key dead-lettered INVALID_EVENT[2m > [22ma debit with the wrong amount, retried, is 409 INVALID_STATE and charges nothing
+[31m[1mAssertionError[22m: expected { kind: 'REPLAY', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "REPLAY",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/dead-lettered-retry.test.ts:[2m126:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts[2m > [22mT40a: retry of a key dead-lettered INBOX_EXPIRED[2m > [22mis 409 INVALID_STATE and is not parked again
+[31m[1mAssertionError[22m: expected { kind: 'REPLAY', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "REPLAY",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/dead-lettered-retry.test.ts:[2m143:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
