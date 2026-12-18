@@ -23,6 +23,17 @@ export const DemoMatchSchema = z.object({
   awayTeam: z.string(),
   startsAt: DateTimeSchema,
   isLive: z.boolean(),
+  /**
+   * Only on live matches: the clock and the score so far, from goals before the current minute.
+   * Never the final score or a future goal (that stays behind the settlement results, T47).
+   */
+  live: z
+    .strictObject({
+      minute: z.int().min(1).max(90),
+      homeScore: z.int().min(0),
+      awayScore: z.int().min(0),
+    })
+    .optional(),
   markets: z.array(
     z.object({
       /** Unique id of the market inside the match (`total_goals_2_5`); bets and results use it. */

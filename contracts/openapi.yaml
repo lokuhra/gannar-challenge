@@ -1133,6 +1133,15 @@ components:
         awayTeam: { type: string }
         startsAt: { type: string, format: date-time }
         isLive: { type: boolean }
+        live:
+          type: object
+          description: 'Live matches only: the clock and the score so far (goals before the current minute). Never the final score.'
+          required: [minute, homeScore, awayScore]
+          additionalProperties: false
+          properties:
+            minute: { type: integer, minimum: 1, maximum: 90 }
+            homeScore: { type: integer, minimum: 0 }
+            awayScore: { type: integer, minimum: 0 }
         markets:
           type: array
           items:
