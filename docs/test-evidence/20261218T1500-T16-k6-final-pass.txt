@@ -1,0 +1,50 @@
+command:   node loadtest/run.ts all
+timestamp: 2026-12-18T15:00:57.055Z
+commit:    f63a14c
+exit code: 0
+------------------------------------------------------------
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=252450
+  PASS  dropped_iterations  count<=300
+  PASS  http_req_failed  rate==0
+  http_reqs: 299968 (995.7595583456877/s)
+reconciliation after: OK (clean: true); saved 20261218T1452-T16-reserve-1000rps.md
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  PASS  overdrafts_seen  count==0
+  PASS  bets_accepted  count<=10
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  http_reqs: 402 (381.50996721457085/s)
+reconciliation after: OK (clean: true); saved 20261218T1457-T16-same-player-burst.md
+
+== retry-storm: rate 50 groups/s, 1m; reconciliation before: OK
+k6 summary: retry-storm
+  PASS  double_applied  count==0
+  PASS  http_req_failed  rate==0
+  PASS  retry_consistent  rate==1
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 57005 (945.4166491646421/s)
+reconciliation after: OK (clean: true); saved 20261218T1458-T16-retry-storm.md
+
+== settle-storm: rate 20000 settles/min, 1m; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_reqs{endpoint:settle}  count>=19800
+  PASS  server_errors  count==0
+  PASS  prepare_rejected  count==0
+  PASS  dropped_iterations{scenario:settle}  count<=20
+  http_reqs: 56190 (501.13720956375084/s)
+reconciliation after: OK (clean: true); saved 20261218T1459-T16-settle-storm.md
+
+ALL SCENARIOS PASSED
