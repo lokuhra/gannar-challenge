@@ -1,0 +1,157 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T01:51:38.658Z
+commit:    533197a
+exit code: 0
+------------------------------------------------------------
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1
++
+Progress: resolved 1, reused 1, downloaded 0, added 1, done
+
+Done in 1.7s using pnpm v10.6.4
+Scope: all 7 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck: Done
+apps/simulator typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 7 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 7 workspace projects
+. test$ vitest run --project repo
+packages/ui test$ vitest run
+packages/contracts test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797558682681 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+packages/contracts test: [2m   Start at [22m 01:51:21
+packages/contracts test: [2m   Duration [22m 1.16s[2m (transform 70%, import 26%, tests 4%, worker 1%)[22m
+packages/contracts test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 244[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m   Start at [22m 01:51:22
+. test: [2m   Duration [22m 533ms[2m (tests 73%, transform 16%, import 9%, worker 2%)[22m
+. test: Done
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 174[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+packages/ui test: [2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+packages/ui test: [2m   Start at [22m 01:51:21
+packages/ui test: [2m   Duration [22m 2.27s[2m (environment 37%, transform 28%, import 16%, setup 10%, tests 8%)[22m
+packages/ui test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m34 passed[39m[22m[90m (34)[39m
+packages/i18n test: [2m   Start at [22m 01:51:24
+packages/i18n test: [2m   Duration [22m 1.04s[2m (transform 75%, import 20%, tests 5%, worker 1%)[22m
+packages/i18n test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 264[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 647[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 734[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 733[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 735[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 740[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 733[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 744[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1037[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1075[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 920[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 924[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 946[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 956[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1685[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 367[2mms[22m[39m
+apps/api test: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+apps/api test: [2m      Tests [22m [1m[32m134 passed[39m[22m[90m (134)[39m
+apps/api test: [2m   Start at [22m 01:51:24
+apps/api test: [2m   Duration [22m 3.96s[2m (transform 53%, tests 36%, import 11%)[22m
+apps/api test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 6107[2mms[22m[39m
+apps/simulator test:    [32m✓[39m match-end mode [2m(2)[22m
+apps/simulator test:      [33m[2m✓[22m[39m handles 20,000 results in 60 s (virtual time) and reconciles[33m 5949[2mms[22m[39m
+apps/simulator test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+apps/simulator test: [2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+apps/simulator test: [2m   Start at [22m 01:51:24
+apps/simulator test: [2m   Duration [22m 7.34s[2m (tests 67%, transform 28%, import 5%)[22m
+apps/simulator test: Done
+apps/web test$ vitest run
+apps/web test: (node:677) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797558692286 is not specified and it doesn't parse as CommonJS.
+apps/web test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/web test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+apps/web test: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/web test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+apps/web test:    [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 415[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/ui-store.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 248[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 264[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/betting-page.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 543[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+apps/web test: [90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+apps/web test: [22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test: Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 536[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 667[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1268[2mms[22m[39m
+apps/web test: [2m Test Files [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+apps/web test: [2m      Tests [22m [1m[32m80 passed[39m[22m[90m (80)[39m
+apps/web test: [2m   Start at [22m 01:51:32
+apps/web test: [2m   Duration [22m 5.85s[2m (transform 49%, environment 26%, import 10%, tests 8%, setup 7%)[22m
+apps/web test: Done
