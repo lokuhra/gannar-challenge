@@ -69,7 +69,14 @@ fi
 "${compose[@]}" build
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 "${compose[@]}" ps
-port=$(grep -E '^GANNAR_HTTP_PORT=' "$PROD/.env" | cut -d= -f2); port=${port:-8580}
-for path in /health /ready /; do
+env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2; }
+port=$(env_value GANNAR_HTTP_PORT); port=${port:-8580}
+play_host=$(env_value PLAY_HOST); play_host=${play_host:-gannar.sealwise.org}
+backoffice_host=$(env_value BACKOFFICE_HOST); backoffice_host=${backoffice_host:-gannar-backoffice.sealwise.org}
+# Loopback answers only /health and /ready (D914); the app is checked with each public Host header.
+for path in /health /ready; do
   curl -fsS -o /dev/null -w "GET $path -> %{http_code}\n" "http://127.0.0.1:$port$path"
 done
+curl -fsS -o /dev/null -H "Host: $play_host" -w "GET / (Host $play_host) -> %{http_code}\n" "http://127.0.0.1:$port/"
+curl -fsS -o /dev/null -H "Host: $backoffice_host" -w "GET /backoffice/login (Host $backoffice_host) -> %{http_code}\n" \
+  "http://127.0.0.1:$port/backoffice/login"
