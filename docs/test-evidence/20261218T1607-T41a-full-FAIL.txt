@@ -1,0 +1,42 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T16:07:22.971Z
+commit:    9bf2319
+exit code: 2
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.8s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: scripts/latency-public.ts(31,51): error TS2379: Argument of type '{ method: string; headers: Record<string, string>; body: string | undefined; }' is not assignable to parameter of type 'RequestInit' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+. typecheck:   Types of property 'body' are incompatible.
+. typecheck:     Type 'string | undefined' is not assignable to type 'BodyInit'.
+. typecheck:       Type 'undefined' is not assignable to type 'BodyInit'.
+. typecheck: scripts/latency-public.ts(40,16): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(41,29): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(41,48): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(55,3): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+. typecheck:   Type 'undefined' is not assignable to type 'number'.
+. typecheck: scripts/latency-public.ts(68,26): error TS18048: 'market' is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(68,54): error TS18048: 'market' is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(68,54): error TS2532: Object is possibly 'undefined'.
+. typecheck: scripts/latency-public.ts(97,68): error TS2532: Object is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(48,51): error TS2379: Argument of type '{ method: string; headers: Record<string, string>; body: string | undefined; redirect: "manual"; }' is not assignable to parameter of type 'RequestInit' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+. typecheck:   Types of property 'body' are incompatible.
+. typecheck:     Type 'string | undefined' is not assignable to type 'BodyInit'.
+. typecheck:       Type 'undefined' is not assignable to type 'BodyInit'.
+. typecheck: scripts/smoke-public.ts(56,16): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(57,29): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(57,48): error TS18048: 'pair' is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(99,24): error TS18048: 'market' is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(99,52): error TS18048: 'market' is possibly 'undefined'.
+. typecheck: scripts/smoke-public.ts(99,52): error TS2532: Object is possibly 'undefined'.
+. typecheck: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

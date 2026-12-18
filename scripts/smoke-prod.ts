@@ -4,6 +4,7 @@
 // Usage: node scripts/smoke-prod.ts --compose infra/prod/docker-compose.yml [--keep] [--no-build]
 // Runs on the host Node (no dependencies). Docker only; the JS toolchain stays in the containers.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { request as httpRequest } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +22,9 @@ if (!composeFile) {
 
 const PROJECT = 'gannar-challenge';
 const HTTP_PORT = '18580';
-const BASE = `http://127.0.0.1:${HTTP_PORT}`;
+// Two hostnames on the one edge (T41a, D914): Caddy and the app route by Host; the smoke sends it itself.
+const PLAY_HOST = 'play.smoke.test';
+const BACKOFFICE_HOST = 'backoffice.smoke.test';
 const workdir = mkdtempSync(path.join(tmpdir(), 'gannar-smoke-'));
 const envFile = path.join(workdir, 'smoke.env');
 const providerKey = randomBytes(24).toString('hex');
@@ -34,6 +37,8 @@ writeFileSync(
     `DEMO_SESSION_SECRET=${randomBytes(24).toString('hex')}`,
     `PROVIDER_API_KEY=${providerKey}`,
     `GANNAR_HTTP_PORT=${HTTP_PORT}`,
+    `PLAY_HOST=${PLAY_HOST}`,
+    `BACKOFFICE_HOST=${BACKOFFICE_HOST}`,
     '',
   ].join('\n'),
 );
@@ -49,8 +54,44 @@ const check = (name: string, ok: boolean, detail = ''): void => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : ` -> ${detail}`}`);
   if (!ok) failures += 1;
 };
-const get = (route: string, init?: RequestInit): Promise<Response> =>
-  fetch(`${BASE}${route}`, { redirect: 'manual', ...init });
+interface GetInit {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+  /** The Host header to send; the player host unless stated (fetch cannot set Host, so node:http does it). */
+  host?: string;
+}
+
+/** One request to the edge on the loopback port with an explicit Host header; redirects are not followed. */
+const get = (route: string, init: GetInit = {}): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: '127.0.0.1',
+        port: Number(HTTP_PORT),
+        path: route,
+        method: init.method ?? 'GET',
+        headers: { ...init.headers, host: init.host ?? PLAY_HOST },
+      },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          const headers = new Headers();
+          for (const [name, value] of Object.entries(res.headers)) {
+            for (const item of Array.isArray(value) ? value : [value]) {
+              if (item !== undefined) headers.append(name, item);
+            }
+          }
+          const status = res.statusCode ?? 0;
+          const noBody = status === 204 || status === 304;
+          resolve(new Response(noBody ? null : Buffer.concat(chunks), { status, headers }));
+        });
+      },
+    );
+    req.on('error', reject);
+    req.end(init.body);
+  });
 
 interface ComposeModel {
   name: string;
@@ -106,6 +147,69 @@ async function checkEdge(): Promise<void> {
   check('GET /ready through Caddy is 200', (await get('/ready')).status === 200);
   check('GET / serves the web app', (await get('/')).status < 400);
   check('GET /metrics is not public', (await get('/metrics')).status === 404);
+}
+
+/** Two hostnames (T41a, D914): each serves only its own routes, the other answers a bare 404 (no redirect). */
+async function checkHosts(): Promise<void> {
+  const bo = { host: BACKOFFICE_HOST };
+  for (const route of [
+    '/backoffice',
+    '/backoffice/login',
+    '/api/backoffice/rules',
+    '/api/simulation',
+  ]) {
+    const response = await get(route);
+    check(`play host: ${route} is 404`, response.status === 404, String(response.status));
+    check(
+      `play host: ${route} does not redirect`,
+      response.headers.get('location') === null,
+      response.headers.get('location') ?? '',
+    );
+  }
+  const post = { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } };
+  for (const route of [
+    '/',
+    '/api/demo/match',
+    '/api/demo/session',
+    '/api/wallet/bet',
+    '/v1/wallet/reserve',
+  ]) {
+    const response = await get(route, { ...bo, ...(route === '/' ? {} : post) });
+    const expected = route === '/' ? 307 : 404;
+    check(
+      `back office host: ${route} is ${String(expected)}`,
+      response.status === expected,
+      String(response.status),
+    );
+  }
+  const root = await get('/', bo);
+  check(
+    'back office host: / redirects to /backoffice',
+    (root.headers.get('location') ?? '').endsWith('/backoffice'),
+    root.headers.get('location') ?? '',
+  );
+  check('back office host: /health is 200', (await get('/health', bo)).status === 200);
+  check('back office host: /ready is 200', (await get('/ready', bo)).status === 200);
+  check(
+    'back office host: /backoffice/login serves the app',
+    (await get('/backoffice/login', bo)).status === 200,
+  );
+  check(
+    'back office host: /api/simulation reaches the app (not 404)',
+    (await get('/api/simulation', bo)).status !== 404,
+  );
+  check('back office host: /metrics is 404', (await get('/metrics', bo)).status === 404);
+  const player = await get('/');
+  check('play host: / serves the player front', player.status === 200, String(player.status));
+  // Unknown Host (public side) does not serve the app; the loopback Host (deploy.sh) answers only the probes.
+  for (const host of ['evil.example.com', 'play.smoke.test.evil.com']) {
+    check(`unknown host ${host}: / is 404`, (await get('/', { host })).status === 404);
+    check(`unknown host ${host}: /health is 404`, (await get('/health', { host })).status === 404);
+  }
+  const local = { host: `127.0.0.1:${HTTP_PORT}` };
+  check('loopback host: /health is 200', (await get('/health', local)).status === 200);
+  check('loopback host: /ready is 200', (await get('/ready', local)).status === 200);
+  check('loopback host: / is 404 (the app is not served)', (await get('/', local)).status === 404);
 }
 
 /** Creates a player and reserves twice with the same id through the load balancer (replay, hold once). */
@@ -194,12 +298,12 @@ async function checkRetryKeepsBody(): Promise<void> {
 
 /** Simulator route: sticky by cookie to one web replica (D907). */
 async function checkSticky(): Promise<void> {
-  const first = await get('/api/simulation');
+  const first = await get('/api/simulation', { host: BACKOFFICE_HOST });
   const cookie = (first.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
   check('simulation route sets the sticky cookie', cookie.startsWith('gannar_web='), cookie);
   const upstreams = new Set<string>();
   for (let i = 0; i < 12; i += 1) {
-    const r = await get('/api/simulation', { headers: { cookie } });
+    const r = await get('/api/simulation', { host: BACKOFFICE_HOST, headers: { cookie } });
     upstreams.add(r.headers.get('x-gannar-upstream') ?? 'none');
   }
   check(
@@ -229,6 +333,7 @@ function checkIsolation(): void {
 try {
   if (checkModel() && bringUp()) {
     await checkEdge();
+    await checkHosts();
     await checkReserve();
     await checkRetryKeepsBody();
     await checkSticky();

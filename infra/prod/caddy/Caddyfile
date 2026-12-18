@@ -55,68 +55,126 @@ http://:8081 {
 	respond 404
 }
 
+# The web pool, shared by both hostnames. Two replicas, round robin, a failed attempt retried on the other.
+(web_pool) {
+	reverse_proxy web-1:3000 web-2:3000 {
+		lb_policy round_robin
+		lb_try_duration 3s
+		lb_try_interval 250ms
+		health_uri /
+		health_interval 2s
+		health_timeout 2s
+		health_fails 1
+		health_passes 2
+		fail_duration 10s
+		max_fails 1
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+# Two hostnames, one deployment (T41a, D914). Caddy routes by Host and the app checks it again (apps/web/proxy.ts):
+#   PLAY_HOST        the player front: / and its BFF (/api/demo, /api/wallet), plus the provider API (/v1/*)
+#   BACKOFFICE_HOST  the operator surface: /backoffice*, /api/backoffice/*, /api/simulation*
+# A route of the other host is a bare 404 (no redirect). An unknown Host is a 404 too; the loopback Host
+# (deploy.sh and the compose health check run on the machine) answers /health and /ready only.
 :80 {
 	# Operational endpoints that are not for the public: metrics stay on the internal network.
 	@private path /metrics /metrics/*
 	respond @private 404
 
-	# The API: provider routes, back office, demo, health. The back-office stream is server-sent events:
-	# no compression, flushed at once.
-	handle /v1/backoffice/stream {
-		import api_pool flush_interval -1
-		header X-Content-Type-Options nosniff
-	}
-	handle /v1/* {
-		encode zstd gzip
-		import api_pool header_up X-Forwarded-For {client_ip}
-		header X-Content-Type-Options nosniff
-	}
-	handle /health {
-		import api_pool header_up X-Forwarded-For {client_ip}
-	}
-	handle /ready {
-		import api_pool header_up X-Forwarded-For {client_ip}
+	@play host {$PLAY_HOST}
+	@backoffice host {$BACKOFFICE_HOST}
+	@local host 127.0.0.1 localhost
+
+	# Static assets and the locale cookie: the same on both hosts.
+	@shared path /_next/* /favicon.ico /api/locale
+
+	handle @play {
+		# The API: provider routes, demo, health. (The back-office stream of the API is reached through the
+		# BFF on the back office host; this one stays for providers and the review traffic.)
+		handle /v1/backoffice/stream {
+			import api_pool flush_interval -1
+			header X-Content-Type-Options nosniff
+		}
+		handle /v1/* {
+			encode zstd gzip
+			import api_pool header_up X-Forwarded-For {client_ip}
+			header X-Content-Type-Options nosniff
+		}
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+
+		# The player front and its BFF.
+		@web path / /api/demo/* /api/wallet/*
+		handle @web {
+			encode zstd gzip
+			import web_pool
+		}
+		handle @shared {
+			encode zstd gzip
+			import web_pool
+		}
+		respond 404
 	}
 
-	# Simulator control (D907): a run lives in the web replica that started it, so everything under
-	# /api/simulation* (start, status, the SSE stream) sticks to one replica by cookie. Cache off.
-	@simulation path /api/simulation /api/simulation/*
-	handle @simulation {
-		reverse_proxy web-1:3000 web-2:3000 {
-			lb_policy cookie gannar_web
-			lb_try_duration 3s
-			lb_try_interval 250ms
-			health_uri /
-			health_interval 2s
-			health_timeout 2s
-			health_fails 1
-			health_passes 2
-			fail_duration 10s
-			max_fails 1
-			flush_interval -1
-			header_up X-Forwarded-For {client_ip}
-			header_down X-Gannar-Upstream {http.reverse_proxy.upstream.host}
-			header_down Cache-Control "no-store"
+	handle @backoffice {
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
 		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+
+		# Simulator control (D907): a run lives in the web replica that started it, so everything under
+		# /api/simulation* (start, status, the SSE stream) sticks to one replica by cookie. Cache off.
+		@simulation path /api/simulation /api/simulation/*
+		handle @simulation {
+			reverse_proxy web-1:3000 web-2:3000 {
+				lb_policy cookie gannar_web
+				lb_try_duration 3s
+				lb_try_interval 250ms
+				health_uri /
+				health_interval 2s
+				health_timeout 2s
+				health_fails 1
+				health_passes 2
+				fail_duration 10s
+				max_fails 1
+				flush_interval -1
+				header_up X-Forwarded-For {client_ip}
+				header_down X-Gannar-Upstream {http.reverse_proxy.upstream.host}
+				header_down Cache-Control "no-store"
+			}
+		}
+
+		# `/` (the app redirects it to /backoffice) and the console with its BFF.
+		@web path / /backoffice /backoffice/* /api/backoffice/*
+		handle @web {
+			encode zstd gzip
+			import web_pool
+		}
+		handle @shared {
+			encode zstd gzip
+			import web_pool
+		}
+		respond 404
 	}
 
-	# Everything else: the Next.js app (front, back office, BFF route handlers), two replicas.
-	handle {
-		encode zstd gzip
-		reverse_proxy web-1:3000 web-2:3000 {
-			lb_policy round_robin
-			lb_try_duration 3s
-			lb_try_interval 250ms
-			health_uri /
-			health_interval 2s
-			health_timeout 2s
-			health_fails 1
-			health_passes 2
-			fail_duration 10s
-			max_fails 1
-			header_up X-Forwarded-For {client_ip}
+	handle @local {
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
 		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		respond 404
 	}
+
+	respond 404
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
