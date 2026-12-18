@@ -4,7 +4,7 @@
 
 A service that decides in real time whether to accept a sports bet, caps how much the house can lose, and keeps simulated balances consistent under 1,000 requests per second, retries, out-of-order results and crashes. It includes a player front, an activity simulator and a back office in GANNAR's visual identity.
 
-**Public URL:** PUBLIC_URL (front and back office; filled in after the deploy, T41).
+**Public URLs:** player front <https://gannar.sealwise.org> and back office <https://gannar-backoffice.sealwise.org> (two hostnames on one Cloudflare Tunnel, D914, D916).
 
 How to read this file: every number links to the saved run that produced it (`docs/test-evidence/`, runs written by `scripts/evidence.ts`; failed and red runs are kept next to the green ones). Anything not measured is listed under [Known limitations](#known-limitations).
 
@@ -21,12 +21,13 @@ How to read this file: every number links to the saved run that produced it (`do
 
 | What | Where |
 |---|---|
-| Player front (bet slip, simulated money) | `PUBLIC_URL/` |
-| Back office | `PUBLIC_URL/backoffice` |
+| Player front (sportsbook, bet slip, simulated money) | <https://gannar.sealwise.org> |
+| Back office (rules, levels, simulator, reconciliation) | <https://gannar-backoffice.sealwise.org> |
 | Operator (can edit rules and override levels) | `operator` / `operator-demo` |
 | Viewer (read only) | `viewer` / `viewer-demo` |
 
 - The demo credentials are public on purpose (spec 004), so the operator can change global rules. **The rules and every player override are restored to the baseline every hour** by a job that publishes the baseline as a new, audited rule set version (D126). Balances, ledger and decisions are never touched.
+- **Two hosts, one deployment** (D914, D916): the player host serves only the player routes and the back office host only `/backoffice*`, the operator API and the simulator; a route of the other host is a bare `404`, and cookies are per host. Both are enforced in the app and in Caddy, and checked from outside by the public smoke (below).
 - **One demo player per browser** (D913): the first visit creates a player with 1,000.00 and a signed `__Host-` cookie. The BFF only lets that session act on its own player; it cannot read or move anyone else's wallet.
 - Demo match outcomes are drawn under a server secret, so a visitor cannot compute the result of a match from its public id (D127).
 
@@ -44,6 +45,9 @@ scripts\pnpm.cmd -r test            # needs the dev Postgres: docker compose -f 
 docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait
 docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build   # optional: 2 web replicas
 node scripts/smoke.ts               # brings the stack up if needed, then 24 checks (round trip, replays, reconciliation)
+node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org   # 24 checks over the public hosts
+node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 120 --rps 3   # one paced demo player, through Cloudflare
+node scripts/check-quality.ts       # react-doctor + nestjs-doctor (see Code quality gates)
 
 # Load tests (k6 runs in a pinned container); bash syntax, PROVIDER_KEY is the stack's provider key
 PROVIDER_KEY=gannar-stack-provider-key-dev-0001 OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts all
@@ -59,9 +63,9 @@ Each k6 run writes `docs/test-evidence/<stamp>-T16-<scenario>.md` with the thres
 
 - **Diagram 1, system** (components, bet journey reserve -> debit -> settle with retries, out-of-order events, six failure scenarios, each linked to the criterion that proves it): [`docs/diagrams/01-system.md`](docs/diagrams/01-system.md).
 - **Diagram 2, AWS production** (draw.io source [`02-aws-production.drawio`](docs/diagrams/02-aws-production.drawio), exports [PNG](docs/diagrams/02-aws-production.png) / [SVG](docs/diagrams/02-aws-production.svg), per-service justification and discarded alternatives): [`docs/diagrams/02-aws-production.md`](docs/diagrams/02-aws-production.md).
-- **Monthly cost on AWS, both regions** (On-Demand, public price list read 2026-12-17, every unit price in the table): **about $1,734/month in us-east-1 and $2,720/month in sa-east-1 (+57%)** - [`docs/aws-cost.md`](docs/aws-cost.md). The assumptions (1,000 req/s for 3 h a day, 50 req/s otherwise) are in that file; p99 on AWS is not measured.
+- **Monthly cost on AWS, both regions** (On-Demand, public price list read 2026-12-17, every unit price in the table): **$1,742.50/month in us-east-1 and $2,728.94/month in sa-east-1 (+57%)** - [`docs/aws-cost.md`](docs/aws-cost.md). The assumptions (1,000 req/s for 3 h a day, 50 req/s otherwise) are in that file; p99 on AWS is not measured. The design serves the two public hostnames as in the demo ([D918](docs/decisions.md)). **Recommendation for Colombian players: us-east-1.** It is the cheaper region by our own numbers ($1,742.50 against $2,728.94 a month) and from Bogota it is usually closer than sa-east-1, with CloudFront edge locations in Bogota in front. This is a recommendation, not a measurement: no latency from Colombia to either region was measured here.
 
-Stack (D006): NestJS 11 on Fastify, TypeScript everywhere, PostgreSQL 17 with the money-critical steps in PL/pgSQL (D007); Next.js 16, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand; UI in `en`, `es`, `pt`. Demo deploy: BOSGAME host behind Cloudflare Tunnel (D004); production design: AWS (diagram 2).
+Stack (D006): NestJS 11 on Fastify, TypeScript everywhere, PostgreSQL 17 with the money-critical steps in PL/pgSQL (D007); Next.js 16, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand; UI in `en`, `es`, `pt`. Demo deploy: BOSGAME host behind Cloudflare Tunnel, two hostnames (D004, D914); production design: AWS (diagram 2).
 
 ```
 apps/api  apps/web  apps/simulator  packages/{contracts,ui,i18n}  loadtest/{k6,chaos}  infra/{dev,prod}
@@ -122,7 +126,7 @@ Proof: signals each flag their simulator profile and a casual player stays LOW (
 
 ## Measured performance (15 points)
 
-**What was measured:** the whole k6 suite at full rate on the local multi-replica stack (3 API replicas, Caddy, PostgreSQL 17), k6 on the same 16-core machine, saved in [`20261218T1500-T16-k6-final-pass.txt`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt). **Numbers over the public URL and on AWS are pending** (see limitations).
+**What was measured:** the whole k6 suite at full rate on the local multi-replica stack (3 API replicas, Caddy, PostgreSQL 17), k6 on the same 16-core machine, saved in [`20261218T1500-T16-k6-final-pass.txt`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt). **These are the load numbers.** The public URL was measured separately and only for latency (next subsection); AWS is not measured (see limitations).
 
 | Scenario (full rate) | Requests | p50 / p95 / p99 | Thresholds | Reconciliation |
 |---|---|---|---|---|
@@ -143,6 +147,38 @@ Discarded with data: more event shards, bigger pools, `synchronous_commit = off`
 **Hot wallet trade-off.** Every money operation on a wallet holds that wallet's row lock until it commits: reserve about 1.6 ms, debit and settle about 0.8 ms, plus about 0.6 ms for the durable commit ([`1206-T18-measure-lock-hold-low-rate`](docs/test-evidence/20261218T1206-T18-measure-lock-hold-low-rate.md)). So one wallet processes roughly 400 reserves per second, and 400 concurrent bets on the same wallet wait for each other (p99 174.5 ms in the table above). This is deliberate: the lock is what makes a double spend impossible, and the decision row commits together with the money. Moving the decision write out of the lock would be faster and would break "decision and money commit together", so it was rejected. Traffic spread over many players is not affected.
 
 **Failover capacity (D119).** With one replica killed, the two survivors carry the whole load. The chaos suite's kill-replica scenario defaults to 700 req/s offered; killing each replica in turn passed 3 of 3 runs with 0 failed requests (saved run [`1346-T17-kill-replica-pass`](docs/test-evidence/20261218T1346-T17-kill-replica-pass.md): 58,022 requests at 580 req/s for 100 s, 0 failed, reserve p99 41 ms). At about 1,000 req/s offered, the surviving two replicas **shed about 3% of requests as `503 OVERLOADED` with `Retry-After`** (one saved run: 2.9% failed, all 503, at 880 req/s offered, [`1337-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1337-T17-kill-replica-FAIL.md)), money exact in every run. So kill-replica is tested at 700 req/s and what happens above that is shedding, by design, not failure; real capacity with two replicas is a capacity-planning question, not a chaos one. Before the fix, 20-27% of requests were lost because the load balancer retried POSTs with an empty body ([`1242-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1242-T17-kill-replica-FAIL.md)), found in the Caddy log and fixed with `request_buffers` (D119).
+
+**Public latency through Cloudflare (T41).** [`1653-T41-public-latency-final-pass`](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt): `node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 120 --rps 3`. This is **one demo player, paced at about 3 req/s so that it stays under the per-IP limit of the BFF; it is not a load test** (the load numbers are the k6 runs above). It plays the full flow through the public host, 76 rounds, every call `200` and every bet `ACCEPTED`:
+
+| Route | n | p50 / p95 / p99 (ms) | max (ms) |
+|---|---:|---|---:|
+| session | 1 | 170 / 170 / 170 | 170 |
+| match | 76 | 39 / 70 / 309 | 309 |
+| bet (reserve + debit) | 76 | 53 / 314 / 355 | 355 |
+| settle | 76 | 50 / 122 / 846 | 846 |
+| wallet | 76 | 40 / 97 / 302 | 302 |
+
+With 76 samples per route the p99 is the slowest request, not a stable percentile; read it as "no request took more than 0.85 s".
+
+**Public smoke, 24 of 24 checks** ([`1651-T41-public-smoke-two-hosts-pass`](docs/test-evidence/20261218T1651-T41-public-smoke-two-hosts-pass.txt)) against both public hostnames: health and readiness, `/metrics` not public, a demo session, a bet accepted and settled, the stake leaving and returning to the balance, a settle replay that does not move money twice, and the host split (each host answers `404` for the other host's routes).
+
+## Player front and back office (10 points)
+
+Built in GANNAR's visual identity ([`docs/design-tokens.md`](docs/design-tokens.md), `design/gannar/`); i18n `en`, `es`, `pt`; accessibility checked with axe in the end-to-end tests.
+
+- **Sportsbook UI like gannar.com** (D917): match list with Live / Today / Tomorrow / Upcoming sections, event page with collapsible market groups, bet slip as a right panel (desktop) or bottom sheet (mobile), and a My bets tab with the settle action. Markets are generic (key, label, selections), so a richer catalogue drops in without rewriting the screens. One match per bet slip, because a bet names one match. There are no dead controls: nothing is shown that has nothing behind it (no search, casino or cashier).
+- **Account menu and flags** (D128): balance pill, demo name, latest 5 bets, link to the bet history, sign out (a new demo player, since there are no accounts), language menu with inline SVG flags.
+- **Responsible gaming page** (D128): `/responsible-gaming` on the player host.
+- **Back office**: rules editor with audit, player levels and overrides, decisions with their explanation, reconciliation, and the activity simulator ([spec 004](specs/004-apps.md)).
+- **Simulator**: seeded profiles (`casual`, `high_roller`, `sharp`, `bot`, `prober`, `chaser`) that drive the real API; a seed gives the same request sequence ([spec 004](specs/004-apps.md)).
+
+## Code quality gates
+
+Owner rule ([`conventions/14`](conventions/14-code-quality-doctors.md), D915, D129): `apps/web` has to pass react-doctor with **zero findings**, and `apps/api` nestjs-doctor with **a score of at least 98 and zero errors**. Measured on the current tree ([`1743-T41e-quality-pass`](docs/test-evidence/20261218T1743-T41e-quality-pass.txt)): **react-doctor: no issues found; nestjs-doctor: 100/100** (zero errors; the 3 remaining findings are info-level notes about an unused module export). Baselines before the work, kept as failing runs: web 53/100 with 1 error and 16 warnings ([`1613-T41c`](docs/test-evidence/20261218T1613-T41c-react-doctor-baseline-FAIL.txt)), API 89/100 with 5 errors ([`1621-T41d`](docs/test-evidence/20261218T1621-T41d-nestjs-doctor-baseline-FAIL.txt)).
+
+- Both run **offline** (`--no-telemetry`) through `node scripts/check-quality.ts`, in a container, on **every push** (`.githooks/pre-push`) **and in CI** (`.github/workflows/code-quality.yml`), so `--no-verify` does not get code past the bar.
+- **react-doctor has no score here, on purpose:** it computes its 0-100 score only through a remote API, so the run is made with `--no-score` and sends nothing out. Zero findings is a stricter bar than a score threshold. nestjs-doctor computes its score locally, so it does report 100/100.
+- Findings were fixed at the root, with two narrow, commented suppressions for react-doctor (D915); the API's fixes are a service layer and an explicit `@Public()` (D129).
 
 ## Security
 
@@ -177,14 +213,15 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 ## Testing and evidence
 
 - **Test-driven (conventions/13):** for every acceptance criterion the failing run is saved first (`*-red-FAIL.txt`), then the passing one. Where the risk is a race or a crash, a **naive implementation is also run** to show the test can fail (naive reds are kept). Failed runs are not deleted.
-- **Latest full workspace run: 817 tests passing** (api 528, web 155, ui 28, contracts 25, i18n 34, simulator 17, k6 helpers 14, repo 16), plus typecheck and lint: [`20261218T1504-T45-workspace-test-final-pass.txt`](docs/test-evidence/20261218T1504-T45-workspace-test-final-pass.txt) and [`1506-T45-merged-main-pass`](docs/test-evidence/20261218T1506-T45-merged-main-pass.txt).
-- **End to end:** Playwright with axe accessibility checks against the real API and the production web build ([`1356-T40b-e2e-pass`](docs/test-evidence/20261218T1356-T40b-e2e-pass.txt)).
-- **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 400 saved runs; about a third are red or failed runs kept on purpose.
+- **Latest full workspace run: 951 tests passing** (api 532, web 283, ui 30, contracts 25, i18n 34, simulator 17, k6 helpers 14, repo 16), plus install, typecheck, lint, both quality gates and the production compose smoke: [`20261218T1750-T41e-merged-main-pass.txt`](docs/test-evidence/20261218T1750-T41e-merged-main-pass.txt).
+- **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 23 passed on the sportsbook UI ([`1733-T48-e2e-pass`](docs/test-evidence/20261218T1733-T48-e2e-pass.txt); the two failing runs before it, [axe](docs/test-evidence/20261218T1727-T48-e2e-axe-FAIL.txt) and [screenshots](docs/test-evidence/20261218T1732-T48-e2e-screenshots-step-FAIL.txt), are kept).
+- **Public smoke:** 24 of 24 over both public hostnames ([`1651-T41-public-smoke-two-hosts-pass`](docs/test-evidence/20261218T1651-T41-public-smoke-two-hosts-pass.txt)).
+- **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 500 saved runs; about a third are red or failed runs kept on purpose.
 - Contract: `contracts/openapi.yaml` is linted ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) and the zod schemas in `packages/contracts` are tested against its examples, so the API and the contract cannot drift.
 
 ## Known limitations
 
-- **Public numbers are pending.** All latency figures are local (k6 and the stack on one 16-core machine). The public URL goes through Cloudflare Tunnel on a single host, and nothing has been measured over it yet. The AWS design is a design plus a cost model, **not deployed and not load tested**.
+- **Load numbers are local; public numbers are latency only.** The k6 figures come from the stack on one 16-core machine. Over the public URL there is one paced demo player (76 rounds, [run](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt)), not a load test: it is paced under the per-IP limit, and the demo host and tunnel are not the production design. The AWS design is a design plus a cost model, **not deployed and not load tested**.
 - **Single PostgreSQL node on the demo host.** It is a single point of failure there; the AWS design uses Multi-AZ RDS. A host power loss was not tested (crash tests kill processes, with `synchronous_commit` on).
 - **Postgres or whole-stack restarts are visible to clients** (about 14-19 s of 503 and connection errors in the chaos runs); only a lost replica is invisible. Money stays exact in both.
 - **Failover capacity.** Above about 700 req/s offered with one of three replicas down, the others shed with `503 Retry-After` (about 3% in the saved run at 880 req/s offered). That run is kept as a failing run of the chaos suite, which now defaults to 700 req/s for this scenario (D119 amendment).
@@ -192,4 +229,6 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Risk update lag.** Counters are updated in a separate transaction after the money commit. Requests of one player decided while an update is in flight use the old level; the lag is bounded by the old level's velocity cap (D121). A crash between the two transactions loses that one event from the counters (an outbox would fix it; discarded as out of proportion).
 - **k6 players are checked for internal consistency**, not against a provider expectation (k6 keeps no record of what it sent); the witness provider in the chaos runs is exact two-sided.
 - **Demo only:** match outcomes come from a seeded generator, the demo operator is public, per-IP limits are per web replica, a player cookie cannot be revoked before it expires (30 days), and the es/pt translations are not reviewed by a native speaker.
-- The Playwright run and `deploy.sh` on the BOSGAME host are covered by T41; this README is final only after that deploy.
+- **Markets and sports are fewer than a real sportsbook.** Only what is merged is offered: the match and its current markets, football only. In progress and not merged yet: more football markets and a match catalogue (T47) and more sports (T49); the UI already takes generic markets, so they plug in without screen rewrites (D917).
+- **Draw no bet and Asian handicap are not offered** (T50, dropped by the owner). They refund the stake or half of it, which is a new money path where a mistake is a wrong charge, so it was not built in the time available. How it would be done: add `VOID` and `HALF_WIN` / `HALF_LOSS` outcomes with an outcome table in [spec 003](specs/003-wallet-api.md) (refund and release of the hold, and liability released by the same amount), settle them inside the same PL/pgSQL transaction, then prove them with a property test over every quarter line and score, and rerun the crash and settle-storm suites against it.
+- **Quality gates:** react-doctor has no score here because its score needs a remote API (see Code quality gates).
