@@ -88,7 +88,7 @@ SQL invariant check (`balance = opening + sum(balance_delta)`, `held = sum(held_
 
 ### - [ ] T08 [A]: Demo endpoints
 Seeded match generator (teams, markets, odds with a margin, live markets), `POST /v1/demo/matches/{id}/results`, demo players create/list/wallet (idempotent creation). Unblocks lane B's front and simulator.
-**Criteria:** same seed gives the same match; odds always valid per the contract; player creation idempotent; market and selection keys are exactly the ones fixed in D902 (the front translates them).
+**Criteria:** same seed gives the same match; odds always valid per the contract; player creation idempotent; market and selection keys are exactly the ones fixed in D902 (the front translates them); `POST /v1/demo/matches/{id}/results` returns one outcome per selection of every market, with `market`, `selectionId` and `isWinning` (the front settles from it, D904).
 **Verification:** `node scripts/evidence.ts T08 demo -- scripts\pnpm.cmd --filter api test test/demo`
 **Dep.:** T04 · **Folders:** `apps/api/src/demo`, `apps/api/test/demo` · **Size:** M
 
