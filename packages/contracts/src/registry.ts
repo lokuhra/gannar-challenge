@@ -16,6 +16,9 @@ import {
   DemoResultsRequestSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
+  PlayerAuthStateSchema,
+  PlayerLoginRequestSchema,
+  PlayerSessionSchema,
 } from './demo';
 import {
   BetStateSchema,
@@ -187,6 +190,12 @@ export const bodyRegistry: Record<string, ZodType> = {
   'createDemoPlayers.request': CreateDemoPlayersRequestSchema,
   'createDemoPlayers.201': DemoPlayerSchema.array(),
   ...errors('createDemoPlayers', ['400']),
+  'loginDemoPlayer.request': PlayerLoginRequestSchema,
+  'loginDemoPlayer.200': PlayerSessionSchema,
+  ...errors('loginDemoPlayer', ['401', '429']),
+  'getDemoPlayerAuth.200': PlayerAuthStateSchema,
+  ...errors('getDemoPlayerAuth', ['404']),
+  ...errors('revokeDemoPlayerSessions', ['404']),
   'getDemoWallet.200': BalanceSchema,
   ...errors('getDemoWallet', ['404']),
   'listDemoBets.200': DemoBetSchema.array(),

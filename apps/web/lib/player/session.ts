@@ -1,22 +1,71 @@
-import { randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { PlayerIdSchema } from 'contracts';
-import { sign, verify } from './signing';
+import { jwtVerify, SignJWT } from 'jose';
 
-/** HttpOnly cookie that binds this browser to one demo player (D913). `__Host-`: Secure, Path=/, no Domain. */
-export const PLAYER_SESSION_COOKIE = '__Host-demo_player';
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
-/** Every visitor's player starts with the same simulated balance. */
-export const DEMO_OPENING_BALANCE = '1000.00';
+/**
+ * Player session (T55, D924): an HS256 JWT in an HttpOnly cookie. `__Host-`: Secure, Path=/, no Domain.
+ * Lax (not Strict) so a link from another site keeps the player signed in; writes still refuse
+ * cross-site requests (same-origin.ts).
+ */
+export const PLAYER_SESSION_COOKIE = '__Host-player_session';
+export const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const ISSUER = 'gannar-player-bff';
+const AUDIENCE = 'gannar-player';
+const ALGORITHM = 'HS256';
+
+/** The simulated currency every demo account is paid in. */
 export const DEMO_CURRENCY = 'USD';
-const PLAYER_ID_PREFIX = 'web-';
 
-export function newPlayerId(): string {
-  return `${PLAYER_ID_PREFIX}${randomBytes(12).toString('hex')}`;
+export interface SessionClaims {
+  playerId: string;
+  /** The `players.token_version` the token was issued with; logout raises the stored one. */
+  version: number;
 }
 
-/** Display name derived from the id, so it needs no storage. */
-export function displayNameOf(playerId: string): string {
-  return `Guest ${playerId.slice(PLAYER_ID_PREFIX.length, PLAYER_ID_PREFIX.length + 6)}`;
+const keyOf = (secret: string): Uint8Array => new TextEncoder().encode(secret);
+
+export function issueSessionToken(
+  playerId: string,
+  version: number,
+  secret: string,
+): Promise<string> {
+  return new SignJWT({ ver: version })
+    .setProtectedHeader({ alg: ALGORITHM })
+    .setSubject(playerId)
+    .setJti(randomUUID())
+    .setIssuer(ISSUER)
+    .setAudience(AUDIENCE)
+    .setIssuedAt()
+    .setExpirationTime(`${String(SESSION_TTL_SECONDS)}s`)
+    .sign(keyOf(secret));
+}
+
+/** The claims of a valid token (algorithm pinned, issuer, audience, expiry and claims checked), else null. */
+export async function verifySessionToken(
+  token: string,
+  secret: string,
+): Promise<SessionClaims | null> {
+  try {
+    const { payload } = await jwtVerify(token, keyOf(secret), {
+      algorithms: [ALGORITHM],
+      issuer: ISSUER,
+      audience: AUDIENCE,
+      requiredClaims: ['sub', 'jti', 'exp', 'ver'],
+    });
+    const version = payload['ver'];
+    const playerId = PlayerIdSchema.safeParse(payload.sub);
+    if (
+      !playerId.success ||
+      typeof version !== 'number' ||
+      !Number.isInteger(version) ||
+      version < 0
+    ) {
+      return null;
+    }
+    return { playerId: playerId.data, version };
+  } catch {
+    return null;
+  }
 }
 
 function cookieValue(request: Request): string | null {
@@ -27,19 +76,20 @@ function cookieValue(request: Request): string | null {
   return null;
 }
 
-/** The session's player id, or null when there is no cookie or its signature is not ours. */
-export function readPlayerSession(request: Request, secret: string): string | null {
+/** The token's claims when the request carries a validly signed, unexpired session token. Not yet checked against logout. */
+export async function readSessionClaims(
+  request: Request,
+  secret: string,
+): Promise<SessionClaims | null> {
   const value = cookieValue(request);
-  if (value === null) return null;
-  const playerId = verify(secret, 'player', value);
-  return playerId !== null && PlayerIdSchema.safeParse(playerId).success ? playerId : null;
+  return value === null ? null : verifySessionToken(value, secret);
 }
 
-export function playerSessionCookie(playerId: string, secret: string): string {
-  return `${PLAYER_SESSION_COOKIE}=${sign(secret, 'player', playerId)}; Path=/; Max-Age=${String(SESSION_MAX_AGE_SECONDS)}; HttpOnly; Secure; SameSite=Strict`;
+export function playerSessionCookie(token: string): string {
+  return `${PLAYER_SESSION_COOKIE}=${token}; Path=/; Max-Age=${String(SESSION_TTL_SECONDS)}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-/** Expires the cookie in the browser: the next visit has no session and gets a new demo player. */
+/** Expires the cookie in the browser. */
 export function clearedPlayerSessionCookie(): string {
-  return `${PLAYER_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
+  return `${PLAYER_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 }

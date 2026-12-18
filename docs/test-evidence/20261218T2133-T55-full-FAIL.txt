@@ -1,0 +1,63 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd typecheck && scripts\pnpm.cmd lint && scripts\pnpm.cmd test && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T21:33:56.616Z
+commit:    b93162e
+exit code: 2
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.7s using pnpm v10.6.4
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> gannar-challenge@0.0.0 test /work
+> vitest run --project repo
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 297[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2372[2mms[22m[39m
+   [32m✓[39m repository hygiene [2m(1)[22m
+     [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 2371[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 21:33:43
+[2m   Duration [22m 2.59s[2m (tests 83%, transform 12%, import 5%, worker 1%)[22m
+
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: db/hash-demo-players.ts(10,46): error TS1309: The current file is a CommonJS module and cannot use 'await' at the top level.
+apps/api typecheck: Failed
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797629623729 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

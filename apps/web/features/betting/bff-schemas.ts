@@ -3,7 +3,6 @@ import {
   DemoMatchResultsSchema,
   EventIdSchema,
   MoneySchema,
-  PlayerIdSchema,
   ReasonCodeSchema,
   ReserveIdSchema,
 } from 'contracts';
@@ -25,13 +24,6 @@ export const PickSchema = z.strictObject({
   selectionId: z.string().min(1).max(MAX_KEY_LENGTH),
 });
 export type Pick = z.infer<typeof PickSchema>;
-
-export const SessionPlayerSchema = z.object({
-  playerId: PlayerIdSchema,
-  displayName: z.string(),
-  balance: BalanceSchema,
-});
-export type SessionPlayer = z.infer<typeof SessionPlayerSchema>;
 
 export const PlaceBetRequestSchema = z.strictObject({
   matchId: EventIdSchema,

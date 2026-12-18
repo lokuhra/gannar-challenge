@@ -551,6 +551,68 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/DemoPlayer' } }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /v1/demo/players/login:
+    post:
+      tags: [demo]
+      operationId: loginDemoPlayer
+      summary: Check the credentials of one of the fixed demo accounts (the player BFF issues the session token)
+      security: [{ providerKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username, password, client]
+              properties:
+                username: { type: string, minLength: 1, maxLength: 64 }
+                password: { type: string, minLength: 1, maxLength: 256 }
+                client: { type: string, minLength: 1, maxLength: 64, description: 'Address of the caller, for the rate limiter' }
+      responses:
+        '200':
+          description: The account and the token version a session must carry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [playerId, displayName, tokenVersion, balance]
+                properties:
+                  playerId: { $ref: '#/components/schemas/PlayerId' }
+                  displayName: { type: string }
+                  tokenVersion: { type: integer, minimum: 0 }
+                  balance: { $ref: '#/components/schemas/Balance' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /v1/demo/players/{playerId}/auth:
+    get:
+      tags: [demo]
+      operationId: getDemoPlayerAuth
+      summary: The token version a session of this player must carry now
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      responses:
+        '200':
+          description: Current token version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tokenVersion]
+                properties:
+                  tokenVersion: { type: integer, minimum: 0 }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [demo]
+      operationId: revokeDemoPlayerSessions
+      summary: Log out; raises the token version so every earlier session token is refused
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      responses:
+        '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /v1/demo/players/{playerId}/wallet:
     get:
       tags: [demo]

@@ -89,9 +89,19 @@ for (const route of ['/bets', '/responsible-gaming', '/icon.svg', '/apple-icon.p
 const metrics = await call('GET', '/metrics');
 check('GET /metrics is not public', metrics.status !== 200, String(metrics.status));
 
-const session = await call('POST', '/api/demo/session', {});
-const player = session.json as { playerId?: string; balance?: Balance };
-check('demo session', session.status === 200 && Boolean(player.playerId), String(session.status));
+// Anonymous visitors cannot bet (T55); the fixed demo account logs in and the cookie jar keeps the session.
+const anonymous = await call('GET', '/api/player/me');
+check('no session without login', anonymous.status === 401, String(anonymous.status));
+const session = await call('POST', '/api/player/login', {
+  username: 'player1',
+  password: 'player-demo',
+});
+const player = session.json as { username?: string; balance?: Balance };
+check(
+  'player login',
+  session.status === 200 && player.username === 'player1',
+  String(session.status),
+);
 const start = player.balance as Balance;
 
 const matchResponse = await call('GET', '/api/demo/match');
@@ -163,7 +173,7 @@ if (backofficeBase) {
     '/responsible-gaming',
     '/api/demo/match',
     '/api/wallet/bet',
-    '/api/demo/session',
+    '/api/player/me',
     '/metrics',
   ]) {
     const { status, location } = await call('GET', route, undefined, bo);

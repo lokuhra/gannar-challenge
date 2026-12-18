@@ -161,4 +161,51 @@ export class DemoRepository {
     ]);
     return (rowCount ?? 0) > 0;
   }
+
+  /** The fixed demo account of this username (only players with a password hash can log in), or null. */
+  async findLoginAccount(username: string): Promise<LoginAccount | null> {
+    const { rows } = await this.pool.query<{
+      player_id: string;
+      display_name: string;
+      password_hash: string;
+      token_version: number;
+    }>(
+      `SELECT player_id, display_name, password_hash, token_version
+         FROM players WHERE player_id = $1 AND password_hash IS NOT NULL`,
+      [username.toLowerCase()],
+    );
+    const row = rows[0];
+    if (row === undefined) return null;
+    return {
+      playerId: row.player_id,
+      displayName: row.display_name,
+      passwordHash: row.password_hash,
+      tokenVersion: row.token_version,
+    };
+  }
+
+  /** The version a session token must carry now; null when the player does not exist. */
+  async tokenVersion(playerId: string): Promise<number | null> {
+    const { rows } = await this.pool.query<{ token_version: number }>(
+      'SELECT token_version FROM players WHERE player_id = $1',
+      [playerId],
+    );
+    return rows[0]?.token_version ?? null;
+  }
+
+  /** Raises the version by one (logout): atomic, so two logouts never share a number. False when unknown. */
+  async bumpTokenVersion(playerId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query(
+      'UPDATE players SET token_version = token_version + 1 WHERE player_id = $1',
+      [playerId],
+    );
+    return (rowCount ?? 0) > 0;
+  }
+}
+
+export interface LoginAccount {
+  playerId: string;
+  displayName: string;
+  passwordHash: string;
+  tokenVersion: number;
 }

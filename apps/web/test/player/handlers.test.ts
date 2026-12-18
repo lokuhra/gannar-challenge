@@ -1,21 +1,20 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { betOutcome } from '../../lib/player/bet-outcome';
 import {
   handleBet,
   handleBets,
   handleMatch,
   handleMatches,
-  handleSession,
-  handleSignOut,
   handleSettle,
   handleWallet,
   type PlayerDeps,
 } from '../../lib/player/handlers';
-import { PLAYER_SESSION_COOKIE, playerSessionCookie } from '../../lib/player/session';
+import { PLAYER_SESSION_COOKIE, issueSessionToken } from '../../lib/player/session';
 import { issueTicket, readTicket } from '../../lib/player/ticket';
 
 const SECRET = 'k'.repeat(32);
+const JWT_SECRET = 'j'.repeat(32);
 const settings = { apiBaseUrl: 'http://api.test', providerApiKey: 'provider-key-123456' };
 const match = {
   matchId: 'LM-01',
@@ -55,15 +54,6 @@ let sent: Sent[] = [];
 let reserveDecision = 'ACCEPTED';
 
 type Body = Record<string, unknown> | undefined;
-
-function createdPlayer(body: Body): Response {
-  const [player] = body?.['players'] as Record<string, string>[];
-  const playerId = player?.['playerId'] ?? '';
-  return Response.json(
-    [{ playerId, displayName: 'x', profile: 'casual', balance: balance(playerId) }],
-    { status: 201 },
-  );
-}
 
 function reserved(body: Body, playerId: string): Response {
   return Response.json({
@@ -118,8 +108,6 @@ function answer(pathname: string, body: Body): Response {
   if (wallet) return Response.json(balance(wallet[1] ?? ''));
   if (/^\/v1\/demo\/players\/[^/]+\/bets$/.test(pathname)) return Response.json([BET]);
   switch (pathname) {
-    case '/v1/demo/players':
-      return createdPlayer(body);
     case '/v1/demo/match':
       return Response.json(match);
     case '/v1/demo/matches':
@@ -145,6 +133,10 @@ function answer(pathname: string, body: Body): Response {
 /** A fake API: answers by path and records what the BFF sent. */
 const fakeApi: typeof fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
+  // The session check (token version) is covered in auth.test.ts; it is not part of the business calls below.
+  if (/^\/v1\/demo\/players\/[^/]+\/auth$/.test(url.pathname)) {
+    return Promise.resolve(Response.json({ tokenVersion: 0 }));
+  }
   const body: Body =
     typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined;
   sent.push({
@@ -156,11 +148,17 @@ const fakeApi: typeof fetch = (input, init) => {
   return Promise.resolve(answer(url.pathname, body));
 };
 
-const deps: PlayerDeps = { settings, secret: SECRET, fetchImpl: fakeApi, newSessionWait: () => 0 };
+const deps: PlayerDeps = { settings, secret: SECRET, jwtSecret: JWT_SECRET, fetchImpl: fakeApi };
+
+const tokens = new Map<string, string>();
+beforeAll(async () => {
+  for (const playerId of ['web-abc', 'web-victim']) {
+    tokens.set(playerId, await issueSessionToken(playerId, 0, JWT_SECRET));
+  }
+});
 
 function sessionValue(playerId: string): string {
-  const cookie = playerSessionCookie(playerId, SECRET);
-  return cookie.slice(PLAYER_SESSION_COOKIE.length + 1, cookie.indexOf(';'));
+  return tokens.get(playerId) ?? '';
 }
 
 function request(path: string, playerId: string | null, body?: unknown): Request {
@@ -177,35 +175,6 @@ function request(path: string, playerId: string | null, body?: unknown): Request
 beforeEach(() => {
   sent = [];
   reserveDecision = 'ACCEPTED';
-});
-
-describe('session (T40b H1, D913)', () => {
-  it('creates one demo player on the first visit and sets its signed cookie', async () => {
-    const response = await handleSession(request('/api/demo/session', null, {}), deps);
-    expect(response.status).toBe(200);
-    const body = (await response.json()) as { playerId: string; balance: { total: string } };
-    expect(body.playerId).toMatch(/^web-[0-9a-f]{24}$/);
-    expect(body.balance.total).toBe('1000.00');
-    expect(response.headers.get('set-cookie')).toContain(sessionValue(body.playerId));
-    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players']);
-  });
-
-  it('reuses the session player and sets no new cookie', async () => {
-    const response = await handleSession(request('/api/demo/session', 'web-abc', {}), deps);
-    expect(((await response.json()) as { playerId: string }).playerId).toBe('web-abc');
-    expect(response.headers.get('set-cookie')).toBeNull();
-    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/wallet']);
-  });
-
-  it('answers 429 when this address created too many players', async () => {
-    const response = await handleSession(request('/api/demo/session', null, {}), {
-      ...deps,
-      newSessionWait: () => 120,
-    });
-    expect(response.status).toBe(429);
-    expect(response.headers.get('retry-after')).toBe('120');
-    expect(sent).toEqual([]);
-  });
 });
 
 describe('wallet', () => {
@@ -509,7 +478,7 @@ describe('betOutcome', () => {
   });
 });
 
-describe('latest bets and sign out (T41b)', () => {
+describe('latest bets (T41b)', () => {
   it("lists only the session player's latest bets, asking the API for that one player", async () => {
     const response = await handleBets(request('/api/demo/bets?limit=3', 'web-abc'), deps);
     expect(response.status).toBe(200);
@@ -528,17 +497,5 @@ describe('latest bets and sign out (T41b)', () => {
       '/v1/demo/players/web-abc/bets?limit=5',
     ]);
     expect((await handleBets(request('/api/demo/bets', null), deps)).status).toBe(401);
-  });
-
-  it('sign out expires the player cookie server-side and calls nothing upstream', async () => {
-    const response = await handleSignOut();
-    expect(response.status).toBe(204);
-    const cookie = response.headers.get('set-cookie') ?? '';
-    expect(cookie).toContain(`${PLAYER_SESSION_COOKIE}=;`);
-    expect(cookie).toContain('Max-Age=0');
-    expect(cookie).toContain('Path=/');
-    expect(cookie).toContain('Secure');
-    expect(cookie).toContain('HttpOnly');
-    expect(sent).toEqual([]);
   });
 });

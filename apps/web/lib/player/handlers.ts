@@ -5,11 +5,12 @@ import {
   DemoMatchListSchema,
   DemoMatchResultsSchema,
   DemoMatchSchema,
-  DemoPlayerSchema,
   ErrorSchema,
   EventIdSchema,
   classifyDemoEvent,
   OperationResponseSchema,
+  PlayerAuthStateSchema,
+  PlayerSessionSchema,
   ReserveResponseSchema,
   type Balance,
   type DemoMatch,
@@ -22,7 +23,6 @@ import {
   SettleMatchRequestSchema,
   type Pick,
   type PlaceBetResponse,
-  type SessionPlayer,
   type SettleMatchResponse,
 } from '../../features/betting/bff-schemas';
 import { potentialPayout } from '../../features/betting/slip-math';
@@ -31,27 +31,29 @@ import type { ServerSettings } from '../env';
 import { errorResponse } from '../error-response';
 import { betOutcome } from './bet-outcome';
 import { tooManyRequests } from './limits';
+import { clientAddress } from './rate-limit';
 import {
   clearedPlayerSessionCookie,
   DEMO_CURRENCY,
-  DEMO_OPENING_BALANCE,
-  displayNameOf,
-  newPlayerId,
+  issueSessionToken,
   playerSessionCookie,
-  readPlayerSession,
+  readSessionClaims,
 } from './session';
 import { issueTicket, readTicket, type Ticket } from './ticket';
 
 /**
- * Player BFF (T40b H1, D913). The browser never names a player, an odd, a result or a payout: the player
- * comes from the signed session cookie, the odds from the match, the result from the match results.
+ * Player BFF (T40b H1, D913; login T55, D924). The browser never names a player, an odd, a result or a
+ * payout: the player comes from the session JWT, the odds from the match, the result from the match results.
  */
 export interface PlayerDeps {
   settings: ServerSettings;
+  /** Signs the bet tickets. */
   secret: string;
+  /** Signs the player session JWT. */
+  jwtSecret: string;
   fetchImpl?: typeof fetch;
-  /** Seconds before one more demo player may be created for this caller (0 = now). */
-  newSessionWait?: (request: Request) => number;
+  /** Seconds before this caller may try one more login (0 = now). */
+  loginWait?: (request: Request) => number;
 }
 
 const PROVIDER = { auth: { kind: 'provider' } } as const;
@@ -64,7 +66,10 @@ function clientOf(deps: PlayerDeps): ApiClient {
 function fromUpstream(error: unknown): Response {
   if (error instanceof ApiError) {
     const parsed = ErrorSchema.safeParse(error.body);
-    if (parsed.success) return Response.json(parsed.data, { status: error.status });
+    if (parsed.success) {
+      const headers = error.retryAfter === null ? undefined : { 'retry-after': error.retryAfter };
+      return Response.json(parsed.data, { status: error.status, ...(headers ? { headers } : {}) });
+    }
   }
   return errorResponse(502, 'INTERNAL', 'unexpected answer from the API');
 }
@@ -75,55 +80,99 @@ function fromUpstream(error: unknown): Response {
  */
 const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId) === 'catalogue';
 
-const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no demo player session');
+const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no player session');
 const invalid = (message: string): Response => errorResponse(400, 'VALIDATION_FAILED', message);
 
 async function readBody(request: Request): Promise<unknown> {
   return request.json().catch(() => null);
 }
 
-/** The wallet of the player, creating the player when the API does not know it (first visit or a reset). */
-async function ensurePlayer(client: ApiClient, playerId: string, known: boolean): Promise<Balance> {
-  if (known) {
-    try {
-      return await client.get(`/v1/demo/players/${playerId}/wallet`, BalanceSchema, PROVIDER);
-    } catch (error) {
-      if (!(error instanceof ApiError && error.status === 404)) throw error;
-    }
+/**
+ * The session's player: the token must be ours and unexpired and carry a version no lower than the stored one,
+ * so a token dies at logout instead of at expiry (D924). Null when there is no valid session; an unreachable
+ * API throws, so the caller answers 502 and not a false "logged out".
+ */
+async function authenticate(request: Request, deps: PlayerDeps): Promise<string | null> {
+  const claims = await readSessionClaims(request, deps.jwtSecret);
+  if (claims === null) return null;
+  try {
+    const state = await clientOf(deps).get(
+      `/v1/demo/players/${claims.playerId}/auth`,
+      PlayerAuthStateSchema,
+      PROVIDER,
+    );
+    return claims.version >= state.tokenVersion ? claims.playerId : null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
-  const created = await client.post('/v1/demo/players', z.array(DemoPlayerSchema), {
-    ...PROVIDER,
-    body: {
-      players: [
-        {
-          playerId,
-          displayName: displayNameOf(playerId),
-          openingBalance: DEMO_OPENING_BALANCE,
-          currency: DEMO_CURRENCY,
-          profile: 'casual',
-        },
-      ],
-    },
-  });
-  const player = created.find((item) => item.playerId === playerId);
-  if (!player) throw new Error('the API did not return the created player');
-  return player.balance;
 }
 
-/** `POST /api/demo/session`: the session's player; a new one (and its cookie) on the first visit. */
-export async function handleSession(request: Request, deps: PlayerDeps): Promise<Response> {
-  const existing = readPlayerSession(request, deps.secret);
-  if (existing === null) {
-    const wait = deps.newSessionWait?.(request) ?? 0;
-    if (wait > 0) return tooManyRequests(wait);
-  }
-  const playerId = existing ?? newPlayerId();
+/** The viewer of a public page (odds, match list): the token's player when its signature is valid. Never used for money. */
+async function viewerOf(request: Request, deps: PlayerDeps): Promise<string | null> {
+  return (await readSessionClaims(request, deps.jwtSecret))?.playerId ?? null;
+}
+
+const LoginBodySchema = z.strictObject({
+  username: z.string().min(1).max(64),
+  password: z.string().min(1).max(256),
+});
+const CLIENT_MAX = 64;
+
+/** `POST /api/player/login`: the API checks the demo account; the BFF issues the session cookie (T55). */
+export async function handleLogin(request: Request, deps: PlayerDeps): Promise<Response> {
+  const parsed = LoginBodySchema.safeParse(await readBody(request));
+  if (!parsed.success) return invalid('login needs a username and a password');
+  const wait = deps.loginWait?.(request) ?? 0;
+  if (wait > 0) return tooManyRequests(wait);
   try {
-    const balance = await ensurePlayer(clientOf(deps), playerId, existing !== null);
+    const session = await clientOf(deps).post('/v1/demo/players/login', PlayerSessionSchema, {
+      ...PROVIDER,
+      body: { ...parsed.data, client: clientAddress(request).slice(0, CLIENT_MAX) },
+    });
+    const token = await issueSessionToken(session.playerId, session.tokenVersion, deps.jwtSecret);
     const headers = new Headers({ 'cache-control': 'no-store' });
-    if (existing === null) headers.set('set-cookie', playerSessionCookie(playerId, deps.secret));
-    const player: SessionPlayer = { playerId, displayName: displayNameOf(playerId), balance };
-    return Response.json(player, { headers });
+    headers.set('set-cookie', playerSessionCookie(token));
+    return Response.json({ username: session.playerId, balance: session.balance }, { headers });
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `GET /api/player/me`: the signed-in player and balance, or 401. */
+export async function handleMe(request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
+    const balance = await clientOf(deps).get(
+      `/v1/demo/players/${playerId}/wallet`,
+      BalanceSchema,
+      PROVIDER,
+    );
+    return Response.json(
+      { username: playerId, balance },
+      { headers: { 'cache-control': 'no-store' } },
+    );
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/**
+ * `POST /api/player/logout`: raises the account's token version (every token issued so far dies) and clears
+ * the cookie. A request without a valid current session revokes nobody. If the API cannot be reached the
+ * cookie is kept, so the player can retry instead of believing a live token is gone.
+ */
+export async function handleLogout(request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    const playerId = await authenticate(request, deps);
+    if (playerId !== null) {
+      await clientOf(deps).delete(`/v1/demo/players/${playerId}/auth`, PROVIDER);
+    }
+    return new Response(null, {
+      status: 204,
+      headers: { 'set-cookie': clearedPlayerSessionCookie(), 'cache-control': 'no-store' },
+    });
   } catch (error) {
     return fromUpstream(error);
   }
@@ -131,9 +180,9 @@ export async function handleSession(request: Request, deps: PlayerDeps): Promise
 
 /** `GET /api/demo/wallet`: the balance of the session's player, never of another one. */
 export async function handleWallet(request: Request, deps: PlayerDeps): Promise<Response> {
-  const playerId = readPlayerSession(request, deps.secret);
-  if (playerId === null) return noSession();
   try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
     const balance = await clientOf(deps).get(
       `/v1/demo/players/${playerId}/wallet`,
       BalanceSchema,
@@ -156,9 +205,9 @@ function betLimit(request: Request): number {
 
 /** `GET /api/demo/bets`: the latest bets of the session's player only (T41b, D913). */
 export async function handleBets(request: Request, deps: PlayerDeps): Promise<Response> {
-  const playerId = readPlayerSession(request, deps.secret);
-  if (playerId === null) return noSession();
   try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
     const bets = await clientOf(deps).get(
       `/v1/demo/players/${playerId}/bets?limit=${String(betLimit(request))}`,
       z.array(DemoBetSchema),
@@ -168,16 +217,6 @@ export async function handleBets(request: Request, deps: PlayerDeps): Promise<Re
   } catch (error) {
     return fromUpstream(error);
   }
-}
-
-/** `POST /api/demo/signout`: forgets the demo player; the next visit creates a new one (D128). */
-export function handleSignOut(): Promise<Response> {
-  return Promise.resolve(
-    new Response(null, {
-      status: 204,
-      headers: { 'set-cookie': clearedPlayerSessionCookie(), 'cache-control': 'no-store' },
-    }),
-  );
 }
 
 /**
@@ -195,7 +234,7 @@ export async function handleMatch(request: Request, deps: PlayerDeps): Promise<R
   const path = viewPath(
     '/v1/demo/match',
     requested === null ? [] : [['matchId', requested]],
-    readPlayerSession(request, deps.secret),
+    await viewerOf(request, deps),
   );
   try {
     return Response.json(await clientOf(deps).get(path, DemoMatchSchema, PROVIDER));
@@ -221,7 +260,7 @@ function viewPath(
 
 /** `GET /api/demo/matches`: the seeded catalogue, listed without a session, as the visitor's own view when there is one (T47). */
 export async function handleMatches(request: Request, deps: PlayerDeps): Promise<Response> {
-  const path = viewPath('/v1/demo/matches', [], readPlayerSession(request, deps.secret));
+  const path = viewPath('/v1/demo/matches', [], await viewerOf(request, deps));
   try {
     return Response.json(await clientOf(deps).get(path, DemoMatchListSchema, PROVIDER));
   } catch (error) {
@@ -288,10 +327,10 @@ async function planBet(
 
 /** `POST /api/wallet/bet`: reserve, and only when ACCEPTED debit the same reserve (spec 003). */
 export async function handleBet(request: Request, deps: PlayerDeps): Promise<Response> {
-  const playerId = readPlayerSession(request, deps.secret);
-  if (playerId === null) return noSession();
   const client = clientOf(deps);
   try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
     const plan = await planBet(client, playerId, await readBody(request));
     if (plan instanceof Response) return plan;
     const { ticket, selections } = plan;
@@ -352,7 +391,12 @@ function ownTickets(signed: readonly string[], secret: string, scope: Scope): Ti
  * come from the match results and the signed ticket (D913); a retry replays (same payload, spec 003).
  */
 export async function handleSettle(request: Request, deps: PlayerDeps): Promise<Response> {
-  const playerId = readPlayerSession(request, deps.secret);
+  let playerId: string | null;
+  try {
+    playerId = await authenticate(request, deps);
+  } catch (error) {
+    return fromUpstream(error);
+  }
   if (playerId === null) return noSession();
   const parsed = SettleMatchRequestSchema.safeParse(await readBody(request));
   if (!parsed.success) return invalid('settle needs a match id and the tickets of its bets');

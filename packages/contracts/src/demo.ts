@@ -115,3 +115,24 @@ export const DemoBetSchema = z.object({
   createdAt: DateTimeSchema,
 });
 export type DemoBet = z.infer<typeof DemoBetSchema>;
+
+/** A login of one of the fixed demo accounts (T55, D924). `client` is the caller's address, for the limiter. */
+export const PlayerLoginRequestSchema = z.strictObject({
+  username: z.string().min(1).max(64),
+  password: z.string().min(1).max(256),
+  client: z.string().min(1).max(64),
+});
+export type PlayerLoginRequest = z.infer<typeof PlayerLoginRequestSchema>;
+
+/** The account behind a valid login: the id the session token names and the version it must carry. */
+export const PlayerSessionSchema = z.strictObject({
+  playerId: PlayerIdSchema,
+  displayName: z.string(),
+  tokenVersion: z.int().min(0),
+  balance: BalanceSchema,
+});
+export type PlayerSession = z.infer<typeof PlayerSessionSchema>;
+
+/** The version a session token of this player must carry now (logout raises it). */
+export const PlayerAuthStateSchema = z.strictObject({ tokenVersion: z.int().min(0) });
+export type PlayerAuthState = z.infer<typeof PlayerAuthStateSchema>;

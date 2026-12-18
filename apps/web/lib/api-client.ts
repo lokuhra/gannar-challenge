@@ -6,6 +6,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly body: unknown,
+    /** The `Retry-After` header of a 429, in seconds. */
+    readonly retryAfter: string | null = null,
   ) {
     super(`API answered ${String(status)}`);
   }
@@ -21,6 +23,8 @@ export interface RequestOptions {
 export interface ApiClient {
   get<S extends z.ZodType>(path: string, schema: S, options?: RequestOptions): Promise<z.infer<S>>;
   post<S extends z.ZodType>(path: string, schema: S, options?: RequestOptions): Promise<z.infer<S>>;
+  /** A call that answers 204 with no body. */
+  delete(path: string, options?: RequestOptions): Promise<void>;
 }
 
 /** Applies the credential for the call kind: provider key or the operator's cookie, never both. */
@@ -40,7 +44,7 @@ export function createApiClient(
   fetchImpl: typeof fetch = fetch,
 ): ApiClient {
   async function send<S extends z.ZodType>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'DELETE',
     path: string,
     schema: S,
     options: RequestOptions = {},
@@ -54,10 +58,26 @@ export function createApiClient(
     }
     const response = await fetchImpl(`${settings.apiBaseUrl}${path}`, init);
     const payload: unknown = await response.json().catch(() => null);
-    if (!response.ok) throw new ApiError(response.status, payload);
+    if (!response.ok)
+      throw new ApiError(response.status, payload, response.headers.get('retry-after'));
     return schema.parse(payload);
   }
+  async function remove(path: string, options: RequestOptions = {}): Promise<void> {
+    const headers = buildAuthHeaders(settings, options.auth);
+    const response = await fetchImpl(`${settings.apiBaseUrl}${path}`, {
+      method: 'DELETE',
+      headers,
+      cache: 'no-store',
+    });
+    if (!response.ok)
+      throw new ApiError(
+        response.status,
+        await response.json().catch(() => null),
+        response.headers.get('retry-after'),
+      );
+  }
   return {
+    delete: remove,
     get: (path, schema, options) => send('GET', path, schema, options),
     post: (path, schema, options) => send('POST', path, schema, options),
   };
