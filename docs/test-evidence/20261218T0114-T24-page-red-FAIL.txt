@@ -1,0 +1,205 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/betting-page.test.tsx
+timestamp: 2026-12-18T01:14:59.594Z
+commit:    8e361c5
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/betting-page.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 6048[2mms[22m[39m
+   [31m❯[39m player front [2m(6)[22m
+[31m     [31m×[31m shows the match with translated markets, selections and odds, and the player balance[39m[33m 1021[2mms[22m[39m
+[31m     [31m×[31m computes the potential payout in the slip and limits it to three selections[39m[33m 1006[2mms[22m[39m
+[31m     [31m×[31m CA-2: places an accepted bet (reserve then debit) and the balance drops by the stake[39m[33m 1005[2mms[22m[39m
+[31m     [31m×[31m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[39m[33m 1005[2mms[22m[39m
+[31m     [31m×[31m refuses an invalid stake before calling the API[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m finishes the match, settles the open bets and refreshes the balance[39m[33m 1003[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m   Start at [22m 01:14:52
+[2m   Duration [22m 7.15s[2m (tests 86%, environment 6%, transform 4%, setup 2%, import 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/betting-page.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797556491968 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mshows the match with translated markets, selections and odds, and the player balance
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Match winner. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/betting-page.test.tsx:[2m102:25[22m[39m
+    [90m100|[39m   it('shows the match with translated markets, selections and odds, an…
+    [90m101|[39m     [34mrenderPage[39m()[33m;[39m
+    [90m102|[39m     expect(await screen.findByText(messages.market.match_winner)).toBe…
+    [90m   |[39m                         [31m^[39m
+    [90m103|[39m     expect(screen.getByRole('button', { name: /Home.*2\.30/ })).toBeIn…
+    [90m104|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m([32m'$100.00'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mcomputes the potential payout in the slip and limits it to three selections
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name `/Home/`
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m pickOdds test/betting-page.test.tsx:[2m96:38[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m [35masync[39m [35mfunction[39m [34mpickOdds[39m(label[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 96|[39m   await userEvent.click(await screen.findByRole('button', { name: new …
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m }
+    [90m 98|[39m
+[90m [2m❯[22m test/betting-page.test.tsx:[2m109:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mCA-2: places an accepted bet (reserve then debit) and the balance drops by the stake
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name `/Home/`
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m pickOdds test/betting-page.test.tsx:[2m96:38[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m [35masync[39m [35mfunction[39m [34mpickOdds[39m(label[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 96|[39m   await userEvent.click(await screen.findByRole('button', { name: new …
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m }
+    [90m 98|[39m
+[90m [2m❯[22m test/betting-page.test.tsx:[2m118:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mCA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name `/Home/`
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m pickOdds test/betting-page.test.tsx:[2m96:38[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m [35masync[39m [35mfunction[39m [34mpickOdds[39m(label[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 96|[39m   await userEvent.click(await screen.findByRole('button', { name: new …
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m }
+    [90m 98|[39m
+[90m [2m❯[22m test/betting-page.test.tsx:[2m130:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mrefuses an invalid stake before calling the API
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name `/Home/`
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m pickOdds test/betting-page.test.tsx:[2m96:38[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m [35masync[39m [35mfunction[39m [34mpickOdds[39m(label[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 96|[39m   await userEvent.click(await screen.findByRole('button', { name: new …
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m }
+    [90m 98|[39m
+[90m [2m❯[22m test/betting-page.test.tsx:[2m142:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-page.test.tsx[2m > [22mplayer front[2m > [22mfinishes the match, settles the open bets and refreshes the balance
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name `/Home/`
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div />[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m pickOdds test/betting-page.test.tsx:[2m96:38[22m[39m
+    [90m 94|[39m
+    [90m 95|[39m [35masync[39m [35mfunction[39m [34mpickOdds[39m(label[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 96|[39m   await userEvent.click(await screen.findByRole('button', { name: new …
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m }
+    [90m 98|[39m
+[90m [2m❯[22m test/betting-page.test.tsx:[2m152:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

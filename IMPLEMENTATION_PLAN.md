@@ -149,7 +149,7 @@ Next.js 16 App Router, layout (header, sidebar, mobile nav, demo banner), locale
 **Verification:** `node scripts/evidence.ts T23 web-shell -- scripts\pnpm.cmd --filter web --filter ui --filter i18n typecheck lint test`
 **Dep.:** T21, T22 · **Folders:** `apps/web` · **Size:** L
 
-### - [ ] T24 [B]: Player front
+### - [x] T24 [B]: Player front
 Match and odds (`/v1/demo/match` via BFF, new match on reload), bet slip in Zustand (up to 3 selections, stake, potential payout computed with the contract money helpers), player picker, place bet = BFF calls reserve then debit, rejection shows the localized reason and the unchanged balance, "Finish match" settles open bets through the BFF, balance via React Query with invalidation after each mutation.
 **Criteria:** spec 004 CA-2, CA-3 (component tests now; e2e in T28).
 **Verification:** `node scripts/evidence.ts T24 player-front -- scripts\pnpm.cmd --filter web test`
@@ -302,3 +302,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T21 | (this commit) | `*-T21-ui-pass.txt`, `*-T21-ui-red-FAIL.txt` | `packages/ui`: Button, Card, Badge, Pill, Input, Select, Dialog, Tabs, Table, Toaster (Sonner), RiskLevelBadge, Header+demo banner, Sidebar, MobileNav, LiveDot; `styles.css` maps tokens to Tailwind theme colors; CA-10 token test. Montserrat via next/font/local is wired in apps/web (T23). Sonnet, direct |
 | 2026-12-18 | T22 | (this commit) | `*-T22-i18n-pass.txt`, `*-T22-i18n-red-FAIL.txt` | `packages/i18n`: en/es/pt messages for every contract code, key-parity and contract-coverage tests, ICU plurals, Intl money/odds/date helpers; market/selection keys fixed in D902 (lane A demo API must emit them). Sonnet, direct |
 | 2026-12-18 | T23 | (this commit) | `*-T23-web-green-pass.txt`, `*-T23-web-red-FAIL.txt`, `*-T23-build-pass.txt` | `apps/web` shell: layout with demo banner, sidebar, mobile nav, locale switcher (cookie), QueryProvider, Zustand store, server-side typed API client, BFF route handlers (provider key and operator cookie stay server-side), `proxy.ts` with nonce CSP and `/backoffice` guard, operator login with demo accounts, no-literals test (CA-1); `next build` passes. D903. Sonnet, direct |
+| 2026-12-18 | T24 | (this commit) | `*-T24-player-front-pass.txt`, `*-T24-logic-red-FAIL.txt`, `*-T24-page-red-FAIL.txt`, `*-T24-full-pass.txt` | Player front: match board with translated markets/odds, Zustand bet slip (max 3, one pick per market, payout via contract money helpers), player picker, place bet = reserve then debit only if ACCEPTED, localized rejection with unchanged balance, Finish match settles open bets (WON/LOST), balance via React Query invalidated after each mutation. D904. Sonnet, direct |
