@@ -1,0 +1,211 @@
+command:   scripts\pnpm.cmd --filter web test test/simulation/panel
+timestamp: 2026-12-18T01:55:42.489Z
+commit:    78cd503
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/simulation/panel
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 7055[2mms[22m[39m
+   [31m❯[39m SimulationPanel [2m(7)[22m
+[31m     [31m×[31m is not rendered for the viewer role[39m[33m 1028[2mms[22m[39m
+[31m     [31m×[31m shows the form with the caps as input limits for the operator[39m[33m 1005[2mms[22m[39m
+[31m     [31m×[31m starts a run with the values of the form[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m shows progress while running, follows the SSE stream and can stop[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m shows the result with the reconciliation verdict in words once finished[39m[33m 1003[2mms[22m[39m
+[31m     [31m×[31m shows a clear message when a run is already active (409) and when the API refuses the values[39m[33m 1004[2mms[22m[39m
+[31m     [31m×[31m does not send values above the caps[39m[33m 1003[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[90m (7)[39m
+[2m   Start at [22m 01:55:33
+[2m   Duration [22m 8.61s[2m (tests 83%, transform 7%, environment 6%, import 2%, setup 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/simulation/panel`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797558933406 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mis not rendered for the viewer role
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0
+
+Ignored nodes: comments, script, style
+[36m<html>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div />[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m83:46[22m[39m
+    [90m 81|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 82|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m 83|[39m       [34mexpect[39m(api[33m.[39m[34mcallsTo[39m([32m'GET'[39m[33m,[39m [32m'/auth/me'[39m))[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 84|[39m     })[33m;[39m
+    [90m 85|[39m     expect(screen.queryByRole('button', { name: t.start })).not.toBeIn…
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mshows the form with the caps as input limits for the operator
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Requests per second
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m92:31[22m[39m
+    [90m 90|[39m     [34moperatorRoutes[39m([33mIDLE[39m)[33m;[39m
+    [90m 91|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 92|[39m     [35mconst[39m rate [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mrate)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 93|[39m     expect(rate).toHaveAttribute('max', String(SIMULATION_CAPS.ratePer…
+    [90m 94|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByLabelText[39m(t[33m.[39mduration))[33m.[39m[34mtoHaveAttribute[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mstarts a run with the values of the form
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Requests per second
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m107:31[22m[39m
+    [90m105|[39m     const api = operatorRoutes(IDLE, { 'POST /api/simulation': () => j…
+    [90m106|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m107|[39m     [35mconst[39m rate [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mrate)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m108|[39m     [35mawait[39m user[33m.[39m[34mclear[39m(rate)[33m;[39m
+    [90m109|[39m     [35mawait[39m user[33m.[39m[34mtype[39m(rate[33m,[39m [32m'50'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mshows progress while running, follows the SSE stream and can stop
+[31m[1mTestingLibraryElementError[22m: Unable to find role="progressbar" and name "Simulation progress"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m133:30[22m[39m
+    [90m131|[39m     })[33m;[39m
+    [90m132|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m133|[39m     const bar = await screen.findByRole('progressbar', { name: t.progr…
+    [90m   |[39m                              [31m^[39m
+    [90m134|[39m     [34mexpect[39m(bar)[33m.[39m[34mtoHaveAttribute[39m([32m'aria-valuenow'[39m[33m,[39m [32m'25'[39m)[33m;[39m
+    [90m135|[39m     expect(screen.getByRole('button', { name: t.start })).toBeDisabled…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mshows the result with the reconciliation verdict in words once finished
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Balances match. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m171:25[22m[39m
+    [90m169|[39m     })[33m;[39m
+    [90m170|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m171|[39m     expect(await screen.findByText(t.reconciliationOk)).toBeInTheDocum…
+    [90m   |[39m                         [31m^[39m
+    [90m172|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m'600'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m173|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m'33.5 ms'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mshows a clear message when a run is already active (409) and when the API refuses the values
+[31m[1mTestingLibraryElementError[22m: Unable to find role="button" and name "Start simulation"
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m182:35[22m[39m
+    [90m180|[39m     [34moperatorRoutes[39m([33mIDLE[39m[33m,[39m { [32m'POST /api/simulation'[39m[33m:[39m () [33m=>[39m answer })[33m;[39m
+    [90m181|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m182|[39m     await user.click(await screen.findByRole('button', { name: t.start…
+    [90m   |[39m                                   [31m^[39m
+    [90m183|[39m     expect(await screen.findByRole('alert')).toHaveTextContent(t.error…
+    [90m184|[39m     answer [33m=[39m [34mjson[39m({ code[33m:[39m [32m'VALIDATION_FAILED'[39m[33m,[39m message[33m:[39m [32m'x'[39m }[33m,[39m [34m400[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mdoes not send values above the caps
+[31m[1mTestingLibraryElementError[22m: Unable to find a label with the text of: Requests per second
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div />[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m195:31[22m[39m
+    [90m193|[39m     const api = operatorRoutes(IDLE, { 'POST /api/simulation': () => j…
+    [90m194|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m195|[39m     [35mconst[39m rate [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByLabelText[39m(t[33m.[39mrate)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m196|[39m     [35mawait[39m user[33m.[39m[34mclear[39m(rate)[33m;[39m
+    [90m197|[39m     [35mawait[39m user[33m.[39m[34mtype[39m(rate[33m,[39m [33mString[39m([33mSIMULATION_CAPS[39m[33m.[39mratePerSecond [33m+[39m [34m1[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+

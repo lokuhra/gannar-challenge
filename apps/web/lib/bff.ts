@@ -12,7 +12,7 @@ export interface ForwardOptions {
 /** Response headers the browser may receive; anything else (e.g. provider key echoes) is dropped. */
 const RESPONSE_HEADERS = ['content-type', 'cache-control', 'set-cookie', 'retry-after'];
 
-function operatorCookie(request: Request): string {
+export function operatorCookie(request: Request): string {
   const cookies = (request.headers.get('cookie') ?? '').split(';').map((part) => part.trim());
   return cookies.find((part) => part.startsWith(`${OPERATOR_SESSION_COOKIE}=`)) ?? '';
 }

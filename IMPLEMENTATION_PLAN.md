@@ -167,13 +167,13 @@ Overview (SSE: rps, accept/reject, p99, players by level, reconciliation, dead l
 **Verification:** `node scripts/evidence.ts T26 backoffice-ui -- scripts\pnpm.cmd --filter web test`
 **Dep.:** T23 (real API: T12) · **Folders:** `apps/web/app/backoffice`, `apps/web/features/backoffice` · **Size:** L
 
-### - [ ] T27 [B]: Simulator control in the back office
+### - [x] T27 [B]: Simulator control in the back office
 Operator starts a bounded simulation (profile mix, rate, duration capped) from the overview page; runs server-side through the simulator library; progress over SSE; stop button.
 **Criteria:** cannot exceed the caps; only the operator role can start it.
 **Verification:** `node scripts/evidence.ts T27 sim-control -- scripts\pnpm.cmd --filter web test`
 **Dep.:** T25, T26 · **Folders:** `apps/web/features/simulation` · **Size:** M
 
-### - [ ] T27a [B]: Web production image (supervisor follow-up of T27)
+### - [x] T27a [B]: Web production image (supervisor follow-up of T27)
 `apps/web/Dockerfile` (Next.js standalone output, non-root user) that builds and copies the workspace packages the web app needs at runtime, including `apps/simulator` (D907). The simulator control must keep working in the image.
 **Criteria:** `next build` passes with the simulator dependency; the image starts and serves `/` and `/api/simulation` (401 without session).
 **Verification:** `node scripts/evidence.ts T27a web-image -- <command that builds the web image, runs it and checks / and /api/simulation>` (red run first: the same command before the Dockerfile exists)
@@ -311,3 +311,5 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T23 | (this commit) | `*-T23-web-green-pass.txt`, `*-T23-web-red-FAIL.txt`, `*-T23-build-pass.txt` | `apps/web` shell: layout with demo banner, sidebar, mobile nav, locale switcher (cookie), QueryProvider, Zustand store, server-side typed API client, BFF route handlers (provider key and operator cookie stay server-side), `proxy.ts` with nonce CSP and `/backoffice` guard, operator login with demo accounts, no-literals test (CA-1); `next build` passes. D903. Sonnet, direct |
 | 2026-12-18 | T24 | (this commit) | `*-T24-player-front-pass.txt`, `*-T24-logic-red-FAIL.txt`, `*-T24-page-red-FAIL.txt`, `*-T24-full-pass.txt` | Player front: match board with translated markets/odds, Zustand bet slip (max 3, one pick per market, payout via contract money helpers), player picker, place bet = reserve then debit only if ACCEPTED, localized rejection with unchanged balance, Finish match settles open bets (WON/LOST), balance via React Query invalidated after each mutation. D904. Sonnet, direct |
 | 2026-12-18 | T26 | (this commit) | `*-T26-backoffice-ui-pass.txt`, `*-T26-{players,rules,decisions,overview}-red-FAIL.txt`, `*-T26-full-pass.txt` | Back office UI against the contract through the BFF: overview with SSE, players table and detail with override dialog, decisions with filters and explanation drawer, rules form from the RuleSet schema with required reason, field errors and stale handling, history with diffs; viewer sees no edit controls. Tests use mocked responses validated by the contract zod schemas (`test/backoffice/mock-api.ts`); real API (T12) plugs in with no UI change |
+| 2026-12-18 | T27 | (this commit) | `*-T27-sim-control-pass.txt`, `*-T27-sim-control-red-FAIL.txt`, `*-T27-sim-panel-red-FAIL.txt`, `*-T27-full-pass.txt` | Simulator control on the overview: operator-only start/stop, caps (200 rps, 120 s, 200 players), one run at a time, progress over SSE, result with reconciliation verdict; runs server-side through the simulator library (D907). Handlers tested with plain Requests, panel with mocked fetch |
+| 2026-12-18 | T27a | (this commit) | `*-T27a-web-image-red-FAIL.txt`, `*-T27a-web-image-pass.txt`, `*-T27a-full-pass.txt` | Web production image (standalone, non-root); builds, serves `/` 200 and `/api/simulation` 401; simulator bundled, undici traced (D908) |
