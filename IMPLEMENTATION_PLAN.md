@@ -86,7 +86,7 @@ SQL invariant check (`balance = opening + sum(balance_delta)`, `held = sum(held_
 **Verification:** `node scripts/evidence.ts T07 reconciliation -- scripts\pnpm.cmd --filter api test test/wallet/reconciliation`
 **Dep.:** T05 · **Folders:** `apps/api/src/reconciliation`, `apps/api/test` · **Size:** M
 
-### - [ ] T08 [A]: Demo endpoints
+### - [x] T08 [A]: Demo endpoints
 Seeded match generator (teams, markets, odds with a margin, live markets), `POST /v1/demo/matches/{id}/results`, demo players create/list/wallet (idempotent creation). Unblocks lane B's front and simulator.
 **Criteria:** same seed gives the same match; odds always valid per the contract; player creation idempotent; market and selection keys are exactly the ones fixed in D902 (the front translates them); `POST /v1/demo/matches/{id}/results` returns one outcome per selection of every market, with `market`, `selectionId` and `isWinning` (the front settles from it, D904).
 **Verification:** `node scripts/evidence.ts T08 demo -- scripts\pnpm.cmd --filter api test test/demo`
@@ -324,3 +324,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T27 | (this commit) | `*-T27-sim-control-pass.txt`, `*-T27-sim-control-red-FAIL.txt`, `*-T27-sim-panel-red-FAIL.txt`, `*-T27-full-pass.txt` | Simulator control on the overview: operator-only start/stop, caps (200 rps, 120 s, 200 players), one run at a time, progress over SSE, result with reconciliation verdict; runs server-side through the simulator library (D907). Handlers tested with plain Requests, panel with mocked fetch |
 | 2026-12-18 | T27a | (this commit) | `*-T27a-web-image-red-FAIL.txt`, `*-T27a-web-image-pass.txt`, `*-T27a-full-pass.txt` | Web production image (standalone, non-root); builds, serves `/` 200 and `/api/simulation` 401; simulator bundled, undici traced (D908) |
 | 2026-12-18 | T27b | (this commit) | `*-T27b-web-image-pass.txt`, `*-T27b-full-pass.txt`, `*-T27b-sim-web-red-pass.txt` (did not reproduce), main FAIL `*-T05-merged-main-FAIL.txt` | Simulator and web tests use the `source` condition for `contracts`; web image builds `contracts` first; `/` 200, `/api/simulation` 401 |
+| 2026-12-18 | T08 | (this commit) | `*-T08-demo-pass.txt`, `*-T08-demo-red-FAIL.txt`, `*-T08-full-pass.txt` | Demo endpoints: seeded stateless matches with D902 keys, per-selection results (D904), idempotent demo players and wallets (D108) |
