@@ -56,7 +56,7 @@ Format:
 
 ## D009 - GANNAR branding with a demo banner; display font not redistributed (2026-12-17, T00)
 **Context:** the brief asks for GANNAR's colors, typography and components; the repo and URL are public.
-**Decision:** use the tokens, wordmark and Montserrat (OFL) from `design/gannar/`; always show "Technical challenge demo - simulated balances"; do not ship the commercial NewJuneHeavy font (display styles use Montserrat 800). Notices in `THIRD_PARTY_NOTICES.md`. The owner's raw scraping stays in `scrapp/` (git-ignored).
+**Decision:** use the tokens, wordmark and Montserrat (OFL) from `design/gannar/`; always show "Technical challenge demo - simulated balances"; do not ship the commercial NewJuneHeavy font (display styles use Montserrat 800). Notices in `THIRD_PARTY_NOTICES.md`. The owner's raw scraping was deleted after its content moved to `design/gannar/` and `docs/design-tokens.md` (owner request, 2026-12-17).
 **Alternatives discarded:** a generic look (loses rubric points), redistributing the display font (licence unknown).
 
 ## D010 - Event liability in 16 sharded counters (2026-12-17, T00)
