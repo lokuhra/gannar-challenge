@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { APP_CONFIG, type AppConfig } from './config/app-config';
 import { ConfigModule } from './config/config.module';
+import { DemoModule } from './demo/demo.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
@@ -30,6 +31,7 @@ import { WalletModule } from './wallet/wallet.module';
     DatabaseModule,
     HealthModule,
     WalletModule,
+    DemoModule,
     ReconciliationModule,
   ],
 })
