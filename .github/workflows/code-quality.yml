@@ -1,6 +1,6 @@
-# React quality gate (conventions/14): apps/web must score >= 98 in react-doctor with zero errors.
+# Code quality gate (conventions/14): react-doctor (apps/web, zero findings) and nestjs-doctor (apps/api, >= 98, zero errors).
 # Same check as the local pre-push hook (.githooks/pre-push), so a push with --no-verify is still caught here.
-name: react-quality
+name: code-quality
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  react-doctor:
+  doctors:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - run: node scripts/check-react-doctor.ts --min 98
+      - run: node scripts/check-quality.ts

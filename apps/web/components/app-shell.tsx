@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
 import { Header, MobileNav, Sidebar, type NavItem } from 'ui';
 import { BACKOFFICE_PATH } from '../lib/constants';
+import type { CrossLinks } from '../lib/host-routing';
 import { LocaleSwitcher } from './locale-switcher';
 import { BackofficeAccountMenu } from '../features/account/backoffice-account-menu';
 
@@ -60,12 +61,24 @@ function currentHref(entries: readonly NavEntry[], pathname: string): string | u
   return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href;
 }
 
+/** The entry that leads to the other section goes to the other host when one is configured. */
+function externalHref(entry: NavEntry, section: ShellSection, links: CrossLinks): string {
+  if (section === 'backoffice' && entry.labelKey === 'play') return links.playUrl ?? entry.href;
+  if (section === 'play' && entry.labelKey === 'backoffice') {
+    return links.backofficeUrl ?? entry.href;
+  }
+  return entry.href;
+}
+
 /** Header with the demo banner, sidebar on desktop, bottom nav on mobile (conventions/07). */
 export function AppShell({
   section,
+  crossLinks = {},
   children,
 }: {
   section: ShellSection;
+  /** Absolute URLs of the other host when the player front and the back office are split (D914). */
+  crossLinks?: CrossLinks;
   children: ReactNode;
 }): ReactElement {
   const t = useTranslations();
@@ -73,7 +86,7 @@ export function AppShell({
   const entries = section === 'play' ? PLAY_ENTRIES : BACKOFFICE_ENTRIES;
   const current = currentHref(entries, pathname);
   const items: NavItem[] = entries.map((entry) => ({
-    href: entry.href,
+    href: externalHref(entry, section, crossLinks),
     label: t(`nav.${entry.labelKey}`),
     icon: entry.icon,
     current: entry.href === current,

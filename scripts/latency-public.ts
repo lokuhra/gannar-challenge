@@ -31,12 +31,12 @@ async function call(name: string, method: string, route: string, body?: unknown)
   const response = await fetch(`${base}${route}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const text = await response.text();
   const ms = performance.now() - started;
   for (const line of response.headers.getSetCookie()) {
-    const [pair] = line.split(';');
+    const pair = line.split(';')[0] ?? '';
     const at = pair.indexOf('=');
     if (at > 0) cookies.set(pair.slice(0, at), pair.slice(at + 1));
   }
@@ -52,7 +52,7 @@ async function call(name: string, method: string, route: string, body?: unknown)
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const percentile = (sorted: number[], p: number): number =>
-  sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
+  sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] ?? 0;
 
 await call('session', 'POST', '/api/demo/session', {});
 const gap = 1000 / rps;
@@ -65,7 +65,9 @@ while (Date.now() < end) {
   };
   await sleep(gap);
   const market = match.markets[0];
-  const pick = { market: market.market, selectionId: market.selections[0].selectionId };
+  const selection = market?.selections[0];
+  if (market === undefined || selection === undefined) throw new Error('match without markets');
+  const pick = { market: market.market, selectionId: selection.selectionId };
   const bet = (await call('bet', 'POST', '/api/wallet/bet', {
     matchId: match.matchId,
     stake: '1.00',
@@ -94,7 +96,7 @@ for (const [name, values] of samples) {
   const sorted = [...values].sort((a, b) => a - b);
   const row = [50, 95, 99].map((p) => percentile(sorted, p).toFixed(0));
   console.log(
-    `| ${name} | ${String(sorted.length)} | ${row.join(' | ')} | ${sorted[sorted.length - 1].toFixed(0)} |`,
+    `| ${name} | ${String(sorted.length)} | ${row.join(' | ')} | ${(sorted[sorted.length - 1] ?? 0).toFixed(0)} |`,
   );
 }
 console.log('statuses:', JSON.stringify(Object.fromEntries(statuses)));

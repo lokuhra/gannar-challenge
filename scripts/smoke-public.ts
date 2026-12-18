@@ -1,15 +1,22 @@
 // End-to-end smoke of the deployed site through Cloudflare (T41). Host Node, no dependencies; it only uses
 // what a browser can reach (D913), as one fresh demo player:
 //
-//   node scripts/smoke-public.ts --url https://gannar.sealwise.org
+//   node scripts/smoke-public.ts --url https://gannar.sealwise.org [--backoffice-url https://gannar-backoffice.sealwise.org]
 //
 // session -> match -> bet (stake held) -> settle (balance moves once) -> same settle again (replay, balance
-// unchanged) -> wallet never negative; plus /health, /ready, and /metrics not public. Exit 1 on any failure.
+// unchanged) -> wallet never negative; plus /health, /ready, and /metrics not public. With --backoffice-url it also
+// checks the two-host split (T41a, D914): each host answers 404 to the other one's routes. Exit 1 on any failure.
 const args = process.argv.slice(2);
 const urlIndex = args.indexOf('--url');
 const base = (urlIndex >= 0 ? args[urlIndex + 1] : process.env.PUBLIC_URL)?.replace(/\/+$/, '');
+const boIndex = args.indexOf('--backoffice-url');
+const backofficeBase = (
+  boIndex >= 0 ? args[boIndex + 1] : process.env.BACKOFFICE_PUBLIC_URL
+)?.replace(/\/+$/, '');
 if (!base) {
-  console.error('Usage: node scripts/smoke-public.ts --url https://host');
+  console.error(
+    'Usage: node scripts/smoke-public.ts --url https://host [--backoffice-url https://host]',
+  );
   process.exit(2);
 }
 
@@ -31,20 +38,21 @@ async function call(
   method: string,
   route: string,
   body?: unknown,
-): Promise<{ status: number; json: unknown; ms: number }> {
-  const headers: Record<string, string> = { origin: base as string };
-  if (cookies.size > 0)
+  host: string = base as string,
+): Promise<{ status: number; json: unknown; ms: number; location: string | null }> {
+  const headers: Record<string, string> = { origin: host };
+  if (host === base && cookies.size > 0)
     headers.cookie = [...cookies].map(([key, value]) => `${key}=${value}`).join('; ');
   if (body !== undefined) headers['content-type'] = 'application/json';
   const started = performance.now();
-  const response = await fetch(`${base as string}${route}`, {
+  const response = await fetch(`${host}${route}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     redirect: 'manual',
   });
-  for (const line of response.headers.getSetCookie()) {
-    const [pair] = line.split(';');
+  for (const line of host === base ? response.headers.getSetCookie() : []) {
+    const pair = line.split(';')[0] ?? '';
     const at = pair.indexOf('=');
     if (at > 0) cookies.set(pair.slice(0, at), pair.slice(at + 1));
   }
@@ -55,7 +63,12 @@ async function call(
   } catch {
     json = text;
   }
-  return { status: response.status, json, ms: Math.round(performance.now() - started) };
+  return {
+    status: response.status,
+    json,
+    ms: Math.round(performance.now() - started),
+    location: response.headers.get('location'),
+  };
 }
 
 const cents = (value: string): number => Math.round(Number(value) * 100);
@@ -83,7 +96,9 @@ const match = matchResponse.json as {
 };
 check('demo match', matchResponse.status === 200 && Boolean(match.matchId));
 const market = match.markets.find((item) => item.market === 'match_winner') ?? match.markets[0];
-const pick = { market: market.market, selectionId: market.selections[0].selectionId };
+const selection = market?.selections[0];
+if (market === undefined || selection === undefined) throw new Error('match without markets');
+const pick = { market: market.market, selectionId: selection.selectionId };
 
 const stake = '10.00';
 const bet = await call('POST', '/api/wallet/bet', { matchId: match.matchId, stake, picks: [pick] });
@@ -115,6 +130,34 @@ check(
   again.status === 200 && afterReplay.total === afterSettle.total,
   `${String(again.status)}, total ${afterSettle.total} -> ${afterReplay.total}`,
 );
+
+if (backofficeBase) {
+  const bo = backofficeBase;
+  // The operator surface lives on its own host; the player routes are not served there, and vice versa.
+  for (const route of [
+    '/backoffice',
+    '/backoffice/login',
+    '/api/backoffice/rules',
+    '/api/simulation',
+  ]) {
+    const { status, location } = await call('GET', route);
+    check(`play host: ${route} is 404`, status === 404 && location === null, String(status));
+  }
+  const root = await call('GET', '/', undefined, bo);
+  check(
+    'back office host: / redirects to /backoffice',
+    root.status >= 300 && root.status < 400 && (root.location ?? '').endsWith('/backoffice'),
+    `${String(root.status)} ${root.location ?? ''}`,
+  );
+  for (const route of ['/health', '/ready', '/backoffice/login']) {
+    const { status } = await call('GET', route, undefined, bo);
+    check(`back office host: GET ${route}`, status === 200, String(status));
+  }
+  for (const route of ['/api/demo/match', '/api/wallet/bet', '/api/demo/session', '/metrics']) {
+    const { status, location } = await call('GET', route, undefined, bo);
+    check(`back office host: ${route} is 404`, status === 404 && location === null, String(status));
+  }
+}
 
 console.log(
   failures === 0 ? 'public smoke: all checks passed' : `public smoke: ${String(failures)} failed`,

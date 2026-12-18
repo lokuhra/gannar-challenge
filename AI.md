@@ -324,3 +324,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** a new read-only API endpoint scoped to one player (additive contract) instead of exposing provider operations; sign out as a server-side cookie expiry; inline SVG flags; Radix dropdown and dialog wrapped in `packages/ui`; the axe e2e as the accessibility judge (it found two real defects).
 - **Discarded:** emoji flags, a cashier or search or bell control with nothing behind it, deleting the player on sign out, building "my bets" from browser state.
 - **Verified:** red then green for the API and BFF; full workspace check, web Playwright e2e in three locales and react-doctor on the whole app (no new findings). **Not verified:** pixel-level match with gannar.com (checked by eye on screenshots at 1440 and 390 px only).
+### T41a - two hostnames (lane B, Sonnet)
+- **Asked:** split the player front and the back office onto two hostnames of one deployment, enforced in the app and in Caddy.
+- **Kept:** a pure `decideHost` with exact allowlists (unit-tested, red run saved first); Caddy `handle @play / @backoffice / @local`; smoke-prod sending real Host headers through Caddy.
+- **Discarded:** redirects from the wrong host (leak); trusting `X-Forwarded-Host`; `fetch` for the Host-header checks (it ignores `Host`, `node:http` is used).
+- **Verified:** `*-T41a-host-routing-red-FAIL.txt` then `*-T41a-host-routing-pass.txt`, `*-T41a-smoke-prod-pass.txt` (the first smoke run failed on my own over-strict check, kept), `*-T41a-full-pass.txt`. Also fixed pre-existing strict-typing errors in `scripts/smoke-public.ts` and `scripts/latency-public.ts`.
