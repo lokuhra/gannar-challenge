@@ -37,6 +37,8 @@ const MIN_ODDS_SCALED = 101;
 const MIN_PROBABILITY = 0.005;
 const MAX_ODDS_SCALED = 99_999;
 const MAX_ID_LENGTH = 64;
+/** The view of a visitor with no player: a timeline no real player id can have (ids are never empty). */
+const ANONYMOUS = '';
 const HALF_MINUTES = 45;
 const EVENTS_PER_HALF_CAP = 20;
 const CATALOGUE_SIZE = 24;
@@ -179,6 +181,8 @@ function elapsedOf(facts: MatchFacts, minute: number): MatchFacts {
 interface Playing {
   readonly minute: number;
   readonly instance: number;
+  /** Whose timeline: each player plays an instance of a match on a timeline of their own (T47b). */
+  readonly playerId: string;
 }
 
 interface LivePrices {
@@ -247,14 +251,14 @@ function cachedLivePrices(
   playing: Playing,
 ): LivePrices {
   const { minute, instance } = playing;
-  const key = `${matchId}|${String(instance)}|${String(minute)}|${secret ?? ''}`;
+  const key = `${matchId}|${String(instance)}|${String(minute)}|${playing.playerId}|${secret ?? ''}`;
   const hit = livePriceCache.get(key);
   if (hit) {
     livePriceCache.delete(key);
     livePriceCache.set(key, hit);
     return hit;
   }
-  const facts = elapsedOf(drawFacts(matchId, secret, instance), minute);
+  const facts = elapsedOf(drawFacts(matchId, secret, instance, playing.playerId), minute);
   const prices = livePrices(matchId, seed, facts, playing);
   if (livePriceCache.size >= LIVE_CACHE_LIMIT) {
     const oldest = livePriceCache.keys().next();
@@ -293,7 +297,12 @@ function offeredMarkets(
  * otherwise). A live match carries its clock and the score so far, from goals up to the current
  * minute of the secret timeline (never a later goal); the markets it offers are priced on that.
  */
-export function generateMatch(matchId: string, now: Date, secret: string | null = null): DemoMatch {
+export function generateMatch(
+  matchId: string,
+  now: Date,
+  secret: string | null = null,
+  playerId = ANONYMOUS,
+): DemoMatch {
   const seed = seedOf(matchId);
   const pool = seed.league.colombian ? TEAMS_CO : TEAMS;
   const instance = instanceOf(matchId, now);
@@ -301,7 +310,9 @@ export function generateMatch(matchId: string, now: Date, secret: string | null 
   const startsAt = seed.isLive
     ? instanceStart(matchId, instance)
     : upcomingKickoff(now, seed.upcomingMinutes);
-  const sofar = seed.isLive ? elapsedOf(drawFacts(matchId, secret, instance), minute) : undefined;
+  const sofar = seed.isLive
+    ? elapsedOf(drawFacts(matchId, secret, instance, playerId), minute)
+    : undefined;
   return {
     matchId,
     competition: seed.league.name,
@@ -319,7 +330,7 @@ export function generateMatch(matchId: string, now: Date, secret: string | null 
             awayScore: countGoals(sofar.goals, 'away'),
           },
         }),
-    markets: offeredMarkets(matchId, seed, secret, { minute, instance }).map(
+    markets: offeredMarkets(matchId, seed, secret, { minute, instance, playerId }).map(
       ({ def, probabilities }) => ({
         market: def.id,
         group: def.group,
@@ -343,9 +354,13 @@ export function generateMatch(matchId: string, now: Date, secret: string | null 
 }
 
 /** The seeded catalogue: a fixed set of match ids, soonest kickoff first (live ones lead). */
-export function generateCatalogue(now: Date, secret: string | null = null): DemoMatch[] {
+export function generateCatalogue(
+  now: Date,
+  secret: string | null = null,
+  playerId = ANONYMOUS,
+): DemoMatch[] {
   return Array.from({ length: CATALOGUE_SIZE }, (_, index) =>
-    generateMatch(`LM-${String(index + 1).padStart(2, '0')}`, now, secret),
+    generateMatch(`LM-${String(index + 1).padStart(2, '0')}`, now, secret, playerId),
   ).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
@@ -389,9 +404,14 @@ function drawStream(
 }
 
 /** What happens in the match: goals, corners and cards drawn from the model the odds come from. */
-export function drawFacts(matchId: string, secret: string | null = null, instance = 0): MatchFacts {
+export function drawFacts(
+  matchId: string,
+  secret: string | null = null,
+  instance = 0,
+  playerId = ANONYMOUS,
+): MatchFacts {
   const { model } = seedOf(matchId);
-  const rng = rngFor(matchId, `timeline#${String(instance)}`, secret);
+  const rng = rngFor(matchId, `timeline#${String(instance)}#${playerId}`, secret);
   return {
     goals: drawStream(rng, model.goals),
     corners: drawStream(rng, model.corners),
@@ -404,8 +424,9 @@ export function decideResults(
   matchId: string,
   secret: string | null = null,
   instance = 0,
+  playerId = ANONYMOUS,
 ): DemoMatchResults {
-  const facts = drawFacts(matchId, secret, instance);
+  const facts = drawFacts(matchId, secret, instance, playerId);
   return {
     matchId,
     outcomes: MARKET_DEFS.flatMap((def) => {

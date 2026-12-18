@@ -110,12 +110,15 @@ function checkSameEventLegs(request: ReserveRequest): LimitCheck {
 
 /** What the server offers for the demo matches it generates (T47); see `DemoPriceGuard`. */
 export interface PriceGuard {
-  verdict(selections: ReserveRequest['selections']): { suspended: number; changed: number };
+  verdict(
+    selections: ReserveRequest['selections'],
+    playerId?: string,
+  ): { suspended: number; changed: number };
 }
 
 /** MARKET_SUSPENDED and ODDS_CHANGED (T47): the market is closed or the price is not the server's. */
 function checkPrices(request: ReserveRequest, guard: PriceGuard): LimitCheck[] {
-  const { suspended, changed } = guard.verdict(request.selections);
+  const { suspended, changed } = guard.verdict(request.selections, request.playerId);
   return [
     check('MARKET_SUSPENDED', suspended.toString(), '0', suspended === 0),
     check('ODDS_CHANGED', changed.toString(), '0', changed === 0),

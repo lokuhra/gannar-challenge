@@ -6,8 +6,9 @@ import { acceptedBet, operationsServiceFor, settleRequest } from './operations-h
 import { useReconciliation } from './reconciliation-helper';
 import { reserve, reserveRequest, reserveServiceFor, selection } from './reserve-helpers';
 
-// T47a C1: once a demo event is settled, its outcomes are public; nothing may be bet on that
-// instance of the event again. The closing is written in the transaction of the settle.
+// T47a C1 / T47b N2: once a player settles a demo event, that player knows the outcome of the
+// instance; nothing may be bet by that player on it again. The closing is per player (nobody else
+// is locked out), written in the transaction of the settle and serialised with the reserve (N3).
 const db = useTestDatabase();
 useReconciliation(db);
 let service: ReturnType<typeof reserveServiceFor>;
@@ -17,7 +18,7 @@ const demo = (id: string, market = 'm1'): Selection => selection(id, '2.00', { m
 beforeAll(async () => {
   service = reserveServiceFor(db.pool);
   operations = operationsServiceFor(db.pool);
-  for (const id of ['ec-1', 'ec-2', 'ec-3']) await createPlayer(db.pool, id, 100_000n);
+  for (const id of ['ec-1', 'ec-2', 'ec-3', 'ec-4']) await createPlayer(db.pool, id, 100_000n);
 });
 
 async function placeAndSettle(playerId: string, eventId: string): Promise<void> {
@@ -30,11 +31,11 @@ async function placeAndSettle(playerId: string, eventId: string): Promise<void> 
 }
 
 describe('settle closes the demo event (same transaction)', () => {
-  it('rejects a bet on a settled catalogue event with EVENT_CLOSED and records the decision', async () => {
+  it('rejects a bet of the same player on a settled catalogue event with EVENT_CLOSED and records the decision', async () => {
     await placeAndSettle('ec-1', 'LM-05');
     const response = await reserve(
       service,
-      reserveRequest({ playerId: 'ec-2', stake: '1.00', selections: [demo('LM-05', 'm2')] }),
+      reserveRequest({ playerId: 'ec-1', stake: '1.00', selections: [demo('LM-05', 'm2')] }),
     );
     expect(response.decision).toBe('REJECTED');
     expect(response.reasonCodes).toEqual(['EVENT_CLOSED']);
@@ -44,15 +45,23 @@ describe('settle closes the demo event (same transaction)', () => {
     );
     expect(rows).toHaveLength(1);
     expect(
-      (await db.pool.query('SELECT held FROM wallets WHERE player_id = $1', ['ec-2'])).rows[0],
+      (await db.pool.query('SELECT held FROM wallets WHERE player_id = $1', ['ec-1'])).rows[0],
     ).toEqual({ held: '0' });
+  });
+
+  it('does not lock any other player out of the event (N2)', async () => {
+    const other = await reserve(
+      service,
+      reserveRequest({ playerId: 'ec-2', stake: '1.00', selections: [demo('LM-05', 'm2b')] }),
+    );
+    expect(other.decision).toBe('ACCEPTED');
   });
 
   it('an accumulator with one closed leg is rejected as a whole', async () => {
     const response = await reserve(
       service,
       reserveRequest({
-        playerId: 'ec-2',
+        playerId: 'ec-1',
         stake: '1.00',
         selections: [demo('LM-05', 'm3'), demo('LM-06')],
       }),
@@ -72,7 +81,6 @@ describe('settle closes the demo event (same transaction)', () => {
       reserveRequest({ playerId: 'ec-3', selections: [demo('LM-07')] }),
     );
     expect(other.decision).toBe('ACCEPTED');
-    await placeAndSettle('ec-1', 'LM-05').catch(() => undefined);
   });
 
   it('the closing is of one instance: the next instance of the event is open again', async () => {
@@ -81,9 +89,43 @@ describe('settle closes the demo event (same transaction)', () => {
     );
     const response = await reserve(
       service,
-      reserveRequest({ playerId: 'ec-3', stake: '1.00', selections: [demo('LM-05', 'm9')] }),
+      reserveRequest({ playerId: 'ec-1', stake: '1.00', selections: [demo('LM-05', 'm9')] }),
     );
     expect(response.decision).toBe('ACCEPTED');
+  });
+});
+
+describe('the closing is serialised with the settle (N3)', () => {
+  it('a reserve that races an uncommitted settle of the same player waits and is then rejected', async () => {
+    const bet = await acceptedBet(service, {
+      playerId: 'ec-4',
+      stake: '1.00',
+      selections: [demo('LM-09')],
+    });
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT wallet_settle($1::jsonb, $2)', [
+        JSON.stringify(settleRequest(bet, 'LOST')),
+        'ab'.repeat(32),
+      ]);
+      let isDone = false;
+      const racing = reserve(
+        service,
+        reserveRequest({ playerId: 'ec-4', stake: '1.00', selections: [demo('LM-09', 'm5')] }),
+      ).finally(() => {
+        isDone = true;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      expect(isDone, 'the reserve must wait for the settle').toBe(false);
+      await client.query('COMMIT');
+      const response = await racing;
+      expect(response.decision).toBe('REJECTED');
+      expect(response.reasonCodes).toEqual(['EVENT_CLOSED']);
+    } finally {
+      await client.query('ROLLBACK').catch(() => undefined);
+      client.release();
+    }
   });
 });
 

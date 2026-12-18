@@ -29,7 +29,7 @@ All limits are `base value x level multiplier`; live selections use the lower `l
 | `DUPLICATE_SELECTION` | same event+market twice | n/a | Correlated legs |
 | `MARKET_SUSPENDED` | on a match this API generates (`M-`/`LM-` ids): the market is not on offer now (closed by the live play, or unknown) | n/a | A visible outcome cannot be bet on (T47, D132) |
 | `ODDS_CHANGED` | on such a match: the odds are not an odds of that market now, or `isLive` is wrong | n/a | The server owns the price; no stale prices, no live bet passed as pre-match (T47, D132) |
-| `EVENT_CLOSED` | a leg on a demo event (`LM-`/`M-`) whose current instance was settled: its outcomes are public | n/a | Nothing is bet on a result already known (T47a, D134); read in the reserve transaction |
+| `EVENT_CLOSED` | a leg on a demo event (`LM-`/`M-`) whose current instance this player already settled: they know its outcome (per player, T47b) | n/a | Nothing is bet on a result already known (D134, D137); read in the reserve transaction, serialised with the player's settle (D138) |
 | `SAME_EVENT_LEGS` | two markets of one event in one bet | n/a | Correlated legs must not be multiplied as independent: one leg per event (T47a, D134). The same market twice stays `DUPLICATE_SELECTION` |
 
 Net liability of a bet = `potentialPayout - stake`. Event liability charges **the full net liability to every event in the bet** (conservative for accumulators; documented over-estimate).

@@ -22,7 +22,7 @@ export class DemoPriceGuard {
     private readonly secret: string | null,
   ) {}
 
-  verdict(selections: readonly Selection[]): PriceVerdict {
+  verdict(selections: readonly Selection[], playerId?: string): PriceVerdict {
     let suspended = 0;
     let changed = 0;
     const now = this.clock();
@@ -37,7 +37,8 @@ export class DemoPriceGuard {
         continue;
       }
       const match =
-        matches.get(selection.eventId) ?? generateMatch(selection.eventId, now, this.secret);
+        matches.get(selection.eventId) ??
+        generateMatch(selection.eventId, now, this.secret, playerId);
       matches.set(selection.eventId, match);
       const market = match.markets.find((item) => item.market === selection.market);
       if (market === undefined) {

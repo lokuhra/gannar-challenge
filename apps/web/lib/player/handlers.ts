@@ -192,10 +192,11 @@ export async function handleMatch(request: Request, deps: PlayerDeps): Promise<R
   ) {
     return invalid('matchId is not a match of the catalogue');
   }
-  const path =
-    requested === null
-      ? '/v1/demo/match'
-      : `/v1/demo/match?matchId=${encodeURIComponent(requested)}`;
+  const path = viewPath(
+    '/v1/demo/match',
+    requested === null ? [] : [['matchId', requested]],
+    readPlayerSession(request, deps.secret),
+  );
   try {
     return Response.json(await clientOf(deps).get(path, DemoMatchSchema, PROVIDER));
   } catch (error) {
@@ -203,12 +204,26 @@ export async function handleMatch(request: Request, deps: PlayerDeps): Promise<R
   }
 }
 
-/** `GET /api/demo/matches`: the seeded catalogue, public data (T47). */
-export async function handleMatches(_request: Request, deps: PlayerDeps): Promise<Response> {
+/**
+ * The API path of a view of a match: a live match is drawn from the timeline of the viewing player
+ * (T47b), so the session player, when there is one, goes with the request.
+ */
+function viewPath(
+  base: string,
+  params: readonly (readonly [string, string])[],
+  playerId: string | null,
+): string {
+  const query = [...params, ...(playerId === null ? [] : [['playerId', playerId] as const])]
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+  return query === '' ? base : `${base}?${query}`;
+}
+
+/** `GET /api/demo/matches`: the seeded catalogue, listed without a session, as the visitor's own view when there is one (T47). */
+export async function handleMatches(request: Request, deps: PlayerDeps): Promise<Response> {
+  const path = viewPath('/v1/demo/matches', [], readPlayerSession(request, deps.secret));
   try {
-    return Response.json(
-      await clientOf(deps).get('/v1/demo/matches', DemoMatchListSchema, PROVIDER),
-    );
+    return Response.json(await clientOf(deps).get(path, DemoMatchListSchema, PROVIDER));
   } catch (error) {
     return fromUpstream(error);
   }
@@ -253,7 +268,7 @@ async function planBet(
   // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
   if (picks.length !== 1) return invalid('a bet takes one selection of one match');
   const match = await client.get(
-    `/v1/demo/match?matchId=${encodeURIComponent(matchId)}`,
+    viewPath('/v1/demo/match', [['matchId', matchId]], playerId),
     DemoMatchSchema,
     PROVIDER,
   );
@@ -303,13 +318,12 @@ export async function handleBet(request: Request, deps: PlayerDeps): Promise<Res
       ...PROVIDER,
       body: { reserveId: ticket.reserveId, playerId, amount: ticket.stake },
     });
-    const placed = { ...ticket, placedAt: decision.decidedAt };
     const accepted: PlaceBetResponse = {
       decision: 'ACCEPTED',
       reserveId: ticket.reserveId,
       potentialPayout: ticket.potentialPayout,
       balance: debit.balance,
-      ticket: issueTicket(placed, deps.secret),
+      ticket: issueTicket(ticket, deps.secret),
     };
     return Response.json(accepted);
   } catch (error) {
@@ -347,26 +361,22 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
   if (tickets === null) return errorResponse(403, 'FORBIDDEN', 'a ticket is not yours');
   const client = clientOf(deps);
   try {
-    // The outcomes are those of the instance of the match the bet was placed in (D134).
-    const moments = [...new Set(tickets.map((ticket) => ticket.placedAt))];
+    // The API draws the outcome of each bet from the player's timeline of the instance stored with
+    // the bet (D137): the BFF names the bet, never a time, and gets back only its own selection.
     const fetched = await Promise.all(
-      moments.map((placedAt) =>
+      tickets.map((ticket) =>
         client.post(
           `/v1/demo/matches/${encodeURIComponent(matchId)}/results`,
           DemoMatchResultsSchema,
-          {
-            ...PROVIDER,
-            body: placedAt === undefined ? {} : { at: placedAt },
-          },
+          { ...PROVIDER, body: { playerId, reserveId: ticket.reserveId } },
         ),
       ),
     );
-    const resultsAt = new Map(moments.map((placedAt, index) => [placedAt, fetched[index]]));
     const own: DemoMatchResults['outcomes'] = [];
     const settled: SettleMatchResponse['settled'] = [];
     let balance: Balance | undefined;
-    for (const ticket of tickets) {
-      const results = resultsAt.get(ticket.placedAt);
+    for (const [index, ticket] of tickets.entries()) {
+      const results = fetched[index];
       if (!results) return errorResponse(502, 'INTERNAL', 'unexpected answer from the API');
       const outcome = betOutcome(ticket.picks, ticket.potentialPayout, results);
       // The player learns only the outcomes of what they bet on, never the rest of the match (C1).

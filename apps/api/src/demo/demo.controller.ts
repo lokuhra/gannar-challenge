@@ -13,6 +13,7 @@ import {
 import {
   CreateDemoPlayersRequestSchema,
   DemoResultsRequestSchema,
+  type DemoResultsRequest,
   EventIdSchema,
   classifyDemoEvent,
   instanceOf,
@@ -38,10 +39,8 @@ const DemoEventIdSchema = EventIdSchema.refine((id) => classifyDemoEvent(id) !==
 });
 const eventIdPipe = new ZodValidationPipe(DemoEventIdSchema);
 const optionalEventIdPipe = new ZodValidationPipe(DemoEventIdSchema.optional());
-const resultsBodyPipe = new ZodValidationPipe(DemoResultsRequestSchema.optional());
-
-/** Tolerated clock difference between the BFF and the API when it names the moment of a bet. */
-const CLOCK_SKEW_MS = 5_000;
+const resultsBodyPipe = new ZodValidationPipe(DemoResultsRequestSchema);
+const viewerPipe = new ZodValidationPipe(PlayerIdSchema.optional());
 
 /** Demo data for the player front and the simulator (spec 004). Same provider key as the wallet. */
 @Controller('v1/demo')
@@ -54,29 +53,50 @@ export class DemoController {
 
   /** A new match per call unless `matchId` is given (then the same id gives the same match). */
   @Get('match')
-  getMatch(@Query('matchId', optionalEventIdPipe) matchId?: string): DemoMatch {
-    return generateMatch(matchId ?? newMatchId(), new Date(), this.config.demoResultSecret);
+  getMatch(
+    @Query('matchId', optionalEventIdPipe) matchId?: string,
+    @Query('playerId', viewerPipe) playerId?: string,
+  ): DemoMatch {
+    return generateMatch(
+      matchId ?? newMatchId(),
+      new Date(),
+      this.config.demoResultSecret,
+      playerId,
+    );
   }
 
   /** The seeded catalogue: several leagues, live and upcoming (T47). */
   @Get('matches')
-  listMatches(): DemoMatch[] {
-    return generateCatalogue(new Date(), this.config.demoResultSecret);
+  listMatches(@Query('playerId', viewerPipe) playerId?: string): DemoMatch[] {
+    return generateCatalogue(new Date(), this.config.demoResultSecret, playerId);
   }
 
-  /** Outcomes only, one per selection (D904); callers settle through `/v1/wallet/settle`. */
+  /**
+   * The outcome of the selection a bet took on this match (T47b). It is drawn from the timeline of
+   * that player in the instance stored with the bet: no time comes from the caller (N1), no other
+   * outcome of the match is returned (N4) and another player gets other outcomes (N2).
+   * Callers settle through `/v1/wallet/settle`.
+   */
   @Post('matches/:matchId/results')
   @HttpCode(HttpStatus.OK)
-  finishMatch(
+  async finishMatch(
     @Param('matchId', eventIdPipe) matchId: string,
-    @Body(resultsBodyPipe) body?: { at?: string },
-  ): DemoMatchResults {
-    const now = new Date();
-    const at = body?.at === undefined ? now : new Date(body.at);
-    if (at.getTime() > now.getTime() + CLOCK_SKEW_MS) {
-      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'at is in the future');
+    @Body(resultsBodyPipe) body: DemoResultsRequest,
+  ): Promise<DemoMatchResults> {
+    const bet = await this.players.bet(body.playerId, body.reserveId);
+    const leg = bet.selections.find((item) => item.eventId === matchId);
+    if (leg?.selectionId === undefined) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
     }
-    return decideResults(matchId, this.config.demoResultSecret, instanceOf(matchId, at));
+    const instance = instanceOf(matchId, new Date(bet.createdAt));
+    const decided = decideResults(matchId, this.config.demoResultSecret, instance, body.playerId);
+    const outcomes = decided.outcomes.filter(
+      (item) => item.market === leg.market && item.selectionId === leg.selectionId,
+    );
+    if (outcomes.length === 0) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
+    }
+    return { matchId, outcomes };
   }
 
   @Get('players')

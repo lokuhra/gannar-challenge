@@ -57,6 +57,8 @@ function pickOf(
 
 const pre = findMatch(false);
 const live = findMatch(true, (m) => (m.live?.minute ?? 0) > 31);
+/** A live match is drawn from the timeline of the viewing player (T47b), and so is its price. */
+const liveFor = (playerId: string): DemoMatch => generateMatch(live.matchId, NOW, SECRET, playerId);
 
 beforeAll(async () => {
   for (const id of ['pg-1', 'pg-2', 'pg-3', 'pg-4', 'pg-5', 'pg-6']) {
@@ -67,10 +69,11 @@ beforeAll(async () => {
 describe('T47 server-side price guard on reserve', () => {
   it('accepts the current server price of a pre-match and of a live market', async () => {
     const preMarket = pre.markets[0];
-    const liveMarket = live.markets[0];
+    const liveView = liveFor('pg-2');
+    const liveMarket = liveView.markets[0];
     const bets = [
       ['pg-1', pre, preMarket],
-      ['pg-2', live, liveMarket],
+      ['pg-2', liveView, liveMarket],
     ] as const;
     for (const [playerId, match, market] of bets) {
       const response = await reserve(
@@ -104,13 +107,14 @@ describe('T47 server-side price guard on reserve', () => {
 
 describe('T47 server-side price guard on reserve: closed markets and claims', () => {
   it('rejects a live bet that claims to be pre-match (cheaper limits) with ODDS_CHANGED', async () => {
-    const market = live.markets[0];
+    const view = liveFor('pg-4');
+    const market = view.markets[0];
     const response = await reserve(
       service(),
       reserveRequest({
         playerId: 'pg-4',
         stake: '1.00',
-        selections: [{ ...pickOf(live, market), isLive: false }],
+        selections: [{ ...pickOf(view, market), isLive: false }],
       }),
     );
     expect(response.reasonCodes).toEqual(['ODDS_CHANGED']);
@@ -119,7 +123,7 @@ describe('T47 server-side price guard on reserve: closed markets and claims', ()
   it('rejects a market the live play already decided with MARKET_SUSPENDED', async () => {
     // The first quarter hour is over: its result is visible, so the market is closed.
     const decided = 'interval_result_0_15';
-    expect(live.markets.map((m) => m.market)).not.toContain(decided);
+    expect(liveFor('pg-5').markets.map((m) => m.market)).not.toContain(decided);
     const response = await reserve(
       service(),
       reserveRequest({

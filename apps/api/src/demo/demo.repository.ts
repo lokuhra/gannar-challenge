@@ -141,4 +141,16 @@ export class DemoRepository {
     );
     return rows.map(toDemoBet);
   }
+
+  /** One bet of one player (the instance of a match is the one of its `createdAt`); null when it is not theirs. */
+  async findBet(playerId: string, reserveId: string): Promise<DemoBet | null> {
+    const { rows } = await this.pool.query<BetRow>(
+      `SELECT reserve_id, state, currency, stake::text, potential_payout::text, payout::text,
+              settle_result, selections, created_at
+       FROM bets WHERE reserve_id = $1 AND player_id = $2`,
+      [reserveId, playerId],
+    );
+    const row = rows[0];
+    return row === undefined ? null : toDemoBet(row);
+  }
 }

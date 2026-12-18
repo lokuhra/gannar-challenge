@@ -245,7 +245,7 @@ describe('bet', () => {
     };
     expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout: '23.00' });
     expect(sent.map((call) => call.path)).toEqual([
-      '/v1/demo/match?matchId=LM-01',
+      '/v1/demo/match?matchId=LM-01&playerId=web-abc',
       '/v1/wallet/reserve',
       '/v1/wallet/debit',
     ]);
@@ -342,8 +342,8 @@ describe('settle', () => {
   });
 });
 
-describe('settle: the answer holds only the bettor own outcomes (T47a C1)', () => {
-  it('never returns the outcomes of selections the player did not bet on, and asks the instance of the bet', async () => {
+describe('settle: the answer holds only the bettor own outcomes (T47a C1, T47b N1)', () => {
+  it('never returns the outcomes of selections the player did not bet on, and names the bet, never a time', async () => {
     const ticket = issueTicket(
       {
         reserveId: 'W-home',
@@ -352,7 +352,6 @@ describe('settle: the answer holds only the bettor own outcomes (T47a C1)', () =
         stake: '10.00',
         potentialPayout: '23.00',
         picks: [{ market: 'match_winner', selectionId: 'home' }],
-        placedAt: '2026-12-17T10:00:00.000Z',
       },
       SECRET,
     );
@@ -365,7 +364,41 @@ describe('settle: the answer holds only the bettor own outcomes (T47a C1)', () =
       { market: 'match_winner', selectionId: 'home', isWinning: true },
     ]);
     const asked = sent.find((call) => call.path === '/v1/demo/matches/LM-01/results');
-    expect(asked?.body).toEqual({ at: '2026-12-17T10:00:00.000Z' });
+    expect(asked?.body).toEqual({ playerId: 'web-abc', reserveId: 'W-home' });
+  });
+
+  it('refuses a ticket signed before the deploy (it carries a moment of its own)', async () => {
+    const legacy = issueTicket(
+      {
+        reserveId: 'W-home',
+        playerId: 'web-abc',
+        matchId: 'LM-01',
+        stake: '10.00',
+        potentialPayout: '23.00',
+        picks: [{ market: 'match_winner', selectionId: 'home' }],
+        placedAt: '2026-12-17T10:00:00.000Z',
+      } as never,
+      SECRET,
+    );
+    const response = await handleSettle(
+      request('/api/wallet/settle', 'web-abc', { matchId: 'LM-01', tickets: [legacy] }),
+      deps,
+    );
+    expect(response.status).toBe(403);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('the view of the match is the player own (T47b N2)', () => {
+  it('passes the session player to the API on the match and the list, and none without a session', async () => {
+    await handleMatch(request('/api/demo/match?matchId=LM-01', 'web-abc'), deps);
+    await handleMatches(request('/api/demo/matches', 'web-abc'), deps);
+    await handleMatches(request('/api/demo/matches', null), deps);
+    expect(sent.map((call) => call.path)).toEqual([
+      '/v1/demo/match?matchId=LM-01&playerId=web-abc',
+      '/v1/demo/matches?playerId=web-abc',
+      '/v1/demo/matches',
+    ]);
   });
 });
 

@@ -31,4 +31,11 @@ export class DemoService {
     if (bets === null) throw unknownPlayer();
     return bets;
   }
+
+  /** A bet of the player, or 404 NOT_FOUND (also when it belongs to someone else). */
+  async bet(playerId: string, reserveId: string): Promise<DemoBet> {
+    const bet = await this.players.findBet(playerId, reserveId);
+    if (bet === null) throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown bet');
+    return bet;
+  }
 }

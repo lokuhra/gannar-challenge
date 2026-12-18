@@ -1,0 +1,146 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/handlers.test.ts
+timestamp: 2026-12-18T19:44:23.588Z
+commit:    e28afcc
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m20 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 77[2mms[22m[39m
+   [32m✓[39m session (T40b H1, D913) [2m(3)[22m
+     [32m✓[39m creates one demo player on the first visit and sets its signed cookie[32m 27[2mms[22m[39m
+     [32m✓[39m reuses the session player and sets no new cookie[32m 2[2mms[22m[39m
+     [32m✓[39m answers 429 when this address created too many players[32m 1[2mms[22m[39m
+   [32m✓[39m wallet [2m(1)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 2[2mms[22m[39m
+   [32m✓[39m match by id (T48): the event page reloads the same match [2m(2)[22m
+     [32m✓[39m forwards a valid matchId, so the id derives the same match[32m 3[2mms[22m[39m
+     [32m✓[39m without an id it asks for a new match, and an invalid id is refused[32m 1[2mms[22m[39m
+   [31m❯[39m bet [2m(1)[22m
+[31m     [31m×[31m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[39m[32m 13[2mms[22m[39m
+   [32m✓[39m bet: rejections and refusals [2m(2)[22m
+     [32m✓[39m never debits a rejected bet[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a body that names a player, odds or a payout, an unknown pick, or no session[32m 4[2mms[22m[39m
+   [32m✓[39m settle [2m(1)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 3[2mms[22m[39m
+   [31m❯[39m settle: the answer holds only the bettor own outcomes (T47a C1, T47b N1) [2m(2)[22m
+[31m     [31m×[31m never returns the outcomes of selections the player did not bet on, and names the bet, never a time[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m refuses a ticket signed before the deploy (it carries a moment of its own)[39m[32m 2[2mms[22m[39m
+   [31m❯[39m the view of the match is the player own (T47b N2) [2m(1)[22m
+[31m     [31m×[31m passes the session player to the API on the match and the list, and none without a session[39m[32m 2[2mms[22m[39m
+   [32m✓[39m match ids: only the catalogue (T47a M4) [2m(1)[22m
+     [32m✓[39m refuses made-up ids on the match route, and accepts the catalogue ones[32m 1[2mms[22m[39m
+   [32m✓[39m catalogue list (T47a) [2m(1)[22m
+     [32m✓[39m lists the catalogue without a session and asks the API only for the catalogue route[32m 1[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 2[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [32m✓[39m latest bets and sign out (T41b) [2m(3)[22m
+     [32m✓[39m lists only the session player's latest bets, asking the API for that one player[32m 2[2mms[22m[39m
+     [32m✓[39m defaults and clamps the limit, and needs a session[32m 1[2mms[22m[39m
+     [32m✓[39m sign out expires the player cookie server-side and calls nothing upstream[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m16 passed[39m[22m[90m (20)[39m
+[2m   Start at [22m 19:44:22
+[2m   Duration [22m 858ms[2m (transform 51%, setup 23%, import 14%, tests 11%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/handlers.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797623062180 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet[2m > [22mreserves for the session player with the match's odds and payout, then debits, and signs a ticket
+[31m[1mAssertionError[22m: expected [ Array(3) ] to deeply equal [ …(3) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "/v1/demo/match?matchId=LM-01&playerId=web-abc",[39m
+[31m+   "/v1/demo/match?matchId=LM-01",[39m
+[2m    "/v1/wallet/reserve",[22m
+[2m    "/v1/wallet/debit",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m247:43[22m[39m
+    [90m245|[39m     }[33m;[39m
+    [90m246|[39m     expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout…
+    [90m247|[39m     [34mexpect[39m(sent[33m.[39m[34mmap[39m((call) [33m=>[39m call[33m.[39mpath))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                           [31m^[39m
+    [90m248|[39m       [32m'/v1/demo/match?matchId=LM-01&playerId=web-abc'[39m[33m,[39m
+    [90m249|[39m       [32m'/v1/wallet/reserve'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22msettle: the answer holds only the bettor own outcomes (T47a C1, T47b N1)[2m > [22mnever returns the outcomes of selections the player did not bet on, and names the bet, never a time
+[31m[1mAssertionError[22m: expected {} to deeply equal { playerId: 'web-abc', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "playerId": "web-abc",[39m
+[32m-   "reserveId": "W-home",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m367:25[22m[39m
+    [90m365|[39m     ])[33m;[39m
+    [90m366|[39m     const asked = sent.find((call) => call.path === '/v1/demo/matches/…
+    [90m367|[39m     expect(asked?.body).toEqual({ playerId: 'web-abc', reserveId: 'W-h…
+    [90m   |[39m                         [31m^[39m
+    [90m368|[39m   })[33m;[39m
+    [90m369|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22msettle: the answer holds only the bettor own outcomes (T47a C1, T47b N1)[2m > [22mrefuses a ticket signed before the deploy (it carries a moment of its own)
+[31m[1mAssertionError[22m: expected 200 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m387:29[22m[39m
+    [90m385|[39m       deps[33m,[39m
+    [90m386|[39m     )[33m;[39m
+    [90m387|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m388|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m389|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mthe view of the match is the player own (T47b N2)[2m > [22mpasses the session player to the API on the match and the list, and none without a session
+[31m[1mAssertionError[22m: expected [ Array(3) ] to deeply equal [ …(3) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "/v1/demo/match?matchId=LM-01&playerId=web-abc",[39m
+[32m-   "/v1/demo/matches?playerId=web-abc",[39m
+[31m+   "/v1/demo/match?matchId=LM-01",[39m
+[31m+   "/v1/demo/matches",[39m
+[2m    "/v1/demo/matches",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m397:43[22m[39m
+    [90m395|[39m     [35mawait[39m [34mhandleMatches[39m([34mrequest[39m([32m'/api/demo/matches'[39m[33m,[39m [32m'web-abc'[39m)[33m,[39m deps)[33m;[39m
+    [90m396|[39m     [35mawait[39m [34mhandleMatches[39m([34mrequest[39m([32m'/api/demo/matches'[39m[33m,[39m [35mnull[39m)[33m,[39m deps)[33m;[39m
+    [90m397|[39m     [34mexpect[39m(sent[33m.[39m[34mmap[39m((call) [33m=>[39m call[33m.[39mpath))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                           [31m^[39m
+    [90m398|[39m       [32m'/v1/demo/match?matchId=LM-01&playerId=web-abc'[39m[33m,[39m
+    [90m399|[39m       [32m'/v1/demo/matches?playerId=web-abc'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

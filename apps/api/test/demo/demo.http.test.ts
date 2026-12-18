@@ -119,47 +119,84 @@ describe('T47 GET /v1/demo/matches', () => {
   });
 });
 
-describe('T08 POST /v1/demo/matches/{id}/results', () => {
-  it('returns one outcome per selection, matching the match of that id', async () => {
-    const match = DemoMatchSchema.parse((await call('GET', '/v1/demo/match?matchId=E-77')).body);
-    const response = await call('POST', '/v1/demo/matches/E-77/results', {});
-    expect(response.status).toBe(200);
-    const results = DemoMatchResultsSchema.parse(response.body);
-    expect(results.matchId).toBe('E-77');
-    expect(results.outcomes.map((o) => `${o.market}|${String(o.selectionId)}`)).toEqual(
-      match.markets.flatMap((m) => m.selections.map((s) => `${m.market}|${s.selectionId}`)),
-    );
-    expect(await call('POST', '/v1/demo/matches/E-77/results', {})).toEqual(response);
-  });
-
-  it('requires the provider key and a valid id', async () => {
-    expect((await call('POST', '/v1/demo/matches/E-77/results', {}, null)).status).toBe(401);
-    expect((await call('POST', '/v1/demo/matches/bad!id/results', {})).status).toBe(400);
-  });
-});
-
-describe('T47a demo ids and the moment of a bet', () => {
+describe('T47a demo ids', () => {
   it('refuses invented ids of the demo namespace, in any case, before pricing them', async () => {
     for (const id of ['LM-99', 'lm-05', 'M-guard-1', 'LM-1']) {
       expect((await call('GET', `/v1/demo/match?matchId=${id}`)).status, id).toBe(400);
-      expect((await call('POST', `/v1/demo/matches/${id}/results`, {})).status, id).toBe(400);
     }
     expect((await call('GET', '/v1/demo/match?matchId=LM-05')).status).toBe(200);
     expect((await call('GET', '/v1/demo/match?matchId=M-0123456789ab')).status).toBe(200);
   });
+});
 
-  it('results are those of the instance of the bet: another instance, other outcomes; the future is refused', async () => {
-    const url = '/v1/demo/matches/LM-05/results';
-    const now = Date.now();
-    const a = await call('POST', url, { at: new Date(now).toISOString() });
-    const b = await call('POST', url, { at: new Date(now - 90 * 60_000).toISOString() });
-    expect(a.status).toBe(200);
-    expect(b.status).toBe(200);
-    expect(a.body).not.toEqual(b.body);
-    expect((await call('POST', url, { at: new Date(now + 3_600_000).toISOString() })).status).toBe(
+async function placeBet(playerId: string, matchId: string, index = 0): Promise<string> {
+  const match = DemoMatchSchema.parse(
+    (await call('GET', `/v1/demo/match?matchId=${matchId}&playerId=${playerId}`)).body,
+  );
+  const market = match.markets[index];
+  const choice = market?.selections[0];
+  if (!market || !choice) throw new Error('no market');
+  const request = reserveRequest({
+    playerId,
+    stake: '1.00',
+    selections: [
+      {
+        eventId: matchId,
+        market: market.market,
+        odds: choice.odds,
+        isLive: market.isLive,
+        selectionId: choice.selectionId,
+      },
+    ],
+  });
+  const reserved = await call('POST', '/v1/wallet/reserve', request);
+  expect(JSON.stringify(reserved.body)).toContain('ACCEPTED');
+  return request.reserveId;
+}
+
+/** T47b: the results are bound to a bet of the player; nothing else is revealed (N1, N2, N4). */
+describe('POST /v1/demo/matches/{id}/results (T47b)', () => {
+  const url = (matchId: string): string => `/v1/demo/matches/${matchId}/results`;
+
+  beforeAll(async () => {
+    await call('POST', '/v1/demo/players', {
+      players: [player('res-1'), player('res-2')],
+    });
+  });
+
+  it('returns only the outcome of the selection of the bet, for the instance stored with it', async () => {
+    const reserveId = await placeBet('res-1', 'LM-05');
+    const response = await call('POST', url('LM-05'), { playerId: 'res-1', reserveId });
+    expect(response.status).toBe(200);
+    const results = DemoMatchResultsSchema.parse(response.body);
+    expect(results.matchId).toBe('LM-05');
+    expect(results.outcomes).toHaveLength(1);
+    expect(await call('POST', url('LM-05'), { playerId: 'res-1', reserveId })).toEqual(response);
+  });
+
+  it('takes no moment from the caller: the instance is the one of the bet (N1)', async () => {
+    const reserveId = await placeBet('res-1', 'LM-06');
+    const at = new Date(Date.now() - 90 * 60_000).toISOString();
+    expect((await call('POST', url('LM-06'), { playerId: 'res-1', reserveId, at })).status).toBe(
       400,
     );
-    expect((await call('POST', url, { at: 'yesterday' })).status).toBe(400);
+    expect((await call('POST', url('LM-06'), {})).status).toBe(400);
+  });
+
+  it('refuses a bet that is not the player, not on that match, or unknown (N4)', async () => {
+    const reserveId = await placeBet('res-1', 'LM-07');
+    expect((await call('POST', url('LM-07'), { playerId: 'res-2', reserveId })).status).toBe(404);
+    expect((await call('POST', url('LM-08'), { playerId: 'res-1', reserveId })).status).toBe(404);
+    expect(
+      (await call('POST', url('LM-07'), { playerId: 'res-1', reserveId: 'nope' })).status,
+    ).toBe(404);
+  });
+
+  it('requires the provider key and a valid id', async () => {
+    const body = { playerId: 'res-1', reserveId: 'x' };
+    expect((await call('POST', url('LM-05'), body, null)).status).toBe(401);
+    expect((await call('POST', url('bad!id'), body)).status).toBe(400);
+    expect((await call('POST', url('lm-05'), body)).status).toBe(400);
   });
 });
 

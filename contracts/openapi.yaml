@@ -438,6 +438,7 @@ paths:
       security: [{ providerKey: [] }]
       parameters:
         - { name: matchId, in: query, schema: { $ref: '#/components/schemas/EventId' } }
+        - { name: playerId, in: query, description: 'The viewing player: a live match is drawn from that player''s own timeline (T47b). Omitted: an anonymous view.', schema: { $ref: '#/components/schemas/PlayerId' } }
       responses:
         '200':
           description: Match
@@ -451,6 +452,8 @@ paths:
       operationId: listDemoMatches
       summary: The seeded match catalogue (leagues, live and upcoming). Every match derives from its id, like /v1/demo/match.
       security: [{ providerKey: [] }]
+      parameters:
+        - { name: playerId, in: query, description: 'The viewing player (T47b), as in /v1/demo/match.', schema: { $ref: '#/components/schemas/PlayerId' } }
       responses:
         '200':
           description: Matches, soonest first
@@ -464,19 +467,21 @@ paths:
     post:
       tags: [demo]
       operationId: finishDemoMatch
-      summary: Decide the outcome of every market of a match. Returns outcomes only; callers settle through /v1/wallet/settle.
+      summary: The outcome of the selections of one bet on a match, drawn from the player's own timeline of the instance stored with the bet (T47b). Returns outcomes only; callers settle through /v1/wallet/settle.
       security: [{ providerKey: [] }]
       parameters:
         - { name: matchId, in: path, required: true, schema: { $ref: '#/components/schemas/EventId' } }
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
               type: object
               additionalProperties: false
+              required: [playerId, reserveId]
               properties:
-                at: { type: string, format: date-time, description: 'Moment of the bet: the outcomes are those of the instance of the match played then (T47a). Defaults to now; a future moment is refused.' }
+                playerId: { $ref: '#/components/schemas/PlayerId' }
+                reserveId: { $ref: '#/components/schemas/ReserveId' }
       responses:
         '200':
           description: Outcome per market

@@ -1,10 +1,4 @@
-import {
-  DateTimeSchema,
-  EventIdSchema,
-  MoneySchema,
-  PlayerIdSchema,
-  ReserveIdSchema,
-} from 'contracts';
+import { EventIdSchema, MoneySchema, PlayerIdSchema, ReserveIdSchema } from 'contracts';
 import { z } from 'zod';
 import { MAX_PICKS, PickSchema } from '../../features/betting/bff-schemas';
 import { sign, verify } from './signing';
@@ -20,8 +14,6 @@ export const TicketSchema = z.strictObject({
   stake: MoneySchema,
   potentialPayout: MoneySchema,
   picks: z.array(PickSchema).min(1).max(MAX_PICKS),
-  /** The decision time of the reserve: names the instance of the match the outcomes come from (D134). */
-  placedAt: DateTimeSchema.optional(),
 });
 export type Ticket = z.infer<typeof TicketSchema>;
 
