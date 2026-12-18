@@ -199,6 +199,7 @@ T24 and T25 were tested with mocks only. Now that the wallet operations (T05) an
 
 ### - [ ] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
+**Client IP (from T12, D112):** the web BFF forwards the browser IP in `X-Forwarded-For` to the API, so the login rate limit is per client, not per web replica.
 **Criteria:** spec 004 CA-2 to CA-6, CA-9.
 **Verification:** `node scripts/evidence.ts T28 e2e -- scripts\pnpm.cmd --filter web e2e`
 **Dep.:** T24, T26, T27 and lane A T12 merged into `loop-b` · **Folders:** `apps/web/e2e` · **Size:** M
@@ -207,6 +208,7 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 
 ### - [ ] T13 [A]: Observability and protection
 `/metrics` (prom-client: counters per operation/outcome, histograms per stage, pool gauges, in-flight, rule-set version), one structured decision log line (conventions/06), `X-Request-Id`, load shedding (503 + Retry-After when the pool queue passes a threshold), body size limit, graceful shutdown on SIGTERM.
+**Client IP (from T12, D112):** the API trusts `X-Forwarded-For` only from configured internal proxies (Caddy, the web BFF) and keys the login rate limit on the real client IP; tested with a spoofed header from an untrusted peer.
 **Criteria:** spec 005 CA-4, CA-5, CA-6.
 **Verification:** `node scripts/evidence.ts T13 observability -- scripts\pnpm.cmd --filter api test test/observability test/http/graceful-shutdown`
 **Dep.:** T05 · **Folders:** `apps/api/src/observability` · **Size:** M
