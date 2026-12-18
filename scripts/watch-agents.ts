@@ -67,7 +67,7 @@ function checkLanes(): void {
     const idleMs = now - mtimeMs;
     if (idleMs >= STALL_AFTER_MS && lastEntry(tail).includes(PENDING_TOOL_MARKER)) {
       reported.set(file, size);
-      console.log(`STALLED ${lane} ${Math.round(idleMs / 60_000)}m ${file}`);
+      console.log(`STALLED ${lane} ${String(Math.round(idleMs / 60_000))}m ${file}`);
     }
   }
 }
