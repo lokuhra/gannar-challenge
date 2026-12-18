@@ -1,0 +1,56 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T00:30:54.537Z
+commit:    42abb85
+exit code: 0
+------------------------------------------------------------
+Scope: all 3 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +8
+++++++++
+Progress: resolved 8, reused 8, downloaded 0, added 8, done
+
+Done in 2.6s using pnpm v10.6.4
+Scope: all 3 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+apps/api typecheck: Done
+packages/contracts typecheck: Done
+Scope: all 3 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/contracts lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+Scope: all 3 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+apps/api test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 163[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m   Start at [22m 00:30:50
+. test: [2m   Duration [22m 682ms[2m (transform 46%, tests 38%, import 15%, worker 1%)[22m
+. test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+packages/contracts test: [2m   Start at [22m 00:30:50
+packages/contracts test: [2m   Duration [22m 3.20s[2m (transform 59%, import 37%, tests 3%, worker 1%)[22m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 781[2mms[22m[39m
+apps/api test:    [32m✓[39m GET /health [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m answers ok even when the database is down[33m 711[2mms[22m[39m
+packages/contracts test: Done
+apps/api test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+apps/api test: [2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+apps/api test: [2m   Start at [22m 00:30:50
+apps/api test: [2m   Duration [22m 3.19s[2m (import 44%, tests 29%, transform 26%)[22m
+apps/api test: Done
