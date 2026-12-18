@@ -89,6 +89,11 @@ export function formatKickoff(iso: string): string {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)} · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** Period and `mm:ss` clock of a live match from its minute (the contract carries minutes, so seconds are 00). */
+export function liveClock(minute: number): { period: 1 | 2; clock: string } {
+  return { period: minute <= 45 ? 1 : 2, clock: `${pad(minute)}:00` };
+}
+
 /** Long local day name for a `YYYY-MM-DD` key, in the UI language. */
 export function formatDay(key: string, locale: string): string {
   const [year = 0, month = 1, day = 1] = key.split('-').map(Number);

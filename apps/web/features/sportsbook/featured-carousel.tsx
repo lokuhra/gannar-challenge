@@ -10,7 +10,7 @@ import { featuredMatches } from './model';
 const SCROLL =
   'grid size-8 shrink-0 place-items-center rounded-full bg-card text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring max-md:hidden';
 /** Smallest scroll step, so the arrows move even before the row is measured. */
-const MIN_STEP = 240;
+const MIN_STEP = 267;
 
 /** One horizontal row of match cards, scrolled by the arrow buttons or by swiping on a phone. */
 export function FeaturedCarousel({
@@ -49,10 +49,7 @@ export function FeaturedCarousel({
         className="flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 outline-none [scrollbar-width:none] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden"
       >
         {featured.map((match) => (
-          <li
-            key={match.matchId}
-            className="w-[max(11.5rem,calc((100%-2.25rem)/4))] shrink-0 snap-start max-md:w-[78%]"
-          >
+          <li key={match.matchId} className="w-[255px] shrink-0 snap-start max-md:w-[78%]">
             <MatchCard match={match} />
           </li>
         ))}

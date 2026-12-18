@@ -38,6 +38,8 @@ export interface Labels {
   title: (market: Named) => string;
   /** The short name where room is tight (`1X2`), else the same as `title`. */
   short: (market: Named) => string;
+  /** `Country - League` in the UI language; the league alone when the country is unknown or already named. */
+  league: (competition: string, countryCode?: string) => string;
   /** Selection text with the team names in place of home / away, like the GANNAR buttons. */
   selection: (
     match: Pick<DemoMatch, 'homeTeam' | 'awayTeam'>,
@@ -64,6 +66,13 @@ export function useLabels(): Labels {
     title,
     short: (market) =>
       market.market === 'match_winner' ? t('sportsbook.shortMarket.match_winner') : title(market),
+    league: (competition, countryCode) => {
+      const key = countryCode?.toUpperCase();
+      if (key === undefined || !t.has(`sportsbook.country.${key}`) || competition.includes(' - ')) {
+        return competition;
+      }
+      return `${t(`sportsbook.country.${key}`)} - ${competition}`;
+    },
     selection: (match, label, line) => {
       const pair = COMBINED[label];
       if (line !== undefined && (label === 'over' || label === 'under')) {

@@ -1,0 +1,107 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test
+timestamp: 2026-12-18T19:41:40.068Z
+commit:    82efd35
+exit code: 1
+------------------------------------------------------------
+
+Running 30 tests using 1 worker
+
+  ✓   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (1.7s)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (1.9s)
+  ✓   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (1.7s)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.1s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (2.0s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (1.8s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (1.7s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (2.1s)
+  ✓   9 [en] › e2e/account.spec.ts:4:1 › sign out starts over with a new demo player and a fresh balance (719ms)
+  ✓  10 [en] › e2e/account.spec.ts:18:1 › the side menu opens as a drawer on a phone and shows only real destinations (495ms)
+  ✓  11 [en] › e2e/backoffice-risk.spec.ts:34:1 › shows a risky simulated player with level, signals and requests analysed (11.1s)
+  ✓  12 [en] › e2e/icons.spec.ts:4:1 › favicon.ico and icon.svg are served (491ms)
+  ✓  13 [en] › e2e/list-fixture.spec.ts:30:1 › the list shows the four live matches as rows with badge, minute, score and flags (754ms)
+  ✘  14 [en] › e2e/list-fixture.spec.ts:56:1 › the featured carousel shows about four readable cards at 1440 (878ms)
+  ✘  15 [en] › e2e/list-fixture.spec.ts:81:1 › stars survive a reload (5.1s)
+  ✓  16 [en] › e2e/list-fixture.spec.ts:100:1 › the market dropdowns open with the keyboard and change the odds column (847ms)
+  ✓  17 [en] › e2e/list-fixture.spec.ts:123:1 › the list and the open dropdown have no accessibility violations (2.9s)
+  ✓  18 [en] › e2e/list-fixture.spec.ts:137:3 › list with ten matches at 1440: no sideways overflow, screens saved (781ms)
+  ✓  19 [en] › e2e/list-fixture.spec.ts:137:3 › list with ten matches at 390: no sideways overflow, screens saved (623ms)
+  ✓  20 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (616ms)
+  ✓  21 [en] › e2e/rejected-bet.spec.ts:13:1 › rejects a stake above the maximum with a localized reason and no debit (583ms)
+  ✓  22 [en] › e2e/roles.spec.ts:4:1 › viewer sees the rules read-only and the API refuses a publish (697ms)
+  ✓  23 [en] › e2e/roles.spec.ts:24:1 › operator sees the edit controls (643ms)
+  ✓  24 [en] › e2e/rules-edit.spec.ts:43:1 › a lowered maximum stake rejects the next bet and shows in the history (2.1s)
+  ✓  25 [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 1440 (1.2s)
+  ✓  26 [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 390 (1.1s)
+  ✓  27 [en] › e2e/sportsbook.spec.ts:12:1 › opens a match from the list, bets on its event page and settles from My bets (1.1s)
+  ✓  28 [en] › e2e/sportsbook.spec.ts:47:1 › the sports menu lists only real entries and Live / Upcoming open their lists (475ms)
+  ✓  29 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (660ms)
+  ✓  30 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (695ms)
+
+
+  1) [en] › e2e/list-fixture.spec.ts:56:1 › the featured carousel shows about four readable cards at 1440 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    2
+
+      68 |     (box) => track !== null && box.x + box.width <= track.x + track.width + 1,
+      69 |   );
+    > 70 |   expect(visible.length).toBeGreaterThanOrEqual(3);
+         |                          ^
+      71 |   expect(visible.length).toBeLessThanOrEqual(5);
+      72 |   expect(boxes[0]?.width ?? 0).toBeGreaterThanOrEqual(180);
+      73 |   // the Draw label must fit whole, not "Dr..."
+        at /work/apps/web/e2e/list-fixture.spec.ts:70:26
+
+    Error Context: e2e/.results/list-fixture-the-featured--3efcd-four-readable-cards-at-1440-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/list-fixture-the-featured--3efcd-four-readable-cards-at-1440-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/list-fixture-the-featured--3efcd-four-readable-cards-at-1440-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/list-fixture.spec.ts:81:1 › stars survive a reload ─────────────────────────────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('button', { name: / - Serie A$/ })
+    Expected: "true"
+    Error: strict mode violation: getByRole('button', { name: / - Serie A$/ }) resolved to 2 elements:
+        1) <button type="button" aria-pressed="true" aria-label="Favorite Italy - Serie A" class="grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring">…</button> aka getByRole('button', { name: 'Favorite Italy - Serie A' })
+        2) <button type="button" aria-expanded="true" aria-controls="_r_6_-body" aria-label="Show or hide Italy - Serie A" class="grid size-7 place-items-center rounded-md text-foreground-alt outline-none hover:bg-secondary hover:text-foreground focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring">…</button> aka getByRole('button', { name: 'Show or hide Italy - Serie A' })
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: / - Serie A$/ }) with timeout 10000ms
+      - waiting for getByRole('button', { name: / - Serie A$/ })
+
+
+      89 |   );
+      90 |   await app.reload();
+    > 91 |   await expect(app.getByRole('button', { name: / - Serie A$/ })).toHaveAttribute(
+         |                                                                  ^
+      92 |     'aria-pressed',
+      93 |     'true',
+      94 |   );
+        at /work/apps/web/e2e/list-fixture.spec.ts:91:66
+
+    Error Context: e2e/.results/list-fixture-stars-survive-a-reload-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/list-fixture-stars-survive-a-reload-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/list-fixture-stars-survive-a-reload-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [en] › e2e/list-fixture.spec.ts:56:1 › the featured carousel shows about four readable cards at 1440 
+    [en] › e2e/list-fixture.spec.ts:81:1 › stars survive a reload ──────────────────────────────────
+  28 passed (1.8m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test

@@ -17,6 +17,7 @@ const ARROW =
 
 function CardHeader({ match }: { match: DemoMatch }): ReactElement {
   const t = useTranslations('sportsbook');
+  const labels = useLabels();
   return (
     <Link
       href={`/match/${encodeURIComponent(match.matchId)}`}
@@ -32,7 +33,7 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
       {match.competition === undefined ? null : (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CountryFlag code={match.countryCode} />
-          <span className="truncate">{match.competition}</span>
+          <span className="truncate">{labels.league(match.competition, match.countryCode)}</span>
         </span>
       )}
       <span className="truncate text-sm font-semibold">{match.homeTeam}</span>
@@ -103,13 +104,7 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
               <Arrows count={markets.length} index={index} onChange={setIndex} />
             ) : null}
           </div>
-          <div
-            className={
-              market.selections.length === 2
-                ? 'grid grid-cols-2 gap-1.5'
-                : 'grid grid-cols-3 gap-1.5'
-            }
-          >
+          <div className="flex gap-1.5">
             {market.selections.map((selection) => (
               <OddsButton
                 key={selection.selectionId}

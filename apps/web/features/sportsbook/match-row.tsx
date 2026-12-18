@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, ChevronsRight, Star } from 'lucide-react';
+import { ChartColumn, ChevronDown, ChevronsRight, ClipboardList, Star, Table2 } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
@@ -10,7 +10,7 @@ import { CountryFlag } from '../../components/country-flag';
 import { useFavoritesStore, matchKey } from './favorites-store';
 import { useLabels } from './labels';
 import { ROW_COLUMNS } from './market-columns';
-import { formatKickoff, marketOf } from './model';
+import { formatKickoff, liveClock, marketOf } from './model';
 import { OddsButton } from './odds-button';
 
 export function StarButton({ itemKey, name }: { itemKey: string; name: string }): ReactElement {
@@ -32,6 +32,31 @@ export function StarButton({ itemKey, name }: { itemKey: string; name: string })
   );
 }
 
+function ClockText({ minute }: { minute: number }): ReactElement {
+  const t = useTranslations('sportsbook');
+  const { period, clock } = liveClock(minute);
+  return (
+    <span className="whitespace-nowrap text-xs font-semibold text-foreground-alt">
+      {t(period === 1 ? 'period1' : 'period2')} | {clock}
+    </span>
+  );
+}
+
+/** Scoreboard, lineup and stats of the reference live rows; decorative until those pages exist. */
+function StatIcons(): ReactElement {
+  return (
+    <span
+      data-testid="stat-icons"
+      aria-hidden="true"
+      className="ml-auto flex items-center gap-2 text-muted-foreground"
+    >
+      <Table2 className="size-4" />
+      <ClipboardList className="size-4" />
+      <ChartColumn className="size-4" />
+    </span>
+  );
+}
+
 function When({ match }: { match: DemoMatch }): ReactElement {
   const t = useTranslations('sportsbook');
   if (!match.isLive) {
@@ -46,11 +71,7 @@ function When({ match }: { match: DemoMatch }): ReactElement {
       <span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground">
         {t('liveBadge')}
       </span>
-      {match.live === undefined ? null : (
-        <span className="text-xs font-semibold text-foreground-alt">
-          {t('minute', { minute: match.live.minute })}
-        </span>
-      )}
+      {match.live === undefined ? null : <ClockText minute={match.live.minute} />}
     </span>
   );
 }
@@ -136,6 +157,7 @@ export function MatchRow({
   columns: readonly [string, string];
 }): ReactElement {
   const t = useTranslations('sportsbook');
+  const labels = useLabels();
   const name = t('vs', { home: match.homeTeam, away: match.awayTeam });
   return (
     <article
@@ -146,10 +168,18 @@ export function MatchRow({
         <div className="flex min-w-0 items-center gap-2">
           <StarButton itemKey={matchKey(match.matchId)} name={name} />
           <When match={match} />
+          {match.isLive ? <StatIcons /> : null}
           {match.competition === undefined ? null : (
-            <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              className={cn(
+                'flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground',
+                !match.isLive && 'ml-auto',
+              )}
+            >
               <CountryFlag code={match.countryCode} />
-              <span className="truncate">{match.competition}</span>
+              <span className="truncate">
+                {labels.league(match.competition, match.countryCode)}
+              </span>
             </span>
           )}
         </div>
@@ -163,10 +193,10 @@ export function MatchRow({
       </div>
       <Link
         href={`/match/${encodeURIComponent(match.matchId)}`}
-        aria-label={t('openMatch', { home: match.homeTeam, away: match.awayTeam })}
+        aria-label={t('expandMarkets', { home: match.homeTeam, away: match.awayTeam })}
         className="col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"
       >
-        <ChevronRight aria-hidden={true} className="size-5" />
+        <ChevronDown aria-hidden={true} className="size-5" />
       </Link>
     </article>
   );

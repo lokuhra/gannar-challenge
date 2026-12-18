@@ -47,8 +47,8 @@ function markets(isLive: boolean, seed: number): FixtureMatch['markets'] {
 const hoursFromNow = (hours: number): string => new Date(Date.now() + hours * 36e5).toISOString();
 
 const LIVE: [string, string | undefined, string, string, number, number, number][] = [
-  ['Italia - Serie A', 'IT', 'Frosinone', 'Lazio', 38, 0, 0],
-  ['Alemania - Bundesliga 2', 'DE', 'Nuremberg', 'Osnabruck', 25, 1, 0],
+  ['Serie A', 'IT', 'Frosinone', 'Lazio', 38, 0, 0],
+  ['Bundesliga 2', 'DE', 'Nuremberg', 'Osnabruck', 25, 1, 0],
   ['Copa Libertadores', undefined, 'Atletico Nacional', 'Flamengo', 61, 2, 1],
   ['Liga BetPlay DIMAYOR', 'CO', 'Millonarios', 'Junior', 12, 0, 1],
 ];

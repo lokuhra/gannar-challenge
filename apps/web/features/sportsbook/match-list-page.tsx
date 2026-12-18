@@ -11,6 +11,7 @@ import { useMatches } from '../betting/use-betting';
 import { Breadcrumb } from './chrome';
 import { leagueKey, matchKey, useFavoritesStore } from './favorites-store';
 import { FeaturedCarousel } from './featured-carousel';
+import { useLabels } from './labels';
 import { MarketColumns } from './market-columns';
 import { MatchRow, StarButton } from './match-row';
 import {
@@ -107,6 +108,7 @@ function Matches({
   columns: readonly [string, string];
 }): ReactElement {
   const t = useTranslations('sportsbook');
+  const labels = useLabels();
   const locale = useLocale();
   const starred = useFavoritesStore((state) => state.starred);
   if (matches.length === 0) {
@@ -117,7 +119,9 @@ function Matches({
     return (
       <div className="space-y-3">
         {groups.map((group) => {
-          const title = group.league || t('otherLeague');
+          const title = group.league
+            ? labels.league(group.league, group.matches[0]?.countryCode)
+            : t('otherLeague');
           return (
             <Group
               key={group.league}

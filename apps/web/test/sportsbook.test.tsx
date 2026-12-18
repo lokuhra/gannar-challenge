@@ -241,7 +241,7 @@ describe('match list: the GANNAR list page (T48b)', () => {
     const carousel = await screen.findByRole('region', { name: messages.sportsbook.featured });
     const card = within(carousel).getByRole('group', { name: /Lions vs Tigers/ });
     expect(within(card).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
-    expect(within(card).getByText('Serie A')).toBeInTheDocument();
+    expect(within(card).getByText('Italy - Serie A')).toBeInTheDocument();
     expect(within(card).getAllByText('Lions')).toHaveLength(2); // team line + odds label
     expect(within(card).getAllByText('Tigers')).toHaveLength(2);
     expect(
@@ -363,12 +363,11 @@ describe('match list: market select, chevrons and card width (T48c)', () => {
     expect(liveRow().querySelectorAll('svg.lucide-chevrons-right')).toHaveLength(2);
   });
 
-  it('card width: about four cards fit the row at 1440, never the five that squeeze the labels', async () => {
+  it('card width: about 255 px like the reference, the row scrolls', async () => {
     withCatalogue([italian]);
     renderPage(<MatchListPage scope="all" />);
     const card = (await screen.findByRole('group', { name: /Lions vs Tigers/ })).closest('li');
-    expect(card?.className).toContain('/4)');
-    expect(card?.className).not.toContain('/5)');
+    expect(card?.className).toContain('w-[255px]');
   });
 
   it('league group header: star, flag, name and a collapse button; the star floats the league up', async () => {
@@ -402,7 +401,7 @@ describe('match list: rows (T48b)', () => {
     await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
     const live = liveRow();
     expect(within(live).getByText(messages.sportsbook.liveBadge)).toBeInTheDocument();
-    expect(within(live).getByText("23'")).toBeInTheDocument();
+    expect(within(live).getByText('1H | 23:00')).toBeInTheDocument();
     expect(within(live).getByText('Copa Libertadores')).toBeInTheDocument();
     expect(within(live).getByLabelText('Pumas 1, Jaguars 0')).toBeInTheDocument();
     const first = within(live).getByRole('group', { name: messages.market.match_winner });
@@ -426,7 +425,7 @@ describe('match list: rows (T48b)', () => {
     expect(within(upcoming).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
     expect(within(upcoming).queryByText(messages.sportsbook.liveBadge)).not.toBeInTheDocument();
     expect(within(upcoming).queryByLabelText(/Lions \d/)).not.toBeInTheDocument();
-    expect(within(upcoming).getByText('Serie A')).toBeInTheDocument();
+    expect(within(upcoming).getByText('Italy - Serie A')).toBeInTheDocument();
     expect(within(upcoming).getByRole('link', { name: /Lions vs Tigers/ })).toHaveAttribute(
       'href',
       '/match/E-1',

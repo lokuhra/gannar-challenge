@@ -37,7 +37,7 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
   const count = useSlipStore((state) => state.selections.length);
   const [sheetOpen, setSheetOpen] = useState(false);
   return (
-    <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0">
+    <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_300px] min-[1101px]:pb-0">
       <div className="min-w-0">{children}</div>
       {desktop ? (
         <aside

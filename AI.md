@@ -360,3 +360,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** sidebar-items.md and the two owner svgs, copied path for path into `menu-icons.tsx` (test compares the markup with the files); owner-14 screenshot for the carousel and column look; Radix Select from shadcn.
 - **Discarded:** redrawing the icons; a flag package; native selects; sessionStorage for stars.
 - **Verified:** `*-T48c-side-menu-red-FAIL.txt` then `*-T48c-side-menu-pass.txt`, `*-T48c-full-pass.txt` (workspace typecheck, lint, test), `*-T48c-e2e-pass.txt` (axe included), `*-T48c-quality-pass.txt`, `*-T48c-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48c-screens`. Remaining differences vs owner-14: no boosted-odds second carousel, no stat icons in rows, no match clock label "1M" prefix, cards show 4 per view instead of 5.
+
+## T48d: gaps against owner-14 (lane B, 2026-12-18)
+
+- **Used:** owner-14 and list-1440.png side by side; lucide `Table2`, `ClipboardList`, `ChartColumn` for the stat icons.
+- **Discarded:** fake seconds in the clock; five cramped cards at 1440; Intl.DisplayNames (cannot name England).
+- **Verified:** `*-T48d-list-red-FAIL.txt` then `*-T48d-list-pass.txt`, `*-T48d-full-pass.txt`, `*-T48d-e2e-pass.txt`, `*-T48d-quality-pass.txt`, `*-T48d-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48d-screens`. Left: two whole cards visible at 1440 (not five), league cut in live rows, no boosted-odds carousel.
