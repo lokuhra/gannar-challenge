@@ -918,7 +918,7 @@ components:
 
     DecisionSummary:
       type: object
-      required: [decisionId, reserveId, playerId, decision, reasonCodes, riskLevel, stake, potentialPayout, createdAt]
+      required: [decisionId, reserveId, playerId, decision, reasonCodes, riskLevel, currency, stake, potentialPayout, createdAt]
       properties:
         decisionId: { type: string, format: uuid }
         reserveId: { $ref: '#/components/schemas/ReserveId' }
@@ -926,6 +926,7 @@ components:
         decision: { $ref: '#/components/schemas/Decision' }
         reasonCodes: { type: array, items: { $ref: '#/components/schemas/ReasonCode' } }
         riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        currency: { $ref: '#/components/schemas/Currency' }
         stake: { $ref: '#/components/schemas/Money' }
         potentialPayout: { $ref: '#/components/schemas/Money' }
         betState: { oneOf: [{ $ref: '#/components/schemas/BetState' }, { type: 'null' }] }

@@ -24,6 +24,7 @@ export interface DecisionRow {
   readonly decision: Decision;
   readonly reason_codes: ReasonCode[];
   readonly risk_level: RiskLevel;
+  readonly currency: string;
   readonly stake: string;
   readonly potential_payout: string;
   readonly bet_state: BetState | null;
@@ -42,7 +43,7 @@ export interface DecisionDetailRow extends DecisionRow {
 /** Summary columns; a rejected reserve has no bet, so its state is null. */
 export const DECISION_SUMMARY_COLUMNS = `
   d.decision_id, d.reserve_id, d.player_id, d.decision, d.reason_codes::text[] AS reason_codes,
-  d.risk_level, d.explanation ->> 'stake' AS stake, d.explanation ->> 'potentialPayout' AS potential_payout,
+  d.risk_level, d.explanation ->> 'currency' AS currency, d.explanation ->> 'stake' AS stake, d.explanation ->> 'potentialPayout' AS potential_payout,
   b.state AS bet_state, d.created_at,
   to_char(d.created_at AT TIME ZONE 'UTC', ${MICROSECOND_TIMESTAMP}) AS created_at_us`;
 
