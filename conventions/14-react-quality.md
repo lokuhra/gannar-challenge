@@ -8,6 +8,14 @@ Owner rule, 2026-12-18, taken from the method used in `D:\dev\oldproject`. The f
 - Every task that touches `.tsx`/React code **must not lower the score**. Check the changed scope before reporting the task.
 - The version is pinned (supply chain, `conventions/05`): **react-doctor 0.9.23**. Bumping it is a decision (D-number), with a fresh baseline.
 
+## Push gate (owner rule, 2026-12-18)
+
+A push is blocked when `apps/web` scores below 98 or has any error:
+
+- **Local:** `.githooks/pre-push` runs `node scripts/check-react-doctor.ts --min 98`. Enable it once per clone with `git config core.hooksPath .githooks` (worktrees share it).
+- **CI:** `.github/workflows/react-quality.yml` runs the same script on every push and pull request, so `--no-verify` does not get code past the bar.
+- Lowering the minimum or skipping the gate needs the owner's OK and a D-number.
+
 ## How to run (container only, `conventions/09`)
 
 ```
