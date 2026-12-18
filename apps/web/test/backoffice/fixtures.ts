@@ -65,6 +65,7 @@ export function decisionSummary(overrides: Partial<DecisionSummary> = {}): Decis
     decision: 'REJECTED',
     reasonCodes: ['STAKE_ABOVE_MAX'],
     riskLevel: 'HIGH',
+    currency: 'USD',
     stake: '80.00',
     potentialPayout: '240.00',
     betState: null,

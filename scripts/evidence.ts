@@ -43,6 +43,29 @@ writeFileSync(
   file,
   `command:   ${[command, ...args].join(' ')}\ntimestamp: ${startedAt}\ncommit:    ${commit}\nexit code: ${exitCode.toString()}\n${'-'.repeat(60)}\n${output}`,
 );
-process.stdout.write(output);
-console.error(`\n[evidence] saved ${file}`);
+// The file keeps everything; the console gets a short digest so agents do not spend tokens on full logs.
+// EVIDENCE_FULL=1 prints the whole output as before.
+const TAIL_LINES = exitCode === 0 ? 15 : 60;
+const MAX_FAILURE_LINES = 80;
+const FAILURE_PATTERN = /(FAIL|✗|×|Error|error TS|ERR_|AssertionError|expected|threshold|crossed)/;
+
+function digest(text: string): string {
+  const lines = text.replace(/\x1b\[[0-9;]*m/g, '').split('\n');
+  const tail = lines.slice(-TAIL_LINES);
+  if (exitCode === 0) {
+    return tail.join('\n');
+  }
+  const failures = lines.filter((line) => FAILURE_PATTERN.test(line)).slice(0, MAX_FAILURE_LINES);
+  return [
+    `[evidence] failure lines (first ${String(MAX_FAILURE_LINES)}):`,
+    ...failures,
+    `[evidence] last ${String(TAIL_LINES)} lines:`,
+    ...tail,
+  ].join('\n');
+}
+
+process.stdout.write(process.env.EVIDENCE_FULL === '1' ? output : `${digest(output)}\n`);
+console.error(
+  `\n[evidence] saved ${file} (${String(output.split('\n').length)} lines; grep it for details instead of printing it whole)`,
+);
 process.exit(exitCode);

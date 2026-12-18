@@ -15,7 +15,8 @@ import path from 'node:path';
 const POLL_INTERVAL_MS = 15_000;
 const STALL_AFTER_MS = 10 * 60_000;
 const RECENT_SUBAGENT_MS = 15 * 60_000;
-const TAIL_BYTES = 4_000;
+// Large enough to hold the whole last assistant entry plus the hook and summary lines written after it.
+const TAIL_BYTES = 256_000;
 // An account switch shows up either as a logout or as requests refused for the old account.
 const LOGOUT_MARKERS = [
   'Not logged in',

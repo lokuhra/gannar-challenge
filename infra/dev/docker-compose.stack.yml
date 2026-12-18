@@ -22,6 +22,7 @@ x-api: &api
       condition: service_completed_successfully
   environment: &api-env
     NODE_ENV: production
+    GANNAR_COMMIT: ${GANNAR_IMAGE_TAG:-stack} # shown by /health
     LOG_LEVEL: ${LOG_LEVEL:-warn}
     # T40a (D124): the API connects as the limited role `gannar_api` (DML and EXECUTE only); the
     # owner `gannar` is used only by `init` for migrations.

@@ -30,6 +30,7 @@ export function toDecisionSummary(row: DecisionRow): DecisionSummary {
     decision: row.decision,
     reasonCodes: row.reason_codes,
     riskLevel: row.risk_level,
+    currency: row.currency,
     stake: row.stake,
     potentialPayout: row.potential_payout,
     betState: row.bet_state,

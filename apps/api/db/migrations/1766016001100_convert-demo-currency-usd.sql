@@ -3,8 +3,10 @@
 -- T52 (D133): GANNAR is Colombian, the demo currency is USD (it was EUR). Amounts keep their
 -- numbers; only the currency label of the demo data changes. The ledger and the holds carry no
 -- currency (they are amounts tied to a wallet and a bet), so they are not touched and stay
--- append-only. What carries the label: wallets.currency, bets.currency, and the explanation of
--- the recorded decisions (the balance before/after and the limit checks show the currency).
+-- append-only. What carries the label and is relabelled: wallets.currency and bets.currency.
+-- The recorded decisions are NOT touched (D143): the audit trail is append-only with no
+-- exception, and a decision keeps the currency it was taken in (an old CURRENCY_MISMATCH reads
+-- "EUR vs USD"); the back office shows each decision with the currency stored in it.
 -- Operations keep the response stored when they ran (write-once); the retry window of those keys
 -- is long gone and a replay of an old EUR key is not part of any flow.
 --
@@ -21,7 +23,6 @@ CREATE TABLE currency_conversions (
   actor                text          NOT NULL CHECK (btrim(actor) <> ''),
   wallets_converted    integer       NOT NULL CHECK (wallets_converted >= 0),
   bets_converted       integer       NOT NULL CHECK (bets_converted >= 0),
-  decisions_converted  integer       NOT NULL CHECK (decisions_converted >= 0),
   total_balance        bigint        NOT NULL,
   total_held           bigint        NOT NULL,
   ledger_rows          bigint        NOT NULL,
@@ -65,7 +66,6 @@ DECLARE
   v_ledger2   bigint;
   v_wallets   integer;
   v_bets      integer;
-  v_decisions integer := 0;
 BEGIN
   IF p_from = p_to THEN
     RAISE EXCEPTION 'convert_demo_currency: source and target currency are the same';
@@ -85,17 +85,6 @@ BEGIN
   UPDATE bets SET currency = p_to WHERE currency = p_from;
   GET DIAGNOSTICS v_bets = ROW_COUNT;
 
-  -- Decisions are append-only: the guard is lifted for this statement only, inside this
-  -- transaction (owner-only DDL), and only when a row still names the old currency.
-  IF EXISTS (SELECT 1 FROM decisions WHERE explanation::text LIKE '%"' || p_from || '"%') THEN
-    ALTER TABLE decisions DISABLE TRIGGER decisions_append_only;
-    UPDATE decisions
-       SET explanation = replace(explanation::text, '"' || p_from || '"', '"' || p_to || '"')::jsonb
-     WHERE explanation::text LIKE '%"' || p_from || '"%';
-    GET DIAGNOSTICS v_decisions = ROW_COUNT;
-    ALTER TABLE decisions ENABLE TRIGGER decisions_append_only;
-  END IF;
-
   v_ok_after := wallets_reconcile_ok();
   SELECT coalesce(sum(balance), 0), coalesce(sum(held), 0) INTO v_balance2, v_held2 FROM wallets;
   SELECT count(*) INTO v_ledger2 FROM ledger;
@@ -104,12 +93,12 @@ BEGIN
   END IF;
 
   INSERT INTO currency_conversions (from_currency, to_currency, actor, wallets_converted,
-    bets_converted, decisions_converted, total_balance, total_held, ledger_rows,
+    bets_converted, total_balance, total_held, ledger_rows,
     reconciled_before, reconciled_after)
-  VALUES (p_from, p_to, p_actor, v_wallets, v_bets, v_decisions, v_balance2, v_held2, v_ledger2,
+  VALUES (p_from, p_to, p_actor, v_wallets, v_bets, v_balance2, v_held2, v_ledger2,
     v_ok_before, v_ok_after);
 
-  RETURN jsonb_build_object('wallets', v_wallets, 'bets', v_bets, 'decisions', v_decisions,
+  RETURN jsonb_build_object('wallets', v_wallets, 'bets', v_bets,
     'totalBalance', v_balance2::text, 'totalHeld', v_held2::text, 'ledgerRows', v_ledger2,
     'reconciledBefore', v_ok_before, 'reconciledAfter', v_ok_after);
 END;

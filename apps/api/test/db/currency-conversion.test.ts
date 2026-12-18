@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { DecisionsRepository } from '../../src/backoffice/decisions/decisions.repository';
 import { createPlayer } from './fixtures';
 import { useTestDatabase } from './test-database';
 import {
@@ -96,7 +97,7 @@ describe('convert_demo_currency: EUR to USD, amounts untouched', () => {
     await assertReconciled(db.pool);
   });
 
-  it('converts wallets, bets and decisions in one call; money and ledger are identical', async () => {
+  it('converts wallets and bets in one call, leaves decisions alone; money and ledger are identical', async () => {
     const before = await totals();
     const { rows } = await db.pool.query<{ result: Record<string, unknown> }>(CONVERT);
     expect(rows[0]?.result).toMatchObject({
@@ -108,14 +109,13 @@ describe('convert_demo_currency: EUR to USD, amounts untouched', () => {
     expect(await currencies('wallets')).toEqual(['USD']);
     expect(await currencies('bets')).toEqual(['USD']);
     expect(await totals()).toEqual(before);
-    const stale = await db.pool.query(
+    // The audit trail is never rewritten: decisions keep the currency they were taken in (D143).
+    const kept = await db.pool.query(
       `SELECT 1 FROM decisions WHERE explanation::text LIKE '%"EUR"%'`,
     );
-    expect(stale.rowCount).toBe(0);
-    const converted = await db.pool.query(
-      `SELECT 1 FROM decisions WHERE explanation::text LIKE '%"USD"%'`,
-    );
-    expect(converted.rowCount).toBeGreaterThan(0);
+    expect(kept.rowCount).toBeGreaterThan(0);
+    const shown = await new DecisionsRepository(db.pool).list({}, 50);
+    expect(shown.some((row) => row.currency === 'EUR')).toBe(true);
     await assertReconciled(db.pool);
   });
 
@@ -144,7 +144,7 @@ describe('convert_demo_currency: reruns, refusals and what follows', () => {
   it('is idempotent: a second run converts nothing, changes nothing and is audited as a no-op', async () => {
     const before = await totals();
     const { rows } = await db.pool.query<{ result: Record<string, unknown> }>(CONVERT);
-    expect(rows[0]?.result).toMatchObject({ wallets: 0, bets: 0, decisions: 0 });
+    expect(rows[0]?.result).toMatchObject({ wallets: 0, bets: 0 });
     expect(await totals()).toEqual(before);
     const audit = await db.pool.query(
       'SELECT wallets_converted FROM currency_conversions ORDER BY converted_at',
