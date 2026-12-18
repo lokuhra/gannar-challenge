@@ -1,0 +1,132 @@
+# Diagram 2 - AWS production architecture
+
+Sources: `specs/001-challenge-requirements.md` (CA-12: AWS architecture with justified services), `specs/003-wallet-api.md` (money model, idempotency, out of order, durability, hot path), `specs/005-deploy-and-ops.md` (the BOSGAME topology this design replaces, and its single-Postgres weakness), decisions D007, D008, D010. Monthly cost: `docs/aws-cost.md`.
+
+Files next to this one:
+
+| File | What it is |
+|---|---|
+| `02-aws-production.drawio` | Editable draw.io diagram with the official AWS4 icons, numbered steps and a legend (open it in draw.io desktop or app.diagrams.net). |
+| `02-aws-production.mmd` | Mermaid version of the same architecture (the block below is a copy of it). |
+| `02-aws-production.svg`, `02-aws-production.png` | Exports, rendered from the Mermaid version because the draw.io CLI is not installed on the host nor in the dev container (D901, probe saved in `docs/test-evidence/*-T29-drawio-cli-probe-*.txt`). |
+| `02-aws-cost.ts` | Recomputes `docs/aws-cost.md` from the public AWS price list. |
+
+Regenerate the exports (same mermaid-cli setup as diagram 1, D900):
+
+```
+scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/02-aws-production.mmd -o docs/diagrams/02-aws-production.svg
+scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/02-aws-production.mmd -o docs/diagrams/02-aws-production.png -s 2 -b white
+```
+
+With draw.io desktop installed, the AWS-icon version exports with `drawio -x -f png -e -b 10 -o docs/diagrams/02-aws-production.drawio.png docs/diagrams/02-aws-production.drawio` (not done here, D901).
+
+![AWS production architecture](02-aws-production.svg)
+
+```mermaid
+flowchart LR
+    subgraph Outside["Outside AWS"]
+        Users["Players and operators<br/>(browser)"]
+        Provider["Betting provider<br/>(server to server)"]
+    end
+
+    subgraph Edge["AWS global edge"]
+        R53["Route 53<br/>alias records"]
+        CF["CloudFront<br/>front + back office"]
+        WAFG["WAF web ACL (CloudFront)<br/>managed rules, rate limit"]
+    end
+
+    subgraph Region["AWS Region: us-east-1 or sa-east-1"]
+        subgraph VPC["VPC, 3 Availability Zones, no NAT gateway"]
+            subgraph Public["Public subnets x3"]
+                WAFR["WAF web ACL (regional)<br/>provider IP allowlist, rate rule"]
+                ALB["Application Load Balancer<br/>cross-zone, health checks"]
+            end
+            subgraph App["Private app subnets x3"]
+                Web["ECS Fargate: web<br/>Next.js, 2-4 tasks"]
+                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling"]
+                VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
+            end
+            subgraph Data["Private data subnets x3"]
+                Proxy["RDS Proxy<br/>pooled connections"]
+                RDS[("RDS PostgreSQL primary, AZ a<br/>db.r7g.xlarge<br/>wallet row lock, append-only ledger,<br/>unique operation keys,<br/>event liability 1 row per event (K = 1)")]
+                Standby[("RDS standby, AZ b<br/>synchronous replica,<br/>automatic failover")]
+            end
+        end
+        ECR["ECR<br/>api + web images"]
+        SM["Secrets Manager<br/>DB creds, provider key"]
+        subgraph Aux["Auxiliary"]
+            CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"]
+            XR["X-Ray<br/>1% sampled traces"]
+        end
+    end
+
+    Users -->|"1 HTTPS"| CF
+    WAFG -.-|"attached"| CF
+    R53 -.-|"www alias"| CF
+    R53 -.-|"api alias"| ALB
+    CF -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB
+    Provider -->|"3 api.* HTTPS,<br/>X-Provider-Key"| WAFR
+    WAFR --> ALB
+    ALB -->|"4 / web"| Web
+    ALB -->|"5 /v1/*"| Api
+    Web -->|"6 BFF typed client<br/>(Service Connect)"| Api
+    Api -->|"7 one PL/pgSQL call per operation"| Proxy
+    Proxy --> RDS
+    RDS ==>|"8 sync replication"| Standby
+    Api --> VPCE
+    Web --> VPCE
+    VPCE -->|"9 image pull"| ECR
+    VPCE -->|"secrets at task start"| SM
+    VPCE -.->|"logs, metrics, traces"| CW
+    VPCE -.-> XR
+```
+
+## Request path
+
+1. Players and operators reach the player front and the back office through **CloudFront** with a **WAF** web ACL (AWS managed rule groups, rate-based rule). Static assets are cached at the edge.
+2. CloudFront forwards dynamic requests to the **ALB**. The ALB security group accepts only the CloudFront origin-facing prefix list, and a listener rule requires a secret origin header (rotated in Secrets Manager), so nobody bypasses the WAF.
+3. The **betting provider** calls `api.<domain>` (Route 53 alias) **directly on the ALB**, with a regional WAF web ACL: provider IP allowlist, rate rule, managed rules. The app still checks `X-Provider-Key` (constant-time compare, spec 003).
+4. The ALB routes `/` to the **web** service (Next.js on Fargate, 2-4 tasks).
+5. The ALB routes `/v1/*` to the **API** service (NestJS on Fastify, Fargate, 3-6 tasks across 3 AZs, target-tracking autoscaling on CPU and requests per target).
+6. The web tier's BFF calls the API with the typed client over ECS Service Connect; it never talks to the database.
+7. Each provider operation is **one PL/pgSQL call** (D007) through **RDS Proxy** to the primary: `INSERT ... ON CONFLICT` on `(operation, reserveId)`, `SELECT ... FOR UPDATE` on the wallet row, hard limits, event liability (**one row per event by default, K = 1; sharded only if measured contention requires it**), append-only ledger, decision row, stored response. 2xx only after `COMMIT`.
+8. **RDS Multi-AZ** replicates synchronously to a standby in another AZ; a committed transaction is on two AZs before the client sees 2xx. Failover is automatic.
+9. Tasks have no internet egress: ECR image pulls, Secrets Manager reads, CloudWatch Logs and X-Ray go through **VPC interface endpoints** (S3 layers through the free gateway endpoint).
+
+## Services: why each one, and the alternative discarded
+
+| Service | Why it is here | Alternative discarded, and why |
+|---|---|---|
+| **Route 53** | Alias records for `www`/`admin` (CloudFront) and `api` (ALB); alias queries are free; health checks available for a later second region. | External DNS (Cloudflare, as in the BOSGAME deploy): works, but splits ownership and loses alias records to AWS targets. |
+| **CloudFront** | TLS at the edge, caching of the Next.js static assets, global WAF attachment point, shields the ALB from direct browser traffic. | Browsers straight to the ALB: no caching, larger attack surface. Putting the provider API behind CloudFront too: POSTs are never cached, each request adds a CDN hop (latency against the p99 budget) and a per-request fee (about $440/month in us-east-1 and $970 in sa-east-1 at this load, see `docs/aws-cost.md`). |
+| **AWS WAF** | Two web ACLs: CloudFront (managed rules, rate limit for browsers) and regional on the ALB (provider IP allowlist, rate rule). Cuts abusive traffic before it costs CPU or DB locks. | Shield Advanced ($3,000/month subscription): not justified for a challenge-size service. Only security groups: no L7 rate limiting or managed rules. |
+| **Application Load Balancer** | L7 routing (`/` vs `/v1/*`), health checks that drop a dead task in seconds (spec 005 CA-2), cross-zone balancing, native ECS integration. | NLB: no path routing or HTTP health semantics. API Gateway: per-request pricing ($1+/million) and an extra hop for a service that is already a long-lived HTTP server; its 29 s timeout and throttling would also need tuning. |
+| **ECS on Fargate** (API and web) | Same containers as the docker compose deploy, no hosts to patch, tasks spread over 3 AZs, service autoscaling. Graviton (ARM64) tasks are ~20% cheaper. | EKS: control plane fee (~$73/month) and much more to operate for two services. EC2 Auto Scaling groups: cheaper at steady load but we patch and right-size hosts. Lambda: cold starts and per-invocation DB connections hurt the p99 < 300 ms target and connection count at 1,000 req/s. |
+| **RDS for PostgreSQL Multi-AZ** (db.r7g.xlarge) | Money correctness is the database's job (row lock, ledger, unique keys, CHECK constraints, D007); Multi-AZ adds synchronous durability across AZs and automatic failover, removing the single-node weakness of the BOSGAME deploy (spec 005). | Aurora PostgreSQL: faster failover and storage auto-growth, but higher instance price and I/O charges; a valid upgrade if failover time matters more than cost. Multi-AZ DB cluster (two readable standbys): faster failover, ~50% more instance and storage cost, and we do not need read replicas. DynamoDB: no multi-row transactions with the same semantics without redesigning the ledger. |
+| **RDS Proxy** | Pools connections so autoscaling tasks do not exhaust `max_connections`; holds client connections during a Multi-AZ failover and reconnects to the new primary, shortening the outage. Our calls are single statements with no session state, so connections are not pinned. | pgBouncer sidecar or service: we would operate and make it highly available ourselves. No pooler: each task holds its own pool, fine at 6 tasks but failover is slower and scale-out bursts open many connections. |
+| **ECR** | Private image registry in the region, image scanning, pulled through VPC endpoints. | Docker Hub / GHCR: pulls cross the internet and need a NAT gateway and credentials. |
+| **Secrets Manager** | DB credentials (rotation), provider API key, session secret, CloudFront origin secret; injected into tasks at start. | SSM Parameter Store SecureString: cheaper but no managed rotation for RDS; env files baked into images: not acceptable (conventions/05). |
+| **VPC interface endpoints** (instead of a NAT gateway) | Tasks need only AWS APIs; endpoints keep traffic private and there is no general internet egress path to abuse. Similar cost to NAT at this volume (NAT: $0.045/h + $0.045/GB in us-east-1, $0.093/h + $0.093/GB in sa-east-1, per AZ). | NAT gateway per AZ: same order of cost, but opens egress to the whole internet. |
+| **CloudWatch** (auxiliary) | JSON decision logs (reason codes, rule-set version, per-stage timings, conventions/06), EMF metrics for the stage histograms and pool gauges, alarms on p99, 5xx, failover and replica lag. | Self-hosted Prometheus/Grafana/Loki: more to run; Amazon Managed Prometheus is an option if the `/metrics` endpoint must be kept as is. |
+| **X-Ray** (auxiliary) | Sampled distributed traces (1%) to see where time goes between ALB, task and database. | 100% tracing: cost grows linearly with requests for little extra insight; logs already carry per-stage timings for every decision. |
+| **ElastiCache: not used** | Nothing to cache safely: balances, holds and limits must be read under the wallet row lock in PostgreSQL (D007); the rule set is cached in process and invalidated by `LISTEN/NOTIFY`. | A Redis cache or counters would be a second source of truth for money (rejected in spec 003 and D007). Revisit only for non-money data (sessions, rate limits) if measurements show a need. |
+| **SQS: not used** | The durable inbox for out-of-order events (settle/debit before reserve) is a PostgreSQL table written in the same transaction as the decision (D008): parking and applying are exactly-once because they share the transaction with the ledger. The provider gets 2xx only after commit, so there is nothing to buffer outside the DB. | SQS between ALB and API: the provider needs a synchronous decision (reserve accept/reject), and moving the inbox to SQS would need an outbox plus deduplication to stay exactly-once (at-least-once delivery), adding a second durability boundary. Revisit only if settlement bursts outgrow the DB, as a queue in front of `settle` with the same idempotency keys. |
+
+## Spec guarantees and which piece delivers them
+
+The guarantees that make the challenge pass or fail are **the application's and PostgreSQL's**, not AWS's. AWS adds availability and durability around them; none of it is needed for correctness, and none of it would make a wrong design correct.
+
+| Guarantee (spec) | Delivered by the app / PostgreSQL | What AWS adds |
+|---|---|---|
+| **Money consistency**: balance never negative, rejected bet leaves balance intact, limits hold under same-player bursts (001 CA-1, CA-2; 003 CA-1, CA-2, CA-11) | One PL/pgSQL transaction: `SELECT ... FOR UPDATE` on the wallet row, `CHECK (balance >= 0, held >= 0, held <= balance)`, append-only ledger, event liability row (K = 1) checked under lock, reconciliation query. | Nothing for correctness. RDS gives a managed PostgreSQL with the same semantics; RDS Proxy must not break transactions (single-statement calls, no pinning). |
+| **Retries and idempotency**: no duplicate movement before/after response, after restart, concurrent duplicates; same key + different payload rejected (001 CA-3; 003 CA-3 to CA-5) | Unique key `(operation, reserveId)` with `INSERT ... ON CONFLICT`, stored response with payload hash, `409 IDEMPOTENCY_CONFLICT`. | ALB retries are not relied on; the provider's own retries land on any task and hit the stored response. |
+| **Out-of-order results**: settle before debit, events before reserve (001 CA-4; 003 CA-6, CA-7) | Implicit debit in the settle transaction; `inbox_events` table and cancel tombstones, applied when the reserve commits (D008); `dead_letter` after 24 h. | Nothing (no SQS by design, see above). |
+| **Durability**: nothing the provider was told succeeded is lost (003 Durability, CA-8; 005 CA-3) | 2xx only after `COMMIT` with `synchronous_commit = on`; no in-memory queue. | **RDS Multi-AZ** synchronous replication: the commit is on storage in two AZs; automated backups and point-in-time recovery (7 days). |
+| **p99 < 300 ms at 1,000 req/s** (001 CA-5; 003 CA-13) | One DB round trip per operation, microsecond locks, cached rule set, load shedding with `503 OVERLOADED`. | Fargate autoscaling (3-6 API tasks), RDS Proxy pooling, the provider path skips the CDN hop; instance sized with headroom (db.r7g.xlarge). Must be re-measured on AWS with the k6 scenarios of spec 005 before trusting the number. |
+| **Instance loss**: keep answering if one instance dies, restart loses nothing (001 CA-6; 005 CA-2) | Stateless tasks, graceful shutdown drains in-flight requests (005 CA-6), idempotent operations make retries safe. | ALB health checks remove a dead task; ECS replaces it; 3 AZs so an AZ loss leaves 2/3 of capacity while autoscaling refills; RDS Multi-AZ automatic failover for the database (about 1-2 minutes of DB unavailability, during which the API sheds load and the provider retries). |
+
+## Known limits
+
+- One writer (the RDS primary) is the throughput ceiling for money operations. Vertical scaling (larger instance) is the first lever; splitting wallets by player across databases is the next and is out of scope.
+- A Multi-AZ failover is not zero-downtime: in-flight transactions abort (never half-applied) and the provider retries.
+- Single region: a region outage stops the service. A second region would need an async replica and a planned, manual promotion to keep the single-writer money model.

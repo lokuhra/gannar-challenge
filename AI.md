@@ -42,3 +42,10 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Kept:** constraints as the last line of defence: money domain, named wallet CHECKs, per-kind ledger delta CHECK, append-only triggers (ledger, decisions, rule_audit, level history, rule_sets), write-once operation response, generated `net_liability` plus recorded shard for exact releases, DB enums checked against the `contracts` package, active rule set = highest version (D102). Tests create one migrated database per file on the dev Postgres and also check that the migrations reverse and re-apply.
 - **Discarded:** an `is_active` flag on rule sets (mutable row); seeding operators in SQL (hashes would end up in git); `pnpm deploy --legacy` in the API image (re-resolved without the lockfile, broke with a workspace dependency).
 - **Verified:** red `docs/test-evidence/20261218T0040-T03-schema-red-FAIL.txt` (tables missing), green `docs/test-evidence/20261218T0045-T03-schema-pass.txt` (74 tests); `-r typecheck`, `-r lint`, `-r test` green; API image built, `/ready` 200 against dev Postgres, container and image removed.
+
+
+### T29 - diagram 2, AWS production and cost (lane B)
+- **Asked:** draw.io AWS diagram, per-service justification and discarded alternatives, guarantee-to-AWS mapping, monthly cost in us-east-1 and sa-east-1.
+- **Used:** one opus subagent (per the model table) with the public AWS price list JSON read on 2026-12-17; `docs/diagrams/02-aws-cost.ts` recomputes the cost.
+- **Discarded:** CloudFront on the provider API, NAT gateway, ElastiCache, SQS (D901).
+- **Verified:** `scripts/check-diagram-exports.ts` (red run first, then green). I fixed its regex, which matched mermaid's embedded CSS. Not verified: the `.drawio` was never opened (no draw.io CLI), only its XML structure was checked; p99 on AWS is unmeasured.
