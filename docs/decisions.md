@@ -78,3 +78,8 @@ Format:
 **Decision:** the supervisor runs the loop: one task per `SendMessage`, the agent works only inside its worktree (absolute paths, `git -C`), replies when done or blocked; the supervisor verifies the evidence, merges, reports to the owner and sends the next task. Cap: 3 attempts per task, then re-plan.
 **Alternatives discarded:** reopening the agents inside the worktree folders (the owner prefers the sessions already open); one Ralph loop plus one manual agent (inconsistent control).
 **How to revert:** open each agent in its worktree folder and launch `/ralph-loop:ralph-loop "Follow PROMPT.md. Your lane is A." --max-iterations 20`.
+
+## D900 - mermaid-cli renders with the container's Playwright Chromium (2026-12-18, T20, lane B)
+**Context:** `pnpm dlx @mermaid-js/mermaid-cli` looks for its own puppeteer Chromium, which the dev container does not have; the first T20 run failed (`*-T20-diagram1-FAIL.txt`, kept).
+**Decision:** `docs/diagrams/puppeteer-config.json` points puppeteer at `/ms-playwright/chromium-1255/chrome-linux64/chrome` (already in the image) with `--no-sandbox`, passed with `-p`. A markdown input produces one SVG per Mermaid block (`01-system-1.svg` ... `-8.svg`), not a single `01-system.svg`.
+**Alternatives discarded:** downloading puppeteer's own Chromium on every run (slow, uncached); rendering on the host (forbidden by `conventions/09`). **Revert:** if the image's Playwright version changes, update the path in the config.
