@@ -19,6 +19,6 @@ import { RESERVE_OBSERVER, ReserveTelemetry } from './reserve-telemetry';
       useFactory: (metrics: MetricsService, log: DecisionLog) => new ReserveTelemetry(metrics, log),
     },
   ],
-  exports: [MetricsService, DECISION_LOG, RESERVE_OBSERVER],
+  exports: [MetricsService, RESERVE_OBSERVER],
 })
 export class ObservabilityModule {}

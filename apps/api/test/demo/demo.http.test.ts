@@ -209,7 +209,12 @@ describe('T41b GET /v1/demo/players/{playerId}/bets', () => {
     expect(response.status).toBe(200);
     const bets = DemoBetSchema.array().parse(response.body);
     expect(bets.map((item) => item.reserveId)).toEqual([second, first]);
-    expect(bets[0]).toMatchObject({ state: 'DEBITED', stake: '5.00', settleResult: null, payout: null });
+    expect(bets[0]).toMatchObject({
+      state: 'DEBITED',
+      stake: '5.00',
+      settleResult: null,
+      payout: null,
+    });
     expect(bets[1]).toMatchObject({ state: 'SETTLED', settleResult: 'WON', payout: '20.00' });
     expect(bets[1]?.selections).toHaveLength(1);
   });
@@ -218,7 +223,9 @@ describe('T41b GET /v1/demo/players/{playerId}/bets', () => {
     await call('POST', '/v1/demo/players', { players: [player('bets-c'), player('bets-d')] });
     await bet('bets-c', '2.00');
     await bet('bets-c', '3.00');
-    expect(((await call('GET', '/v1/demo/players/bets-c/bets?limit=1')).body as unknown[]).length).toBe(1);
+    expect(
+      ((await call('GET', '/v1/demo/players/bets-c/bets?limit=1')).body as unknown[]).length,
+    ).toBe(1);
     expect((await call('GET', '/v1/demo/players/bets-d/bets')).body).toEqual([]);
     expect((await call('GET', '/v1/demo/players/bets-c/bets?limit=99')).status).toBe(400);
     expect((await call('GET', '/v1/demo/players/nobody/bets')).status).toBe(404);

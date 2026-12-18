@@ -12,15 +12,11 @@ import {
 } from '@nestjs/common';
 import { LoginRequestSchema, type LoginRequest, type Operator } from 'contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { ApiException } from '../../http/api-exception';
+import { Public } from '../../http/public.decorator';
 import { ZodValidationPipe } from '../../http/zod-validation.pipe';
 import { AuthService, SESSION_TTL_SECONDS } from './auth.service';
 import { clearedSessionCookie, sessionCookie } from './cookie';
 import { AnyRole, CurrentSession, SessionGuard, type AuthenticatedSession } from './session.guard';
-import { assertNever } from '../assert-never';
-
-/** One message for every login failure: it must not tell an unknown account from a wrong password. */
-const INVALID_CREDENTIALS = 'Invalid username or password';
 
 /** Back-office session: contract operations `login`, `logout`, `me` (spec 004). */
 @Controller('v1/backoffice/auth')
@@ -29,30 +25,17 @@ export class AuthController {
 
   /** The only public back-office route; rate limited per client and account (D112). */
   @Post('login')
+  @Public()
   @HttpCode(HttpStatus.OK)
   async login(
     @Body(new ZodValidationPipe(LoginRequestSchema)) body: LoginRequest,
     @Req() request: FastifyRequest,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<Operator> {
-    const outcome = await this.auth.login({ client: request.ip, ...body });
-    switch (outcome.kind) {
-      case 'LOGGED_IN':
-        void reply.header('set-cookie', sessionCookie(outcome.token, SESSION_TTL_SECONDS));
-        void reply.header('cache-control', 'no-store');
-        return outcome.operator;
-      case 'INVALID_CREDENTIALS':
-        throw new ApiException(HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED', INVALID_CREDENTIALS);
-      case 'RATE_LIMITED':
-        void reply.header('retry-after', String(outcome.retryAfterSeconds));
-        throw new ApiException(
-          HttpStatus.TOO_MANY_REQUESTS,
-          'RATE_LIMITED',
-          'Too many login attempts',
-        );
-      default:
-        return assertNever(outcome);
-    }
+    const { operator, token } = await this.auth.signIn({ client: request.ip, ...body });
+    void reply.header('set-cookie', sessionCookie(token, SESSION_TTL_SECONDS));
+    void reply.header('cache-control', 'no-store');
+    return operator;
   }
 
   @Post('logout')

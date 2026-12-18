@@ -1,0 +1,33 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/backoffice/service-layer.test.ts
+timestamp: 2026-12-18T16:34:00.881Z
+commit:    0f7be63
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/service-layer.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 16:33:59
+[2m   Duration [22m 767ms[2m (worker 96%, environment 4%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/backoffice/service-layer.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/service-layer.test.ts[2m [ test/backoffice/service-layer.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/demo/demo.service' imported from /work/apps/api/test/backoffice/service-layer.test.ts[39m
+[36m [2m❯[22m test/backoffice/service-layer.test.ts:[2m6:1[22m[39m
+    [90m  4|[39m import type { LoginRateLimiter } from '../../src/backoffice/auth/login…
+    [90m  5|[39m import type { SessionRepository } from '../../src/backoffice/auth/sess…
+    [90m  6|[39m [35mimport[39m { [33mDemoService[39m } [35mfrom[39m [32m'../../src/demo/demo.service'[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  7|[39m [35mimport[39m type { [33mDemoRepository[39m } [35mfrom[39m [32m'../../src/demo/demo.repository'[39m[33m;[39m
+    [90m  8|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

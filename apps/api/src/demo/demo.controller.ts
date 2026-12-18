@@ -23,14 +23,12 @@ import {
 } from 'contracts';
 import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config/app-config';
-import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
-import { DemoRepository } from './demo.repository';
+import { DemoService } from './demo.service';
 import { decideResults, generateMatch, newMatchId } from './match-generator';
 
 const eventIdPipe = new ZodValidationPipe(EventIdSchema);
-const betLimitPipe = new ZodValidationPipe(z.coerce.number().int().min(1).max(20).default(5));
 const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
 
 /** Demo data for the player front and the simulator (spec 004). Same provider key as the wallet. */
@@ -38,7 +36,7 @@ const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
 @UseGuards(ProviderKeyGuard)
 export class DemoController {
   constructor(
-    @Inject(DemoRepository) private readonly players: DemoRepository,
+    @Inject(DemoService) private readonly players: DemoService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -68,26 +66,19 @@ export class DemoController {
   }
 
   @Get('players/:playerId/wallet')
-  async getWallet(
+  getWallet(
     @Param('playerId', new ZodValidationPipe(PlayerIdSchema)) playerId: string,
   ): Promise<Balance> {
-    const wallet = await this.players.findWallet(playerId);
-    if (wallet === null) {
-      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown demo player');
-    }
-    return wallet;
+    return this.players.wallet(playerId);
   }
 
   /** Latest bets of one player (the player front's account menu); never lists another player's. */
   @Get('players/:playerId/bets')
-  async listBets(
+  listBets(
     @Param('playerId', new ZodValidationPipe(PlayerIdSchema)) playerId: string,
-    @Query('limit', betLimitPipe) limit: number,
+    @Query('limit', new ZodValidationPipe(z.coerce.number().int().min(1).max(20).default(5)))
+    limit: number,
   ): Promise<DemoBet[]> {
-    const bets = await this.players.listBets(playerId, limit);
-    if (bets === null) {
-      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown demo player');
-    }
-    return bets;
+    return this.players.bets(playerId, limit);
   }
 }

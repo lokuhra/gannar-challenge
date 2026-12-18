@@ -1,5 +1,8 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { HttpStatus } from '@nestjs/common';
 import type { Operator } from 'contracts';
+import { ApiException } from '../../http/api-exception';
+import { assertNever } from '../assert-never';
 import type { LoginRateLimiter } from './login-rate-limiter';
 import { hashPassword, verifyPassword } from './password';
 import type { SessionOperator, SessionRepository } from './session.repository';
@@ -21,6 +24,9 @@ export type LoginOutcome =
   | { readonly kind: 'LOGGED_IN'; readonly operator: Operator; readonly token: string }
   | { readonly kind: 'INVALID_CREDENTIALS' }
   | { readonly kind: 'RATE_LIMITED'; readonly retryAfterSeconds: number };
+
+/** One message for every login failure: it must not tell an unknown account from a wrong password. */
+const INVALID_CREDENTIALS = 'Invalid username or password';
 
 function digestOf(token: string): Buffer {
   return createHash('sha256').update(token, 'utf8').digest();
@@ -64,9 +70,28 @@ export class AuthService {
     return { kind: 'LOGGED_IN', operator: { username: stored.username, role: stored.role }, token };
   }
 
+  /** {@link login} for HTTP: the operator and session token, or the contract error (401, 429 with Retry-After). */
+  async signIn(command: LoginCommand): Promise<{ operator: Operator; token: string }> {
+    const outcome = await this.login(command);
+    switch (outcome.kind) {
+      case 'LOGGED_IN':
+        return { operator: outcome.operator, token: outcome.token };
+      case 'INVALID_CREDENTIALS':
+        throw new ApiException(HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED', INVALID_CREDENTIALS);
+      case 'RATE_LIMITED':
+        throw new ApiException(
+          HttpStatus.TOO_MANY_REQUESTS,
+          'RATE_LIMITED',
+          'Too many login attempts',
+        ).withHeaders({ 'retry-after': String(outcome.retryAfterSeconds) });
+      default:
+        return assertNever(outcome);
+    }
+  }
+
   /** The operator of a live session, or undefined for a missing, malformed, expired or revoked token. */
-  async authenticate(token: string | undefined): Promise<SessionOperator | undefined> {
-    if (token === undefined || !TOKEN_PATTERN.test(token)) return undefined;
+  authenticate(token: string | undefined): Promise<SessionOperator | undefined> {
+    if (token === undefined || !TOKEN_PATTERN.test(token)) return Promise.resolve(undefined);
     return this.repository.findLiveSession(digestOf(token));
   }
 
