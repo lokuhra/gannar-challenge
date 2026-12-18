@@ -383,6 +383,61 @@ Owner choices: there are fixed demo player accounts and no registration. Their c
 - The back office operator login stays separate and unchanged.
 **Dep.:** T47b (A), T53 (B) · **Size:** M
 
+The tasks below come from [docs/plan-to-100.md](docs/plan-to-100.md) (owner goal 2026-12-18: 100/100). New rule: every change to money or demo results gets an independent adversarial review before it is merged.
+
+### - [ ] T56 [A]: Risk counters in the money transaction
+Move the player risk counter update (D121) into the same PL/pgSQL transaction as the money commit, so the lag and the counter lost on a crash disappear.
+**Acceptance:**
+- A crash between the money commit and the counters no longer loses events, proven with the T15 harness.
+- The velocity cap holds under a same-player burst.
+- p99 is measured before and after. If the cost is above 20% of the p99 budget, keep D121 and record the measurement instead.
+**Verify:** full checks, T15 crash test, k6 same-player-burst and reserve at full rate on a quiet machine, all saved.
+**Dep.:** T54 · **Size:** M
+
+### - [ ] T58 [A]: 1,000 req/s with one replica down (CA-6)
+Today the service sheds above about 700 req/s offered with one of three replicas down. Fix this by tuning the pool sizes, the Node workers and Caddy, or by running 4 replicas with the cost updated in the README and the AWS model.
+**Acceptance:** the chaos suite at 1,000 req/s offered with one replica killed mid-run has 0% 5xx beyond the kill window, p99 < 300 ms and clean reconciliation.
+**Verify:** chaos runs saved; the D119 amendment is reverted to the 1,000 default.
+**Dep.:** T54 · **Size:** M
+
+### - [ ] T59 [A]: Public p99 < 300 ms on every route
+Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
+**Acceptance:** `scripts/latency-public.ts` gives p99 < 300 ms on bet, settle and wallet, or the remaining gap is shown to be the network path, with per-stage evidence.
+**Verify:** before and after runs saved; redeploy only with the owner's OK.
+**Dep.:** redeploy after T47b · **Size:** M
+
+### - [ ] T60 [S]: Clean full-rate measurement
+Pause both agents. Run the whole k6 suite at full rate on main, then reconciliation, then the chaos suite. The README load numbers and their links are updated from these runs.
+**Acceptance:** all thresholds pass, and nothing is lowered.
+**Dep.:** T54, T56, T58 · **Size:** S
+
+### - [ ] T61 [S]: Load through the public URL
+k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
+**Needs:** the owner's OK for the source machine and the load window.
+**Dep.:** T59 · **Size:** S
+
+### - [ ] T62 [B]: Diagrams up to date
+Diagram 1 gets the player login, the per-player demo outcomes, the closed events and the sharded event liability. Diagram 2 adds the cost of the replica count chosen in T58 and of logs and metrics. The consistency test checks that the diagrams, the README and the compose file agree.
+**Dep.:** T54, T55, T58 · **Size:** S
+
+### - [ ] T63 [A+S]: AWS proof run (optional, owner decision)
+An IaC stack (CDK or Terraform) matching diagram 2: ALB, ECS Fargate, RDS Multi-AZ. Deploy it for a few hours, run the k6 suite from an EC2 instance in the same region at 1,000 req/s, add the chaos test with a task killed, run reconciliation, save everything, then tear it down. The README states the real cost of the run.
+**Needs:** the owner's AWS account and budget OK.
+**Dep.:** T60 · **Size:** L
+
+### - [ ] T64 [B]: Back office live operations view
+A page with the last 5 minutes of req/s, p50/p95/p99 per stage, rejections by reason code, and the worst 10 decisions with their explanation. Data comes from `/metrics` and the decision log, with no new money path. It serves CA-17 and the video.
+**Dep.:** T53 · **Size:** M
+
+### - [ ] T65 [S]: Reviewer guide
+A README section, in en and es, for reviewers. It covers:
+- URLs and demo accounts;
+- how to see a rejection with the balance intact;
+- how to run the simulator and the k6 script against the public URL with a key sent privately;
+- the per-IP limits and why they exist;
+- where every CA is proven.
+**Dep.:** T55, T60 · **Size:** S
+
 ---
 
 ## Spec coverage (specs/001 CA -> tasks)
