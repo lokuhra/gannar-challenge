@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  SIMULATION_CAPS,
-  StartSimulationSchema,
-  toSimulationConfig,
-} from '../../features/simulation/limits';
+import { SIMULATION_CAPS, StartSimulationSchema } from '../../features/simulation/limits';
+import { toSimulationConfig } from '../../features/simulation/simulation-config';
 
 const VALID = {
   ratePerSecond: 20,

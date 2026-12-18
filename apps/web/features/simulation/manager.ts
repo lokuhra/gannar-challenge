@@ -1,5 +1,6 @@
 import type { SimulationConfig, SimulationReport } from 'simulator';
-import { toSimulationConfig, type StartSimulationRequest } from './limits';
+import type { StartSimulationRequest } from './limits';
+import { toSimulationConfig } from './simulation-config';
 
 export type SimulationState = 'idle' | 'running' | 'stopping' | 'finished' | 'stopped' | 'failed';
 

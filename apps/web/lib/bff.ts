@@ -42,6 +42,10 @@ export async function forwardRequest(request: Request, options: ForwardOptions):
   if (!headers.get('cookie')) headers.delete('cookie');
   const contentType = request.headers.get('content-type');
   if (contentType) headers.set('content-type', contentType);
+  // Next fills X-Forwarded-For with the socket peer when no proxy sent one; the API trusts it only from
+  // its configured internal proxies and keys the login rate limit on the first (client) address (D112).
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  if (forwardedFor) headers.set('x-forwarded-for', forwardedFor);
   const requestId = request.headers.get('x-request-id');
   if (requestId) headers.set('x-request-id', requestId);
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';

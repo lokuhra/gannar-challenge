@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactElement, ReactNode } from 'react';
+import { HydrationFlag } from '../components/hydration-flag';
 import { QueryProvider } from '../components/query-provider';
 import './globals.css';
 
@@ -27,6 +28,7 @@ export default async function RootLayout({
     <html lang={locale} className={montserrat.variable}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <HydrationFlag />
           <QueryProvider>{children}</QueryProvider>
         </NextIntlClientProvider>
       </body>

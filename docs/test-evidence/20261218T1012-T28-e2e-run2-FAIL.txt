@@ -1,0 +1,63 @@
+command:   scripts\pnpm.cmd --filter web e2e
+timestamp: 2026-12-18T10:12:43.958Z
+commit:    a9bb27f
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test
+
+
+Running 8 tests using 1 worker
+
+  ✓  1 [en] › e2e/backoffice-risk.spec.ts:21:1 › shows a risky simulated player with level, signals and requests analysed (11.4s)
+  ✓  2 [en] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (626ms)
+  ✓  3 [en] › e2e/rejected-bet.spec.ts:4:1 › rejects a stake above the maximum with a localized reason and no debit (476ms)
+  ✓  4 [en] › e2e/roles.spec.ts:4:1 › viewer sees the rules read-only and the API refuses a publish (776ms)
+  ✓  5 [en] › e2e/roles.spec.ts:22:1 › operator sees the edit controls (684ms)
+  ✘  6 [en] › e2e/rules-edit.spec.ts:24:1 › a lowered maximum stake rejects the next bet and shows in the history (12.1s)
+  ✓  7 [es] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (562ms)
+  ✓  8 [pt] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (588ms)
+
+
+  1) [en] › e2e/rules-edit.spec.ts:24:1 › a lowered maximum stake rejects the next bet and shows in the history 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('strong[aria-live="polite"]')
+    Expected substring: "2900"
+    Received string:    "€2,900.00"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" locator('strong[aria-live="polite"]') with timeout 10000ms
+      - waiting for locator('strong[aria-live="polite"]')
+        24 × locator resolved to <strong aria-live="polite">€2,900.00</strong>
+           - unexpected value "€2,900.00"
+
+
+      35 |   const alert = app.getByRole('alert').filter({ hasText: t('player.betRejected') });
+      36 |   await expect(alert).toContainText(t('reason.STAKE_ABOVE_MAX'));
+    > 37 |   await expect(balanceOf(app)).toContainText('2900');
+         |                                ^
+      38 |
+      39 |   await open(app, '/backoffice/rules');
+      40 |   const history = app.getByRole('table', { name: t('backoffice.rules.history') });
+        at /work/apps/web/e2e/rules-edit.spec.ts:37:32
+
+    Error Context: e2e/.results/rules-edit-a-lowered-maxim-08c11-et-and-shows-in-the-history-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/rules-edit-a-lowered-maxim-08c11-et-and-shows-in-the-history-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/rules-edit-a-lowered-maxim-08c11-et-and-shows-in-the-history-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/rules-edit.spec.ts:24:1 › a lowered maximum stake rejects the next bet and shows in the history 
+  7 passed (1.2m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test`
+Exit status 1

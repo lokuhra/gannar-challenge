@@ -1,5 +1,4 @@
 import { DEMO_PROFILES } from 'contracts';
-import { FULL_CHAOS, NO_CHAOS, withDefaults, type SimulationConfig } from 'simulator';
 import { z } from 'zod';
 
 /**
@@ -12,8 +11,6 @@ export const SIMULATION_CAPS = {
   players: 200,
   weight: 100,
 } as const;
-
-const MS_PER_SECOND = 1000;
 
 const WeightSchema = z.number().int().min(0).max(SIMULATION_CAPS.weight);
 
@@ -33,24 +30,3 @@ export const StartSimulationSchema = z.strictObject({
   chaos: z.boolean(),
 });
 export type StartSimulationRequest = z.infer<typeof StartSimulationSchema>;
-
-/** Steady-mode simulator config for a validated request; everything not asked for stays default. */
-export function toSimulationConfig(
-  request: StartSimulationRequest,
-  seed: number,
-): SimulationConfig {
-  const mix: SimulationConfig['mix'] = {};
-  for (const profile of DEMO_PROFILES) {
-    const weight = request.mix[profile];
-    if (weight !== undefined) mix[profile] = weight;
-  }
-  return withDefaults({
-    seed,
-    mode: 'steady',
-    ratePerSecond: request.ratePerSecond,
-    durationMs: request.durationSeconds * MS_PER_SECOND,
-    players: request.players,
-    mix,
-    chaos: request.chaos ? FULL_CHAOS : NO_CHAOS,
-  });
-}

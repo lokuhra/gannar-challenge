@@ -197,10 +197,10 @@ T24 and T25 were tested with mocks only. Now that the wallet operations (T05) an
 **Verification:** `node scripts/evidence.ts T24a real-api -- <command that runs the integration tests>` (red first)
 **Dep.:** T05, T08 · **Folders:** `apps/simulator`, `apps/web` · **Size:** M
 
-### - [ ] T28 [B]: Playwright end-to-end
+### - [x] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
 **Client IP (from T12, D112):** the web BFF forwards the browser IP in `X-Forwarded-For` to the API, so the login rate limit is per client, not per web replica.
-**Criteria:** spec 004 CA-2 to CA-6, CA-9.
+**Criteria:** [x] spec 004 CA-2 to CA-6, [x] CA-9; [x] client IP forwarded in `X-Forwarded-For` (unit test; the API side is T13).
 **Verification:** `node scripts/evidence.ts T28 e2e -- scripts\pnpm.cmd --filter web e2e`
 **Dep.:** T24, T26, T27 and lane A T12 merged into `loop-b` · **Folders:** `apps/web/e2e` · **Size:** M
 
@@ -347,3 +347,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T08 | (this commit) | `*-T08-demo-pass.txt`, `*-T08-demo-red-FAIL.txt`, `*-T08-full-pass.txt` | Demo endpoints: seeded stateless matches with D902 keys, per-selection results (D904), idempotent demo players and wallets (D108) |
 | 2026-12-18 | T24a | (this commit) | `*-T24a-real-api-pass.txt`, `*-T24a-real-api-red-FAIL.txt`, `*-T24a-utf8-red-FAIL.txt`, `*-T24a-utf8-green-pass.txt`, `*-T24a-full-pass.txt` | Real-API integration (`apps/web/test/real-api`): API built like the image and started as a process on a throwaway database; simulator chaos run over HTTP ends with zero client and server reconciliation mismatches; player front reserve -> debit -> finish -> settle and a rejected bet through the real BFF handlers. Found and fixed a simulator bug: `createHttpTransport` used `undici.request(path, {dispatcher})` (Invalid URL, every call HTTP 0) instead of `pool.request`. Also the UTF-8 repo test. D909. Sonnet, direct |
 | 2026-12-18 | T16 | (this commit) | `*-T16-k6-stub-red-FAIL.txt`, `*-T16-k6-low-rate-pass.txt`, `*-T16-full-pass.txt` | k6 suite (4 scenarios, TS, image by digest) + `run.ts` with reconciliation after each run; red against a slow 500 stub; green at 5% scale and 400 req/s on one local API (reserve p99 47 ms). Full-rate run pending T14 (D910) |
+| 2026-12-18 | T28 | (this commit) | `*-T28-e2e-pass.txt`, `*-T28-full-pass.txt`, red: `*-T28-e2e-red-FAIL.txt`, `*-T28-client-ip-red-FAIL.txt`, `*-T28-client-bundle-red-FAIL.txt`, `*-T28-e2e-run3-FAIL.txt` | 16 Playwright tests against the real API + production web build (CA-2..CA-6, CA-9; smoke in en/es/pt; keyboard-only and axe on 6 pages). Found and fixed: overview page crashed on hydration (simulator package in the client bundle) and muted text below AA contrast; BFF forwards X-Forwarded-For. D911 |

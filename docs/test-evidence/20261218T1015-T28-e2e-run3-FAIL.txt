@@ -1,0 +1,202 @@
+command:   scripts\pnpm.cmd --filter web e2e
+timestamp: 2026-12-18T10:15:39.249Z
+commit:    a9bb27f
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test
+
+
+Running 16 tests using 1 worker
+
+  ✓   1 [en] › e2e/a11y.spec.ts:24:1 › the bet slip works with the keyboard only (959ms)
+  ✘   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only and every control has a label (13.0s)
+  ✘   3 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the player front (1.9s)
+  ✓   4 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office login (1.2s)
+  ✘   5 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office overview (1.0m)
+  ✘   6 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office players (2.2s)
+  ✓   7 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office decisions (2.0s)
+  ✘   8 [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office rules (3.0s)
+  ✓   9 [en] › e2e/backoffice-risk.spec.ts:21:1 › shows a risky simulated player with level, signals and requests analysed (11.4s)
+  ✓  10 [en] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (647ms)
+  ✓  11 [en] › e2e/rejected-bet.spec.ts:4:1 › rejects a stake above the maximum with a localized reason and no debit (498ms)
+  ✓  12 [en] › e2e/roles.spec.ts:4:1 › viewer sees the rules read-only and the API refuses a publish (784ms)
+  ✓  13 [en] › e2e/roles.spec.ts:22:1 › operator sees the edit controls (726ms)
+  ✓  14 [en] › e2e/rules-edit.spec.ts:24:1 › a lowered maximum stake rejects the next bet and shows in the history (2.6s)
+  ✓  15 [es] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (681ms)
+  ✓  16 [pt] › e2e/place-bet.spec.ts:4:1 › places an accepted bet and the balance drops by the stake (745ms)
+
+
+  1) [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only and every control has a label 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('input:not([type=hidden]):not([aria-label]):not([id])')
+    Expected: 0
+    Received: 7
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('input:not([type=hidden]):not([aria-label]):not([id])') with timeout 10000ms
+      - waiting for locator('input:not([type=hidden]):not([aria-label]):not([id])')
+        24 × locator resolved to 7 elements
+           - unexpected value "7"
+
+
+      57 |   // A too-short reason is refused and announced next to the field, reachable without a mouse.
+      58 |   await expect(app.getByText(t('backoffice.rules.reasonRequired'))).toBeVisible();
+    > 59 |   await expect(app.locator('input:not([type=hidden]):not([aria-label]):not([id])')).toHaveCount(0);
+         |                                                                                     ^
+      60 | });
+      61 |
+      62 | for (const [name, url, operator] of [
+        at /work/apps/web/e2e/a11y.spec.ts:59:85
+
+    Error Context: e2e/.results/a11y-the-rules-form-works--d5a8b-d-every-control-has-a-label-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-the-rules-form-works--d5a8b-d-every-control-has-a-label-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-the-rules-form-works--d5a8b-d-every-control-has-a-label-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the player front ──────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast: div[aria-label=\"Match winner\"] > h3 | div[aria-label=\"Double chance\"] > h3 | div[aria-label=\"Total goals\"] > h3 | div[aria-label=\"Both teams to score\"] > h3 | .space-y-4 > .gnr-card > .gnr-card-body > p:nth-child(2) | section > .gnr-card > .gnr-card-body > p",
+    + ]
+
+      18 |   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      19 |   const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    > 20 |   expect(summary).toEqual([]);
+         |                   ^
+      21 | }
+      22 |
+      23 | // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
+        at expectNoViolations (/work/apps/web/e2e/a11y.spec.ts:20:19)
+        at /work/apps/web/e2e/a11y.spec.ts:74:5
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office overview ──
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.waitFor: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('html[data-hydrated="true"]')
+
+
+       at support.ts:50
+
+      48 | export async function open(page: Page, url: string): Promise<void> {
+      49 |   await page.goto(url);
+    > 50 |   await page.locator('html[data-hydrated="true"]').waitFor({ state: 'attached' });
+         |                                                    ^
+      51 | }
+      52 |
+      53 | const PROVIDER_HEADERS = { 'x-provider-key': PROVIDER_KEY, 'content-type': 'application/json' };
+        at open (/work/apps/web/e2e/support.ts:50:52)
+        at /work/apps/web/e2e/a11y.spec.ts:72:5
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-A-1bf20-on-the-back-office-overview-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-A-1bf20-on-the-back-office-overview-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-A-1bf20-on-the-back-office-overview-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office players ───
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast: .text-muted-foreground",
+    + ]
+
+      18 |   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      19 |   const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    > 20 |   expect(summary).toEqual([]);
+         |                   ^
+      21 | }
+      22 |
+      23 | // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
+        at expectNoViolations (/work/apps/web/e2e/a11y.spec.ts:20:19)
+        at /work/apps/web/e2e/a11y.spec.ts:74:5
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-A-8bc73--on-the-back-office-players-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-A-8bc73--on-the-back-office-players-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-A-8bc73--on-the-back-office-players-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office rules ─────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast: td:nth-child(6) > span",
+    + ]
+
+      18 |   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      19 |   const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    > 20 |   expect(summary).toEqual([]);
+         |                   ^
+      21 | }
+      22 |
+      23 | // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
+        at expectNoViolations (/work/apps/web/e2e/a11y.spec.ts:20:19)
+        at /work/apps/web/e2e/a11y.spec.ts:74:5
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-A-f3e7c-ns-on-the-back-office-rules-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-A-f3e7c-ns-on-the-back-office-rules-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-A-f3e7c-ns-on-the-back-office-rules-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only and every control has a label 
+    [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the player front ───────────
+    [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office overview ───
+    [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office players ────
+    [en] › e2e/a11y.spec.ts:70:3 › axe finds no WCAG A/AA violations on the back office rules ──────
+  11 passed (2.7m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test`
+Exit status 1

@@ -1,0 +1,50 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/bff.test.ts
+timestamp: 2026-12-18T10:07:57.170Z
+commit:    a9bb27f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 18[2mms[22m[39m
+   [31m❯[39m forwardRequest [2m(5)[22m
+[31m     [31m×[31m forwards the browser IP in X-Forwarded-For so the API limits per client (D112)[39m[32m 11[2mms[22m[39m
+     [32m✓[39m sends no X-Forwarded-For when the request carried none[32m 1[2mms[22m[39m
+     [32m✓[39m forwards the operator session cookie and never the provider key to the browser[32m 1[2mms[22m[39m
+     [32m✓[39m adds the provider key on provider calls and drops the browser cookie[32m 1[2mms[22m[39m
+     [32m✓[39m answers 502 when the API is unreachable[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 10:07:56
+[2m   Duration [22m 858ms[2m (environment 64%, setup 19%, transform 12%, tests 3%, import 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/bff.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797588475892 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/bff.test.ts[2m > [22mforwardRequest[2m > [22mforwards the browser IP in X-Forwarded-For so the API limits per client (D112)
+[31m[1mAssertionError[22m: expected null to be '203.0.113.7, 10.0.0.2' // Object.is equality[39m
+
+[32m- Expected:[39m
+"203.0.113.7, 10.0.0.2"
+
+[31m+ Received:[39m
+null
+
+[36m [2m❯[22m test/bff.test.ts:[2m18:62[22m[39m
+    [90m 16|[39m     )[33m;[39m
+    [90m 17|[39m     const [, init] = upstream.mock.calls[0] as unknown as [string, Req…
+    [90m 18|[39m     expect(new Headers(init.headers).get('x-forwarded-for')).toBe('203…
+    [90m   |[39m                                                              [31m^[39m
+    [90m 19|[39m   })[33m;[39m
+    [90m 20|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
