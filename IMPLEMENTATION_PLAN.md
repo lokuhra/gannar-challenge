@@ -179,6 +179,12 @@ Operator starts a bounded simulation (profile mix, rate, duration capped) from t
 **Verification:** `node scripts/evidence.ts T27a web-image -- <command that builds the web image, runs it and checks / and /api/simulation>` (red run first: the same command before the Dockerfile exists)
 **Dep.:** T27 Â· **Folders:** `apps/web` Â· **Size:** S
 
+### - [x] T27b [B]: Integration fix after lane A T04a (contracts exports dist)
+`apps/simulator` and `apps/web` Vitest configs load `contracts` from source with the `source` export condition (as `apps/api` and `i18n`, D104); `apps/web/Dockerfile` builds `contracts` before `next build`.
+**Criteria:** simulator and web tests do not need `contracts/dist`; the web image builds and serves `/` 200 and `/api/simulation` 401.
+**Verification:** `node scripts/evidence.ts T27b web-image -- node apps/web/scripts/check-image.ts` and the full workspace check. The red run (`*-T27b-sim-web-red-pass.txt`) did not reproduce in this worktree (simulator resolved `contracts` here), so the failing run is the main check `20261218T0210-T05-merged-main-FAIL.txt`.
+**Dep.:** T27a · **Folders:** `apps/simulator`, `apps/web` · **Size:** S
+
 ### - [ ] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
 **Criteria:** spec 004 CA-2 to CA-6, CA-9.
@@ -315,3 +321,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T26 | (this commit) | `*-T26-backoffice-ui-pass.txt`, `*-T26-{players,rules,decisions,overview}-red-FAIL.txt`, `*-T26-full-pass.txt` | Back office UI against the contract through the BFF: overview with SSE, players table and detail with override dialog, decisions with filters and explanation drawer, rules form from the RuleSet schema with required reason, field errors and stale handling, history with diffs; viewer sees no edit controls. Tests use mocked responses validated by the contract zod schemas (`test/backoffice/mock-api.ts`); real API (T12) plugs in with no UI change |
 | 2026-12-18 | T27 | (this commit) | `*-T27-sim-control-pass.txt`, `*-T27-sim-control-red-FAIL.txt`, `*-T27-sim-panel-red-FAIL.txt`, `*-T27-full-pass.txt` | Simulator control on the overview: operator-only start/stop, caps (200 rps, 120 s, 200 players), one run at a time, progress over SSE, result with reconciliation verdict; runs server-side through the simulator library (D907). Handlers tested with plain Requests, panel with mocked fetch |
 | 2026-12-18 | T27a | (this commit) | `*-T27a-web-image-red-FAIL.txt`, `*-T27a-web-image-pass.txt`, `*-T27a-full-pass.txt` | Web production image (standalone, non-root); builds, serves `/` 200 and `/api/simulation` 401; simulator bundled, undici traced (D908) |
+| 2026-12-18 | T27b | (this commit) | `*-T27b-web-image-pass.txt`, `*-T27b-full-pass.txt`, `*-T27b-sim-web-red-pass.txt` (did not reproduce), main FAIL `*-T05-merged-main-FAIL.txt` | Simulator and web tests use the `source` condition for `contracts`; web image builds `contracts` first; `/` 200, `/api/simulation` 401 |

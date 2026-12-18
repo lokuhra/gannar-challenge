@@ -1,0 +1,178 @@
+command:   node apps/web/scripts/check-image.ts
+timestamp: 2026-12-18T02:12:15.520Z
+commit:    d27fc41
+exit code: 0
+------------------------------------------------------------
+GET / -> 200
+GET /api/simulation -> 401
+user: node
+web image OK
+(node:30248) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/dev/gannar%20-%20prueba%20tecnica/.worktrees/loop-b/apps/web/scripts/check-image.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\D:\dev\gannar - prueba tecnica\.worktrees\loop-b\apps\web\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.22kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#2 DONE 0.1s
+
+#3 [internal] load build context
+#3 DONE 0.0s
+
+#4 [build  1/16] FROM docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#4 resolve docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#4 DONE 0.0s
+
+#3 [internal] load build context
+#3 transferring context: 271.47kB 0.0s done
+#3 DONE 0.0s
+
+#5 [build  2/16] RUN npm install -g pnpm@10.6.4
+#5 CACHED
+
+#6 [build  3/16] WORKDIR /work
+#6 CACHED
+
+#7 [build  4/16] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+#7 DONE 0.0s
+
+#8 [build  5/16] COPY apps/web/package.json apps/web/
+#8 DONE 0.0s
+
+#9 [build  6/16] COPY apps/simulator/package.json apps/simulator/
+#9 DONE 0.0s
+
+#10 [build  7/16] COPY packages/contracts/package.json packages/contracts/
+#10 DONE 0.0s
+
+#11 [build  8/16] COPY packages/i18n/package.json packages/i18n/
+#11 DONE 0.0s
+
+#12 [build  9/16] COPY packages/ui/package.json packages/ui/
+#12 DONE 0.0s
+
+#13 [build 10/16] RUN pnpm install --frozen-lockfile --filter web...
+#13 0.573 Scope: 5 of 6 workspace projects
+#13 0.637 Lockfile is up to date, resolution step is skipped
+#13 0.701 Progress: resolved 1, reused 0, downloaded 0, added 0
+#13 0.791 .                                        | +336 ++++++++++++++++++++++++++++++++
+#13 1.400 
+#13 1.400    ╭──────────────────────────────────────────╮
+#13 1.400    │                                          │
+#13 1.400    │   Update available! 10.6.4 → 12.29.0.    │
+#13 1.400    │   Changelog: https://pnpm.io/v/12.29.0   │
+#13 1.400    │     To update, run: pnpm add -g pnpm     │
+#13 1.400    │                                          │
+#13 1.400    ╰──────────────────────────────────────────╯
+#13 1.400 
+#13 1.703 Progress: resolved 336, reused 0, downloaded 30, added 29
+#13 2.702 Progress: resolved 336, reused 0, downloaded 55, added 55
+#13 3.702 Progress: resolved 336, reused 0, downloaded 103, added 103
+#13 4.702 Progress: resolved 336, reused 0, downloaded 162, added 162
+#13 5.700 Progress: resolved 336, reused 0, downloaded 191, added 191
+#13 6.701 Progress: resolved 336, reused 0, downloaded 224, added 223
+#13 7.702 Progress: resolved 336, reused 0, downloaded 303, added 303
+#13 8.702 Progress: resolved 336, reused 0, downloaded 335, added 335
+#13 9.930 Progress: resolved 336, reused 0, downloaded 336, added 335
+#13 10.44 Progress: resolved 336, reused 0, downloaded 336, added 336, done
+#13 10.65 .../node_modules/@swc/core postinstall$ node postinstall.js
+#13 10.70 .../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+#13 10.78 .../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+#13 10.86 .../node_modules/@swc/core postinstall: Done
+#13 10.90  WARN  Failed to create bin at /work/apps/web/node_modules/.bin/simulator. ENOENT: no such file or directory, open '/work/apps/simulator/src/cli.ts'
+#13 11.02  WARN  Failed to create bin at /work/apps/web/node_modules/.bin/simulator. ENOENT: no such file or directory, open '/work/apps/web/node_modules/simulator/src/cli.ts'
+#13 11.06 Done in 10.8s using pnpm v10.6.4
+#13 DONE 11.6s
+
+#14 [build 11/16] COPY packages packages
+#14 DONE 0.4s
+
+#15 [build 12/16] COPY apps/simulator apps/simulator
+#15 DONE 0.0s
+
+#16 [build 13/16] COPY design/gannar design/gannar
+#16 DONE 0.0s
+
+#17 [build 14/16] COPY apps/web apps/web
+#17 DONE 0.1s
+
+#18 [build 15/16] RUN pnpm --filter contracts build
+#18 0.481 
+#18 0.481 > contracts@0.0.0 build /work/packages/contracts
+#18 0.481 > tsc -p tsconfig.build.json
+#18 0.481 
+#18 DONE 2.0s
+
+#19 [build 16/16] RUN pnpm --filter web build
+#19 0.598 
+#19 0.598 > web@0.0.0 build /work/apps/web
+#19 0.598 > next build
+#19 0.598 
+#19 0.873 ▲ Next.js 16.5.3 (Turbopack)
+#19 0.927 ✓ Running next.config.ts took 54ms
+#19 0.943 
+#19 0.968   Creating an optimized production build ...
+#19 3.762 ✓ Compiled successfully in 2.8s
+#19 3.768   Running TypeScript ...
+#19 8.115   Finished TypeScript in 4.3s ...
+#19 8.118   Collecting page data using 15 workers ...
+#19 8.611   Generating static pages using 15 workers (0/9) ...
+#19 8.709   Generating static pages using 15 workers (2/9) 
+#19 8.723   Generating static pages using 15 workers (4/9) 
+#19 8.732   Generating static pages using 15 workers (6/9) 
+#19 8.772 ✓ Generating static pages using 15 workers (9/9) in 161ms
+#19 8.776   Finalizing page optimization ...
+#19 9.050 
+#19 9.052 Route (app)
+#19 9.052 ┌ ƒ /
+#19 9.052 ├ ƒ /_not-found
+#19 9.052 ├ ƒ /api/backoffice/[...path]
+#19 9.052 ├ ƒ /api/demo/[...path]
+#19 9.052 ├ ƒ /api/locale
+#19 9.052 ├ ƒ /api/simulation
+#19 9.052 ├ ƒ /api/simulation/stream
+#19 9.052 ├ ƒ /api/wallet/[action]
+#19 9.052 ├ ƒ /backoffice
+#19 9.052 ├ ƒ /backoffice/decisions
+#19 9.052 ├ ƒ /backoffice/login
+#19 9.052 ├ ƒ /backoffice/players
+#19 9.052 ├ ƒ /backoffice/players/[playerId]
+#19 9.052 └ ƒ /backoffice/rules
+#19 9.052 
+#19 9.052 
+#19 9.052 ƒ Proxy (Middleware)
+#19 9.052 
+#19 9.052 ƒ  (Dynamic)  server-rendered on demand
+#19 9.052 
+#19 DONE 9.2s
+
+#20 [runtime 2/6] WORKDIR /app
+#20 CACHED
+
+#21 [runtime 3/6] COPY --from=build --chown=node:node /work/apps/web/.next/standalone ./
+#21 DONE 0.5s
+
+#22 [runtime 4/6] COPY --from=build --chown=node:node /work/apps/web/.next/static ./apps/web/.next/static
+#22 DONE 0.1s
+
+#23 [runtime 5/6] RUN mkdir -p apps/web/public
+#23 DONE 0.2s
+
+#24 [runtime 6/6] WORKDIR /app/apps/web
+#24 DONE 0.0s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 1.8s done
+#25 exporting manifest sha256:43a1139c770fd1268c63f4dc035749fbf557fb2edcf8e225dfdbbe84192ebde6 0.0s done
+#25 exporting config sha256:99feab73300ed84298888ac5b2f7d6c57e3b6aa21dc0042747122397a91ccc3d 0.0s done
+#25 exporting attestation manifest sha256:9a69f29327809d8b9e11af1589938b76ed4976df9fe4e736931f828d44f41ec1 0.0s done
+#25 exporting manifest list sha256:47397848d59840311afc37a8b95384bf403e43d02190a36b346fbc2c624f5982 0.0s done
+#25 naming to docker.io/library/gannar-web:t27a-check done
+#25 unpacking to docker.io/library/gannar-web:t27a-check
+#25 unpacking to docker.io/library/gannar-web:t27a-check 0.8s done
+#25 DONE 2.6s
