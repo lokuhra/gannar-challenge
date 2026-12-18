@@ -12,9 +12,15 @@ import path from 'node:path';
 
 const POLL_INTERVAL_MS = 15_000;
 const STALL_AFTER_MS = 10 * 60_000;
+const RECENT_SUBAGENT_MS = 15 * 60_000;
 const TAIL_BYTES = 4_000;
 // An account switch shows up either as a logout or as requests refused for the old account.
-const LOGOUT_MARKERS = ['Not logged in', 'This session belongs to another account'];
+const LOGOUT_MARKERS = [
+  'Not logged in',
+  'This session belongs to another account',
+  'hit your weekly limit',
+  'out of usage credits',
+];
 const PENDING_TOOL_MARKER = '"stop_reason":"tool_use"';
 
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
@@ -48,6 +54,19 @@ function lastEntry(tail: string): string {
   return lines[lines.length - 1] ?? '';
 }
 
+// A subagent of the session (in `<session>/subagents/`) that failed on the account in the last 15 minutes.
+function brokenSubagentTranscript(sessionFile: string, now: number): string | undefined {
+  const subagentDir = path.join(sessionFile.replace(/\.jsonl$/, ''), 'subagents');
+  if (!existsSync(subagentDir)) {
+    return undefined;
+  }
+  return readdirSync(subagentDir)
+    .filter((name) => name.endsWith('.jsonl'))
+    .map((name) => path.join(subagentDir, name))
+    .filter((file) => now - statSync(file).mtimeMs < RECENT_SUBAGENT_MS)
+    .find((file) => LOGOUT_MARKERS.some((marker) => readTail(file).includes(marker)));
+}
+
 function checkLanes(): void {
   const now = Date.now();
   for (const [lane, project] of Object.entries(LANE_PROJECTS)) {
@@ -60,9 +79,10 @@ function checkLanes(): void {
       continue;
     }
     const tail = readTail(file);
-    if (LOGOUT_MARKERS.some((marker) => tail.includes(marker))) {
+    const brokenSubagent = brokenSubagentTranscript(file, now);
+    if (LOGOUT_MARKERS.some((marker) => tail.includes(marker)) || brokenSubagent !== undefined) {
       reported.set(file, size);
-      console.log(`LOGGED_OUT ${lane} ${file}`);
+      console.log(`LOGGED_OUT ${lane} ${brokenSubagent ?? file}`);
       continue;
     }
     const idleMs = now - mtimeMs;
