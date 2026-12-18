@@ -6,7 +6,7 @@ import { expect, openPlayerFront, test } from './support';
 
 // T48c: the football list with ten matches, four of them live, from a route-mocked BFF (no stack data
 // needed), covered by e2e and axe. Screens at 1440 and 390 go next to the other evidence.
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48d-screens');
+const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48e-screens');
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /**
@@ -128,7 +128,34 @@ test('the list and the open dropdown have no accessibility violations', async ({
   await expectNoViolations(app, true);
 });
 
+test('at 1920 at least four whole cards fit the carousel', async ({ app, t }) => {
+  await app.setViewportSize({ width: 1920, height: 1080 });
+  await openPlayerFront(app);
+  const carousel = app.getByRole('region', { name: t('sportsbook.featured') });
+  const cards = carousel.getByRole('group');
+  await expect(cards).toHaveCount(10);
+  const track = await carousel.getByRole('list').boundingBox();
+  const boxes = await cards.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().toJSON() as { x: number; width: number }),
+  );
+  const whole = boxes.filter(
+    (box) =>
+      track !== null && box.x >= track.x - 1 && box.x + box.width <= track.x + track.width + 1,
+  );
+  expect(whole.length).toBeGreaterThanOrEqual(4);
+});
+
+test('a live row writes its league whole at 1440, not cut with an ellipsis', async ({ app }) => {
+  await app.setViewportSize({ width: 1440, height: 900 });
+  await openPlayerFront(app);
+  const row = app.getByRole('article').first();
+  const league = row.getByText(/ - Serie A$/);
+  await expect(league).toBeVisible();
+  expect(await league.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
+
 for (const size of [
+  { name: '1920', width: 1920, height: 1080 },
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },
 ] as const) {

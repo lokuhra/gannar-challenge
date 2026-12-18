@@ -351,6 +351,9 @@ Wider carousel cards with readable odds; Radix Select dropdowns; double chevron 
 255 px carousel cards with full-width odds; `Country - League` with i18n names; chevron-down expand link; `1H | 38:00` live clock; decorative stat icons in live rows.
 **Dep.:** T48c · **Folders:** `apps/web`, `packages/i18n` · **Size:** S
 
+### - [x] T48e [B]: Four whole cards at 1920 and the league whole in live rows (supervisor, 2026-12-18, D922)
+**Dep.:** T48d · **Folders:** `apps/web` · **Size:** S
+
 ### - [ ] T49 [A then B]: More sports (owner decision 2026-12-18)
 Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
 **Dep.:** T47, T48 · **Size:** L
@@ -453,3 +456,4 @@ Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, 
 | 2026-12-18 | T48b | (this commit) | `*-T48b-list-red-FAIL.txt`, `*-T48b-list-pass.txt`, `*-T48b-full-pass.txt` (two earlier full runs hit 5 s timeouts under load: client-bundle, utf8-text-files), `*-T48b-e2e-pass.txt`, `*-T48b-quality-pass.txt`, `*-T48b-smoke-prod-pass.txt`, `T48b-screens/` | List page redone as rows, carousel and market columns (D919); merged lane A contract commits 132633b (live clock, countryCode) |
 | 2026-12-18 | T48c | (this commit) | `*-T48c-list-red*-FAIL.txt`, `*-T48c-side-menu-red-FAIL.txt`, `*-T48c-side-menu-pass.txt`, `*-T48c-e2e-fixture-pass.txt`, `*-T48c-full-pass.txt`, `*-T48c-e2e-pass.txt`, `*-T48c-quality-pass.txt`, `*-T48c-smoke-prod-pass.txt`, `T48c-screens/` | List polish (wider carousel cards, Radix selects, double chevrons, eleven flags, persisted stars, ten-match Playwright fixture) and the owner side menu icons and item spec (D920); merged main 9b3ab09 |
 | 2026-12-18 | T48d | (this commit) | `*-T48d-list-red-FAIL.txt`, `*-T48d-list-pass.txt`, `*-T48d-full-pass.txt`, `*-T48d-e2e-pass.txt`, `*-T48d-e2e-fixture-pass.txt`, `*-T48d-quality-pass.txt`, `*-T48d-smoke-prod-pass.txt`, `T48d-screens/` | 255 px carousel cards with full-width odds, Country - League, chevron-down expand link, 1H / 38:00 live clock, stat icons, slip column 300 px (D921) |
+| 2026-12-18 | T48e | (this commit) | `*-T48e-list-red-FAIL.txt`, `*-T48e-list-pass.txt`, `*-T48e-full-pass.txt`, `*-T48e-e2e-pass.txt`, `*-T48e-quality-pass.txt`, `*-T48e-smoke-prod-pass.txt`, `T48e-screens/` | League whole in live rows (meta line wraps, D922); e2e: four whole cards at 1920 |

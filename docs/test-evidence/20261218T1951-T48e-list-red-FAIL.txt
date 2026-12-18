@@ -1,0 +1,45 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test e2e/list-fixture.spec.ts -g "1920|whole"
+timestamp: 2026-12-18T19:51:44.359Z
+commit:    55c759d
+exit code: 1
+------------------------------------------------------------
+
+Running 3 tests using 1 worker
+
+  ✓  1 [en] › e2e/list-fixture.spec.ts:131:1 › at 1920 at least four whole cards fit the carousel (999ms)
+  ✘  2 [en] › e2e/list-fixture.spec.ts:148:1 › a live row writes its league whole at 1440, not cut with an ellipsis (1.0s)
+  ✓  3 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 1920: no sideways overflow, screens saved (974ms)
+
+
+  1) [en] › e2e/list-fixture.spec.ts:148:1 › a live row writes its league whole at 1440, not cut with an ellipsis 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      152 |   const league = row.getByText(/ - Serie A$/);
+      153 |   await expect(league).toBeVisible();
+    > 154 |   expect(await league.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+          |                                                                                 ^
+      155 | });
+      156 |
+      157 | for (const size of [
+        at /work/apps/web/e2e/list-fixture.spec.ts:154:81
+
+    Error Context: e2e/.results/list-fixture-a-live-row-wr-c3a12-40-not-cut-with-an-ellipsis-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/list-fixture-a-live-row-wr-c3a12-40-not-cut-with-an-ellipsis-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/list-fixture-a-live-row-wr-c3a12-40-not-cut-with-an-ellipsis-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/list-fixture.spec.ts:148:1 › a live row writes its league whole at 1440, not cut with an ellipsis 
+  2 passed (59.1s)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test e2e/list-fixture.spec.ts -g 1920|whole

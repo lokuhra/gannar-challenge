@@ -572,3 +572,8 @@ Format:
 **Why.** Gaps found comparing list-1440.png with owner-14.
 **Details.** Five 255 px cards do not fit a 1440 page: the track is about 720 px beside the rail and the slip, so two whole cards and part of a third show and the arrows scroll. Matching the reference (255 px, labels in full) was preferred over five cramped cards. Long league names are cut with an ellipsis in the row; the group header shows them whole.
 **Discarded:** inventing seconds for the clock (fake precision); making the icons links (no pages behind them); a country package (twelve names in the catalogue are enough).
+
+## D922 - Live row league line wraps instead of being cut (2026-12-18, T48e, lane B)
+
+**Decision.** The meta line of a row (star, LIVE, clock, stat icons, flag and league) wraps, and the league text is never truncated, so "Italy - Serie A" reads whole at 1440; it drops under the clock when the line is full. The carousel keeps its arrows outside the cards: at 1920 four whole 255 px cards already fit (e2e), so no padding change was needed.
+**Why.** Supervisor review of T48d. **Discarded:** dropping the flag in rows (it is the only league cue on a phone, where the group header is far above).

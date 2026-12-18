@@ -165,7 +165,7 @@ export function MatchRow({
       className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 ${ROW_COLUMNS}`}
     >
       <div className="min-w-0 space-y-2 md:col-start-1">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <StarButton itemKey={matchKey(match.matchId)} name={name} />
           <When match={match} />
           {match.isLive ? <StatIcons /> : null}
@@ -177,9 +177,7 @@ export function MatchRow({
               )}
             >
               <CountryFlag code={match.countryCode} />
-              <span className="truncate">
-                {labels.league(match.competition, match.countryCode)}
-              </span>
+              <span>{labels.league(match.competition, match.countryCode)}</span>
             </span>
           )}
         </div>
