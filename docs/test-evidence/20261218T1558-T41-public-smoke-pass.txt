@@ -1,0 +1,18 @@
+command:   node scripts/smoke-public.ts --url https://gannar.sealwise.org
+timestamp: 2026-12-18T15:58:26.496Z
+commit:    a3db91f
+exit code: 0
+------------------------------------------------------------
+PASS  GET /health  (200, 134 ms)
+PASS  GET /ready  (200, 78 ms)
+PASS  GET /  (200, 58 ms)
+PASS  GET /metrics is not public  (404)
+PASS  demo session  (200)
+PASS  demo match
+PASS  bet accepted  (200 ACCEPTED, 92 ms)
+PASS  stake left the available balance  (1000.00 -> 990.00)
+PASS  settle  (200, 70 ms)
+PASS  nothing held after settle  (0.00)
+PASS  balance never negative  (990.00)
+PASS  settle replay does not move money twice  (200, total 990.00 -> 990.00)
+public smoke: all checks passed
