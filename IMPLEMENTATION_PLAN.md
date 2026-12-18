@@ -223,10 +223,11 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 **Full-rate k6 run for lane B (T16):** `docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait`, then `$env:PROVIDER_KEY='gannar-stack-provider-key-dev-0001'; $env:OPERATOR_USER='operator'; $env:OPERATOR_PASSWORD='operator-demo'; node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (API_URL defaults to `http://127.0.0.1:8080`). Stop with `docker compose -f infra/dev/docker-compose.stack.yml down -v`. Low-rate check on the stack saved as `*-T14-k6-low-rate-pass.txt`.
 **Dep.:** T13 · **Folders:** `infra/dev`, `scripts/smoke.ts` · **Size:** M
 
-### - [ ] T15 [A]: Crash durability (20,000 results)
+### - [x] T15 [A]: Crash durability (20,000 results)
 Start the stack, place N bets, fire 20,000 settles in 60 s (30% before debit), kill API containers mid-batch, restart, let the "provider" retry everything unanswered; assert reconciliation and exactly-once payouts.
 **Criteria:** spec 003 CA-8.
 **Verification:** `node scripts/evidence.ts T15 crash-mid-batch -- node loadtest/chaos/crash-mid-batch.ts`
+**Done (D116):** 4,000 players, 20,000 bets; settles paced over 60 s with the late debits; all API replicas SIGKILLed at 25%, Postgres at 60%; the provider re-sends the unanswered calls and its 2 s checkpoint window with the same keys. Verdict: provider + wallet SQL + API reconciliation + two-sided. Red with `--naive` (`naive-settle.sql`). Harness tests: `loadtest/chaos/crash-mid-batch.test.ts` (Vitest `repo` project).
 **Dep.:** T14 · **Folders:** `loadtest/chaos` · **Size:** M
 
 ### - [x] T16 [B]: k6 load suite (moved from lane A, D018)
@@ -354,3 +355,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T28 | (this commit) | `*-T28-e2e-pass.txt`, `*-T28-full-pass.txt`, red: `*-T28-e2e-red-FAIL.txt`, `*-T28-client-ip-red-FAIL.txt`, `*-T28-client-bundle-red-FAIL.txt`, `*-T28-e2e-run3-FAIL.txt` | 16 Playwright tests against the real API + production web build (CA-2..CA-6, CA-9; smoke in en/es/pt; keyboard-only and axe on 6 pages). Found and fixed: overview page crashed on hydration (simulator package in the client bundle) and muted text below AA contrast; BFF forwards X-Forwarded-For. D911 |
 | 2026-12-18 | T13 | (this commit) | `*-T13-observability-red-FAIL.txt`, `*-T13-observability-pass.txt`, `*-T13-full-pass.txt` | /metrics, decision log line, load shedding, trusted proxies (D112), per-route body limits (D910), graceful SIGTERM, reconciliation breach counting (D113); D114 |
 | 2026-12-18 | T14 | (this commit) | `*-T14-smoke-red-FAIL.txt`, `*-T14-smoke-pass.txt`, `*-T14-k6-low-rate-pass.txt`, `*-T14-full-pass.txt` | Multi-replica stack: Postgres 17 tuned, 3 API replicas, Caddy (health checks, idempotent retries, /metrics hidden), TRUSTED_PROXIES, init one-shot, smoke 24 checks; k6 suite passes on it at low rate; D115 |
+| 2026-12-18 | T15 | (this commit) | `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`, `20261218T1115-T15-crash-mid-batch-pass.txt`, `*-T15-harness-pass.txt`, `*-T15-crash-mid-batch.md`, `*-T15-full-pass.txt` | 20,000 settles in 58 s (30% before the debit), all API replicas then Postgres SIGKILLed mid-batch, 2,467 unanswered + 1,734 checkpoint calls re-sent with the same keys: nothing lost or duplicated (0 of 4,000 wallets off, payouts 41,535.30 exact, API reconciliation clean). Naive settle (no claim, no terminal guard): 613 double payouts that the API reconciliation alone does not see; D116. Opus subagent |
