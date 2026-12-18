@@ -73,7 +73,7 @@ http://:8081 {
 }
 
 # Two hostnames, one deployment (T41a, D914). Caddy routes by Host and the app checks it again (apps/web/proxy.ts):
-#   PLAY_HOST        the player front: / and its BFF (/api/demo, /api/wallet), plus the provider API (/v1/*)
+#   PLAY_HOST        the player front: every route except the operator surface (a deny-list), plus the provider API (/v1/*)
 #   BACKOFFICE_HOST  the operator surface: /backoffice*, /api/backoffice/*, /api/simulation*
 # A route of the other host is a bare 404 (no redirect). An unknown Host is a 404 too; the loopback Host
 # (deploy.sh and the compose health check run on the machine) answers /health and /ready only.
@@ -87,7 +87,7 @@ http://:8081 {
 	@local host 127.0.0.1 localhost
 
 	# Static assets and the locale cookie: the same on both hosts.
-	@shared path /_next/* /favicon.ico /api/locale
+	@shared path /_next/* /api/locale /favicon.ico /icon.svg /apple-icon.png
 
 	handle @play {
 		# The API: provider routes, demo, health. (The back-office stream of the API is reached through the
@@ -108,17 +108,21 @@ http://:8081 {
 			import api_pool header_up X-Forwarded-For {client_ip}
 		}
 
-		# The player front and its BFF.
-		@web path / /api/demo/* /api/wallet/*
-		handle @web {
-			encode zstd gzip
-			import web_pool
+		# The player front is a deny-list (T41f, D916): every page, BFF route and Next metadata file of the player
+		# is served by the web pool; only the operator surface is refused here (and again by apps/web/proxy.ts).
+		# Keep this matcher equal to HOST_ROUTES.operatorPrefixes in apps/web/lib/host-routing.ts (a test checks it).
+		@operator path /backoffice /backoffice/* /api/backoffice /api/backoffice/* /api/simulation /api/simulation/*
+		handle @operator {
+			respond 404
 		}
 		handle @shared {
 			encode zstd gzip
 			import web_pool
 		}
-		respond 404
+		handle {
+			encode zstd gzip
+			import web_pool
+		}
 	}
 
 	handle @backoffice {
@@ -152,7 +156,7 @@ http://:8081 {
 		}
 
 		# `/` (the app redirects it to /backoffice) and the console with its BFF.
-		@web path / /backoffice /backoffice/* /api/backoffice/*
+		@web path / /backoffice /backoffice/* /api/backoffice /api/backoffice/*
 		handle @web {
 			encode zstd gzip
 			import web_pool

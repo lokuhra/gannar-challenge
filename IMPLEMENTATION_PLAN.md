@@ -320,6 +320,35 @@ Full evidence run (all suites, k6, chaos) on the final commit and against the de
 ### - [ ] T46 [S]: Publish (owner OK required)
 Public repository with history, final push, deployment kept up until the review.
 
+### - [ ] T47 [A]: Match catalogue and more markets, settled exactly (owner request 2026-12-18)
+The player front moves to a GANNAR-like sportsbook (T48), so the API serves several matches and more markets. References: `design/gannar/reference/screens/` (owner screenshots plus live captures of gannar.com).
+- `GET /v1/demo/matches`: a seeded list of matches across a few leagues (league name, country code for the flag, kickoff, live/upcoming), every match keeps the T08/D108 rule: everything derives from its id, results through the HMAC secret. `GET /v1/demo/match` keeps working.
+- Markets, all priced from the same seeded model the result is drawn from, and **all with exactly one winning selection for every outcome, no void and no push** (void/push markets are T50): 1x2, double chance, both teams to score, total goals over/under on .5 lines (0.5 to 5.5), each team's total on .5 lines, exact total goals (0..5, 6+), correct score (a grid plus "any other"), winning margin, European 3-way handicap (whole-goal lines).
+- Owner decision 2026-12-18 ("mete todo"): the football model gets a **seeded match timeline** (goal minutes per team, corners and cards per team as their own seeded counts), so half-time, second half, half-time/full-time, interval results (00-15, 15-30, ...), result at minute 30/70, first goal, last goal, both halves over 0.5, corners 1x2 and handicap (3-way), first/last corner, cards 1x2 and first card are priced and settled from the same timeline. Record the model in a D1xx decision.
+- Settlement: one pure function per market, property test over every score 0..10 x 0..10 that exactly one selection of each market wins; payout math unchanged; BFF settle and the simulator use the same functions. Risk: liability and signals keep working per market (check event liability keys).
+- Contract additive (packages/contracts + openapi), red tests first, nestjs-doctor stays at the bar, k6 reserve scenario still passes its thresholds.
+**Dep.:** T41e · **Folders:** `apps/api`, `packages/contracts`, `apps/simulator` (market choice) · **Size:** L
+
+### - [ ] T48 [B]: Sportsbook UI like gannar.com (owner request 2026-12-18)
+Match list and event page close to gannar.com (`design/gannar/reference/screens/`), on the T47 contract:
+- Sports submenu in the drawer like the reference (icons on every row) with only real entries: Football, Live, Upcoming, History (my bets). Top sport tabs row with Football selected; breadcrumb chips (Home > Football > league > match).
+- Match card like the reference (date/time with ball icon, flag + country - league, two team rows, market label with arrows that cycle the card's markets, three odds buttons with odds in green above a truncated label); list sections Live / Today / Tomorrow / Upcoming with counts, "by league / by time" toggle.
+- Event page: header bar with teams, market groups as collapsible cards (star icon, title, minus), selections as wide buttons with label left and odds right in green, 2 or 3 columns, selected state brand blue; bet slip panel on the right (desktop) or bottom sheet (mobile) with tabs Slip / My bets, keeping the current reserve->debit flow and settle.
+- Loading state: the circular brand-blue spinner of the reference.
+- Host routing (T41f) and smoke updated for the new routes; i18n en/es/pt; a11y; react-doctor zero findings; Playwright e2e for list -> event -> bet -> settle.
+**Dep.:** T41f, T47 contract (types first) · **Folders:** `apps/web`, `packages/ui`, `packages/i18n` · **Size:** L
+
+### - [ ] T49 [A then B]: More sports (owner decision 2026-12-18)
+Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
+**Dep.:** T47, T48 · **Size:** L
+
+### ~~T50 [A]: Void and half outcomes (draw no bet, Asian handicap)~~ dropped by the owner (2026-12-18)
+Not built: these markets refund the stake or half of it, a new money path where an error is a wrong charge (automatic fail). Recorded as a known limitation in the README, with how it would be done (VOID/HALF outcomes, outcome table in spec 003, property tests over every quarter line, crash and settle-storm reruns).
+
+### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
+Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
+**Dep.:** T48 · **Size:** M
+
 ---
 
 ## Spec coverage (specs/001 CA -> tasks)

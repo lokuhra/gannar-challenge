@@ -81,6 +81,11 @@ for (const [route, expected] of [
   const { status, ms } = await call('GET', route);
   check(`GET ${route}`, status === expected, `${String(status)}, ${String(ms)} ms`);
 }
+// The player pages and the site icons answer 200 on the play host (T41f: they were 404 once).
+for (const route of ['/bets', '/responsible-gaming', '/icon.svg', '/apple-icon.png']) {
+  const { status } = await call('GET', route);
+  check(`GET ${route}`, status === 200, String(status));
+}
 const metrics = await call('GET', '/metrics');
 check('GET /metrics is not public', metrics.status !== 200, String(metrics.status));
 
@@ -153,9 +158,21 @@ if (backofficeBase) {
     const { status } = await call('GET', route, undefined, bo);
     check(`back office host: GET ${route}`, status === 200, String(status));
   }
-  for (const route of ['/api/demo/match', '/api/wallet/bet', '/api/demo/session', '/metrics']) {
+  for (const route of [
+    '/bets',
+    '/responsible-gaming',
+    '/api/demo/match',
+    '/api/wallet/bet',
+    '/api/demo/session',
+    '/metrics',
+  ]) {
     const { status, location } = await call('GET', route, undefined, bo);
     check(`back office host: ${route} is 404`, status === 404 && location === null, String(status));
+  }
+  // The icons are shared by both hosts.
+  for (const route of ['/icon.svg', '/apple-icon.png']) {
+    const { status } = await call('GET', route, undefined, bo);
+    check(`back office host: GET ${route}`, status === 200, String(status));
   }
 }
 

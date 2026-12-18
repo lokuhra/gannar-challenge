@@ -1,0 +1,15 @@
+command:   node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 120 --rps 3
+timestamp: 2026-12-18T16:53:30.116Z
+commit:    ad87300
+exit code: 0
+------------------------------------------------------------
+public latency, https://gannar.sealwise.org, 120 s at ~3 req/s, one demo player
+| route | n | p50 ms | p95 ms | p99 ms | max ms |
+|---|---:|---:|---:|---:|---:|
+| session | 1 | 170 | 170 | 170 | 170 |
+| match | 76 | 39 | 70 | 309 | 309 |
+| bet | 76 | 53 | 314 | 355 | 355 |
+| settle | 76 | 50 | 122 | 846 | 846 |
+| wallet | 76 | 40 | 97 | 302 | 302 |
+statuses: {"session 200":1,"match 200":76,"bet 200":76,"settle 200":76,"wallet 200":76}
+decisions: {"ACCEPTED":76}
