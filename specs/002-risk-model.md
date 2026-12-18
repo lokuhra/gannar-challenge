@@ -1,6 +1,6 @@
 # 002 - Risk model
 
-**Status:** Approved (supervisor decision, owner reviews at the end) · **Date:** 2026-12-17 · **Tasks:** T02, T03, T06, T07, T08, T10
+**Status:** Approved (supervisor decision, owner reviews at the end) · **Date:** 2026-12-17 · **Tasks:** T02, T03, T06, T07, T08, T09, T10
 
 ## Goal
 Control how much the house can lose before accepting a bet and committing funds. Every decision is deterministic, explainable and editable at runtime.
@@ -59,6 +59,8 @@ Escalation is immediate; **de-escalation only after a 15 minute cool-down below 
 - A **rule set** is an immutable, versioned JSON document (base limits per rule, live overrides, multipliers, thresholds and points). The operator publishes a new version with a mandatory reason; the old version stays queryable. `rule_audit` is append-only (who, when, old, new, reason, diff).
 - API instances cache the active version in memory and refresh on Postgres `LISTEN/NOTIFY` plus a 5 s poll fallback. Each decision stores the rule-set version it used.
 - Values are validated (ranges, monotonic multipliers, `LOW >= MEDIUM >= HIGH`); invalid versions are rejected with field errors.
+- Validation details (autonomous decision, see D109): level thresholds strictly ordered `MEDIUM < HIGH < BLOCKED`; `LOW > 0`; multipliers with at most 4 decimals; a `live` value never looser than its `base`; `minStake <= maxStake`, `minOdds < maxOdds`, `maxSelections <= 50`; signal tiers with ascending thresholds and non-decreasing points; `holdTtlSeconds <= 3600`, `deEscalationCooldownSeconds <= 86400`; a set identical to the active one is refused. `eventLiabilityShards` cannot change at runtime (counters already in their shards could make the sum of shards pass the cap, CA-3); changing K needs a data migration.
+- Publishing is restricted to the `operator` role (deny by default). A publication whose `baseVersion` is no longer the newest is refused (`409 RULESET_STALE`); concurrent publications from the same base: exactly one wins. The NOTIFY is sent by an `AFTER INSERT` trigger on `rule_sets`, so it is delivered only at commit (autonomous decision, see D109).
 
 ## Decision explanation (persisted for every reserve)
 `decisions` row: `decisionId, reserveId, playerId, decision, reasonCodes[], riskLevel, score, signals[{code, value, threshold, points}], limitChecks[{code, value, limit, passed}], ruleSetVersion, requestCountForPlayer, timings{parseMs, riskMs, dbMs, totalMs}, createdAt`. The back office renders it per bet; the same JSON goes to the structured log line.
