@@ -131,7 +131,7 @@ Tailwind v4 importing `design/gannar/tokens.css` mapped to shadcn variables; sha
 **Verification:** `node scripts/evidence.ts T21 ui -- scripts\pnpm.cmd --filter ui test`
 **Dep.:** T01 · **Folders:** `packages/ui` · **Size:** L
 
-### - [ ] T22 [B]: `packages/i18n` - en, es, pt
+### - [x] T22 [B]: `packages/i18n` - en, es, pt
 next-intl message files for all UI text, including every reason code, signal code, error code, risk level and market key of the contract; key-parity test across the three locales; ICU plurals; formatting helpers for money/odds/dates with `Intl`.
 **Criteria:** spec 004 CA-1 (keys part).
 **Verification:** `node scripts/evidence.ts T22 i18n -- scripts\pnpm.cmd --filter i18n test`
@@ -292,3 +292,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T20a | (this commit) | `*-T20a-diagram1-pass.txt` | Late debit `200 ALREADY_APPLIED`, cancel-before-reserve `202 PARKED`; SVGs re-rendered. TDD exception (conventions/13): diagram/docs task, no red step. Done by me (Sonnet) directly, no haiku subagent: a 2-line edit |
 | 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
 | 2026-12-18 | T21 | (this commit) | `*-T21-ui-pass.txt`, `*-T21-ui-red-FAIL.txt` | `packages/ui`: Button, Card, Badge, Pill, Input, Select, Dialog, Tabs, Table, Toaster (Sonner), RiskLevelBadge, Header+demo banner, Sidebar, MobileNav, LiveDot; `styles.css` maps tokens to Tailwind theme colors; CA-10 token test. Montserrat via next/font/local is wired in apps/web (T23). Sonnet, direct |
+| 2026-12-18 | T22 | (this commit) | `*-T22-i18n-pass.txt`, `*-T22-i18n-red-FAIL.txt` | `packages/i18n`: en/es/pt messages for every contract code, key-parity and contract-coverage tests, ICU plurals, Intl money/odds/date helpers; market/selection keys fixed in D902 (lane A demo API must emit them). Sonnet, direct |

@@ -50,3 +50,9 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Used:** radix-ui, sonner, lucide-react, cva-free thin wrappers over the `gnr-*` classes of design/gannar/tokens.css; Tailwind only through theme tokens in `src/styles.css`.
 - **Discarded:** running `shadcn init` (it would write default palette colors, violating CA-10); hand-written wrappers instead.
 - **Verified:** red `20261218T0041-T21-ui-red-FAIL.txt`, green `20261218T0043-T21-ui-pass.txt`, full workspace `20261218T0043-T21-full-pass.txt`. Not verified: visual rendering in a browser (no app yet; T23).
+
+### T22 - packages/i18n (lane B)
+- **Asked:** next-intl messages en/es/pt for every UI text and contract code, key parity, ICU plurals, Intl helpers.
+- **Used:** next-intl `createTranslator` in the plural test; contract enums imported from `packages/contracts` so a new code without a message fails.
+- **Discarded:** hand-written number/date formatting; translating raw demo API labels (D902).
+- **Verified:** red `20261218T0048-T22-i18n-red-FAIL.txt` (28 assertion failures on stub exports), green `20261218T0049-T22-i18n-pass.txt`. Not verified: translation quality by a native speaker; es/pt wording is mine.
