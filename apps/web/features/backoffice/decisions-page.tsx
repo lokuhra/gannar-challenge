@@ -4,12 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
 import { Button } from 'ui';
 import { DecisionDrawer } from './decision-drawer';
-import {
-  DecisionFiltersBar,
-  EMPTY_DRAFT,
-  toFilters,
-  type DecisionDraft,
-} from './decisions-filters';
+import { EMPTY_DRAFT, toFilters, type DecisionDraft } from './decisions-draft';
+import { DecisionFiltersBar } from './decisions-filters';
 import { DecisionsTable } from './decisions-table';
 import { LoadMore, Loading, QueryError } from './query-state';
 import { flatten, useDecisions } from './use-backoffice';

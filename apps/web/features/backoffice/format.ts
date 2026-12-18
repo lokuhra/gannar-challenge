@@ -10,6 +10,19 @@ export interface Formatters {
   number: (value: number, maximumFractionDigits?: number) => string;
 }
 
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/** One `Intl.NumberFormat` per locale and precision, built once and reused. */
+function numberFormat(locale: Locale, maximumFractionDigits: number): Intl.NumberFormat {
+  const key = `${locale}:${String(maximumFractionDigits)}`;
+  let format = numberFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { maximumFractionDigits });
+    numberFormats.set(key, format);
+  }
+  return format;
+}
+
 /** Money and instants go through `Intl` in the active locale, never through manual formatting. */
 export function useFormatters(): Formatters {
   const raw = useLocale();
@@ -19,6 +32,6 @@ export function useFormatters(): Formatters {
     money: (amount, currency) => formatMoneyForLocale(amount, currency, locale),
     dateTime: (iso) => formatDateTime(iso, locale),
     number: (value, maximumFractionDigits = 0) =>
-      new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value),
+      numberFormat(locale, maximumFractionDigits).format(value),
   };
 }

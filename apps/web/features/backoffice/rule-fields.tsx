@@ -188,6 +188,9 @@ function SignalGroup({
         />
       )}
       {signal.tiers.map((_tier, index) => (
+        // The tiers are a fixed-length ordered list edited in place: the position is their identity
+        // (it is also the form path), so the index is the only stable key. See D915.
+        // react-doctor-disable-next-line react-doctor/no-array-index-as-key
         <div key={index} className="contents">
           <Field
             path={`signals.${code}.tiers.${String(index)}.threshold`}

@@ -147,8 +147,9 @@ function resolvePicks(match: DemoMatch, picks: readonly Pick[]): Selection[] | n
   const markets = new Set(picks.map((pick) => pick.market));
   if (markets.size !== picks.length) return null;
   const selections: Selection[] = [];
+  const marketsByName = new Map(match.markets.map((item) => [item.market, item]));
   for (const pick of picks) {
-    const market = match.markets.find((item) => item.market === pick.market);
+    const market = marketsByName.get(pick.market);
     const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
     if (!market || !choice) return null;
     selections.push({
@@ -278,6 +279,9 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
     let balance: Balance | undefined;
     for (const ticket of tickets) {
       const outcome = betOutcome(ticket.picks, ticket.potentialPayout, results);
+      // Sequential on purpose (D915): settlements keep ticket order and stop at the first failure, so a
+      // retry replays the same prefix (spec 003); parallel calls would break that and the wallet order.
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       const operation = await client.post('/v1/wallet/settle', OperationResponseSchema, {
         ...PROVIDER,
         body: { reserveId: ticket.reserveId, playerId, ...outcome },

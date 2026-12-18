@@ -1,45 +1,11 @@
 'use client';
 
-import { DECISIONS, REASON_CODES, type Decision, type ReasonCode } from 'contracts';
+import { DECISIONS, REASON_CODES } from 'contracts';
 import { useTranslations } from 'next-intl';
 import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { Input } from 'ui';
-import type { DecisionFilters } from './backoffice-api';
+import type { DecisionDraft } from './decisions-draft';
 import { SelectField } from './select-field';
-
-/** What the operator typed or picked; `toFilters` turns it into the API query. */
-export interface DecisionDraft {
-  decision: Decision | '';
-  reasonCode: ReasonCode | '';
-  playerId: string;
-  from: string;
-  to: string;
-}
-
-export const EMPTY_DRAFT: DecisionDraft = {
-  decision: '',
-  reasonCode: '',
-  playerId: '',
-  from: '',
-  to: '',
-};
-
-/** `datetime-local` value to the ISO instant the API filters on; invalid input is ignored. */
-function toIso(local: string): string | undefined {
-  if (local === '') return undefined;
-  const date = new Date(local);
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
-export function toFilters(draft: DecisionDraft): DecisionFilters {
-  return {
-    decision: draft.decision || undefined,
-    reasonCode: draft.reasonCode || undefined,
-    playerId: draft.playerId.trim() || undefined,
-    from: toIso(draft.from),
-    to: toIso(draft.to),
-  };
-}
 
 function Labelled({ label, children }: { label: string; children: ReactNode }): ReactElement {
   return (

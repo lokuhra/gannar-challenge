@@ -35,15 +35,16 @@ async function call(method: 'GET' | 'POST' | 'DELETE', body?: unknown): Promise<
     init.body = JSON.stringify(body);
   }
   const response = await fetch(SIMULATION_PATH, init);
-  const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const parsed = ErrorSchema.safeParse(payload);
+    const errorPayload: unknown = await response.json().catch(() => null);
+    const parsed = ErrorSchema.safeParse(errorPayload);
     throw new BackofficeApiError(
       response.status,
       parsed.success ? parsed.data.code : 'INTERNAL',
       parsed.success ? (parsed.data.details ?? []) : [],
     );
   }
+  const payload: unknown = await response.json().catch(() => null);
   return SimulationStatusSchema.parse(payload);
 }
 

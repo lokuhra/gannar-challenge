@@ -24,6 +24,8 @@ export async function settleOpenBets(
   let last: { results: DemoMatchResults; balance: Balance } | null = null;
   for (let start = 0; start < tickets.length; start += MAX_TICKETS_PER_SETTLE) {
     const chunk = tickets.slice(start, start + MAX_TICKETS_PER_SETTLE);
+    // Sequential on purpose (D915): chunks settle in order and stop at the first failure (money order).
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop
     const { results, balance } = await bettingApi.settleMatch({ matchId, tickets: chunk });
     last = { results, balance };
   }

@@ -71,7 +71,8 @@ function OverrideForm({
   onDone: () => void;
 }): ReactElement {
   const t = useTranslations();
-  const [level, setLevel] = useState<RiskLevel>(player.level);
+  const [picked, setPicked] = useState<RiskLevel | null>(null);
+  const level = picked ?? player.level;
   const [reason, setReason] = useState('');
   const [isReasonInvalid, setIsReasonInvalid] = useState(false);
   const mutation = useSetLevelOverride(player.playerId);
@@ -96,7 +97,7 @@ function OverrideForm({
         label={t('backoffice.players.overrideLevel')}
         value={level}
         options={RISK_LEVELS.map((value) => ({ value, label: t(`riskLevel.${value}`) }))}
-        onChange={setLevel}
+        onChange={setPicked}
       />
       <ReasonField value={reason} onChange={setReason} isInvalid={isReasonInvalid} />
       <FailureLine error={mutation.error} />
