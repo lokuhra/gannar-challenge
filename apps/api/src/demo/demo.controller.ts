@@ -20,6 +20,7 @@ import {
   type DemoMatchResults,
   type DemoPlayer,
 } from 'contracts';
+import { APP_CONFIG, type AppConfig } from '../config/app-config';
 import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
@@ -33,7 +34,10 @@ const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
 @Controller('v1/demo')
 @UseGuards(ProviderKeyGuard)
 export class DemoController {
-  constructor(@Inject(DemoRepository) private readonly players: DemoRepository) {}
+  constructor(
+    @Inject(DemoRepository) private readonly players: DemoRepository,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   /** A new match per call unless `matchId` is given (then the same id gives the same match). */
   @Get('match')
@@ -45,7 +49,7 @@ export class DemoController {
   @Post('matches/:matchId/results')
   @HttpCode(HttpStatus.OK)
   finishMatch(@Param('matchId', eventIdPipe) matchId: string): DemoMatchResults {
-    return decideResults(matchId);
+    return decideResults(matchId, this.config.demoResultSecret);
   }
 
   @Get('players')

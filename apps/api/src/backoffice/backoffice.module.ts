@@ -47,7 +47,11 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
   providers: [
     Reflector,
     SessionGuard,
-    { provide: LoginRateLimiter, useFactory: () => new LoginRateLimiter() },
+    {
+      provide: LoginRateLimiter,
+      inject: [DatabaseService],
+      useFactory: (database: DatabaseService) => new LoginRateLimiter(poolOf(database)),
+    },
     {
       provide: SessionRepository,
       inject: [DatabaseService],

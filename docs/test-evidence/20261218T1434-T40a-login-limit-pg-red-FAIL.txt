@@ -1,0 +1,73 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/backoffice/login-rate-limit.test.ts
+timestamp: 2026-12-18T14:34:29.503Z
+commit:    0b72cdf
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 1184[2mms[22m[39m
+   [32m✓[39m POST /v1/backoffice/auth/login rate limit [2m(2)[22m
+     [32m✓[39m after the allowed failures even the right password is answered 429 with Retry-After[32m 245[2mms[22m[39m
+     [32m✓[39m another account from the same client is not locked by those failures[32m 31[2mms[22m[39m
+   [31m❯[39m login rate limit across replicas (T40a, L2) [2m(1)[22m
+[31m     [31m×[31m failures counted by one replica block the same client on another one[39m[33m 311[2mms[22m[39m
+   [31m❯[39m LoginRateLimiter [2m(7)[22m
+[31m     [31m×[31m blocks an account on one client after the allowed failures, until the window passes[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m counts failures of two replicas together[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m does not lose concurrent increments[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m a success clears the failures of that account and client[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m caps the attempts of one client over every account name[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m account names are compared case-insensitively[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m sweeps expired windows when a new window starts[39m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 14:34:24
+[2m   Duration [22m 4.09s[2m (transform 42%, tests 33%, import 25%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/backoffice/login-rate-limit.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mlogin rate limit across replicas (T40a, L2)[2m > [22mfailures counted by one replica block the same client on another one
+[31m[1mAssertionError[22m: expected 200 to be 429 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 429[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m59:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mblocks an account on one client after the allowed failures, until the window passes
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mcounts failures of two replicas together
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mdoes not lose concurrent increments
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22ma success clears the failures of that account and client
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mcaps the attempts of one client over every account name
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22maccount names are compared case-insensitively
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22msweeps expired windows when a new window starts
+[31m[1merror[22m: relation "login_rate_windows" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m74:5[22m[39m
+    [90m 72|[39m   [34mbeforeEach[39m([35masync[39m () [33m=>[39m {
+    [90m 73|[39m     clock [33m=[39m [34m1_000_000[39m[33m;[39m
+    [90m 74|[39m     [35mawait[39m pool[33m.[39m[34mquery[39m([32m'DELETE FROM login_rate_windows'[39m)[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 75|[39m   })[33m;[39m
+    [90m 76|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

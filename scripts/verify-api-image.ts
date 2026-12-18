@@ -63,6 +63,8 @@ try {
     `DATABASE_URL=postgres://gannar:gannar_dev@host.docker.internal:5440/${database}`,
     '-e',
     `PROVIDER_API_KEY=${key}`,
+    '-e',
+    `DEMO_RESULT_SECRET=${key}`,
     image,
   ]);
 

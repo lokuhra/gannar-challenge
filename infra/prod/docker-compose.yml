@@ -21,9 +21,16 @@ x-api: &api
     NODE_ENV: production
     PORT: '3000'
     LOG_LEVEL: ${API_LOG_LEVEL:-info}
-    DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/prod/.env}@postgres:5432/gannar
+    # T40a (D124): the API connects as the limited role `gannar_api` (DML and EXECUTE only); the owner
+    # `gannar` is used only by the `migrate` step.
+    DATABASE_URL: postgres://gannar_api:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/prod/.env}@postgres:5432/gannar
     DB_POOL_MAX: ${API_DB_POOL_MAX:-40}
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:?set PROVIDER_API_KEY in infra/prod/.env}
+    # Demo match outcomes are drawn under this secret, same on every replica (D127).
+    DEMO_RESULT_SECRET: ${DEMO_RESULT_SECRET:?set DEMO_RESULT_SECRET in infra/prod/.env}
+    # The public demo operator can change global rules and overrides: every hour the baseline rule set is
+    # restored and the overrides are cleared, audited as `demo-reset` (D126). Unset in a private deployment.
+    DEMO_RESET_INTERVAL: ${DEMO_RESET_INTERVAL:-3600}
     # Peers whose X-Forwarded-For the API believes: Caddy and the web replicas (the `app` subnet). Read by T13 (D112).
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.31.88.0/24}
   depends_on:
@@ -50,6 +57,8 @@ x-web: &web
     # Through Caddy's internal listener: it appends this replica's address to X-Forwarded-For (see Caddyfile).
     API_BASE_URL: http://proxy:8081
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:?set PROVIDER_API_KEY in infra/prod/.env}
+    # Signs the demo player session cookie (T40b); the same value on both replicas.
+    DEMO_SESSION_SECRET: ${DEMO_SESSION_SECRET:?set DEMO_SESSION_SECRET in infra/prod/.env}
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.31.88.0/24}
   depends_on:
     api-1: { condition: service_healthy }
@@ -114,6 +123,10 @@ services:
     # One-shot: applies pending migrations with node-pg-migrate (advisory lock, so a re-run is harmless) from the API image.
     <<: *api
     restart: 'no'
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/prod/.env}@postgres:5432/gannar
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/prod/.env}
     command:
       - node
       - -e
@@ -126,7 +139,14 @@ services:
           checkOrder: true,
           singleTransaction: true,
           log: () => undefined,
-        })).then(() => console.log('migrations applied'), (e) => { console.error(e); process.exit(1); });
+        })).then(async () => {
+          // Creates (or rotates) the limited login the API connects with (D124).
+          const { Pool } = require('pg');
+          const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+          await pool.query('SELECT provision_app_login($1, $2)', ['gannar_api', process.env.APP_DB_PASSWORD]);
+          await pool.end();
+          console.log('migrations applied');
+        }).catch((e) => { console.error(e); process.exit(1); });
     healthcheck: { disable: true }
     networks: [db]
     depends_on:

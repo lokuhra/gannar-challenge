@@ -29,6 +29,9 @@ writeFileSync(
   envFile,
   [
     `POSTGRES_PASSWORD=${randomBytes(18).toString('hex')}`,
+    `APP_DB_PASSWORD=${randomBytes(18).toString('hex')}`,
+    `DEMO_RESULT_SECRET=${randomBytes(18).toString('hex')}`,
+    `DEMO_SESSION_SECRET=${randomBytes(18).toString('hex')}`,
     `PROVIDER_API_KEY=${providerKey}`,
     `GANNAR_HTTP_PORT=${HTTP_PORT}`,
     '',

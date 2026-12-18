@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { formatOdds, type DemoMatch, type DemoMatchResults } from 'contracts';
 
 /**
@@ -36,8 +36,12 @@ const TEAMS = [
 const COMPETITIONS = ['Liga Demo', 'Copa Demo', 'Torneo Apertura Demo'] as const;
 
 /** Deterministic PRNG (mulberry32) seeded from SHA-256 of `matchId` and a stream name. */
-function rngFor(matchId: string, stream: string): () => number {
-  const digest = createHash('sha256').update(`${stream}:${matchId}`, 'utf8').digest();
+function rngFor(matchId: string, stream: string, secret: string | null = null): () => number {
+  // With a secret the stream is an HMAC, so it cannot be recomputed from the public match id.
+  const digest =
+    secret === null
+      ? createHash('sha256').update(`${stream}:${matchId}`, 'utf8').digest()
+      : createHmac('sha256', secret).update(`${stream}:${matchId}`, 'utf8').digest();
   let state = digest.readUInt32LE(0);
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -211,15 +215,15 @@ function drawGoals(rng: () => number, lambda: number): number {
 }
 
 /** Final score from the same model the odds were priced with, so favourites win more often. */
-function finalScore(matchId: string): { home: number; away: number } {
+function finalScore(matchId: string, secret: string | null): { home: number; away: number } {
   const { strengths } = seedOf(matchId);
-  const rng = rngFor(matchId, 'score');
+  const rng = rngFor(matchId, 'score', secret);
   return { home: drawGoals(rng, strengths.home), away: drawGoals(rng, strengths.away) };
 }
 
 /** One outcome per selection of every market (D904), in the order of `generateMatch`. */
-export function decideResults(matchId: string): DemoMatchResults {
-  const { home, away } = finalScore(matchId);
+export function decideResults(matchId: string, secret: string | null = null): DemoMatchResults {
+  const { home, away } = finalScore(matchId, secret);
   const winning: Record<string, ReadonlySet<string>> = {
     match_winner: new Set([home > away ? 'home' : home === away ? 'draw' : 'away']),
     double_chance: new Set(

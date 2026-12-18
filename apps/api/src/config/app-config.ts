@@ -7,6 +7,7 @@ const MIN_PROVIDER_KEY_LENGTH = 24;
 /** Pool queue length above which requests are shed with 503 (T13). */
 const DEFAULT_LOAD_SHED_QUEUE = 100;
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 25_000;
+const MIN_DEMO_RESET_SECONDS = 60;
 
 const environmentSchema = z
   .object({
@@ -24,11 +25,20 @@ const environmentSchema = z
     // Comma-separated IPs/CIDRs of the internal proxies (Caddy, the web BFF) whose
     // X-Forwarded-For is believed (D112). Empty: nobody is trusted, the peer address is the client.
     TRUSTED_PROXIES: z.string().default(''),
+    // Secret the demo match outcomes are drawn under (T40a, D127): without it a final score could be
+    // computed from the public match id. Production requires one, shared by every replica.
+    DEMO_RESULT_SECRET: z.string().min(MIN_PROVIDER_KEY_LENGTH).optional(),
+    // Seconds between demo resets (baseline rules restored, overrides cleared; D126). Unset: never.
+    DEMO_RESET_INTERVAL: z.coerce.number().int().min(MIN_DEMO_RESET_SECONDS).optional(),
     LOAD_SHED_QUEUE: z.coerce.number().int().min(0).default(DEFAULT_LOAD_SHED_QUEUE),
     SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1).default(DEFAULT_SHUTDOWN_TIMEOUT_MS),
   })
   .refine((values) => values.NODE_ENV !== 'production' || values.PROVIDER_API_KEY !== undefined, {
     path: ['PROVIDER_API_KEY'],
+    error: 'required in production',
+  })
+  .refine((values) => values.NODE_ENV !== 'production' || values.DEMO_RESULT_SECRET !== undefined, {
+    path: ['DEMO_RESULT_SECRET'],
     error: 'required in production',
   });
 
@@ -43,6 +53,10 @@ export type AppConfig = Readonly<{
   /** null when not configured: the provider guard then rejects every request. */
   providerApiKey: string | null;
   trustedProxies: readonly string[];
+  /** null: outcomes are drawn from the match id alone (development and tests only). */
+  demoResultSecret: string | null;
+  /** null: the demo is never reset. */
+  demoResetIntervalSeconds: number | null;
   /** Requests waiting for a pool connection above this are answered 503 OVERLOADED. */
   loadShedQueue: number;
   shutdownTimeoutMs: number;
@@ -72,6 +86,8 @@ export function loadAppConfig(environment: NodeJS.ProcessEnv): AppConfig {
     trustedProxies: values.TRUSTED_PROXIES.split(',')
       .map((entry) => entry.trim())
       .filter((entry) => entry !== ''),
+    demoResultSecret: values.DEMO_RESULT_SECRET ?? null,
+    demoResetIntervalSeconds: values.DEMO_RESET_INTERVAL ?? null,
     loadShedQueue: values.LOAD_SHED_QUEUE,
     shutdownTimeoutMs: values.SHUTDOWN_TIMEOUT_MS,
   };

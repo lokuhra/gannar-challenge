@@ -25,10 +25,23 @@ if [ ! -f "$PROD/.env" ]; then
   umask 077
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+    echo "APP_DB_PASSWORD=$(openssl rand -hex 24)"
+    echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)"
+    echo "DEMO_SESSION_SECRET=$(openssl rand -hex 24)"
     echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
     echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
   } > "$PROD/.env"
   echo "created $PROD/.env"
+fi
+if ! grep -q '^APP_DB_PASSWORD=.' "$PROD/.env"; then
+  # An .env of an earlier deploy: add the password of the limited API login (D124).
+  echo "APP_DB_PASSWORD=$(openssl rand -hex 24)" >> "$PROD/.env"
+fi
+if ! grep -q '^DEMO_RESULT_SECRET=.' "$PROD/.env"; then
+  echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)" >> "$PROD/.env"
+fi
+if ! grep -q '^DEMO_SESSION_SECRET=.' "$PROD/.env"; then
+  echo "DEMO_SESSION_SECRET=$(openssl rand -hex 24)" >> "$PROD/.env"
 fi
 mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"
