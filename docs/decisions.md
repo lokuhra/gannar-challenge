@@ -369,3 +369,43 @@ Format:
 - **Discarded:** a new `SERVICE_UNAVAILABLE` code (`contracts/openapi.yaml` is frozen; its `Overloaded` 503 response, which every provider operation already lists, carries Retry-After and the `OVERLOADED` code). Mapping any `pg` error to 503 (a constraint or syntax error is a real bug and stays 500).
 - **Tested:** `apps/api/test/http/db-down.test.ts` (no stack: the URL points to a closed port) for reserve, debit, settle and cancel.
 
+
+## D118 - Tuning from measurements: the expiry job's batch was the reserve tail (2026-12-18, T18, lane A)
+**Context:** the full-rate k6 run on the T14 stack failed (`20261218T1135-T16-k6-FAIL.txt`): reserve p99 1,113 ms at 984 req/s, ~17.9k `503 OVERLOADED` sheds, settle-storm reserve p99 360 ms; money stayed consistent. Method: measure first. `loadtest/measure.ts` samples `pg_stat_activity` wait events and `pg_locks` waits every 0.5 s, the pool gauges of each replica, `docker stats`, and at the end `pg_stat_statements` (track = all, so the statements inside the money functions show up), `pg_stat_wal`, the API stage histograms and the in-function db time stored in `decisions.timings`.
+**Baseline** (`20261218T1142-T18-measure-baseline.md`, k6 `20261218T1147-T18-baseline-FAIL.txt`, same code as the T16 run): reserve p50 9.0 / p99 837 ms, 12,638 sheds. Mean 5.8 connections waiting on `Lock:transactionid` (row locks), 0.2 on `tuple:event_liability`. In-function time p50 1.7 ms but p99 271 ms, max 1,002 ms. `wallet_expire_holds` (batch 500): 321 ms mean per call, max 936 ms, 193 calls nearly back to back; its event-liability lock step alone took 163 ms mean. The 70% reserve-only bets of the scenario expire 120 s later (~700 holds/s), so from minute 2 the job was always running. Each batch locked up to 500 wallets (of 2,000) and every event-liability row of the 300 events, and held them until it committed. Every reserve on those wallets or events waited, the pools queued (max 47 waiting) and the shed threshold fired.
+**Hypotheses, with the data:**
+1. *Event-liability row lock with K = 1 serialises bets on one match:* rejected as the cause. Reserve against reserve, 300 events at ~850 bets/s is ~3 bets/s per event, and an event row is held ~2 ms. The row lock mattered only because the expiry batch held all of them at once. After the fix, the event-lock step of a reserve averages 1.0 ms and `tuple:event_liability` waiters 0.06. **K stays 1** (no T11 CA-3 re-run needed).
+2. *3 x pool connections oversubscribe the Postgres cores:* rejected. The pool is 3 x 20 = 60 (not 3 x 40). On average 3-6 connections are active, and Postgres used 3.5-4.1 of 16 cores (max 5.5). After the fix the pools never queued (waiting max 0). Pool size unchanged.
+3. *Postgres configuration:* not the cause; nothing changed. WAL fsync costs 0.62 ms per sync. Group commit already gives ~1.7 commits per sync (562k commits, 330k syncs in 320 s). Waits for the WAL flush (`LWLock:WALWrite` + `IO:WalSync`) average ~2.6 connections. `commit_delay` was not applied: it would add latency at low load, and p99 already has 4x margin. fsync and synchronous_commit stay on.
+4. *Load generator on the same host:* not the cause. k6 used 0.65 cores and the whole stack about 6 of 16 cores. It remains a caveat: these are local numbers, not numbers measured over the public tunnel.
+**Decision:** shorten the expiry job's lock hold without weakening any lock. `EXPIRY_BATCH_SIZE` 500 -> 25, and one run drains the backlog in consecutive short transactions until a batch comes back short (at most 80 batches, 2,000 holds, per run per replica). Same SQL, same lock order (wallets, then event rows in ascending order), same `FOR UPDATE SKIP LOCKED`, same exactly-once release (CA-10 tests unchanged and green). Test first: `apps/api/test/wallet/expiry-batches.test.ts` (red `20261218T1149-T18-expiry-batches-red-FAIL.txt`).
+**Result** (fresh stack each time; `pg_stat_statements` on in all runs):
+
+| run | reserve p50 / p95 / p99 | debit p99 | 5xx (503 shed) | reconciliation |
+|---|---|---|---|---|
+| T16 full-rate (before) | 10.7 / 561 / 1,113 ms | 218 ms | ~17.9k | clean |
+| T18 baseline (before) | 9.0 / 458 / 837 ms | 110 ms | 12,638 | clean |
+| batch 25 (`20261218T1155-T18-expiry-batch-25-pass.txt`) | 9.3 / 26.9 / 66.7 ms | 21.3 ms | 0 | clean |
+| full suite (`20261218T1204-T18-k6-all-pass.txt`) | 9.3 / 25.1 / 62.0 ms | 22.4 ms | 0 | clean (all 4) |
+| verification (`20261218T1216-T18-tuned-pass.txt`) | 9.3 / 29.7 / 81.4 ms | 29.3 ms | 0 | clean |
+
+- In the full suite: settle-storm reserve p99 360 -> 44.6 ms (settle p99 89.6 ms), retry-storm reserve p99 28 ms.
+- API db stage mean 33.1 -> 5.8 ms. In-function p99 271 -> 37 ms. Expiry: 45 ms mean per batch of 25, 137,742 holds expired in the window (baseline: at most 96,500, 193 calls of 500, so the backlog grew).
+- Shed threshold unchanged (pool queue > 100): with the stalls gone it never fires at full rate.
+**Lock hold of each money function** (5% load, `20261218T1206-T18-measure-lock-hold-low-rate.md`): mean in-function time, during which the wallet lock is held from its `FOR UPDATE`, plus 0.62 ms WAL fsync at commit:
+- `wallet_reserve` 1.64 ms (p99 3.0 ms)
+- `wallet_debit` 0.82 ms
+- `wallet_settle` 0.82 ms
+- an expiry batch of 25: 0.76 ms
+`wallet_cancel` is not in the k6 mix and was not measured.
+**Hot wallet:** 400 reserves from 50 VUs on one wallet: p50 100-119 ms, p99 133-203 ms on the stack (`20261218T1132-` and `20261218T1201-T16-same-player-burst.md`; the T16 note of p50 180 ms / p99 ~1 s was one local API). The wallet serialises at ~2.0-2.6 ms per reserve (400 requests in 0.82-1.03 s), which matches the lock hold plus commit above. So one wallet's latency is about concurrency x ~2.5 ms. This change does not move it.
+- Shortening it further means taking work out of the locked transaction (for example writing the decision row afterwards). That would break "decision and money commit together" (conventions/03, auditability), so it was rejected.
+- Before the lock (outside the wallet lock) already: the idempotency claim, the rule-set read and the payload parsing.
+**Alternatives discarded:**
+- K > 1 event shards (data shows no event hot spot).
+- A bigger pool or more replicas (no pool wait after the fix; more connections would only add contention).
+- Raising the shed threshold (it was a symptom).
+- `synchronous_commit = off` or `fsync = off` (forbidden, durability).
+- Expiring with `SKIP LOCKED` on the event rows (a batch could then skip a bet's event and leave its liability unreleased).
+- A batch of 50 (25 measured first and gave 4x margin; smaller batches only add commits).
+**Found, not fixed (lane B suite):** `settle-storm --scale 0.05 --duration 30s` runs 501 settle iterations for 500 prepared bets, so the last settle and its replay target a bet that was never placed: `http_req_failed` 2 of 1,405 (`20261218T1207-T18-lock-hold-low-rate-FAIL.txt`), no 5xx, reconciliation clean. At full rate the scenario passes.

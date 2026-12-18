@@ -1,0 +1,61 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/expiry-batches
+timestamp: 2026-12-18T11:49:01.019Z
+commit:    3a5e39d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/expiry-batches
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 11[2mms[22m[39m
+   [31m❯[39m T18: expiry drains its backlog in short transactions [2m(4)[22m
+[31m     [31m×[31m keeps each transaction to a small batch (lock hold time of the job)[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m one run expires a backlog larger than one batch, batch by batch[39m[32m 4[2mms[22m[39m
+     [32m✓[39m stops after the first short batch (nothing left to expire)[32m 1[2mms[22m[39m
+     [32m✓[39m bounds one run so a huge backlog cannot keep the job busy forever[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 11:49:00
+[2m   Duration [22m 512ms[2m (import 58%, transform 35%, tests 5%, worker 2%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/expiry-batches`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts[2m > [22mT18: expiry drains its backlog in short transactions[2m > [22mkeeps each transaction to a small batch (lock hold time of the job)
+[31m[1mTypeError[22m: actual value must be number or bigint, received "undefined"[39m
+[36m [2m❯[22m test/wallet/expiry-batches.test.ts:[2m28:31[22m[39m
+    [90m 26|[39m describe('T18: expiry drains its backlog in short transactions', () =>…
+    [90m 27|[39m   it('keeps each transaction to a small batch (lock hold time of the j…
+    [90m 28|[39m     [34mexpect[39m([33mEXPIRY_BATCH_SIZE[39m)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m50[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 29|[39m   })[33m;[39m
+    [90m 30|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts[2m > [22mT18: expiry drains its backlog in short transactions[2m > [22mone run expires a backlog larger than one batch, batch by batch
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/wallet/expiry-batches.test.ts:[2m36:65[22m[39m
+    [90m 34|[39m     [35mconst[39m run [33m=[39m [35mawait[39m [35mnew[39m [33mExpiryJob[39m(repository)[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m 35|[39m     [34mexpect[39m(run[33m.[39mexpiredHolds)[33m.[39m[34mtoBe[39m(backlog)[33m;[39m
+    [90m 36|[39m     expect(batches.every((size) => size === EXPIRY_BATCH_SIZE)).toBe(t…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m 37|[39m     [34mexpect[39m(batches)[33m.[39m[34mtoHaveLength[39m([34m4[39m)[33m;[39m
+    [90m 38|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

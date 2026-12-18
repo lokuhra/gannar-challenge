@@ -1,0 +1,33 @@
+command:   node loadtest/run.ts reserve-1000rps --scale 0.05 --duration 30s && node loadtest/run.ts settle-storm --scale 0.05 --duration 30s
+timestamp: 2026-12-18T12:07:21.714Z
+commit:    3a5e39d
+exit code: 1
+------------------------------------------------------------
+
+== reserve-1000rps: rate 50 req/s, 30s; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=2
+  PASS  iterations  count>=1277
+  http_reqs: 1553 (49.83750964875848/s)
+reconciliation after: OK (clean: true); saved 20261218T1206-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
+
+== settle-storm: rate 1000 settles/min, 30s; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  http_reqs{endpoint:settle}  count>=495
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  prepare_rejected  count==0
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  FAIL  http_req_failed  rate==0
+  PASS  dropped_iterations{scenario:settle}  count<=1
+  http_reqs: 1405 (33.29992947805402/s)
+reconciliation after: OK (clean: true); saved 20261218T1206-T16-settle-storm.md
+
+SOME SCENARIOS FAILED
+time="2026-12-18T12:07:21Z" level=error msg="thresholds on metrics 'http_req_failed' have been crossed"

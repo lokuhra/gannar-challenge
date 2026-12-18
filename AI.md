@@ -218,3 +218,22 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** a new SERVICE_UNAVAILABLE code (contract frozen, OVERLOADED already fits); mapping every pg error to 503.
 - **Verified:** first red run showed 500 on all four operations; the log of the reserve case showed the real cause (no rule set cached) that my first fix missed. Green on the four operations.
 
+
+## T18 - Tuning from measurements (lane A, opus subagent)
+- **Used:** `loadtest/measure.ts`, a host sampler next to k6 (`pg_stat_activity` wait events and `pg_locks` every 0.5 s, pool gauges per replica, `docker stats`, `pg_stat_statements` with track = all, `pg_stat_wal`, in-function time from `decisions.timings`); `pg_stat_statements` preloaded in the stack; a fake repository for the red test of the batch loop.
+- **Discarded (with data, D118):**
+  - K > 1 event shards: `tuple:event_liability` waits ~0.06 after the fix.
+  - Pool resizing: 3-6 active connections of 60, no pool wait after the fix.
+  - Postgres changes such as `commit_delay`: WAL fsync 0.62 ms, group commit already 1.7 commits per sync.
+  - Moving the decision write out of the wallet lock: it breaks "decision and money commit together".
+  - A higher shed threshold: the sheds were a symptom.
+- **Verified:**
+  - The baseline reproduced the T16 failure (reserve p99 837 ms, 12,638 sheds). The sampler pointed at `wallet_expire_holds`: 321 ms mean per batch of 500, holding wallet and event rows.
+  - Batch 25 plus drain loop: reserve p99 66.7 ms, 0 sheds.
+  - Full suite at full rate green: reserve p99 62 ms, settle-storm reserve p99 44.6 ms, all reconciliations clean.
+  - Lock hold per function at 5% load: reserve 1.64 ms, debit and settle 0.82 ms, plus 0.62 ms commit fsync.
+- **Not verified:**
+  - `wallet_cancel` lock hold (not in the k6 mix).
+  - The numbers over the public tunnel or on separate hosts.
+  - The overhead of `pg_stat_statements` itself: it was on in every run, so the runs compare like for like.
+- **Found:** `settle-storm` at `--scale 0.05 --duration 30s` settles one bet more than it prepared (2 failed requests, no 5xx), a suite edge case for lane B.

@@ -71,6 +71,14 @@ services:
       - checkpoint_completion_target=0.9
       - -c
       - random_page_cost=1.1
+      # T18 (D118): per-statement time, nested statements of the money functions included, for
+      # loadtest/measure.ts. On in the baseline and in every tuned run, so they compare like for like.
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
     shm_size: 1gb
     ports:
       - '127.0.0.1:5441:5432'
