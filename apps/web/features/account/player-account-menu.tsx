@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'ui';
+import { UserAvatar } from '../../components/gannar-icons';
 import { useSessionPlayer } from '../betting/use-betting';
 import { BetList } from './bet-list';
 import { useBets, useSignOutPlayer } from './use-account';
@@ -31,9 +32,7 @@ export function PlayerAccountMenu(): ReactElement {
         aria-label={t('account.menuLabel')}
         className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-box px-2 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
       >
-        <span className="grid size-7 place-items-center rounded-full bg-secondary">
-          <UserRound aria-hidden={true} className="size-4" />
-        </span>
+        <UserAvatar />
         <ChevronDown aria-hidden={true} className="size-4 text-foreground-alt" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-80 p-2">

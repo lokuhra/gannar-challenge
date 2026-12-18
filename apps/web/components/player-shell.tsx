@@ -1,6 +1,6 @@
 'use client';
 
-import { Menu, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement, type ReactNode } from 'react';
@@ -8,6 +8,7 @@ import { Drawer, DrawerContent, DrawerTitle } from 'ui';
 import { BalancePill } from '../features/account/balance-pill';
 import { PlayerAccountMenu } from '../features/account/player-account-menu';
 import { LocaleSwitcher } from './locale-switcher';
+import { MenuIcon } from './gannar-icons';
 import { SideMenu } from './side-menu';
 import { Wordmark } from './wordmark';
 
@@ -36,7 +37,7 @@ function PlayerHeader({
             onOpenDrawer();
           }}
         >
-          <Menu aria-hidden={true} className="size-5" />
+          <MenuIcon />
         </button>
         <button
           type="button"
@@ -48,7 +49,7 @@ function PlayerHeader({
             onToggleRail();
           }}
         >
-          <Menu aria-hidden={true} className="size-5" />
+          <MenuIcon />
         </button>
         <span className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex">
           <Trophy aria-hidden={true} className="size-4" />
