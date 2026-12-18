@@ -28,6 +28,7 @@ Each rule lives in its own file under `conventions/`:
 - [10 Loop engineering, supervisor and lanes](conventions/10-loop-and-autonomy.md)
 - [11 Stack](conventions/11-stack.md): NestJS, Next.js, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand; TypeScript everywhere
 - [13 TDD](conventions/13-tdd.md): red -> green -> refactor, with the failing run saved as evidence before the passing one
+- [14 React quality](conventions/14-react-quality.md): react-doctor score >= 98 and zero errors on `apps/web`, never lowered by a task
 - [12 Models and orchestration](conventions/12-models-and-orchestration.md): the supervisor controls the loops and their models; loops report every task
 
 New rule from the owner = new file (or edit) in `conventions/` and a line here. Do not keep rules only in memory or chat.
