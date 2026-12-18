@@ -1,0 +1,1169 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T21:10:02.967Z
+commit:    017c3bd
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.8s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+loadtest/k6 test: [2m   Start at [22m 21:09:13
+loadtest/k6 test: [2m   Duration [22m 382ms[2m (import 50%, transform 33%, tests 12%, worker 4%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+packages/contracts test: [2m   Start at [22m 21:09:13
+packages/contracts test: [2m   Duration [22m 728ms[2m (import 58%, transform 29%, tests 11%, worker 1%)[22m
+packages/contracts test: Done
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797628154121 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 404[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 402[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 290[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 84[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 130[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 259[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+packages/ui test: [2m   Start at [22m 21:09:13
+packages/ui test: [2m   Duration [22m 2.24s[2m (environment 39%, import 24%, setup 14%, transform 13%, tests 9%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2493[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 2491[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+. test: [2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+. test: [2m   Start at [22m 21:09:14
+. test: [2m   Duration [22m 2.92s[2m (tests 82%, transform 11%, import 6%, worker 1%)[22m
+. test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m34 passed[39m[22m[90m (34)[39m
+packages/i18n test: [2m   Start at [22m 21:09:17
+packages/i18n test: [2m   Duration [22m 596ms[2m (transform 50%, import 35%, tests 13%, worker 1%)[22m
+packages/i18n test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 217[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2648[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5491[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 1049[2mms[22m[39m
+apps/api test:    [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 2249[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5538[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m answers the request in flight, stops taking new ones, then exits 0[33m 651[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 861[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6492[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[33m 1278[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2: the open exposure of one player never passes the cap[33m 634[2mms[22m[39m
+apps/api test:    [32m✓[39m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m the funds burst over-holds and the checks and reconciliation report it[33m 2128[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the exposure burst passes the cap and the checks and reconciliation report it[33m 779[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 6989[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[33m 729[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event locks taken in request order (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m crossing bets deadlock and the checks report the 40P01 victims[33m 2609[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6988[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[33m 829[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m K = 1: the event ends above the cap and the checks and reconciliation report it[33m 499[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 1287[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1596[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 385[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 9837[2mms[22m[39m
+apps/simulator test:    [32m✓[39m match-end mode [2m(2)[22m
+apps/simulator test:      [33m[2m✓[22m[39m handles 20,000 results in 60 s (virtual time) and reconciles[33m 9694[2mms[22m[39m
+apps/simulator test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+apps/simulator test: [2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+apps/simulator test: [2m   Start at [22m 21:09:17
+apps/simulator test: [2m   Duration [22m 10.56s[2m (tests 86%, transform 10%, import 4%)[22m
+apps/simulator test: Done
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2842[2mms[22m[39m
+apps/api test:    [32m✓[39m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m sends overview events every second and a decision event per new decision[33m 1018[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/signals.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 2502[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-4: a casual player stays LOW [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout[33m 445[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1914[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 505[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/client-ip.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1636[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1475[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/body-limits.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1240[2mms[22m[39m
+apps/api test:    [32m✓[39m per-route body limits [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m POST /v1/demo/players accepts the contract maximum of 1,000 players[33m 756[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1291[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 824[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1334[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 407[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1323[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 320[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 984[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1666[2mms[22m[39m
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [33m1[39m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [33m2[39m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m4[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [33m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [33m   WARN[39m [38;5;3m[RuleSetCache] [39mObject(2) {
+apps/api test:   message: [32m'rule set listener lost; polling until it reconnects'[39m,
+apps/api test:   error: [32m'error: terminating connection due to administrator command'[39m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:31 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m5[39m,
+apps/api test:   previous: [33m4[39m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:32 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [33m5[39m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:32 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 905  - [39m12/18/2026, 9:09:32 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1494[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1024[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1433[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/cache.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1370[2mms[22m[39m
+apps/api test:    [32m✓[39m rule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback) [2m(5)[22m
+apps/api test:      [33m[2m✓[22m[39m does not refresh without NOTIFY before the poll interval[33m 313[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/rules.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1068[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/auth.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1136[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 588[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1172[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 520[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 988[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1020[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 947[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/players.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 958[2mms[22m[39m
+apps/api test: [32m[Nest] 1042  - [39m12/18/2026, 9:09:34 PM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 963[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 824[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/publish.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 777[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 794[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 772[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/levels.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 830[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1085[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1150[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/override.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 958[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/access.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 833[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 956[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/decisions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 727[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 434[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 802[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/metrics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 996[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/load-shedding.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 976[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/explain.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 991[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 988[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 512[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 809[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/password.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 397[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 278[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/diff.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/validation.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 197[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+apps/api test: [33m[Nest] 1352  - [39m12/18/2026, 9:09:39 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1352  - [39m12/18/2026, 9:09:39 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1352  - [39m12/18/2026, 9:09:39 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1352  - [39m12/18/2026, 9:09:39 PM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [31m[Nest] 1352  - [39m12/18/2026, 9:09:39 PM [31m  ERROR[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m3[39m,
+apps/api test:   error: [32m'Error: transient failure 3'[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/risk-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 205[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/service-layer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+apps/api test: [2m Test Files [22m [1m[32m64 passed[39m[22m[90m (64)[39m
+apps/api test: [2m      Tests [22m [1m[32m532 passed[39m[22m[90m (532)[39m
+apps/api test: [2m   Start at [22m 21:09:17
+apps/api test: [2m   Duration [22m 21.96s[2m (tests 75%, import 19%, transform 6%)[22m
+apps/api test: [2m    Isolate [22m [33m64 workers spawned[39m[2m · ~135ms startup each (spawn + environment, per file)[22m
+apps/api test: [2m            [22m [2mat least ~1.31s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+apps/api test: Done
+apps/web test$ vitest run
+apps/web test: (node:1390) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797628179994 is not specified and it doesn't parse as CommonJS.
+apps/web test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/web test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+apps/web test: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/web test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice-keys.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 928[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1539[2mms[22m[39m
+apps/web test:    [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 1496[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/locale-switcher.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 342[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 561[2mms[22m[39m
+apps/web test:    [32m✓[39m OverviewPage (spec 004 overview) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m shows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters[33m 306[2mms[22m[39m
+apps/web test: [90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+apps/web test: [22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test: Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:  [31m❯[39m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx [2m([22m[2m18 tests[22m[2m | [22m[31m13 failed[39m[2m)[22m[33m 359[2mms[22m[39m
+apps/web test:    [31m❯[39m live clock (T48d) [2m(8)[22m
+apps/web test:      [32m✓[39m minute 1 is period 1, clock 01:00[32m 4[2mms[22m[39m
+apps/web test:      [32m✓[39m minute 38 is period 1, clock 38:00[32m 1[2mms[22m[39m
+apps/web test:      [32m✓[39m minute 45 is period 1, clock 45:00[32m 1[2mms[22m[39m
+apps/web test:      [32m✓[39m minute 46 is period 2, clock 46:00[32m 1[2mms[22m[39m
+apps/web test:      [32m✓[39m minute 90 is period 2, clock 90:00[32m 1[2mms[22m[39m
+apps/web test: [31m     [31m×[31m a live row shows period and clock in en[39m[32m 132[2mms[22m[39m
+apps/web test: [31m     [31m×[31m a live row shows period and clock in es[39m[32m 24[2mms[22m[39m
+apps/web test: [31m     [31m×[31m a live row shows period and clock in pt[39m[32m 29[2mms[22m[39m
+apps/web test:    [31m❯[39m league line (T48d) [2m(5)[22m
+apps/web test: [31m     [31m×[31m the card and the row write "Country - League" in en[39m[32m 21[2mms[22m[39m
+apps/web test: [31m     [31m×[31m the card and the row write "Country - League" in es[39m[32m 23[2mms[22m[39m
+apps/web test: [31m     [31m×[31m the card and the row write "Country - League" in pt[39m[32m 14[2mms[22m[39m
+apps/web test: [31m     [31m×[31m a competition that already names its country is not prefixed twice[39m[32m 10[2mms[22m[39m
+apps/web test: [31m     [31m×[31m without a country code the league stands alone[39m[32m 17[2mms[22m[39m
+apps/web test:    [31m❯[39m row end button (T48d) [2m(1)[22m
+apps/web test: [31m     [31m×[31m is a chevron-down link to the match with an accessible name[39m[32m 11[2mms[22m[39m
+apps/web test:    [31m❯[39m stat icons (T48d) [2m(2)[22m
+apps/web test: [31m     [31m×[31m live rows have three decorative icons before the league[39m[32m 17[2mms[22m[39m
+apps/web test: [31m     [31m×[31m upcoming rows have none[39m[32m 21[2mms[22m[39m
+apps/web test:    [31m❯[39m carousel cards (T48d) [2m(2)[22m
+apps/web test: [31m     [31m×[31m each card is about 255 px wide, like the reference, and the row scrolls[39m[32m 11[2mms[22m[39m
+apps/web test: [31m     [31m×[31m the odds buttons fill the card width[39m[32m 11[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1029[2mms[22m[39m
+apps/web test:    [32m✓[39m SimulationPanel [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m starts a run with the values of the form[33m 330[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1180[2mms[22m[39m
+apps/web test:    [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m sends the filters to the API[33m 489[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1665[2mms[22m[39m
+apps/web test:    [32m✓[39m PlayerDetail override (CA-5, CA-6) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m lets the operator override the level with a required reason[33m 475[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice-account.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 470[2mms[22m[39m
+apps/web test:    [32m✓[39m back office account menu (T41b) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m shows username and role, and signs out[33m 465[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/client-bundle.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5825[2mms[22m[39m
+apps/web test:    [32m✓[39m client bundle [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m no "use client" module reaches the simulator, undici or a Node built-in[33m 5805[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player-login.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 1889[2mms[22m[39m
+apps/web test:    [32m✓[39m player login page (T55) [2m(8)[22m
+apps/web test:      [33m[2m✓[22m[39m logs in and goes back to the page the player came from[33m 336[2mms[22m[39m
+apps/web test:    [32m✓[39m header and gate without a session (T55) [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m shows the balance and the account menu with a session, and logout is in the menu[33m 389[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/side-menu-icons.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 232[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/icons.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 3561[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage editor (CA-5) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m shows the active rule set in a form built from the schema[33m 562[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage publishing (CA-5) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m requires a reason before it publishes anything[33m 487[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m publishes the edited rules with the base version and the reason, then shows success[33m 630[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage validation and stale versions (CA-5) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m flags an invalid field locally and does not call the API[33m 626[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m maps API field errors (400) to the field they name[33m 519[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m handles a stale version (409): explains, and reloads the current rules on demand[33m 555[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/responsible-gaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 352[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/gannar-icons.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 437[2mms[22m[39m
+apps/web test:    [32m✓[39m GANNAR icons (T41e) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m both hamburger buttons render exactly design/gannar/icons/menu.svg[33m 311[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 455[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/host-route-coverage.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 4596[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m has the breadcrumb chips with the current page in blue[33m 330[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[33m 421[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m market select works with the keyboard only[33m 322[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/pointer-cursor.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/authenticate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+apps/web test:  [31m❯[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 5301[2mms[22m[39m
+apps/web test:    [31m❯[39m player header (T41b) [2m(3)[22m
+apps/web test: [31m     [31m×[31m shows the available balance in the header pill and opens total, held and available[39m[33m 1399[2mms[22m[39m
+apps/web test: [31m     [31m×[31m formats the balance per locale[39m[33m 1121[2mms[22m[39m
+apps/web test:      [32m✓[39m has no cashier, search, bell or chat control (nothing is behind them)[32m 65[2mms[22m[39m
+apps/web test:    [31m❯[39m account menu (T41b) [2m(2)[22m
+apps/web test: [31m     [31m×[31m account menu: demo player name, latest bets with status and result, sign out[39m[33m 1231[2mms[22m[39m
+apps/web test: [31m     [31m×[31m sign out calls the server, drops the local state and starts over[39m[33m 1231[2mms[22m[39m
+apps/web test:    [32m✓[39m side menu drawer (T41b) [2m(2)[22m
+apps/web test:      [32m✓[39m opens from the menu button with only real destinations and closes with Escape[32m 140[2mms[22m[39m
+apps/web test:      [32m✓[39m the sports group collapses and expands[32m 85[2mms[22m[39m
+apps/web test:    [32m✓[39m player header order (T41e) [2m(1)[22m
+apps/web test:      [32m✓[39m puts the language menu before the account menu so the avatar is right-most[32m 23[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 20345[2mms[22m[39m
+apps/web test:    [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5412[2mms[22m[39m
+apps/web test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 17 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mplayer header (T41b)[2m > [22mshows the available balance in the header pill and opens total, held and available
+apps/web test: [31m[1mError[22m[39m: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+apps/web test: Expected element to have text content:
+apps/web test: [32m  €990.00[39m
+apps/web test: Received:
+apps/web test: [31m  —[39m
+apps/web test: Ignored nodes: comments, script, style
+apps/web test: [36m<html>[39m
+apps/web test:   [36m<head />[39m
+apps/web test:   [36m<body>[39m
+apps/web test:     [36m<div>[39m
+apps/web test:       [36m<div[39m
+apps/web test:         [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+apps/web test:       [36m>[39m
+apps/web test:         [36m<p[39m
+apps/web test:           [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+apps/web test:           [33mrole[39m=[32m"note"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [0mDemo environment: simulated money, no real funds[0m
+apps/web test:         [36m</p>[39m
+apps/web test:         [36m<header[39m
+apps/web test:           [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [36m<div[39m
+apps/web test:             [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+apps/web test:           [36m>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-haspopup[39m=[32m"dialog"[39m
+apps/web test:               [33maria-label[39m=[32m"Open menu"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-controls[39m=[32m"side-rail"[39m
+apps/web test:               [33maria-expanded[39m=[32m"true"[39m
+apps/web test:               [33maria-label[39m=[32m"Show or hide the side menu"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<span[39m
+apps/web test:               [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mheight[39m=[32m"24"[39m
+apps/web test:                 [33mstroke[39m=[32m"currentColor"[39m
+apps/web test:                 [33mstroke-linecap[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-linejoin[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-width[39m=[32m"2"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 24 24"[39m
+apps/web test:                 [33mwidth[39m=[32m"24"[39m
+apps/web test:                 [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M4 22h16"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:               [0mSports[0m
+apps/web test:             [36m</span>[39m
+apps/web test:             [36m<a[39m
+apps/web test:               [33mclass[39m=[32m"hidden rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"[39m
+apps/web test:               [33mhref[39m=[32m"/"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-label[39m=[32m"GANNAR Risk Wallet"[39m
+apps/web test:                 [33mclass[39m=[32m"h-7 w-auto text-foreground"[39m
+apps/web test:                 [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                 [33mrole[39m=[32m"img"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 470 151"[39m
+apps/web test:                 [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M136.991 63.6397L106.782 126.941C95.3547 148.889 77.8194 150.675 62.5825 150.675C75.9148 144.686 91.1517 116.749 91....
+apps/web test: [36m [2m❯[22m test/player-shell.test.tsx:[2m95:20[22m[39m
+apps/web test:     [90m 93|[39m     const pill = await screen.findByRole('button', { name: new RegExp(…
+apps/web test:     [90m 94|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+apps/web test:     [90m 95|[39m       [34mexpect[39m(pill)[33m.[39m[34mtoHaveTextContent[39m([32m'€990.00'[39m)[33m;[39m
+apps/web test:     [90m   |[39m                    [31m^[39m
+apps/web test:     [90m 96|[39m     })[33m;[39m
+apps/web test:     [90m 97|[39m     [35mawait[39m user[33m.[39m[34mclick[39m(pill)[33m;[39m
+apps/web test: [90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+apps/web test: [90m [2m❯[22m checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+apps/web test: [90m [2m❯[22m Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+apps/web test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mplayer header (T41b)[2m > [22mformats the balance per locale
+apps/web test: [31m[1mError[22m[39m: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+apps/web test: Expected element to have text content:
+apps/web test: [32m  990,00[39m
+apps/web test: Received:
+apps/web test: [31m  —[39m
+apps/web test: Ignored nodes: comments, script, style
+apps/web test: [36m<html>[39m
+apps/web test:   [36m<head />[39m
+apps/web test:   [36m<body>[39m
+apps/web test:     [36m<div>[39m
+apps/web test:       [36m<div[39m
+apps/web test:         [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+apps/web test:       [36m>[39m
+apps/web test:         [36m<p[39m
+apps/web test:           [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+apps/web test:           [33mrole[39m=[32m"note"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [0mEntorno de demostración: dinero simulado, sin fondos reales[0m
+apps/web test:         [36m</p>[39m
+apps/web test:         [36m<header[39m
+apps/web test:           [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [36m<div[39m
+apps/web test:             [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+apps/web test:           [36m>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-haspopup[39m=[32m"dialog"[39m
+apps/web test:               [33maria-label[39m=[32m"Abrir menú"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-controls[39m=[32m"side-rail"[39m
+apps/web test:               [33maria-expanded[39m=[32m"true"[39m
+apps/web test:               [33maria-label[39m=[32m"Mostrar u ocultar el menú lateral"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<span[39m
+apps/web test:               [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mheight[39m=[32m"24"[39m
+apps/web test:                 [33mstroke[39m=[32m"currentColor"[39m
+apps/web test:                 [33mstroke-linecap[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-linejoin[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-width[39m=[32m"2"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 24 24"[39m
+apps/web test:                 [33mwidth[39m=[32m"24"[39m
+apps/web test:                 [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M4 22h16"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:               [0mDeportes[0m
+apps/web test:             [36m</span>[39m
+apps/web test:             [36m<a[39m
+apps/web test:               [33mclass[39m=[32m"hidden rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"[39m
+apps/web test:               [33mhref[39m=[32m"/"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-label[39m=[32m"GANNAR Risk Wallet"[39m
+apps/web test:                 [33mclass[39m=[32m"h-7 w-auto text-foreground"[39m
+apps/web test:                 [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                 [33mrole[39m=[32m"img"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 470 151"[39m
+apps/web test:                 [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M136.991 63.6397L106.782 126.941C95.3547 148.889 77.8194 150.675 62.5825 150.675C75.9148 144.68...
+apps/web test: [36m [2m❯[22m test/player-shell.test.tsx:[2m112:20[22m[39m
+apps/web test:     [90m110|[39m     })[33m;[39m
+apps/web test:     [90m111|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+apps/web test:     [90m112|[39m       [34mexpect[39m(pill)[33m.[39m[34mtoHaveTextContent[39m([32m'990,00'[39m)[33m;[39m
+apps/web test:     [90m   |[39m                    [31m^[39m
+apps/web test:     [90m113|[39m     })[33m;[39m
+apps/web test:     [90m114|[39m   })[33m;[39m
+apps/web test: [90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+apps/web test: [90m [2m❯[22m checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+apps/web test: [90m [2m❯[22m Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+apps/web test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22maccount menu (T41b)[2m > [22maccount menu: demo player name, latest bets with status and result, sign out
+apps/web test: [31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Guest abc123. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+apps/web test: Ignored nodes: comments, script, style
+apps/web test: [36m<div[39m
+apps/web test:   [33maria-labelledby[39m=[32m"radix-_r_12_"[39m
+apps/web test:   [33maria-orientation[39m=[32m"vertical"[39m
+apps/web test:   [33mclass[39m=[32m"z-50 min-w-48 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-popover text-foreground shadow-lg w-80 p-2"[39m
+apps/web test:   [33mdata-align[39m=[32m"end"[39m
+apps/web test:   [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:   [33mdata-radix-menu-content[39m=[32m""[39m
+apps/web test:   [33mdata-side[39m=[32m"bottom"[39m
+apps/web test:   [33mdata-state[39m=[32m"open"[39m
+apps/web test:   [33mdir[39m=[32m"ltr"[39m
+apps/web test:   [33mid[39m=[32m"radix-_r_13_"[39m
+apps/web test:   [33mrole[39m=[32m"menu"[39m
+apps/web test:   [33mstyle[39m=[32m"outline: medium; pointer-events: auto; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height);"[39m
+apps/web test:   [33mtabindex[39m=[32m"-1"[39m
+apps/web test: [36m>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 py-2"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0mSigned in as[0m
+apps/web test:     [36m</p>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"font-bold"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0m—[0m
+apps/web test:     [36m</p>[39m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33maria-orientation[39m=[32m"horizontal"[39m
+apps/web test:     [33mclass[39m=[32m"my-1 h-px bg-border"[39m
+apps/web test:     [33mrole[39m=[32m"separator"[39m
+apps/web test:   [36m/>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 py-1.5 text-xs font-semibold uppercase text-muted-foreground"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [0mLatest bets[0m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 pb-2"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0mLoading…[0m
+apps/web test:     [36m</p>[39m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<a[39m
+apps/web test:     [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+apps/web test:     [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:     [33mdata-radix-collection-item[39m=[32m""[39m
+apps/web test:     [33mhref[39m=[32m"/bets"[39m
+apps/web test:     [33mrole[39m=[32m"menuitem"[39m
+apps/web test:     [33mtabindex[39m=[32m"-1"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [0mSee all my bets[0m
+apps/web test:   [36m</a>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33maria-orientation[39m=[32m"horizontal"[39m
+apps/web test:     [33mclass[39m=[32m"my-1 h-px bg-border"[39m
+apps/web test:     [33mrole[39m=[32m"separator"[39m
+apps/web test:   [36m/>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+apps/web test:     [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:     [33mdata-radix-collection-item[39m=[32m""[39m
+apps/web test:     [33mrole[39m=[32m"menuitem"[39m
+apps/web test:     [33mtabindex[39m=[32m"-1"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<svg[39m
+apps/web test:       [33maria-hidden[39m=[32m"true"[39m
+apps/web test:       [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+apps/web test:       [33mfill[39m=[32m"none"[39m
+apps/web test:       [33mheight[39m=[32m"24"[39m
+apps/web test:       [33mstroke[39m=[32m"currentColor"[39m
+apps/web test:       [33mstroke-linecap[39m=[32m"round"[39m
+apps/web test:       [33mstroke-linejoin[39m=[32m"round"[39m
+apps/web test:       [33mstroke-width[39m=[32m"2"[39m
+apps/web test:       [33mviewBox[39m=[32m"0 0 24 24"[39m
+apps/web test:       [33mwidth[39m=[32m"24"[39m
+apps/web test:       [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"m16 17 5-5-5-5"[39m
+apps/web test:       [36m/>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"M21 12H9"[39m
+apps/web test:       [36m/>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+apps/web test:       [36m/>[39m
+apps/web test:     [36m</svg>[39m
+apps/web test:     [0mLog out[0m
+apps/web test:   [36m</div>[39m
+apps/web test: [36m</div>[39m
+apps/web test: Ignored nodes: comments, script, style
+apps/web test: [36m<div[39m
+apps/web test:   [33maria-labelledby[39m=[32m"radix-_r_12_"[39m
+apps/web test:   [33maria-orientation[39m=[32m"vertical"[39m
+apps/web test:   [33mclass[39m=[32m"z-50 min-w-48 max-w-[calc(100vw-1rem)] rounded-xl border border-border bg-popover text-foreground shadow-lg w-80 p-2"[39m
+apps/web test:   [33mdata-align[39m=[32m"end"[39m
+apps/web test:   [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:   [33mdata-radix-menu-content[39m=[32m""[39m
+apps/web test:   [33mdata-side[39m=[32m"bottom"[39m
+apps/web test:   [33mdata-state[39m=[32m"open"[39m
+apps/web test:   [33mdir[39m=[32m"ltr"[39m
+apps/web test:   [33mid[39m=[32m"radix-_r_13_"[39m
+apps/web test:   [33mrole[39m=[32m"menu"[39m
+apps/web test:   [33mstyle[39m=[32m"outline: medium; pointer-events: auto; --radix-dropdown-menu-content-transform-origin: var(--radix-popper-transform-origin); --radix-dropdown-menu-content-available-width: var(--radix-popper-available-width); --radix-dropdown-menu-content-available-height: var(--radix-popper-available-height); --radix-dropdown-menu-trigger-width: var(--radix-popper-anchor-width); --radix-dropdown-menu-trigger-height: var(--radix-popper-anchor-height);"[39m
+apps/web test:   [33mtabindex[39m=[32m"-1"[39m
+apps/web test: [36m>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 py-2"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0mSigned in as[0m
+apps/web test:     [36m</p>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"font-bold"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0m—[0m
+apps/web test:     [36m</p>[39m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33maria-orientation[39m=[32m"horizontal"[39m
+apps/web test:     [33mclass[39m=[32m"my-1 h-px bg-border"[39m
+apps/web test:     [33mrole[39m=[32m"separator"[39m
+apps/web test:   [36m/>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 py-1.5 text-xs font-semibold uppercase text-muted-foreground"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [0mLatest bets[0m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"px-3 pb-2"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<p[39m
+apps/web test:       [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [0mLoading…[0m
+apps/web test:     [36m</p>[39m
+apps/web test:   [36m</div>[39m
+apps/web test:   [36m<a[39m
+apps/web test:     [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+apps/web test:     [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:     [33mdata-radix-collection-item[39m=[32m""[39m
+apps/web test:     [33mhref[39m=[32m"/bets"[39m
+apps/web test:     [33mrole[39m=[32m"menuitem"[39m
+apps/web test:     [33mtabindex[39m=[32m"-1"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [0mSee all my bets[0m
+apps/web test:   [36m</a>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33maria-orientation[39m=[32m"horizontal"[39m
+apps/web test:     [33mclass[39m=[32m"my-1 h-px bg-border"[39m
+apps/web test:     [33mrole[39m=[32m"separator"[39m
+apps/web test:   [36m/>[39m
+apps/web test:   [36m<div[39m
+apps/web test:     [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+apps/web test:     [33mdata-orientation[39m=[32m"vertical"[39m
+apps/web test:     [33mdata-radix-collection-item[39m=[32m""[39m
+apps/web test:     [33mrole[39m=[32m"menuitem"[39m
+apps/web test:     [33mtabindex[39m=[32m"-1"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<svg[39m
+apps/web test:       [33maria-hidden[39m=[32m"true"[39m
+apps/web test:       [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+apps/web test:       [33mfill[39m=[32m"none"[39m
+apps/web test:       [33mheight[39m=[32m"24"[39m
+apps/web test:       [33mstroke[39m=[32m"currentColor"[39m
+apps/web test:       [33mstroke-linecap[39m=[32m"round"[39m
+apps/web test:       [33mstroke-linejoin[39m=[32m"round"[39m
+apps/web test:       [33mstroke-width[39m=[32m"2"[39m
+apps/web test:       [33mviewBox[39m=[32m"0 0 24 24"[39m
+apps/web test:       [33mwidth[39m=[32m"24"[39m
+apps/web test:       [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:     [36m>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"m16 17 5-5-5-5"[39m
+apps/web test:       [36m/>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"M21 12H9"[39m
+apps/web test:       [36m/>[39m
+apps/web test:       [36m<path[39m
+apps/web test:         [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+apps/web test:       [36m/>[39m
+apps/web test:     [36m</svg>[39m
+apps/web test:     [0mLog out[0m
+apps/web test:   [36m</div>[39m
+apps/web test: [36m</div>[39m
+apps/web test: [90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+apps/web test: [90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+apps/web test: [36m [2m❯[22m test/player-shell.test.tsx:[2m130:31[22m[39m
+apps/web test:     [90m128|[39m     await user.click(await screen.findByRole('button', { name: en.acco…
+apps/web test:     [90m129|[39m     [35mconst[39m menu [33m=[39m [35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'menu'[39m)[33m;[39m
+apps/web test:     [90m130|[39m     expect(await within(menu).findByText('Guest abc123')).toBeInTheDoc…
+apps/web test:     [90m   |[39m                               [31m^[39m
+apps/web test:     [90m131|[39m     expect(await within(menu).findByText(en.betState.DEBITED)).toBeInT…
+apps/web test:     [90m132|[39m     expect(within(menu).getByText(en.settleResult.WON)).toBeInTheDocum…
+apps/web test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22maccount menu (T41b)[2m > [22msign out calls the server, drops the local state and starts over
+apps/web test: [31m[1mAssertionError[22m[39m: expected [ 'GET /api/player/me', …(2) ] to include 'POST /api/demo/signout'
+apps/web test: Ignored nodes: comments, script, style
+apps/web test: [36m<html>[39m
+apps/web test:   [36m<head />[39m
+apps/web test:   [36m<body[39m
+apps/web test:     [33mdata-scroll-locked[39m=[32m"1"[39m
+apps/web test:     [33mstyle[39m=[32m"pointer-events: none;"[39m
+apps/web test:   [36m>[39m
+apps/web test:     [36m<span[39m
+apps/web test:       [33maria-hidden[39m=[32m"true"[39m
+apps/web test:       [33mdata-aria-hidden[39m=[32m"true"[39m
+apps/web test:       [33mdata-radix-focus-guard[39m=[32m""[39m
+apps/web test:       [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+apps/web test:       [33mtabindex[39m=[32m"0"[39m
+apps/web test:     [36m/>[39m
+apps/web test:     [36m<div>[39m
+apps/web test:       [36m<div[39m
+apps/web test:         [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+apps/web test:       [36m>[39m
+apps/web test:         [36m<p[39m
+apps/web test:           [33maria-hidden[39m=[32m"true"[39m
+apps/web test:           [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+apps/web test:           [33mdata-aria-hidden[39m=[32m"true"[39m
+apps/web test:           [33mrole[39m=[32m"note"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [0mDemo environment: simulated money, no real funds[0m
+apps/web test:         [36m</p>[39m
+apps/web test:         [36m<header[39m
+apps/web test:           [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+apps/web test:         [36m>[39m
+apps/web test:           [36m<div[39m
+apps/web test:             [33maria-hidden[39m=[32m"true"[39m
+apps/web test:             [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+apps/web test:             [33mdata-aria-hidden[39m=[32m"true"[39m
+apps/web test:           [36m>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-haspopup[39m=[32m"dialog"[39m
+apps/web test:               [33maria-label[39m=[32m"Open menu"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<button[39m
+apps/web test:               [33maria-controls[39m=[32m"side-rail"[39m
+apps/web test:               [33maria-expanded[39m=[32m"true"[39m
+apps/web test:               [33maria-label[39m=[32m"Show or hide the side menu"[39m
+apps/web test:               [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+apps/web test:               [33mtype[39m=[32m"button"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"size-5 text-white"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 17 12"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"0"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"16.89"[39m
+apps/web test:                   [33my[39m=[32m"5.05"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<rect[39m
+apps/web test:                   [33mfill[39m=[32m"currentColor"[39m
+apps/web test:                   [33mheight[39m=[32m"1.88"[39m
+apps/web test:                   [33mrx[39m=[32m".94"[39m
+apps/web test:                   [33mwidth[39m=[32m"8.44"[39m
+apps/web test:                   [33my[39m=[32m"10.09"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:             [36m</button>[39m
+apps/web test:             [36m<span[39m
+apps/web test:               [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+apps/web test:             [36m>[39m
+apps/web test:               [36m<svg[39m
+apps/web test:                 [33maria-hidden[39m=[32m"true"[39m
+apps/web test:                 [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+apps/web test:                 [33mfill[39m=[32m"none"[39m
+apps/web test:                 [33mheight[39m=[32m"24"[39m
+apps/web test:                 [33mstroke[39m=[32m"currentColor"[39m
+apps/web test:                 [33mstroke-linecap[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-linejoin[39m=[32m"round"[39m
+apps/web test:                 [33mstroke-width[39m=[32m"2"[39m
+apps/web test:                 [33mviewBox[39m=[32m"0 0 24 24"[39m
+apps/web test:                 [33mwidth[39m=[32m"24"[39m
+apps/web test:                 [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+apps/web test:               [36m>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M4 22h16"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:                 [36m<path[39m
+apps/web test:                   [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+apps/web test:                 [36m/>[39m
+apps/web test:               [36m</svg>[39m
+apps/web test:               [0mSports[0m
+apps/web test:             [36m</span>[39m
+apps/web test:             [36m<a[39m
+apps/web test:               [33mclass[39m=[32m"hidden rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"[39m
+apps/web test:               [33mhref[39m...
+apps/web test: [36m [2m❯[22m test/player-shell.test.tsx:[2m147:21[22m[39m
+apps/web test:     [90m145|[39m     await user.click(await screen.findByRole('menuitem', { name: en.na…
+apps/web test:     [90m146|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+apps/web test:     [90m147|[39m       [34mexpect[39m(calls)[33m.[39m[34mtoContain[39m([32m'POST /api/demo/signout'[39m)[33m;[39m
+apps/web test:     [90m   |[39m                     [31m^[39m
+apps/web test:     [90m148|[39m     })[33m;[39m
+apps/web test:     [90m149|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+apps/web test: [90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+apps/web test: [90m [2m❯[22m checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+apps/web test: [90m [2m❯[22m Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+apps/web test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mlive clock (T48d)[2m > [22ma live row shows period and clock in en
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mlive clock (T48d)[2m > [22ma live row shows period and clock in es
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mlive clock (T48d)[2m > [22ma live row shows period and clock in pt
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mleague line (T48d)[2m > [22mthe card and the row write "Country - League" in en
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mleague line (T48d)[2m > [22mthe card and the row write "Country - League" in es
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mleague line (T48d)[2m > [22mthe card and the row write "Country - League" in pt
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mleague line (T48d)[2m > [22ma competition that already names its country is not prefixed twice
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mleague line (T48d)[2m > [22mwithout a country code the league stands alone
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mrow end button (T48d)[2m > [22mis a chevron-down link to the match with an accessible name
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mstat icons (T48d)[2m > [22mlive rows have three decorative icons before the league
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mstat icons (T48d)[2m > [22mupcoming rows have none
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mcarousel cards (T48d)[2m > [22meach card is about 255 px wide, like the reference, and the row scrolls
+apps/web test: [41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx[2m > [22mcarousel cards (T48d)[2m > [22mthe odds buttons fill the card width
+apps/web test: [31m[1mError[22m: No QueryClient set, use QueryClientProvider to set one[39m
+apps/web test: [90m [2m❯[22m useQueryClient ../../node_modules/.pnpm/@tanstack+react-query@5.108.8_@types+react@19.3.4_react@19.3.1/node_modules/@tanstack/react-query/src/QueryClientProvider.tsx:[2m28:11[22m[39m
+apps/web test: [90m [2m❯[22m useBaseQuery ../../node_modules/.pnpm/@tanstack+react-query@5.108.8_@types+react@19.3.4_react@19.3.1/node_modules/@tanstack/react-query/src/useBaseQuery.ts:[2m65:18[22m[39m
+apps/web test: [90m [2m❯[22m useQuery ../../node_modules/.pnpm/@tanstack+react-query@5.108.8_@types+react@19.3.4_react@19.3.1/node_modules/@tanstack/react-query/src/useQuery.ts:[2m296:10[22m[39m
+apps/web test: [36m [2m❯[22m useSessionPlayer features/betting/use-betting.ts:[2m48:10[22m[39m
+apps/web test:     [90m 46|[39m /** The signed-in player (`GET /api/player/me`), or `null` for a visit…
+apps/web test:     [90m 47|[39m export function useSessionPlayer(): UseQueryResult<PlayerSession | nul…
+apps/web test:     [90m 48|[39m   [35mreturn[39m [34museQuery[39m({
+apps/web test:     [90m   |[39m          [31m^[39m
+apps/web test:     [90m 49|[39m     queryKey[33m:[39m bettingKeys[33m.[39msession[33m,[39m
+apps/web test:     [90m 50|[39m     queryFn[33m:[39m playerAuthApi[33m.[39mme[33m,[39m
+apps/web test: [90m [2m❯[22m useLoginGate features/player-auth/use-login-gate.ts:[2m12:19[22m[39m
+apps/web test: [90m [2m❯[22m OddsButton features/sportsbook/odds-button.tsx:[2m60:24[22m[39m
+apps/web test: [90m [2m❯[22m Object.react_stack_bottom_frame ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:[2m28571:20[22m[39m
+apps/web test: [90m [2m❯[22m renderWithHooks ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:[2m8030:22[22m[39m
+apps/web test: [90m [2m❯[22m updateFunctionComponent ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:[2m10569:19[22m[39m
+apps/web test: [90m [2m❯[22m beginWork ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:[2m12205:18[22m[39m
+apps/web test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+apps/web test: [2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m41 passed[39m[22m[90m (43)[39m
+apps/web test: [2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m350 passed[39m[22m[90m (367)[39m
+apps/web test: [2m   Start at [22m 21:09:40
+apps/web test: [2m   Duration [22m 22.38s[2m (tests 36%, environment 23%, import 16%, transform 15%, setup 10%)[22m
+apps/web test: [2m    Isolate [22m [33m43 workers spawned[39m[2m · ~1.00s startup each (spawn + environment, per file)[22m
+apps/web test: [2m            [22m [2mat least ~1.87s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+apps/web test: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run`
+Exit status 1

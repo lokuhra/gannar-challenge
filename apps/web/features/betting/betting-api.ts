@@ -76,7 +76,7 @@ export const bettingApi = {
       throw error;
     }
   },
-  /** The demo player of this browser, created with its cookie on the first visit. */
+  /** The legacy anonymous demo player (removed with lane A's T55; only the transitional fallback uses it). */
   startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),
   placeBet: (request: PlaceBetRequest): Promise<PlaceBetResponse> =>

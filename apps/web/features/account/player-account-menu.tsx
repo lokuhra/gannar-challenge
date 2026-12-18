@@ -14,18 +14,20 @@ import {
 } from 'ui';
 import { UserAvatar } from '../../components/gannar-icons';
 import { useSessionPlayer } from '../betting/use-betting';
+import { LoginLink } from '../player-auth/login-link';
 import { BetList } from './bet-list';
 import { useBets, useSignOutPlayer } from './use-account';
 
 const LATEST = 5;
 
-/** Account menu of the anonymous demo player: its name, latest bets and Sign out (D128). */
+/** Account menu of the signed-in player: name, latest bets and Log out; a visitor sees the Log in button (T55). */
 export function PlayerAccountMenu(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
   const [open, setOpen] = useState(false);
-  const bets = useBets(LATEST, open && session.isSuccess);
+  const bets = useBets(LATEST, open && session.data != null);
   const { signOut, isPending } = useSignOutPlayer();
+  if (session.data === null) return <LoginLink />;
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
@@ -37,7 +39,7 @@ export function PlayerAccountMenu(): ReactElement {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-80 p-2">
         <div className="px-3 py-2">
-          <p className="text-xs text-muted-foreground">{t('account.demoPlayer')}</p>
+          <p className="text-xs text-muted-foreground">{t('account.signedInAs')}</p>
           <p className="font-bold">{session.data?.displayName ?? '—'}</p>
         </div>
         <DropdownMenuSeparator />
@@ -59,7 +61,6 @@ export function PlayerAccountMenu(): ReactElement {
           <Link href="/bets">{t('account.seeAll')}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <p className="px-3 py-1 text-xs text-muted-foreground">{t('account.signOutNote')}</p>
         <DropdownMenuItem
           disabled={isPending}
           onSelect={(event) => {

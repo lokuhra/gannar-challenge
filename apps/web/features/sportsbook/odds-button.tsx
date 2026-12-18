@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
 import { useSlipStore } from '../betting/slip-store';
+import { useLoginGate } from '../player-auth/use-login-gate';
 import { useLabels } from './labels';
 import { lineOf, type Market } from './model';
 
@@ -56,6 +57,7 @@ export function OddsButton({
 }): ReactElement {
   const t = useTranslations();
   const labels = useLabels();
+  const requireLogin = useLoginGate();
   const toggle = useSlipStore((state) => state.toggle);
   const active = useSlipStore((state) =>
     state.selections.some(
@@ -67,6 +69,8 @@ export function OddsButton({
   );
   const text = labels.selection(match, selection.label, lineOf(market));
   const pick = (): void => {
+    // Browsing is open; picking an odd needs a session (T55)
+    if (!requireLogin()) return;
     toggle({
       eventId: match.matchId,
       market: market.market,

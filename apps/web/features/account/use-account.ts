@@ -7,7 +7,8 @@ import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import { bettingKeys } from '../betting/use-betting';
 import { useOpenBetsStore } from '../betting/open-bets-store';
 import { useSlipStore } from '../betting/slip-store';
-import { getBets, signOutPlayer } from './account-api';
+import { playerAuthApi } from '../player-auth/player-auth-api';
+import { getBets } from './account-api';
 
 /** Latest bets; `bettingKeys.bets` is invalidated after every bet and settle, so it follows the wallet. */
 export function useBets(limit: number, enabled = true): UseQueryResult<DemoBet[]> {
@@ -26,13 +27,13 @@ export function useMoney(): (amount: string, currency: string) => string {
 }
 
 /**
- * Sign out of the demo player: the server forgets the cookie, this browser forgets everything it
- * cached about the player, and a full load starts over with a new demo player (D128).
+ * Log out: the server ends the session (its token version is bumped), this browser forgets everything it
+ * cached about the player and a full load shows the page as a visitor (T55).
  */
 export function useSignOutPlayer(): { signOut: () => void; isPending: boolean } {
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: signOutPlayer,
+    mutationFn: playerAuthApi.logout,
     onSuccess: () => {
       queryClient.clear();
       useSlipStore.getState().clear();

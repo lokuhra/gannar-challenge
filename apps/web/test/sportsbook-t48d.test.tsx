@@ -1,6 +1,7 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMessages, type Locale } from 'i18n';
 import type { DemoMatch } from 'contracts';
 import { FeaturedCarousel } from '../features/sportsbook/featured-carousel';
@@ -40,10 +41,18 @@ const live: DemoMatch = {
 function renderIn(locale: Locale, ui: React.ReactElement): void {
   render(
     <NextIntlClientProvider locale={locale} messages={getMessages(locale)}>
-      {ui}
+      <QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
+
+beforeEach(() => {
+  // a visitor without a session (T55): the odds buttons ask who is signed in
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response('{}', { status: 401 }))),
+  );
+});
 
 describe('live clock (T48d)', () => {
   it.each([

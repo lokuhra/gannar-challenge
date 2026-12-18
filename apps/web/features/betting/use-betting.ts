@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-query';
 import type { Balance, DemoMatch } from 'contracts';
 import { bettingApi } from './betting-api';
-import type { SessionPlayer } from './bff-schemas';
+import { playerAuthApi, type PlayerSession } from '../player-auth/player-auth-api';
 import { useOpenBetsStore } from './open-bets-store';
 import { placeBet, type PlaceBetInput, type PlaceBetResult } from './place-bet';
 import { settleOpenBets } from './settle-match';
@@ -43,18 +43,18 @@ export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
   });
 }
 
-/** The demo player of this browser (D913): created with its cookie on the first visit, then reused. */
-export function useSessionPlayer(): UseQueryResult<SessionPlayer> {
+/** The signed-in player (`GET /api/player/me`), or `null` for a visitor who only browses (T55). */
+export function useSessionPlayer(): UseQueryResult<PlayerSession | null> {
   return useQuery({
     queryKey: bettingKeys.session,
-    queryFn: bettingApi.startSession,
+    queryFn: playerAuthApi.me,
     staleTime: Infinity,
     gcTime: Infinity,
     refetchOnWindowFocus: false,
   });
 }
 
-/** The session player's balance; waits for the session so the cookie exists before the first read. */
+/** The signed-in player's balance; waits for the session so the cookie exists before the first read. */
 export function useWallet(hasSession: boolean): UseQueryResult<Balance> {
   return useQuery({
     queryKey: bettingKeys.wallet,

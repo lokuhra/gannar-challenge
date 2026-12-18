@@ -10,9 +10,3 @@ export async function getBets(limit: number): Promise<DemoBet[]> {
   }
   return DemoBetSchema.array().parse(await response.json());
 }
-
-/** Clears the demo player cookie server-side; the next visit gets a new demo player. */
-export async function signOutPlayer(): Promise<void> {
-  const response = await fetch('/api/demo/signout', { method: 'POST' });
-  if (!response.ok) throw new ApiFailure(response.status, 'INTERNAL');
-}
