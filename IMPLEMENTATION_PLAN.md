@@ -273,6 +273,28 @@ Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): Clou
 ### - [ ] T40 [S]: Phase reviews
 After phases 1, 2, 3 and 4: fresh-context `code-review` (standards + spec) and `security-review` on money/auth code; real findings become tasks for the owning lane.
 
+### - [ ] T40a [A]: Fixes from the T40 reviews, API side (supervisor)
+From the fresh-context security and spec reviews (2026-12-18):
+1. Long-odds accumulator answers 500 instead of REJECTED: `reserve-checks.ts:70` formats an expected payout above the money maximum (`money.ts:32` throws). Clamp or report it as a string; the bet must be REJECTED with a decision row. Boundary test (5 legs at odds 100, stake 500.00).
+2. A dead-lettered parked event keeps its operations row (202) forever: a retry of a dead-lettered key must answer `409 INVALID_STATE` (D105); decide and document what a corrected payload gets. Tests for a retry after dead-letter (INVALID_EVENT and RESERVE_REJECTED).
+3. Risk lag: `reportRiskEvent` swallows a failed update; retry or recompute, and correct the wording in spec 002 / D111 (a burst decided at the old level is bounded by the velocity cap; hard limits never depend on it).
+4. With K > 1 a runtime decrease of `eventLiability` could exceed the new cap: refuse the decrease when K > 1, or check the shard sum.
+5. Missing tests: level scaling inside SQL for maxPayout, eventLiability (floor(scaled/K)) and velocity at MEDIUM/HIGH; a multi-event bet with only one event at its cap; expiry raced against settle and cancel.
+6. Security M1: the API connects as the Postgres superuser. Migrations run as owner, the API as a role with DML and EXECUTE only (prod and stack compose).
+7. Security L2: the login rate limit lives in memory per replica; move it to Postgres so the replicas share it.
+8. Security H2 (owner decision pending; default): in production the public demo operator can change global rules and overrides. Add a job that restores the baseline rule set and clears overrides every hour when `DEMO_RESET_INTERVAL` is set (prod sets it), audited and documented.
+**Criteria:** each item red first, then green; reconciliation clean; full workspace check green.
+**Verification:** `node scripts/evidence.ts T40a fixes -- scripts\pnpm.cmd --filter api test` plus the full check
+**Dep.:** T17 · **Folders:** `apps/api`, `infra/dev`, `infra/prod` compose env only · **Size:** M
+
+### - [ ] T40b [B]: Fixes from the T40 security review, web side (supervisor)
+1. H1: the BFF attaches the provider key to every caller, so anyone can reserve/settle/cancel for any player and mint players. Give each visitor a demo player session (signed HttpOnly cookie bound to one playerId, created on first visit); the BFF acts only for that player; the settle result and payout are computed server-side from `/v1/demo/matches/{id}/results` and the bet, never taken from the browser; `GET /api/demo/players` and bulk player creation are not reachable from the browser (the simulator runs server-side); per-IP rate limit on `/api/wallet/*` and `/api/demo/*`.
+2. L1: forward `sec-fetch-site` (or check `Origin`) on non-GET BFF routes.
+3. L3: `infra/prod/deploy.sh` makes the tunnel token world-readable (0444); use the container uid and 0400.
+**Criteria:** red tests showing another player's wallet reachable before the fix; e2e still green; full workspace check green.
+**Verification:** `node scripts/evidence.ts T40b bff -- scripts\pnpm.cmd --filter web test` plus the full check and the e2e run
+**Dep.:** T28 · **Folders:** `apps/web`, `infra/prod` · **Size:** M
+
 ### - [ ] T41 [S]: Deploy to BOSGAME (owner OK required)
 Domain/hostname on the owner's Cloudflare, its own tunnel (never the existing ones), WAF managed rules / Bot Fight / rate limiting off for the app and API hostnames, `/v1/*` not cached, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
 
