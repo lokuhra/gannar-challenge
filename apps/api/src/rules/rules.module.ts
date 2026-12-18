@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { BackofficeDatabaseService, DatabaseService } from '../database/database.service';
 import { RULE_SET_SOURCE } from '../wallet/rule-set.source';
 import { RuleSetCache } from './rule-set.cache';
 import { RulesRepository } from './rules.repository';
@@ -18,9 +18,11 @@ import { RulesService } from './rules.service';
     },
     { provide: RULE_SET_SOURCE, useExisting: RuleSetCache },
     {
+      // Publishing and reading rules for the operators: the back-office role (T66, D144). The cache
+      // above stays on the player pool, which only reads the active version.
       provide: RulesRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new RulesRepository(database.pool),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new RulesRepository(database.pool),
     },
     {
       provide: RulesService,

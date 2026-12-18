@@ -20,6 +20,9 @@ const CONNECTION_TIMEOUT_MS = 5_000;
 /** Random id of this process, so each replica's connections are told apart in `pg_stat_activity`. */
 const INSTANCE_ID = randomBytes(6).toString('hex');
 
+/** `application_name` of the back-office pool: not matched by {@link INSTANCE_APPLICATION_PREFIX}. */
+export const BACKOFFICE_APPLICATION_PREFIX = 'gannar-api-bo:';
+
 /** Owns the PostgreSQL connection pool (one per replica) and closes it on shutdown. */
 @Injectable()
 export class DatabaseService implements DatabaseProbe, OnApplicationShutdown {
@@ -45,6 +48,30 @@ export class DatabaseService implements DatabaseProbe, OnApplicationShutdown {
     } catch {
       return false;
     }
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.pool.end();
+  }
+}
+
+/**
+ * Pool of the back office (T66, D144): connects as `gannar_backoffice`, which reads what the screens
+ * show and writes only rules, overrides and operator data. It is separate from the player pool, so
+ * operators never queue behind bets and a flaw in the operator API cannot touch money.
+ */
+@Injectable()
+export class BackofficeDatabaseService implements OnApplicationShutdown {
+  readonly pool: Pool;
+
+  constructor(@Inject(APP_CONFIG) config: AppConfig) {
+    this.pool = new Pool({
+      connectionString: config.backofficeDatabaseUrl,
+      max: config.backofficeDatabasePoolMax,
+      connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+      application_name: `${BACKOFFICE_APPLICATION_PREFIX}${INSTANCE_ID}`,
+    });
+    this.pool.on('error', () => undefined);
   }
 
   async onApplicationShutdown(): Promise<void> {

@@ -27,6 +27,10 @@ x-api: &api
     # T40a (D124): the API connects as the limited role `gannar_api` (DML and EXECUTE only); the
     # owner `gannar` is used only by `init` for migrations.
     DATABASE_URL: postgres://gannar_api:${APP_DB_PASSWORD:-gannar_api_stack_dev}@postgres:5432/gannar
+    # T66 (D144): the back office (operator routes, rules, overrides) connects as its own role
+    # `gannar_bo`, which cannot write money, through a pool of its own.
+    BACKOFFICE_DATABASE_URL: postgres://gannar_bo:${BACKOFFICE_DB_PASSWORD:-gannar_bo_stack_dev}@postgres:5432/gannar
+    BACKOFFICE_DB_POOL_MAX: ${BACKOFFICE_DB_POOL_MAX:-5}
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:-gannar-stack-provider-key-dev-0001}
     DEMO_RESULT_SECRET: ${DEMO_RESULT_SECRET:-gannar-stack-demo-result-secret-dev}
     # D112: X-Forwarded-For is believed only from this internal network (Caddy, the web replicas).
@@ -111,6 +115,7 @@ services:
     environment:
       DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:-gannar_stack}@postgres:5432/gannar
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:-gannar_api_stack_dev}
+      BACKOFFICE_DB_PASSWORD: ${BACKOFFICE_DB_PASSWORD:-gannar_bo_stack_dev}
     command:
       - node
       - -e
@@ -123,6 +128,7 @@ services:
             log: () => undefined });
           const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
           await pool.query('SELECT provision_app_login($1, $2)', ['gannar_api', process.env.APP_DB_PASSWORD]);
+          await pool.query('SELECT provision_backoffice_login($1, $2)', ['gannar_bo', process.env.BACKOFFICE_DB_PASSWORD]);
           const upsert = 'INSERT INTO operators (username, role, password_hash) VALUES ($1, $2, $3) ' +
             'ON CONFLICT (username) DO UPDATE SET role = EXCLUDED.role, password_hash = EXCLUDED.password_hash, updated_at = now()';
           await pool.query(upsert, ['operator', 'operator', process.env.OPERATOR_OPERATOR_PASSWORD_HASH]);

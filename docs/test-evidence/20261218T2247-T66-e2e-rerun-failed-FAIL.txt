@@ -1,0 +1,242 @@
+command:   scripts\pnpm.cmd --filter web e2e e2e/a11y.spec.ts e2e/place-bet.spec.ts e2e/screenshots.spec.ts
+timestamp: 2026-12-18T22:47:30.323Z
+commit:    4f86295
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test e2e/a11y.spec.ts e2e/place-bet.spec.ts e2e/screenshots.spec.ts
+
+
+Running 13 tests using 1 worker
+
+  ✘   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (1.0m)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (17.2s)
+  ✘   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (1.0m)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.3s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (2.2s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (1.9s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (1.9s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (2.3s)
+  ✘   9 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.0m)
+  ✘  10 [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 1440 (1.0m)
+  ✘  11 [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 390 (1.0m)
+  ✘  12 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.0m)
+  ✘  13 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.0m)
+
+
+  1) [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only ──────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.evaluate: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+      10 |   for (let presses = 0; presses < MAX_TABS; presses++) {
+      11 |     await page.keyboard.press('Tab');
+    > 12 |     if (await target.evaluate((node) => node === document.activeElement)) return;
+         |                      ^
+      13 |   }
+      14 |   throw new Error('not reachable with the Tab key');
+      15 | }
+        at tabTo (/work/apps/web/e2e/a11y.spec.ts:12:22)
+        at /work/apps/web/e2e/a11y.spec.ts:31:3
+
+    Error Context: e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front ──────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForLoadState: Test timeout of 60000ms exceeded.
+
+      70 |     if (operator) await signIn(app, t, 'operator');
+      71 |     await open(app, url);
+    > 72 |     await app.waitForLoadState('networkidle');
+         |               ^
+      73 |     await expectNoViolations(app);
+      74 |   });
+      75 | }
+        at /work/apps/web/e2e/a11y.spec.ts:72:15
+
+    Error Context: e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-axe-finds-no-WCAG-A-AA-violations-on-the-player-front-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ─
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+       at support.ts:104
+
+      102 | /** Picks the first selection of the first match card of the list. */
+      103 | export async function pickFirstSelection(page: Page): Promise<void> {
+    > 104 |   await firstOdds(page).click();
+          |                         ^
+      105 | }
+      106 |
+      107 | export function balanceOf(page: Page): Locator {
+        at pickFirstSelection (/work/apps/web/e2e/support.ts:104:25)
+        at /work/apps/web/e2e/place-bet.spec.ts:15:9
+
+    Error Context: e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 1440 ──────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+      55 |     }
+      56 |
+    > 57 |     await firstOdds(app).click();
+         |                          ^
+      58 |     await shot(app, `${size.name}-04-list-with-pick`);
+      59 |
+      60 |     await app.getByRole('article').first().getByRole('link').click();
+        at /work/apps/web/e2e/screenshots.spec.ts:57:26
+
+    Error Context: e2e/.results/screenshots-sportsbook-screens-at-1440-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/screenshots-sportsbook-screens-at-1440-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/screenshots-sportsbook-screens-at-1440-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 390 ───────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+      55 |     }
+      56 |
+    > 57 |     await firstOdds(app).click();
+         |                          ^
+      58 |     await shot(app, `${size.name}-04-list-with-pick`);
+      59 |
+      60 |     await app.getByRole('article').first().getByRole('link').click();
+        at /work/apps/web/e2e/screenshots.spec.ts:57:26
+
+    Error Context: e2e/.results/screenshots-sportsbook-screens-at-390-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/screenshots-sportsbook-screens-at-390-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/screenshots-sportsbook-screens-at-390-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ─
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+       at support.ts:104
+
+      102 | /** Picks the first selection of the first match card of the list. */
+      103 | export async function pickFirstSelection(page: Page): Promise<void> {
+    > 104 |   await firstOdds(page).click();
+          |                         ^
+      105 | }
+      106 |
+      107 | export function balanceOf(page: Page): Locator {
+        at pickFirstSelection (/work/apps/web/e2e/support.ts:104:25)
+        at /work/apps/web/e2e/place-bet.spec.ts:15:9
+
+    Error Context: e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ─
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('article').first().getByRole('button', { name: /\d\.\d\d$/ }).first()
+
+
+       at support.ts:104
+
+      102 | /** Picks the first selection of the first match card of the list. */
+      103 | export async function pickFirstSelection(page: Page): Promise<void> {
+    > 104 |   await firstOdds(page).click();
+          |                         ^
+      105 | }
+      106 |
+      107 | export function balanceOf(page: Page): Locator {
+        at pickFirstSelection (/work/apps/web/e2e/support.ts:104:25)
+        at /work/apps/web/e2e/place-bet.spec.ts:15:9
+
+    Error Context: e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7 failed
+    [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only ───────────────────────
+    [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front ───────────
+    [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ──
+    [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 1440 ───────────────────────────────
+    [en] › e2e/screenshots.spec.ts:19:3 › sportsbook screens at 390 ────────────────────────────────
+    [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ──
+    [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ──
+  6 passed (8.7m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test e2e/a11y.spec.ts e2e/place-bet.spec.ts e2e/screenshots.spec.ts`
+Exit status 1

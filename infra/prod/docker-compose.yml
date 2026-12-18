@@ -28,6 +28,10 @@ x-api: &api
     # `gannar` is used only by the `migrate` step.
     DATABASE_URL: postgres://gannar_api:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/prod/.env}@postgres:5432/gannar
     DB_POOL_MAX: ${API_DB_POOL_MAX:-40}
+    # T66 (D144): the back office connects as its own role `gannar_bo` (reads, and writes only rules,
+    # overrides and operator data; no money), through a small pool of its own.
+    BACKOFFICE_DATABASE_URL: postgres://gannar_bo:${BACKOFFICE_DB_PASSWORD:?set BACKOFFICE_DB_PASSWORD in infra/prod/.env}@postgres:5432/gannar
+    BACKOFFICE_DB_POOL_MAX: ${API_BACKOFFICE_DB_POOL_MAX:-5}
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:?set PROVIDER_API_KEY in infra/prod/.env}
     # Demo match outcomes are drawn under this secret, same on every replica (D127).
     DEMO_RESULT_SECRET: ${DEMO_RESULT_SECRET:?set DEMO_RESULT_SECRET in infra/prod/.env}
@@ -136,6 +140,7 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgres://gannar:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/prod/.env}@postgres:5432/gannar
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/prod/.env}
+      BACKOFFICE_DB_PASSWORD: ${BACKOFFICE_DB_PASSWORD:?set BACKOFFICE_DB_PASSWORD in infra/prod/.env}
     command:
       - node
       - -e
@@ -153,6 +158,7 @@ services:
           const { Pool } = require('pg');
           const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
           await pool.query('SELECT provision_app_login($1, $2)', ['gannar_api', process.env.APP_DB_PASSWORD]);
+          await pool.query('SELECT provision_backoffice_login($1, $2)', ['gannar_bo', process.env.BACKOFFICE_DB_PASSWORD]);
           await pool.end();
           console.log('migrations applied');
         }).catch((e) => { console.error(e); process.exit(1); });

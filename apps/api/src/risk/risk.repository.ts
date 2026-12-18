@@ -202,3 +202,6 @@ export class RiskRepository {
     }
   }
 }
+
+/** Same SQL on the back-office pool and role: injected into the override service only (T66, D144). */
+export class BackofficeRiskRepository extends RiskRepository {}

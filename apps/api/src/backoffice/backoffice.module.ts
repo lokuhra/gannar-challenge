@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { DatabaseService } from '../database/database.service';
+import { BackofficeDatabaseService } from '../database/database.service';
 import { ReconciliationModule } from '../reconciliation/reconciliation.module';
 import { ReconciliationService } from '../reconciliation/reconciliation.service';
 import { OverrideService } from '../risk/override.service';
@@ -29,7 +29,9 @@ import { PlayersService } from './players/players.service';
 import { RulesAdminService } from './rules/rules-admin.service';
 import { RulesController } from './rules/rules.controller';
 
-const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.pool;
+/** Every back-office repository runs on the back-office pool and role (T66, D144). */
+const poolOf = (database: BackofficeDatabaseService): BackofficeDatabaseService['pool'] =>
+  database.pool;
 
 /**
  * Operator API of the back office (contract tag `backoffice`, spec 004): session login, roles
@@ -61,13 +63,13 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
     },
     {
       provide: LoginRateLimiter,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new LoginRateLimiter(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new LoginRateLimiter(poolOf(database)),
     },
     {
       provide: SessionRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new SessionRepository(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new SessionRepository(poolOf(database)),
     },
     {
       provide: AuthService,
@@ -77,8 +79,9 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
     },
     {
       provide: DecisionsRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new DecisionsRepository(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) =>
+        new DecisionsRepository(poolOf(database)),
     },
     {
       provide: DecisionsService,
@@ -87,8 +90,8 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
     },
     {
       provide: PlayersRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new PlayersRepository(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new PlayersRepository(poolOf(database)),
     },
     {
       provide: PlayersService,
@@ -101,8 +104,8 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
     },
     {
       provide: OverviewRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new OverviewRepository(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new OverviewRepository(poolOf(database)),
     },
     {
       provide: OverviewService,
@@ -118,8 +121,9 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
     },
     {
       provide: DeadLettersRepository,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new DeadLettersRepository(poolOf(database)),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) =>
+        new DeadLettersRepository(poolOf(database)),
     },
     {
       provide: DeadLettersService,

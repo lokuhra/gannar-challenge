@@ -416,7 +416,7 @@ Owner choices: there are fixed demo player accounts and no registration. Their c
 
 The tasks below come from [docs/plan-to-100.md](docs/plan-to-100.md) (owner goal 2026-12-18: 100/100). New rule: every change to money or demo results gets an independent adversarial review before it is merged.
 
-### - [ ] T66 [A]: Separate database roles for the player path and the back office (owner decision 2026-12-18)
+### - [x] T66 [A]: Separate database roles for the player path and the back office (owner decision 2026-12-18)
 The play app and the back office keep sharing one PostgreSQL database: the back office has to see decisions as they happen, and the rules it edits apply on the next bet (CA-8). Each side gets its own least-privilege role.
 - `gannar_app` (player and provider path) keeps the money functions.
 - A new NOLOGIN group `gannar_backoffice`, with a login role in it, gets:
@@ -583,3 +583,4 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T47c | (this commit) | `*-T47c-api-red-FAIL.txt`, `*-T47c-bff-red-FAIL.txt`, `*-T47c-green-pass.txt`, `*-T47c-bff-green-pass.txt`, `*-T47c-bench-live-pass.txt`, `*-T47c-full-pass.txt`, `*-T47c-quality-pass.txt`, `*-T47c-e2e-pass.txt`, `*-T47c-smoke-prod-pass.txt`, `*-T47c-crash-mid-batch-pass.txt`, `*-T47c-k6-reserve-30pct-pass.txt` | D139-D141 |
 | 2026-12-18 | T54 | (this commit) | `*-T54-hot-event-K1-FAIL.txt`, `*-T54-hot-event-K8-FAIL.txt`, `*-T54-hot-event-K8-300rps-pass.txt`, `*-T54-hot-event-K1-300rps-FAIL.txt`, `*-T54-spread-events-K1-300rps-pass.txt`, `*-T54-races-pass.txt`, `*-T54-key-reuse-mutation-red-FAIL.txt`, `*-T54-health-red-FAIL.txt`, `*-T54-full-pass.txt`, `*-T54-quality-pass.txt`, `*-T54-e2e-pass.txt`, `*-T54-smoke-prod-pass.txt`, `*-T54-crash-mid-batch-pass.txt`, `*-T54-k6-reserve-30pct-pass.txt` | D142: K = 1 collapses a hot event, K = 8 does not; owner script to shard; slow path not built; race tests; commit in /health |
 | 2026-12-18 | T52a | (this commit) | `*-T52a-migration-guard-red-FAIL.txt`, `*-T52a-green-pass.txt`, `*-T52a-full-pass.txt` and the checks listed in the commit | D143: the currency migration no longer rewrites decisions; each decision shows its stored currency; no rollback to 18de93a after USD |
+| 2026-12-18 | T66 | (this commit) | `*-T66-backoffice-role-red-FAIL.txt`, `*-T66-backoffice-role-order-green-pass.txt`, `*-T66-api-full-2-pass.txt`, `*-T66-quality-pass.txt`, `*-T66-smoke-prod-2-pass.txt`, `*-T66-crash-mid-batch-pass.txt`, `*-T66-k6-reserve-30pct-pass.txt`, `*-T66-e2e-FAIL.txt` (player-front specs: lane B markup, see commit) | D144: back office role `gannar_bo`, own pool; grants computed by `apply_backoffice_grants()`; migrations 2000 and 2999 |

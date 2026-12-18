@@ -1,9 +1,13 @@
 import { Global, Module } from '@nestjs/common';
-import { DATABASE_PROBE, DatabaseService } from './database.service';
+import { BackofficeDatabaseService, DATABASE_PROBE, DatabaseService } from './database.service';
 
 @Global()
 @Module({
-  providers: [DatabaseService, { provide: DATABASE_PROBE, useExisting: DatabaseService }],
-  exports: [DatabaseService, DATABASE_PROBE],
+  providers: [
+    DatabaseService,
+    BackofficeDatabaseService,
+    { provide: DATABASE_PROBE, useExisting: DatabaseService },
+  ],
+  exports: [DatabaseService, BackofficeDatabaseService, DATABASE_PROBE],
 })
 export class DatabaseModule {}
