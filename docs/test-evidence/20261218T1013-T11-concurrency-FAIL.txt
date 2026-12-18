@@ -1,0 +1,58 @@
+command:   scripts\pnpm.cmd --filter api test test/concurrency
+timestamp: 2026-12-18T10:13:09.482Z
+commit:    ce84ee3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/concurrency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3715[2mms[22m[39m
+   [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+     [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 768[2mms[22m[39m
+   [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+     [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 1433[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4319[2mms[22m[39m
+   [32m✓[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+     [33m[2m✓[22m[39m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[33m 662[2mms[22m[39m
+   [32m✓[39m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+     [33m[2m✓[22m[39m K = 1: the event ends above the cap and the checks and reconciliation report it[33m 421[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4583[2mms[22m[39m
+   [32m✓[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+     [33m[2m✓[22m[39m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[33m 590[2mms[22m[39m
+   [32m✓[39m naive event locks taken in request order (detection) [2m(1)[22m
+     [33m[2m✓[22m[39m crossing bets deadlock and the checks report the 40P01 victims[33m 2425[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 4659[2mms[22m[39m
+   [32m✓[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+     [33m[2m✓[22m[39m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[33m 977[2mms[22m[39m
+     [33m[2m✓[22m[39m spec 002 CA-2: the open exposure of one player never passes the cap[33m 457[2mms[22m[39m
+   [31m❯[39m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+     [33m[2m✓[22m[39m the funds burst over-holds and the checks and reconciliation report it[33m 1432[2mms[22m[39m
+[31m     [31m×[31m the exposure burst passes the cap and the checks and reconciliation report it[39m[33m 638[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 10:13:03
+[2m   Duration [22m 5.69s[2m (tests 86%, transform 9%, import 5%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/concurrency`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/same-player.test.ts[2m > [22mnaive wallet_reserve without the wallet row lock (detection)[2m > [22mthe exposure burst passes the cap and the checks and reconciliation report it
+[31m[1mAssertionError[22m: expected [ 'EXPOSURE_MISMATCH', …(2) ] to include 'PLAYER_EXPOSURE_ABOVE_CAP'[39m
+[36m [2m❯[22m test/concurrency/same-player.test.ts:[2m228:55[22m[39m
+    [90m226|[39m
+    [90m227|[39m       expect(problems.join('\n')).toMatch(/open exposure \d+ above cap…
+    [90m228|[39m       expect(await reconciliationViolations(db.pool)).toContain('PLAYE…
+    [90m   |[39m                                                       [31m^[39m
+    [90m229|[39m     })[33m;[39m
+    [90m230|[39m   }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

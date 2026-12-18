@@ -1,0 +1,127 @@
+command:   scripts\pnpm.cmd --filter api test test/concurrency/event-liability -t real
+timestamp: 2026-12-18T10:11:34.353Z
+commit:    ce84ee3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/concurrency/event-liability -t real
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 1566[2mms[22m[39m
+   [31m❯[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+[31m     [31m×[31m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[39m[33m 430[2mms[22m[39m
+[31m     [31m×[31m spec 002 CA-3, K = 4: every shard within floor(cap / 4), their sum within the cap, no deadlock[39m[32m 153[2mms[22m[39m
+   [2m[90m↓[39m[22m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+     [2m[90m↓[39m[22m K = 1: the event ends above the cap and the checks and reconciliation report it
+     [2m[90m↓[39m[22m K = 4: shards end above floor(cap / 4) and the checks report it
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (4)[39m
+[2m   Start at [22m 10:11:31
+[2m   Duration [22m 2.43s[2m (tests 74%, transform 16%, import 10%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/concurrency/event-liability -t real`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts[2m > [22mreal implementation: concurrent bets on one event against the liability cap[2m > [22mspec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "event liability 13157 above cap 10000",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/event-liability.test.ts:[2m184:63[22m[39m
+    [90m182|[39m       }[33m;[39m
+    [90m183|[39m
+    [90m184|[39m       expect(await capScenario(db, fixture.pool(), scenario)).toEqual(…
+    [90m   |[39m                                                               [31m^[39m
+    [90m185|[39m       expect(await eventLiabilityUsed(db.pool, 'HOT-K1')).toBeLessThan…
+    [90m186|[39m       [35mawait[39m [34massertReconciled[39m(db[33m.[39mpool)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts[2m > [22mreal implementation: concurrent bets on one event against the liability cap[2m > [22mspec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock
+[31m[1mError[22m: reconciliation MISMATCH (0 mismatches, 0 negatives, 1 cap breaches):
+[
+  {
+    "kind": "EVENT_LIABILITY_ABOVE_CAP",
+    "shard": null,
+    "actual": "13157",
+    "eventId": "HOT-K1",
+    "expected": "10000",
+    "playerId": null
+  }
+][39m
+[36m [2m❯[22m assertReconciled test/wallet/reconciliation-helper.ts:[2m16:11[22m[39m
+    [90m 14|[39m   [35mconst[39m report [33m=[39m [35mawait[39m [35mnew[39m [33mReconciliationService[39m(database)[33m.[39m[34mreconcile[39m()[33m;[39m
+    [90m 15|[39m   [35mif[39m (report[33m.[39mstatus [33m!==[39m [32m'OK'[39m) {
+    [90m 16|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m 17|[39m       `reconciliation MISMATCH (${String(report.mismatches)} mismatche…
+    [90m 18|[39m         `${String(report.negativeBalances)} negatives, ${String(report…
+[90m [2m❯[22m test/wallet/reconciliation-helper.ts:[2m32:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts[2m > [22mreal implementation: concurrent bets on one event against the liability cap[2m > [22mspec 002 CA-3, K = 4: every shard within floor(cap / 4), their sum within the cap, no deadlock
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "event liability 12110 above cap 10000",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/event-liability.test.ts:[2m196:63[22m[39m
+    [90m194|[39m       }[33m;[39m
+    [90m195|[39m
+    [90m196|[39m       expect(await capScenario(db, fixture.pool(), scenario)).toEqual(…
+    [90m   |[39m                                                               [31m^[39m
+    [90m197|[39m       [34mexpect[39m([35mawait[39m [34mshardProblems[39m(db[33m.[39mpool[33m,[39m [32m'HOT-K4'[39m))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m198|[39m       [35mawait[39m [34massertReconciled[39m(db[33m.[39mpool)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts[2m > [22mreal implementation: concurrent bets on one event against the liability cap[2m > [22mspec 002 CA-3, K = 4: every shard within floor(cap / 4), their sum within the cap, no deadlock
+[31m[1mError[22m: reconciliation MISMATCH (0 mismatches, 0 negatives, 2 cap breaches):
+[
+  {
+    "kind": "EVENT_LIABILITY_ABOVE_CAP",
+    "shard": null,
+    "actual": "13157",
+    "eventId": "HOT-K1",
+    "expected": "10000",
+    "playerId": null
+  },
+  {
+    "kind": "EVENT_LIABILITY_ABOVE_CAP",
+    "shard": null,
+    "actual": "12110",
+    "eventId": "HOT-K4",
+    "expected": "10000",
+    "playerId": null
+  }
+][39m
+[36m [2m❯[22m assertReconciled test/wallet/reconciliation-helper.ts:[2m16:11[22m[39m
+    [90m 14|[39m   [35mconst[39m report [33m=[39m [35mawait[39m [35mnew[39m [33mReconciliationService[39m(database)[33m.[39m[34mreconcile[39m()[33m;[39m
+    [90m 15|[39m   [35mif[39m (report[33m.[39mstatus [33m!==[39m [32m'OK'[39m) {
+    [90m 16|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m 17|[39m       `reconciliation MISMATCH (${String(report.mismatches)} mismatche…
+    [90m 18|[39m         `${String(report.negativeBalances)} negatives, ${String(report…
+[90m [2m❯[22m test/wallet/reconciliation-helper.ts:[2m32:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
