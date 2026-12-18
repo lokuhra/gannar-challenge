@@ -1,7 +1,9 @@
 // Watches the lane agents' session transcripts and prints one line when an agent needs the supervisor:
 // - LOGGED_OUT: the session stopped because the account was logged out ("Not logged in");
 // - STALLED: the last transcript entry is a tool call with no result and nothing was written for a while,
-//   which in practice means the agent waits on a permission prompt in its window.
+//   which in practice means the agent waits on a permission prompt in its window;
+// - IDLE: the agent ended its turn 5 minutes ago and wrote nothing since, so it finished (maybe without
+//   reporting) or stopped mid-task; the supervisor checks its branch and relaunches or assigns the next task.
 // The supervisor then relaunches it with `node scripts/launch-agent.ts <lane> --task "Resume ..."` (conventions/12).
 //
 // Usage: node scripts/watch-agents.ts
@@ -22,6 +24,9 @@ const LOGOUT_MARKERS = [
   'out of usage credits',
 ];
 const PENDING_TOOL_MARKER = '"stop_reason":"tool_use"';
+const END_TURN_MARKER = '"stop_reason":"end_turn"';
+const ASSISTANT_MARKER = '"type":"assistant"';
+const IDLE_AFTER_MS = 5 * 60_000;
 
 const PROJECTS_DIR = path.join(os.homedir(), '.claude', 'projects');
 const LANE_PROJECTS: Readonly<Record<string, string>> = {
@@ -52,6 +57,15 @@ function readTail(file: string): string {
 function lastEntry(tail: string): string {
   const lines = tail.trimEnd().split('\n');
   return lines[lines.length - 1] ?? '';
+}
+
+function lastAssistantEntry(tail: string): string {
+  return (
+    tail
+      .trimEnd()
+      .split('\n')
+      .findLast((line) => line.includes(ASSISTANT_MARKER)) ?? ''
+  );
 }
 
 // A subagent of the session (in `<session>/subagents/`) that failed on the account in the last 15 minutes.
@@ -89,6 +103,12 @@ function checkLanes(): void {
     if (idleMs >= STALL_AFTER_MS && lastEntry(tail).includes(PENDING_TOOL_MARKER)) {
       reported.set(file, size);
       console.log(`STALLED ${lane} ${String(Math.round(idleMs / 60_000))}m ${file}`);
+      continue;
+    }
+    // The agent ended its turn and wrote nothing since: done (reported or not) or stopped mid-task.
+    if (idleMs >= IDLE_AFTER_MS && lastAssistantEntry(tail).includes(END_TURN_MARKER)) {
+      reported.set(file, size);
+      console.log(`IDLE ${lane} ${String(Math.round(idleMs / 60_000))}m ${file}`);
     }
   }
 }
