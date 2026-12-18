@@ -53,28 +53,37 @@ function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-const SHARED_EXACT = new Set(['/api/locale', '/favicon.ico', '/health', '/ready']);
+/**
+ * The one list both layers are built from (T41f, D916); a test parses the Caddyfile and checks it says the same.
+ * Play host: a deny-list. It serves everything except the operator surface, so a new player page or Next
+ * metadata file is reachable without touching a list (the 404s of T41f came from an allowlist nobody updated).
+ * Back office host: an allowlist (operator prefixes, `/`, the shared set), because it fails closed.
+ */
+export const HOST_ROUTES = {
+  /** The operator surface: back office pages, its BFF, the simulator. Only on the back office host. */
+  operatorPrefixes: [BACKOFFICE_PATH, '/api/backoffice', '/api/simulation'],
+  /** Served on both hosts by the web app (`/_next/*` too): icons and the locale cookie. */
+  sharedExact: ['/api/locale', '/favicon.ico', '/icon.svg', '/apple-icon.png'],
+  /** Probes: Caddy answers them from the API; the app lets them through on both hosts. */
+  probes: ['/health', '/ready'],
+} as const;
+
+const SHARED_EXACT = new Set<string>([...HOST_ROUTES.sharedExact, ...HOST_ROUTES.probes]);
 
 function isShared(pathname: string): boolean {
   return SHARED_EXACT.has(pathname) || pathname.startsWith('/_next/');
 }
 
+function isOperatorRoute(pathname: string): boolean {
+  return HOST_ROUTES.operatorPrefixes.some((prefix) => under(pathname, prefix));
+}
+
 function isPlayRoute(pathname: string): boolean {
-  return (
-    pathname === '/' ||
-    pathname.startsWith('/api/demo/') ||
-    pathname.startsWith('/api/wallet/') ||
-    isShared(pathname)
-  );
+  return !isOperatorRoute(pathname);
 }
 
 function isBackofficeRoute(pathname: string): boolean {
-  return (
-    under(pathname, BACKOFFICE_PATH) ||
-    under(pathname, '/api/backoffice') ||
-    under(pathname, '/api/simulation') ||
-    isShared(pathname)
-  );
+  return isOperatorRoute(pathname) || isShared(pathname);
 }
 
 /** Loopback and internal service names (`web-1`): container health checks, never a public name. */

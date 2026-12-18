@@ -149,6 +149,22 @@ async function checkEdge(): Promise<void> {
   check('GET /metrics is not public', (await get('/metrics')).status === 404);
 }
 
+/** The player pages and the site icons: served on the play host, pages refused on the back office (T41f). */
+async function checkPlayerRoutes(): Promise<void> {
+  const bo = { host: BACKOFFICE_HOST };
+  for (const route of ['/bets', '/responsible-gaming', '/icon.svg', '/apple-icon.png']) {
+    const onPlay = await get(route);
+    check(`play host: ${route} is 200`, onPlay.status === 200, String(onPlay.status));
+    const onBackoffice = await get(route, bo);
+    const expected = route.includes('.') ? 200 : 404;
+    check(
+      `back office host: ${route} is ${String(expected)}`,
+      onBackoffice.status === expected,
+      String(onBackoffice.status),
+    );
+  }
+}
+
 /** Two hostnames (T41a, D914): each serves only its own routes, the other answers a bare 404 (no redirect). */
 async function checkHosts(): Promise<void> {
   const bo = { host: BACKOFFICE_HOST };
@@ -334,6 +350,7 @@ try {
   if (checkModel() && bringUp()) {
     await checkEdge();
     await checkHosts();
+    await checkPlayerRoutes();
     await checkReserve();
     await checkRetryKeepsBody();
     await checkSticky();

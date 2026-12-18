@@ -42,6 +42,10 @@ describe('decideHost on the play host', () => {
     '/api/locale',
     '/_next/static/chunks/a.js',
     '/favicon.ico',
+    '/icon.svg',
+    '/apple-icon.png',
+    '/bets',
+    '/responsible-gaming',
     '/health',
     '/ready',
   ])('serves %s', (path) => {
@@ -55,12 +59,19 @@ describe('decideHost on the play host', () => {
     '/api/backoffice/rules',
     '/api/simulation',
     '/api/simulation/stream',
-    '/api/demo',
-    '/api/wallets',
-    '/other',
+    '/backoffice/',
   ])('answers 404 for %s (no redirect, no leak)', (path) => {
     expect(decide(PLAY, path)).toEqual({ action: 'notFound' });
   });
+});
+
+describe('decideHost on the play host, unknown paths (D916)', () => {
+  it.each(['/api/demo', '/api/wallets', '/other', '/backofficex'])(
+    'lets %s through: the deny-list leaves the 404 to the app',
+    (path) => {
+      expect(decide(PLAY, path)).toEqual({ action: 'next' });
+    },
+  );
 });
 
 describe('decideHost on the back office host', () => {
@@ -91,6 +102,8 @@ describe('decideHost on the back office host', () => {
     '/api/wallet/bet',
     '/backofficex',
     '/api/simulations',
+    '/bets',
+    '/responsible-gaming',
   ])('answers 404 for %s', (path) => {
     expect(decide(BACKOFFICE, path)).toEqual({ action: 'notFound' });
   });

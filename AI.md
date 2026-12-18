@@ -334,3 +334,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** react-doctor 0.9.23 reports as hypotheses; each read in code before fixing.
 - **Discarded:** parallel settlement; global rule disabling.
 - **Verified:** `*-T41c-react-doctor-before-FAIL.txt`, `*-T41c-react-quality-gate-pass.txt`, `*-T41c-full-pass.txt` (a first full run had a flaky unhandled rejection in apps/api `retry-storm`, not touched by this task; the rerun was green), `*-T41c-e2e-pass.txt` (16 passed).
+
+## T41f - play host routes (lane B)
+- **Used:** a parse-and-compare test between `HOST_ROUTES` and the Caddyfile; a walk of `apps/web/app` for pages, route handlers and Next metadata files.
+- **Discarded:** extending the play allowlist by four entries (same bug next page); generating the Caddyfile from TypeScript.
+- **Verified:** `*-T41f-host-routes-red-FAIL.txt`, `*-T41f-host-routes-green-pass.txt`, `*-T41f-full-pass.txt`, `*-T41f-e2e-pass.txt`, `*-T41f-quality-pass.txt`, `*-T41f-smoke-prod-pass.txt` (D916).
