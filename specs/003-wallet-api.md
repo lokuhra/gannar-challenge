@@ -35,6 +35,7 @@ Four idempotent operations that move simulated money correctly under concurrency
 - **Settle before reserve** (bet unknown): the event is stored in `inbox_events` (durable, committed before `202 PARKED`). When `reserve` for that `reserveId` is accepted, the inbox is drained in the same transaction chain and applied exactly once.
 - **Cancel before reserve:** a tombstone is stored durably and the cancel answers `202 PARKED` (operation `CANCEL`); the late `reserve` is rejected `ALREADY_CANCELLED` and moves no money.
 - **Debit before reserve:** parked like settle.
+- **Parked events whose reserve is rejected:** if the reserve that arrives later is **REJECTED** (or the bet never becomes payable), the parked debit/settle for that `reserveId` is moved to `dead_letters` with reason `RESERVE_REJECTED`, in the same transaction as the rejection. It is **never** applied: no charge, no payout on a rejected bet.
 - Inbox events not applicable after 24 h move to `dead_letter` and show in the back office.
 
 ## Expiry
@@ -61,6 +62,7 @@ Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back off
 - **CA-5:** Same key with a different payload returns 409 and changes nothing - `apps/api/test/idempotency/conflict.test.ts`
 - **CA-6:** Settle before debit charges and pays exactly once; the late debit is a no-op - `apps/api/test/out-of-order/settle-before-debit.test.ts`
 - **CA-7:** Settle/debit before reserve is parked durably and applied exactly once when the reserve arrives; cancel-before-reserve rejects the reserve - `apps/api/test/out-of-order/parked.test.ts`
+- **CA-7b:** A parked settle (WON) or debit followed by a **rejected** reserve is dead-lettered and moves no money (balance and ledger unchanged, payout never credited) - `apps/api/test/out-of-order/parked-then-rejected.test.ts`
 - **CA-8:** Killing the process while it applies a 20,000 result batch loses and duplicates nothing after restart (reconciliation equals expected) - `loadtest/chaos/crash-mid-batch.test.ts`
 - **CA-9:** Invalid transitions return 409 and change nothing - `apps/api/test/wallet/state-machine.test.ts`
 - **CA-10:** Expiry releases the hold once, safe with concurrent jobs - `apps/api/test/wallet/expiry.test.ts`

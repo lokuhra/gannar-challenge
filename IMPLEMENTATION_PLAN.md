@@ -64,7 +64,7 @@ zod schemas and inferred types for every schema and request/response of `contrac
 
 ### - [ ] T05 [A]: debit, settle, cancel, state machine, out-of-order, expiry
 PL/pgSQL functions + endpoints. Implicit debit on settle-before-debit; late debit returns `ALREADY_APPLIED`. Unknown bet: park in `inbox_events` (202) and drain when the reserve is accepted. Cancel before reserve: tombstone. `PAYOUT_EXCEEDS_POTENTIAL` 422. Expiry job with `FOR UPDATE SKIP LOCKED`.
-**Criteria:** spec 003 CA-6, CA-7, CA-9, CA-10.
+**Criteria:** spec 003 CA-6, CA-7, CA-7b (parked event + rejected reserve never pays), CA-9, CA-10.
 **Verification:** `node scripts/evidence.ts T05 operations -- scripts\pnpm.cmd --filter api test test/wallet test/out-of-order`
 **Dep.:** T04 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
 
@@ -102,7 +102,7 @@ Rolling counters on `player_risk` updated on reserve/settle, the seven signals o
 
 ### - [ ] T11 [A]: Concurrency suite
 200 concurrent reserves of one player; concurrent bets on one event against the liability cap; retry storm (each request 3x, some after the response). Reconciliation after each.
-**Criteria:** spec 002 CA-2, CA-3; spec 003 CA-2.
+**Criteria:** spec 002 CA-2, CA-3, CA-3b (cap never exceeded by even 1 cent, no deadlocks); spec 003 CA-2.
 **Verification:** `node scripts/evidence.ts T11 concurrency -- scripts\pnpm.cmd --filter api test test/concurrency`
 **Dep.:** T06, T07, T10 · **Folders:** `apps/api/test/concurrency` · **Size:** M
 
@@ -206,7 +206,7 @@ k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, c
 **Dep.:** T15, T16 · **Folders:** `loadtest/chaos` · **Size:** M
 
 ### - [ ] T18 [A]: Tuning from measurements
-Read the stage histograms of T16/T17; tune pool size, liability shards (K), indexes, PostgreSQL settings, Node settings; each change with before/after k6 evidence and a decision (D1xx).
+Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 1 unless the hot-event lock shows up in the histograms; if raised, re-run T11 CA-3 with the new K), indexes, PostgreSQL settings, Node settings; each change with before/after k6 evidence and a decision (D1xx).
 **Criteria:** p99 < 300 ms at 1,000 req/s with margin; no money anomaly.
 **Verification:** `node scripts/evidence.ts T18 tuned -- node loadtest/run.ts reserve-1000rps`
 **Dep.:** T17 · **Folders:** `apps/api`, `infra` · **Size:** M
@@ -215,24 +215,24 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K), inde
 
 ### - [ ] T19 [A]: Production compose for BOSGAME
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
-**Criteria:** `docker compose config` valid; smoke script passes against it locally.
+**Criteria:** `docker compose config` valid; smoke script passes against it locally; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
 **Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
 **Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
 
 ### - [ ] T29 [B]: Diagram 2 - AWS production architecture and monthly cost
 Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): CloudFront + WAF, ALB, ECS Fargate (API and web, multi-AZ, autoscaling), RDS PostgreSQL Multi-AZ (+ RDS Proxy), ElastiCache only if justified, SQS for the inbox if justified, CloudWatch/X-Ray, Secrets Manager, ECR, Route 53. Justification per service and alternatives. `docs/aws-cost.md`: monthly cost at 1,000 req/s peak with assumptions (hours at peak, instance sizes, data transfer) from the public AWS price list.
 **Criteria:** exported PNG/SVG committed; every service justified; cost table with assumptions.
-**Verification:** `node scripts/evidence.ts T29 diagram2 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli --version` (plus the draw.io export log)
+**Verification:** `node scripts/evidence.ts T29 diagram2 -- node scripts/check-diagram-exports.ts docs/diagrams/02-aws-production` (a small TypeScript check, written in this task, that fails unless the `.drawio` source and its exported `.png` and `.svg` exist, are non-empty and the SVG has no error marker)
 **Dep.:** T20 · **Folders:** `docs/diagrams`, `docs/aws-cost.md` · **Size:** M
 
 ### - [ ] T40 [S]: Phase reviews
 After phases 1, 2, 3 and 4: fresh-context `code-review` (standards + spec) and `security-review` on money/auth code; real findings become tasks for the owning lane.
 
 ### - [ ] T41 [S]: Deploy to BOSGAME (owner OK required)
-Domain/hostname on the owner's Cloudflare, tunnel, WAF/bot exception for review traffic, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
+Domain/hostname on the owner's Cloudflare, its own tunnel (never the existing ones), WAF managed rules / Bot Fight / rate limiting off for the app and API hostnames, `/v1/*` not cached, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
 
 ### - [ ] T42 [S]: README.md and README.es.md
-How to run, architecture, risk rules and levels with rationale, money guarantees and how they are proved (links to evidence), decisions and alternatives, assumptions, AWS monthly cost, load test results, what is missing and how to solve it.
+How to run, demo credentials, architecture, risk rules and levels with rationale, p99 local vs public URL, money guarantees and how they are proved (links to evidence), decisions and alternatives, assumptions, AWS monthly cost, load test results, what is missing and how to solve it.
 
 ### - [ ] T43 [S]: AI.md final pass
 Tools, prompts that worked, answers discarded, how each was verified; consolidated from the per-task entries.

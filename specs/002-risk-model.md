@@ -28,7 +28,9 @@ All limits are `base value x level multiplier`; live selections use the lower `l
 | `PLAYER_BLOCKED` | level = BLOCKED | n/a | Operator or score block |
 | `DUPLICATE_SELECTION` | same event+market twice | n/a | Correlated legs |
 
-Net liability of a bet = `potentialPayout - stake`. Event liability charges **the full net liability to every event in the bet** (conservative for accumulators; documented over-estimate). Event liability is kept in **K=16 shard rows** per event so a hot match does not serialise on one row: shard = hash(reserveId) mod K, cap per shard = ceil(cap / K). This can reject slightly early when one shard is full (conservative, never unsafe).
+Net liability of a bet = `potentialPayout - stake`. Event liability charges **the full net liability to every event in the bet** (conservative for accumulators; documented over-estimate).
+
+**Event liability counters (strict, never above the cap by even 1 cent):** rule set v1 uses **K = 1**: one row per event, updated with a conditional `UPDATE ... SET used = used + x WHERE used + x <= cap` inside the reserve transaction (lock held for well under 1 ms in the PL/pgSQL function). Only if T16 measures contention on a hot event is K raised; then shard = hash(reserveId) mod K and the cap of every shard is **`floor(cap / K)`**, so the sum of shard caps can never exceed `cap` (it can reject slightly early, never late). For bets spanning several events, the rows are locked **in ascending `event_id` order** to rule out deadlocks. Release (cancel, expiry, settle) subtracts from the same shard recorded on the bet.
 
 ## Player risk score and levels
 
@@ -64,7 +66,8 @@ Escalation is immediate; **de-escalation only after a 15 minute cool-down below 
 ## Acceptance criteria
 - **CA-1:** Every hard-limit reason code above rejects exactly when its condition holds and passes when it does not (boundary values) - `apps/api/test/risk/hard-limits.test.ts`
 - **CA-2:** `reserve` for N concurrent bets of one player never lets `sum(open exposure)` exceed the cap, nor balance go negative - `apps/api/test/concurrency/same-player.test.ts`
-- **CA-3:** Event liability never exceeds the cap under concurrent bets on one event - `apps/api/test/concurrency/event-liability.test.ts`
+- **CA-3:** Event liability never exceeds the cap, **not even by 1 cent**, under concurrent bets on one event, with K = 1 and with K > 1 (sum of shards <= cap) - `apps/api/test/concurrency/event-liability.test.ts`
+- **CA-3b:** Concurrent multi-event bets touching the same events in different orders never deadlock - `apps/api/test/concurrency/multi-event-locks.test.ts`
 - **CA-4:** Each signal contributes exactly its points at its thresholds; score maps to the right level; multipliers scale limits - `apps/api/test/risk/signals.test.ts`
 - **CA-5:** De-escalation obeys the 15 minute cool-down; escalation is immediate - `apps/api/test/risk/levels.test.ts`
 - **CA-6:** Publishing a rule set changes decisions of the next request without restart, on every instance; version and reason are audited; invalid sets rejected - `apps/api/test/rules/runtime-rules.test.ts`

@@ -17,7 +17,7 @@ Three user-facing pieces in GANNAR style (`docs/design-tokens.md`), all i18n `en
 - Prints a summary (requests, accepted, rejected by reason, replays, p50/p95/p99) and a final reconciliation check against the API.
 
 ## Back office (`/backoffice`)
-- Operator login (session cookie), roles `viewer` and `operator` (only operator edits rules).
+- Operator login (session cookie), roles `viewer` and `operator` (only operator edits rules). **Reviewer-friendly:** the login page shows the demo credentials of both roles and two one-click "Enter as operator / as viewer" buttons, so whoever evaluates the public URL never gets stuck.
 - **Players:** table with risk yes/no, level badge (text + color), score, top signals, requests analysed, balance, exposure; detail page with the signal breakdown (value vs threshold) and bet list.
 - **Decisions:** per-bet decision with filters (player, decision, reason code, time); detail shows the explanation (limit checks, signals, rule-set version, per-stage timings).
 - **Rules:** form with the current rule set (limits, multipliers, thresholds), required reason on save, validation errors per field; **history** with diff and author; operator override of a player's level.

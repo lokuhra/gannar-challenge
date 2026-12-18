@@ -87,3 +87,13 @@ Format:
 ## D015 - TDD with saved red runs (2026-12-17, owner)
 **Decision:** `conventions/13-tdd.md`. Every CA is developed red -> green -> refactor, and the failing run is saved with `scripts/evidence.ts` (`<name>-red`) before the passing one, so the evidence history proves test-first. Concurrency, idempotency and crash tests must be shown to fail against a naive implementation once. The supervisor checks the red files before merging.
 **Alternatives discarded:** "write tests first" as advice only (not verifiable by reviewers).
+
+## D016 - Changes from an external review of the plan (2026-12-17, owner)
+**Context:** the owner had another model review the plan.
+**Decision:**
+- Event liability: strict by construction. K = 1 (one row per event) by default; if sharded, each shard cap is `floor(cap / K)` (the earlier `ceil` could exceed the cap by up to K-1 cents, a disqualifying rule breach). Multi-event bets lock rows in ascending `event_id`. New CA-3/CA-3b (spec 002). Replaces the K = 16 default of D010.
+- A parked settle/debit whose reserve is later rejected is dead-lettered and never pays (spec 003 CA-7b).
+- Back office login shows demo credentials and one-click role buttons (spec 004).
+- BOSGAME isolation (own compose project, networks, volumes, tunnel; other stacks untouched) and Cloudflare without WAF/bot/rate-limit on the review hostnames; README reports p99 local vs public (spec 005).
+- T29 verification checks the exported diagram files instead of a CLI version.
+**Kept against the review's suggestion:** three locales and the bilingual README stay (owner requirement); operator auth stays (rule tampering is a threat in the model), made reviewer-friendly instead of removed.

@@ -14,6 +14,9 @@ Internet -> Cloudflare (TLS, WAF off for the review host) -> cloudflared x2 -> C
 - docker compose, restart policies, resource limits, Postgres tuned (`max_connections`, `shared_buffers`, `synchronous_commit=on`).
 - Caddy drops a failed API instance after one failed health check and retries idempotent calls on another instance (safe because every operation is idempotent).
 - Reuse patterns from `another-project\infra\prod\docker-compose.tunnel.yml`, `infra/prod/caddy/Caddyfile.tunnel`, `scripts\deploy-bosgame.ps1`, `infra/prod/bosgame/deploy.sh`.
+- **Isolation on BOSGAME:** its own compose project name (`gannar-challenge`), its own networks and volumes (label `gannar=1`), its own Cloudflare tunnel and hostname. Never touch the other stacks on that server (otherproject, jellyfin, media-services, their caddy, the `otherhost` tunnel) nor their containers, networks or volumes.
+- **Cloudflare:** no WAF managed rules, Bot Fight Mode or rate limiting on the API and app hostnames for the review window, so review traffic is not challenged or throttled; caching off for `/v1/*`.
+- **Latency reporting:** the README reports p99 measured locally (on BOSGAME, no network) and p99 measured through the public URL, and explains the gap (Argentina <-> Cloudflare edge <-> reviewer).
 - Single Postgres is the known single point of failure; the AWS design (diagram 2) uses Multi-AZ RDS. Documented in the README.
 
 ## Observability
