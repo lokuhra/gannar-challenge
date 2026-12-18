@@ -20,6 +20,8 @@ COPY apps/simulator apps/simulator
 COPY design/gannar design/gannar
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
+# contracts exports its compiled dist at runtime (D104); Next resolves the default condition, so build it first.
+RUN pnpm --filter contracts build
 RUN pnpm --filter web build
 
 FROM ${NODE_IMAGE} AS runtime
