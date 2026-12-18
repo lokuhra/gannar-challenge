@@ -1,0 +1,51 @@
+command:   scripts\pnpm.cmd --filter api test test/concurrency/multi-event-locks -t real
+timestamp: 2026-12-18T10:12:31.421Z
+commit:    ce84ee3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/concurrency/multi-event-locks -t real
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 50010[2mms[22m[39m
+   [31m❯[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+[31m     [31m×[31m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[39m[33m 49429[2mms[22m[39m
+   [2m[90m↓[39m[22m naive event locks taken in request order (detection) [2m(1)[22m
+     [2m[90m↓[39m[22m crossing bets deadlock and the checks report the 40P01 victims
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 10:11:40
+[2m   Duration [22m 50.88s[2m (tests 99%, transform 1%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/concurrency/multi-event-locks -t real`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts[2m > [22mreal implementation: multi-event bets crossing the same events[2m > [22mspec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock
+[31m[1mAssertionError[22m: expected [ …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "error 40P01 deadlock detected x111",[39m
+[31m+   "111 deadlocks (40P01)",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/multi-event-locks.test.ts:[2m120:77[22m[39m
+    [90m118|[39m
+    [90m119|[39m     it('spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing ord…
+    [90m120|[39m       expect(await crossingScenario(db, fixture.pool(), fixture.player…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m121|[39m       [35mawait[39m [34massertReconciled[39m(db[33m.[39mpool)[33m;[39m
+    [90m122|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

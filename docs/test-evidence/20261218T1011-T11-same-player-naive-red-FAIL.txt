@@ -1,0 +1,179 @@
+command:   scripts\pnpm.cmd --filter api test test/concurrency/same-player -t real
+timestamp: 2026-12-18T10:11:19.536Z
+commit:    ce84ee3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/concurrency/same-player -t real
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 1901[2mms[22m[39m
+   [31m❯[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+[31m     [31m×[31m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[39m[33m 1117[2mms[22m[39m
+[31m     [31m×[31m spec 002 CA-2: the open exposure of one player never passes the cap[39m[33m 537[2mms[22m[39m
+   [2m[90m↓[39m[22m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+     [2m[90m↓[39m[22m the funds burst over-holds and the checks and reconciliation report it
+     [2m[90m↓[39m[22m the exposure burst passes the cap and the checks and reconciliation report it
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (4)[39m
+[2m   Start at [22m 10:11:16
+[2m   Duration [22m 2.70s[2m (tests 78%, transform 13%, import 8%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/concurrency/same-player -t real`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/same-player.test.ts[2m > [22mreal implementation: 200 concurrent reserves of one player[2m > [22mspec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "accepted 200 reserves, 50 affordable",[39m
+[31m+   "error 23514 new row for relation \"wallets\" violates check constraint \"wallets_held_non_negative\" x192",[39m
+[31m+   "wallet balance 4200 held 0 exposure 800, expected balance -15000 held 0",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/same-player.test.ts:[2m193:62[22m[39m
+    [90m191|[39m
+    [90m192|[39m   it('spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets…
+    [90m193|[39m     expect(await fundsScenario(db, scenarioPool(), 'funds')).toEqual([…
+    [90m   |[39m                                                              [31m^[39m
+    [90m194|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m [32m'funds'[39m))[33m.[39m[34mtoEqual[39m({
+    [90m195|[39m       balance[33m:[39m [34m0n[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/same-player.test.ts[2m > [22mreal implementation: 200 concurrent reserves of one player[2m > [22mspec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative
+[31m[1mError[22m: reconciliation MISMATCH (3 mismatches, 0 negatives, 0 cap breaches):
+[
+  {
+    "kind": "EXPOSURE_MISMATCH",
+    "shard": null,
+    "actual": "800",
+    "eventId": null,
+    "expected": "20000",
+    "playerId": "funds"
+  },
+  {
+    "kind": "HELD_MISMATCH",
+    "shard": null,
+    "actual": "0",
+    "eventId": null,
+    "expected": "19200",
+    "playerId": "funds"
+  },
+  {
+    "kind": "OPEN_HOLDS_MISMATCH",
+    "shard": null,
+    "actual": "0",
+    "eventId": null,
+    "expected": "19200",
+    "playerId": "funds"
+  }
+][39m
+[36m [2m❯[22m assertReconciled test/wallet/reconciliation-helper.ts:[2m16:11[22m[39m
+    [90m 14|[39m   [35mconst[39m report [33m=[39m [35mawait[39m [35mnew[39m [33mReconciliationService[39m(database)[33m.[39m[34mreconcile[39m()[33m;[39m
+    [90m 15|[39m   [35mif[39m (report[33m.[39mstatus [33m!==[39m [32m'OK'[39m) {
+    [90m 16|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m 17|[39m       `reconciliation MISMATCH (${String(report.mismatches)} mismatche…
+    [90m 18|[39m         `${String(report.negativeBalances)} negatives, ${String(report…
+[90m [2m❯[22m test/wallet/reconciliation-helper.ts:[2m32:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/same-player.test.ts[2m > [22mreal implementation: 200 concurrent reserves of one player[2m > [22mspec 002 CA-2: the open exposure of one player never passes the cap
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "accepted 200 reserves, 30 fit the exposure cap",[39m
+[31m+   "open exposure 20000 above cap 3000",[39m
+[31m+   "wallet balance 100000 held 1300 exposure 1300, open bets 20000",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/same-player.test.ts:[2m203:68[22m[39m
+    [90m201|[39m
+    [90m202|[39m   it('spec 002 CA-2: the open exposure of one player never passes the …
+    [90m203|[39m     expect(await exposureScenario(db, scenarioPool(), 'exposure')).toE…
+    [90m   |[39m                                                                    [31m^[39m
+    [90m204|[39m     [35mawait[39m [34massertReconciled[39m(db[33m.[39mpool)[33m;[39m
+    [90m205|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/same-player.test.ts[2m > [22mreal implementation: 200 concurrent reserves of one player[2m > [22mspec 002 CA-2: the open exposure of one player never passes the cap
+[31m[1mError[22m: reconciliation MISMATCH (6 mismatches, 0 negatives, 0 cap breaches):
+[
+  {
+    "kind": "EXPOSURE_MISMATCH",
+    "shard": null,
+    "actual": "1300",
+    "eventId": null,
+    "expected": "20000",
+    "playerId": "exposure"
+  },
+  {
+    "kind": "EXPOSURE_MISMATCH",
+    "shard": null,
+    "actual": "800",
+    "eventId": null,
+    "expected": "20000",
+    "playerId": "funds"
+  },
+  {
+    "kind": "HELD_MISMATCH",
+    "shard": null,
+    "actual": "1300",
+    "eventId": null,
+    "expected": "20000",
+    "playerId": "exposure"
+  },
+  {
+    "kind": "HELD_MISMATCH",
+    "shard": null,
+    "actual": "0",
+    "eventId": null,
+    "expected": "19200",
+    "playerId": "funds"
+  },
+  {
+    "kind": "OPEN_HOLDS_MISMATCH",
+    "shard": null,
+    "actual": "1300",
+    "eventId": null,
+    "expected": "20000",
+    "playerId": "exposure"
+  },
+  {
+    "kind": "OPEN_HOLDS_MISMATCH",
+    "shard": null,
+    "actual": "0",
+    "eventId": null,
+    "expected": "19200",
+    "playerId": "funds"
+  }
+][39m
+[36m [2m❯[22m assertReconciled test/wallet/reconciliation-helper.ts:[2m16:11[22m[39m
+    [90m 14|[39m   [35mconst[39m report [33m=[39m [35mawait[39m [35mnew[39m [33mReconciliationService[39m(database)[33m.[39m[34mreconcile[39m()[33m;[39m
+    [90m 15|[39m   [35mif[39m (report[33m.[39mstatus [33m!==[39m [32m'OK'[39m) {
+    [90m 16|[39m     [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   |[39m           [31m^[39m
+    [90m 17|[39m       `reconciliation MISMATCH (${String(report.mismatches)} mismatche…
+    [90m 18|[39m         `${String(report.negativeBalances)} negatives, ${String(report…
+[90m [2m❯[22m test/wallet/reconciliation-helper.ts:[2m32:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

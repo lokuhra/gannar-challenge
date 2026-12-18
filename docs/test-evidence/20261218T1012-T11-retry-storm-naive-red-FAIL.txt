@@ -1,0 +1,393 @@
+command:   scripts\pnpm.cmd --filter api test test/concurrency/retry-storm -t real
+timestamp: 2026-12-18T10:12:55.866Z
+commit:    ce84ee3
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/concurrency/retry-storm -t real
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 1345[2mms[22m[39m
+   [31m❯[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+[31m     [31m×[31m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[39m[33m 1115[2mms[22m[39m
+   [2m[90m↓[39m[22m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+     [2m[90m↓[39m[22m concurrent copies are processed as new requests and the checks report it
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 10:12:53
+[2m   Duration [22m 2.25s[2m (tests 69%, transform 20%, import 11%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/concurrency/retry-storm -t real`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts[2m > [22mreal implementation: retry storm over whole bet lives[2m > [22mspec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key
+[31m[1mAssertionError[22m: expected [ …(344) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-1-1797588774305 reserve answers differ",[39m
+[31m+   "R-1-1797588774305 settle answers differ",[39m
+[31m+   "R-1-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-2-1797588774305 reserve answers differ",[39m
+[31m+   "R-2-1797588774305 settle answers differ",[39m
+[31m+   "R-2-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-3-1797588774305 reserve answers differ",[39m
+[31m+   "R-3-1797588774305 cancel answers differ",[39m
+[31m+   "R-3-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-4-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-5-1797588774305 reserve answers differ",[39m
+[31m+   "R-5-1797588774305 settle answers differ",[39m
+[31m+   "R-5-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-6-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-7-1797588774305 reserve answers differ",[39m
+[31m+   "R-7-1797588774305 cancel answers differ",[39m
+[31m+   "R-7-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-8-1797588774305 reserve answers differ",[39m
+[31m+   "R-8-1797588774305 cancel answers differ",[39m
+[31m+   "R-8-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-9-1797588774305 reserve answers differ",[39m
+[31m+   "R-9-1797588774305 settle answers differ",[39m
+[31m+   "R-9-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-10-1797588774305 reserve answers differ",[39m
+[31m+   "R-10-1797588774305 settle answers differ",[39m
+[31m+   "R-10-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-11-1797588774305 reserve answers differ",[39m
+[31m+   "R-11-1797588774305 settle answers differ",[39m
+[31m+   "R-11-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-12-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-12-1797588774305 debit answers differ",[39m
+[31m+   "R-12-1797588774305 settle answers differ",[39m
+[31m+   "R-12-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-13-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-14-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-15-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-15-1797588774305 debit answers differ",[39m
+[31m+   "R-15-1797588774305 settle answers differ",[39m
+[31m+   "R-15-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-16-1797588774305 reserve answers differ",[39m
+[31m+   "R-16-1797588774305 settle answers differ",[39m
+[31m+   "R-16-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-17-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-17-1797588774305 debit answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-18-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-19-1797588774305 reserve answers differ",[39m
+[31m+   "R-19-1797588774305 settle answers differ",[39m
+[31m+   "R-19-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-20-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-20-1797588774305 debit answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-21-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-21-1797588774305 debit answers differ",[39m
+[31m+   "R-21-1797588774305 settle answers differ",[39m
+[31m+   "R-21-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-22-1797588774305 reserve answers differ",[39m
+[31m+   "R-22-1797588774305 settle answers differ",[39m
+[31m+   "R-22-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-23-1797588774305 reserve answers differ",[39m
+[31m+   "R-23-1797588774305 cancel answers differ",[39m
+[31m+   "R-23-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-24-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-25-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-26-1797588774305 reserve answers differ",[39m
+[31m+   "R-26-1797588774305 settle answers differ",[39m
+[31m+   "R-26-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-27-1797588774305 reserve answers differ",[39m
+[31m+   "R-27-1797588774305 cancel answers differ",[39m
+[31m+   "R-27-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-28-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-29-1797588774305 reserve answers differ",[39m
+[31m+   "R-29-1797588774305 settle answers differ",[39m
+[31m+   "R-29-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-30-1797588774305 reserve answers differ",[39m
+[31m+   "R-30-1797588774305 settle answers differ",[39m
+[31m+   "R-30-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-31-1797588774305 reserve answers differ",[39m
+[31m+   "R-31-1797588774305 settle answers differ",[39m
+[31m+   "R-31-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-32-1797588774305 reserve answers differ",[39m
+[31m+   "R-32-1797588774305 settle answers differ",[39m
+[31m+   "R-32-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-33-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-34-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-35-1797588774305 reserve answers differ",[39m
+[31m+   "R-35-1797588774305 settle answers differ",[39m
+[31m+   "R-35-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-36-1797588774305 reserve answers differ",[39m
+[31m+   "error P0001 operations: the stored response is write-once x1",[39m
+[31m+   "R-36-1797588774305 debit answers differ",[39m
+[31m+   "R-36-1797588774305 settle answers differ",[39m
+[31m+   "R-36-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-37-1797588774305 reserve answers differ",[39m
+[31m+   "R-37-1797588774305 cancel answers differ",[39m
+[31m+   "R-37-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-38-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-39-1797588774305 reserve answers differ",[39m
+[31m+   "R-39-1797588774305 settle answers differ",[39m
+[31m+   "R-39-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-40-1797588774305 reserve answers differ",[39m
+[31m+   "R-40-1797588774305 settle answers differ",[39m
+[31m+   "R-40-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-41-1797588774305 reserve answers differ",[39m
+[31m+   "R-41-1797588774305 settle answers differ",[39m
+[31m+   "R-41-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-42-1797588774305 reserve answers differ",[39m
+[31m+   "R-42-1797588774305 settle answers differ",[39m
+[31m+   "R-42-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-43-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-44-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-45-1797588774305 reserve answers differ",[39m
+[31m+   "R-45-1797588774305 settle answers differ",[39m
+[31m+   "R-45-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-46-1797588774305 reserve answers differ",[39m
+[31m+   "R-46-1797588774305 settle answers differ",[39m
+[31m+   "R-46-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-47-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-48-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-49-1797588774305 reserve answers differ",[39m
+[31m+   "R-49-1797588774305 settle answers differ",[39m
+[31m+   "R-49-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-50-1797588774305 reserve answers differ",[39m
+[31m+   "R-50-1797588774305 settle answers differ",[39m
+[31m+   "R-50-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-51-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-52-1797588774305 reserve answers differ",[39m
+[31m+   "R-52-1797588774305 settle answers differ",[39m
+[31m+   "R-52-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-53-1797588774305 reserve answers differ",[39m
+[31m+   "R-53-1797588774305 cancel answers differ",[39m
+[31m+   "R-53-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-54-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-55-1797588774305 reserve answers differ",[39m
+[31m+   "R-55-1797588774305 settle answers differ",[39m
+[31m+   "R-55-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-56-1797588774305 reserve answers differ",[39m
+[31m+   "R-56-1797588774305 settle answers differ",[39m
+[31m+   "R-56-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-57-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-58-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-59-1797588774305 reserve answers differ",[39m
+[31m+   "R-59-1797588774305 settle answers differ",[39m
+[31m+   "R-59-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-60-1797588774305 reserve answers differ",[39m
+[31m+   "R-60-1797588774305 settle answers differ",[39m
+[31m+   "R-60-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-61-1797588774305 reserve answers differ",[39m
+[31m+   "R-61-1797588774305 settle answers differ",[39m
+[31m+   "R-61-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-62-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-63-1797588774305 reserve answers differ",[39m
+[31m+   "R-63-1797588774305 cancel answers differ",[39m
+[31m+   "R-63-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-64-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-65-1797588774305 reserve answers differ",[39m
+[31m+   "R-65-1797588774305 settle answers differ",[39m
+[31m+   "R-65-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-66-1797588774305 reserve answers differ",[39m
+[31m+   "R-66-1797588774305 settle answers differ",[39m
+[31m+   "R-66-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-67-1797588774305 reserve answers differ",[39m
+[31m+   "R-67-1797588774305 cancel answers differ",[39m
+[31m+   "R-67-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-68-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-69-1797588774305 reserve answers differ",[39m
+[31m+   "R-69-1797588774305 settle answers differ",[39m
+[31m+   "R-69-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-70-1797588774305 reserve answers differ",[39m
+[31m+   "R-70-1797588774305 settle answers differ",[39m
+[31m+   "R-70-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-71-1797588774305 reserve answers differ",[39m
+[31m+   "R-71-1797588774305 settle answers differ",[39m
+[31m+   "R-71-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-72-1797588774305 reserve answers differ",[39m
+[31m+   "R-72-1797588774305 settle answers differ",[39m
+[31m+   "R-72-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-73-1797588774305 reserve answers differ",[39m
+[31m+   "R-73-1797588774305 cancel answers differ",[39m
+[31m+   "R-73-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-74-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-75-1797588774305 reserve answers differ",[39m
+[31m+   "R-75-1797588774305 settle answers differ",[39m
+[31m+   "R-75-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-76-1797588774305 reserve answers differ",[39m
+[31m+   "R-76-1797588774305 settle answers differ",[39m
+[31m+   "R-76-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-77-1797588774305 reserve answers differ",[39m
+[31m+   "R-77-1797588774305 cancel answers differ",[39m
+[31m+   "R-77-1797588774305 cancel answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-78-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-79-1797588774305 reserve answers differ",[39m
+[31m+   "R-79-1797588774305 settle answers differ",[39m
+[31m+   "R-79-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-80-1797588774305 reserve answers differ",[39m
+[31m+   "R-80-1797588774305 settle answers differ",[39m
+[31m+   "R-80-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-81-1797588774305 reserve answers differ",[39m
+[31m+   "R-81-1797588774305 settle answers differ",[39m
+[31m+   "R-81-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-82-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-83-1797588774305 reserve answers differ",[39m
+[31m+   "R-83-1797588774305 cancel answers differ",[39m
+[31m+   "R-83-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-84-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-85-1797588774305 reserve answers differ",[39m
+[31m+   "R-85-1797588774305 settle answers differ",[39m
+[31m+   "R-85-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-86-1797588774305 reserve answers differ",[39m
+[31m+   "R-86-1797588774305 settle answers differ",[39m
+[31m+   "R-86-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-87-1797588774305 reserve answers differ",[39m
+[31m+   "R-87-1797588774305 cancel answers differ",[39m
+[31m+   "R-87-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-88-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-89-1797588774305 reserve answers differ",[39m
+[31m+   "R-89-1797588774305 settle answers differ",[39m
+[31m+   "R-89-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-90-1797588774305 reserve answers differ",[39m
+[31m+   "R-90-1797588774305 settle answers differ",[39m
+[31m+   "R-90-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-91-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-92-1797588774305 reserve answers differ",[39m
+[31m+   "R-92-1797588774305 settle answers differ",[39m
+[31m+   "R-92-1797588774305 settle answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-93-1797588774305 reserve answers differ",[39m
+[31m+   "R-93-1797588774305 cancel answers differ",[39m
+[31m+   "R-93-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-94-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-95-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-96-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-97-1797588774305 reserve answers differ",[39m
+[31m+   "R-97-1797588774305 cancel answers differ",[39m
+[31m+   "R-97-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-98-1797588774305 reserve answers differ",[39m
+[31m+   "R-98-1797588774305 cancel answers differ",[39m
+[31m+   "R-98-1797588774305 cancel answered [\"APPLIED\",\"REJECTED\",\"REPLAY\"]",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-99-1797588774305 reserve answers differ",[39m
+[31m+   "error 23505 duplicate key value violates unique constraint \"bets_pkey\" x2",[39m
+[31m+   "R-100-1797588774305 reserve answers differ",[39m
+[31m+   "R-100-1797588774305 settle answers differ",[39m
+[31m+   "R-100-1797588774305 settle answered [\"REJECTED\",\"APPLIED\",\"REPLAY\"]",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/concurrency/retry-storm.test.ts:[2m240:72[22m[39m
+    [90m238|[39m
+    [90m239|[39m   it('spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after th…
+    [90m240|[39m     expect(await stormScenario(db, fixture.pool(), fixture.players()))…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m241|[39m     [35mawait[39m [34massertReconciled[39m(db[33m.[39mpool)[33m;[39m
+    [90m242|[39m   }[33m,[39m [34m120_000[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

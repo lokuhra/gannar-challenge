@@ -112,7 +112,7 @@ Rolling counters on `player_risk` updated on reserve/settle, the seven signals o
 **Verification:** `node scripts/evidence.ts T10 risk -- scripts\pnpm.cmd --filter api test test/risk test/rules/override`
 **Dep.:** T09 · **Folders:** `apps/api/src/risk`, `apps/api/test/risk` · **Size:** L
 
-### - [ ] T11 [A]: Concurrency suite
+### - [x] T11 [A]: Concurrency suite
 200 concurrent reserves of one player; concurrent bets on one event against the liability cap; retry storm (each request 3x, some after the response). Reconciliation after each.
 **Criteria:** spec 002 CA-2, CA-3, CA-3b (cap never exceeded by even 1 cent, no deadlocks); spec 003 CA-2.
 **Verification:** `node scripts/evidence.ts T11 concurrency -- scripts\pnpm.cmd --filter api test test/concurrency`
@@ -347,3 +347,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T08 | (this commit) | `*-T08-demo-pass.txt`, `*-T08-demo-red-FAIL.txt`, `*-T08-full-pass.txt` | Demo endpoints: seeded stateless matches with D902 keys, per-selection results (D904), idempotent demo players and wallets (D108) |
 | 2026-12-18 | T24a | (this commit) | `*-T24a-real-api-pass.txt`, `*-T24a-real-api-red-FAIL.txt`, `*-T24a-utf8-red-FAIL.txt`, `*-T24a-utf8-green-pass.txt`, `*-T24a-full-pass.txt` | Real-API integration (`apps/web/test/real-api`): API built like the image and started as a process on a throwaway database; simulator chaos run over HTTP ends with zero client and server reconciliation mismatches; player front reserve -> debit -> finish -> settle and a rejected bet through the real BFF handlers. Found and fixed a simulator bug: `createHttpTransport` used `undici.request(path, {dispatcher})` (Invalid URL, every call HTTP 0) instead of `pool.request`. Also the UTF-8 repo test. D909. Sonnet, direct |
 | 2026-12-18 | T16 | (this commit) | `*-T16-k6-stub-red-FAIL.txt`, `*-T16-k6-low-rate-pass.txt`, `*-T16-full-pass.txt` | k6 suite (4 scenarios, TS, image by digest) + `run.ts` with reconciliation after each run; red against a slow 500 stub; green at 5% scale and 400 req/s on one local API (reserve p99 47 ms). Full-rate run pending T14 (D910) |
+| 2026-12-18 | T11 | (this commit) | `*-T11-*-naive-red-FAIL.txt` (4 scenarios), `*-T11-concurrency-lane-pass.txt`, `*-T11-full-pass.txt` | Concurrency suite: 200 reserves of one player, event liability cap (K=1 and 4), multi-event lock order, retry storm; each proven against a naive variant and ends with assertReconciled. Reconciliation reports cap breaches via stored totals only (D113). Opus subagent |
