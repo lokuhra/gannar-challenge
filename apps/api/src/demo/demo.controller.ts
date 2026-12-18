@@ -26,7 +26,7 @@ import { APP_CONFIG, type AppConfig } from '../config/app-config';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
-import { decideResults, generateMatch, newMatchId } from './match-generator';
+import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
 
 const eventIdPipe = new ZodValidationPipe(EventIdSchema);
 const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
@@ -43,7 +43,13 @@ export class DemoController {
   /** A new match per call unless `matchId` is given (then the same id gives the same match). */
   @Get('match')
   getMatch(@Query('matchId', optionalEventIdPipe) matchId?: string): DemoMatch {
-    return generateMatch(matchId ?? newMatchId(), new Date());
+    return generateMatch(matchId ?? newMatchId(), new Date(), this.config.demoResultSecret);
+  }
+
+  /** The seeded catalogue: several leagues, live and upcoming (T47). */
+  @Get('matches')
+  listMatches(): DemoMatch[] {
+    return generateCatalogue(new Date(), this.config.demoResultSecret);
   }
 
   /** Outcomes only, one per selection (D904); callers settle through `/v1/wallet/settle`. */

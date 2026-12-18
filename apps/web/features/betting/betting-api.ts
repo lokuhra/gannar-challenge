@@ -1,5 +1,6 @@
 import {
   BalanceSchema,
+  DemoMatchListSchema,
   DemoMatchSchema,
   ErrorSchema,
   type Balance,
@@ -64,8 +65,8 @@ export const bettingApi = {
         : `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
       DemoMatchSchema,
     ),
-  /** The catalogue of the list page. Until T47 serves `GET /v1/demo/matches` it is the one demo match. */
-  getMatches: async (): Promise<DemoMatch[]> => [await bettingApi.getMatch()],
+  /** The seeded catalogue of the list page (`GET /v1/demo/matches`, T47). */
+  getMatches: (): Promise<DemoMatch[]> => call('/api/demo/matches', DemoMatchListSchema),
   /** The demo player of this browser, created with its cookie on the first visit. */
   startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),

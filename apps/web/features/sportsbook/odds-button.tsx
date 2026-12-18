@@ -65,7 +65,7 @@ export function OddsButton({
         item.selectionId === selection.selectionId,
     ),
   );
-  const text = labels.selection(match, selection.label);
+  const text = labels.selection(match, market.market, selection.label);
   const pick = (): void => {
     toggle({
       eventId: match.matchId,

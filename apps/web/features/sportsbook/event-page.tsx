@@ -31,7 +31,7 @@ function TeamsBar({ match }: { match: DemoMatch }): ReactElement {
       <div className="flex flex-col items-center gap-1 px-3 pt-2 text-xs font-bold uppercase text-foreground-alt">
         <span className="flex items-center gap-1.5">
           <BallIcon className="size-3.5" />
-          <CountryFlag />
+          <CountryFlag code={match.countryCode} />
           {match.competition ?? t('football')}
         </span>
         <span className="flex items-center gap-2">

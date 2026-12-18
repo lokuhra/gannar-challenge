@@ -91,12 +91,30 @@ function checkDuplicates(request: ReserveRequest): LimitCheck {
   return check('DUPLICATE_SELECTION', duplicates.toString(), '0', duplicates === 0);
 }
 
+/** What the server offers for the demo matches it generates (T47); see `DemoPriceGuard`. */
+export interface PriceGuard {
+  verdict(selections: ReserveRequest['selections']): { suspended: number; changed: number };
+}
+
+/** MARKET_SUSPENDED and ODDS_CHANGED (T47): the market is closed or the price is not the server's. */
+function checkPrices(request: ReserveRequest, guard: PriceGuard): LimitCheck[] {
+  const { suspended, changed } = guard.verdict(request.selections);
+  return [
+    check('MARKET_SUSPENDED', suspended.toString(), '0', suspended === 0),
+    check('ODDS_CHANGED', changed.toString(), '0', changed === 0),
+  ];
+}
+
 /**
  * Runs the checks of a reserve that depend only on the request and the rule set. Their result is
  * passed to `wallet_reserve`, which adds the stateful hard limits under the wallet lock and writes
  * the decision either way (a rejected bet is still recorded, spec 002 CA-7).
  */
-export function evaluatePureChecks(request: ReserveRequest, rules: RuleSet): PureCheckResult {
+export function evaluatePureChecks(
+  request: ReserveRequest,
+  rules: RuleSet,
+  prices?: PriceGuard,
+): PureCheckResult {
   const isLive = isLiveBet(request);
   const oddsScaled = request.selections.map((selection) => parseOdds(selection.odds));
   const limitChecks = [
@@ -104,6 +122,7 @@ export function evaluatePureChecks(request: ReserveRequest, rules: RuleSet): Pur
     ...checkOddsRange(oddsScaled, rules, isLive),
     checkPayout(request, oddsScaled),
     checkDuplicates(request),
+    ...(prices === undefined ? [] : checkPrices(request, prices)),
   ];
   const failed = new Set(limitChecks.filter((item) => !item.isPassed).map((item) => item.code));
   return { reasonCodes: REASON_CODES.filter((code) => failed.has(code)), limitChecks };

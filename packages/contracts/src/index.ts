@@ -2,6 +2,7 @@ export * from './backoffice';
 export * from './demo';
 export * from './enums';
 export * from './errors';
+export * from './markets';
 export * from './money';
 export * from './primitives';
 export * from './registry';

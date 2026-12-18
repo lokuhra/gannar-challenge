@@ -1,0 +1,36 @@
+command:   scripts\pnpm.cmd --filter contracts test markets
+timestamp: 2026-12-18T17:46:47.911Z
+commit:    db0d54c
+exit code: 1
+------------------------------------------------------------
+
+> contracts@0.0.0 test /work/packages/contracts
+> vitest run markets
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+
+ [31m❯[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 17:46:47
+[2m   Duration [22m 238ms[2m (worker 97%, environment 3%)[22m
+
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run markets`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/markets.test.ts[2m [ test/markets.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../src/markets' imported from /work/packages/contracts/test/markets.test.ts[39m
+[36m [2m❯[22m test/markets.test.ts:[2m2:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m'vitest'[39m[33m;[39m
+    [90m  2|[39m [35mimport[39m {
+    [90m   |[39m [31m^[39m
+    [90m  3|[39m   [33mMARKET_DEFS[39m[33m,[39m
+    [90m  4|[39m   factsFromScore[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

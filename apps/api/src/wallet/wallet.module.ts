@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_CONFIG, type AppConfig } from '../config/app-config';
+import { DemoPriceGuard } from '../demo/demo-price-guard';
 import { DatabaseService } from '../database/database.service';
 import { RESERVE_OBSERVER, type ReserveObserver } from '../observability/reserve-telemetry';
 import { RiskModule } from '../risk/risk.module';
@@ -11,9 +13,11 @@ import { OperationsService } from './operations.service';
 import { ProviderKeyGuard } from './provider-key.guard';
 import { ReserveController } from './reserve.controller';
 import { ReserveRepository } from './reserve.repository';
-import { ReserveService } from './reserve.service';
+import { ReserveService, type ReserveExtras } from './reserve.service';
 import { RISK_EVENTS, type RiskEvents } from './risk-events';
 import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
+
+const RESERVE_EXTRAS = Symbol('RESERVE_EXTRAS');
 
 @Module({
   imports: [RulesModule, RiskModule],
@@ -26,14 +30,22 @@ import { RULE_SET_SOURCE, type RuleSetSource } from './rule-set.source';
       useFactory: (database: DatabaseService) => new ReserveRepository(database.pool),
     },
     {
+      provide: RESERVE_EXTRAS,
+      inject: [RESERVE_OBSERVER, APP_CONFIG],
+      useFactory: (observer: ReserveObserver, config: AppConfig): ReserveExtras => ({
+        observer,
+        prices: new DemoPriceGuard(() => new Date(), config.demoResultSecret),
+      }),
+    },
+    {
       provide: ReserveService,
-      inject: [ReserveRepository, RULE_SET_SOURCE, RISK_EVENTS, RESERVE_OBSERVER],
+      inject: [ReserveRepository, RULE_SET_SOURCE, RISK_EVENTS, RESERVE_EXTRAS],
       useFactory: (
         repository: ReserveRepository,
         ruleSets: RuleSetSource,
         risk: RiskEvents,
-        observer: ReserveObserver,
-      ) => new ReserveService(repository, ruleSets, risk, observer),
+        extras: ReserveExtras,
+      ) => new ReserveService(repository, ruleSets, risk, extras),
     },
     {
       provide: OperationsRepository,

@@ -1,16 +1,21 @@
-import { DemoMatchResultsSchema, DemoMatchSchema, parseOdds } from 'contracts';
+import {
+  DemoMatchResultsSchema,
+  type DemoMatch,
+  DemoMatchSchema,
+  MARKET_DEFS,
+  parseOdds,
+} from 'contracts';
 import { describe, expect, it } from 'vitest';
 import { decideResults, generateMatch, newMatchId } from '../../src/demo/match-generator';
 
-// D902: the keys the UI translates. The generator must emit exactly these.
-const MARKET_SELECTIONS: Record<string, readonly string[]> = {
-  match_winner: ['home', 'draw', 'away'],
-  double_chance: ['home_or_draw', 'home_or_away', 'draw_or_away'],
-  total_goals: ['over', 'under'],
-  both_teams_to_score: ['yes', 'no'],
-};
 const NOW = new Date('2026-12-18T12:00:00.000Z');
 const SEEDS = Array.from({ length: 200 }, (_, index) => `M-seed-${String(index)}`);
+
+/** Two-way and 1x2 markets whose odds are above the 1.01 floor (double chance sums to two). */
+function carriesMargin(market: DemoMatch['markets'][number], odds: readonly number[]): boolean {
+  const small = market.selections.length === 2 || market.market === 'match_winner';
+  return small && market.group !== 'double_chance' && odds.every((value) => value > 1.01);
+}
 
 describe('T08 seeded match generator', () => {
   it('gives the same match for the same seed and different matches for different seeds', () => {
@@ -28,12 +33,18 @@ describe('T08 seeded match generator', () => {
     }
   });
 
-  it('emits exactly the D902 market and selection keys, in every match', () => {
+  it('emits exactly the catalogue market and selection keys, in every match', () => {
     for (const seed of SEEDS) {
       const { markets } = generateMatch(seed, NOW);
-      expect(markets.map((m) => m.market)).toEqual(Object.keys(MARKET_SELECTIONS));
+      const ids = MARKET_DEFS.map((d) => d.id);
+      const offered = markets.map((m) => m.market);
+      // A live match suspends the markets already decided; a pre-match one offers them all.
+      expect(offered).toEqual(
+        generateMatch(seed, NOW).isLive ? ids.filter((id) => offered.includes(id)) : ids,
+      );
       for (const market of markets) {
-        expect(market.selections.map((s) => s.label)).toEqual(MARKET_SELECTIONS[market.market]);
+        const def = MARKET_DEFS.find((d) => d.id === market.market);
+        expect(market.selections.map((s) => s.label)).toEqual(def?.selections);
         const ids = market.selections.map((s) => s.selectionId);
         expect(new Set(ids).size).toBe(ids.length);
       }
@@ -45,11 +56,10 @@ describe('T08 seeded match generator', () => {
       for (const market of generateMatch(seed, NOW).markets) {
         const odds = market.selections.map((s) => Number(parseOdds(s.odds)) / 100);
         for (const value of odds) expect(value).toBeGreaterThanOrEqual(1.01);
-        if (market.selections.length === 2 || market.market === 'match_winner') {
-          const implied = odds.reduce((sum, value) => sum + 1 / value, 0);
-          // Margin: the implied probabilities add up to more than 1 (rounding tolerance 0.5%).
-          expect(implied, `${seed} ${market.market}`).toBeGreaterThan(1.0);
-        }
+        if (!carriesMargin(market, odds)) continue;
+        const implied = odds.reduce((sum, value) => sum + 1 / value, 0);
+        // Margin: the implied probabilities add up to more than 1.
+        expect(implied, `${seed} ${market.market}`).toBeGreaterThan(1.0);
       }
     }
   });
@@ -81,11 +91,12 @@ describe('T08 match results (D904: one outcome per selection)', () => {
     for (const seed of SEEDS) {
       const match = generateMatch(seed, NOW);
       const results = DemoMatchResultsSchema.parse(decideResults(seed));
-      const expected = match.markets.flatMap((m) =>
+      const offered = match.markets.flatMap((m) =>
         m.selections.map((s) => `${m.market}|${s.selectionId}`),
       );
+      // Results cover every market of the catalogue, including the ones a live match suspended.
       const actual = results.outcomes.map((o) => `${o.market}|${String(o.selectionId)}`);
-      expect(actual).toEqual(expected);
+      expect(actual.filter((key) => offered.includes(key))).toEqual(offered);
     }
   });
 
@@ -95,7 +106,7 @@ describe('T08 match results (D904: one outcome per selection)', () => {
       const winners = (market: string): number =>
         results.outcomes.filter((o) => o.market === market && o.isWinning).length;
       expect(winners('match_winner')).toBe(1);
-      expect(winners('total_goals')).toBe(1);
+      expect(winners('total_goals_2_5')).toBe(1);
       expect(winners('both_teams_to_score')).toBe(1);
       expect(winners('double_chance')).toBe(2);
     }

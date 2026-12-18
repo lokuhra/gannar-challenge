@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
-import { MARKET_KEYS } from 'i18n';
 import type { DemoBet } from 'contracts';
 import { cn } from 'ui';
+import { marketText } from '../sportsbook/labels';
 import { useMoney } from './use-account';
 
 /** Result colour comes with a text label: never colour alone. */
@@ -28,9 +28,7 @@ export function BetList({
     <ul className="divide-y divide-border">
       {bets.map((bet) => {
         const market = bet.selections[0]?.market ?? '';
-        const marketName = (MARKET_KEYS as readonly string[]).includes(market)
-          ? t(`market.${market as (typeof MARKET_KEYS)[number]}`)
-          : market;
+        const marketName = market === '' ? '' : marketText(t, market);
         const extra = bet.selections.length > 1 ? ` +${String(bet.selections.length - 1)}` : '';
         return (
           <li

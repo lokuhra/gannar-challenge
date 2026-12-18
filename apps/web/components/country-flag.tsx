@@ -11,6 +11,9 @@ const FLAGS: Record<string, Stripes> = {
   ES: ['h', '#aa151b', '#f1bf00', '#f1bf00', '#aa151b'],
   NL: ['h', '#ae1c28', '#ffffff', '#21468b'],
   AR: ['h', '#74acdf', '#ffffff', '#74acdf'],
+  PT: ['v', '#006600', '#006600', '#ff0000', '#ff0000', '#ff0000'],
+  BR: ['h', '#009c3b', '#ffdf00', '#009c3b'],
+  GB: ['h', '#012169', '#ffffff', '#c8102e', '#ffffff', '#012169'],
 };
 
 /** Round inline flag for an ISO 3166 alpha-2 code; decorative, the country is always written next to it. */

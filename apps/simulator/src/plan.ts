@@ -2,6 +2,7 @@ import {
   DEMO_PROFILES,
   expectedPayout,
   formatMoney,
+  MARKET_DEFS,
   formatOdds,
   parseMoney,
   parseOdds,
@@ -67,12 +68,8 @@ const PROFILES: Record<DemoProfile, ProfileSpec> = {
   chaser: { winRate: 0.4, maxSelections: 2, liveRate: 0.3 },
 };
 
-const MARKETS: readonly { market: string; selections: readonly string[] }[] = [
-  { market: 'match_winner', selections: ['home', 'draw', 'away'] },
-  { market: 'double_chance', selections: ['home_or_draw', 'home_or_away', 'draw_or_away'] },
-  { market: 'total_goals', selections: ['over', 'under'] },
-  { market: 'both_teams_to_score', selections: ['yes', 'no'] },
-];
+/** Every market of the T47 catalogue, so the simulated traffic spreads over all of them. */
+const MARKETS = MARKET_DEFS.map((def) => ({ market: def.id, selections: def.selections }));
 
 const EVENT_COUNT = 40;
 const MAX_BURST = 8;

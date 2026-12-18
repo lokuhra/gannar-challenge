@@ -1,23 +1,38 @@
-import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { formatOdds, type DemoMatch, type DemoMatchResults } from 'contracts';
+import { randomBytes } from 'node:crypto';
+import {
+  MARKET_DEFS,
+  formatOdds,
+  settleMarket,
+  type DemoMatch,
+  type DemoMatchResults,
+  type MarketDef,
+  type MatchFacts,
+  type Side,
+  type TeamEvent,
+} from 'contracts';
+import { poissonPmf, priceModel, share, type MatchModel } from './market-pricing';
+import { rngFor } from './seeded-rng';
 
 /**
- * Seeded demo matches (T08, D108). Everything derives from the match id: the same id gives the
- * same teams, the same odds and the same final score, so the front and the simulator can ask for
- * the results of a match without the API keeping any state. Only `startsAt` depends on the clock.
+ * Seeded demo matches (T08, D108; markets and timeline T47, D130). Everything derives from the
+ * match id: the same id gives the same teams, the same odds and the same final facts, so the
+ * front and the simulator can ask for the results of a match without the API keeping any state.
+ * Only `startsAt` depends on the clock.
  *
- * Odds come from a Poisson goals model (one expected-goals figure per team) with a fixed
- * bookmaker margin, so every market is internally consistent and the final score is drawn from
- * the same model the odds were priced with.
+ * Odds come from a Poisson model (goals, corners and cards per team) with a fixed bookmaker
+ * margin, and the facts of the match (a timeline of goal, corner and card minutes) are drawn from
+ * the same model, so favourites win more often and the odds are the true frequencies plus margin.
  */
 
 /** Overround: the implied probabilities of a market add up to about 1.06. */
 const MARGIN = 1.06;
-const MAX_GOALS = 10;
-const TOTAL_GOALS_LINE = 2.5;
 const MIN_ODDS_SCALED = 101;
 const MAX_ODDS_SCALED = 99_999;
 const MAX_ID_LENGTH = 64;
+const HALF_MINUTES = 45;
+const EVENTS_PER_HALF_CAP = 20;
+const CATALOGUE_SIZE = 24;
+const UPCOMING_WINDOW_MINUTES = 4 * 24 * 60;
 
 const TEAMS = [
   'Atlético Norte',
@@ -33,126 +48,57 @@ const TEAMS = [
   'Juventud Oriental',
   'Academia Pampa',
 ] as const;
-const COMPETITIONS = ['Liga Demo', 'Copa Demo', 'Torneo Apertura Demo'] as const;
-
-/** Deterministic PRNG (mulberry32) seeded from SHA-256 of `matchId` and a stream name. */
-function rngFor(matchId: string, stream: string, secret: string | null = null): () => number {
-  // With a secret the stream is an HMAC, so it cannot be recomputed from the public match id.
-  const digest =
-    secret === null
-      ? createHash('sha256').update(`${stream}:${matchId}`, 'utf8').digest()
-      : createHmac('sha256', secret).update(`${stream}:${matchId}`, 'utf8').digest();
-  let state = digest.readUInt32LE(0);
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
+/** Fictional Colombian clubs for the Colombian and CONMEBOL competitions. */
+const TEAMS_CO = [
+  'Leones de Antioquia',
+  'Halcones del Caribe',
+  'Cóndores de Boyacá',
+  'Tigres del Llano',
+  'Cafeteros FC',
+  'Águilas del Pacífico',
+  'Real Santander Sur',
+  'Deportivo Magdalena',
+  'Club Sabana',
+  'Jaguares del Cauca',
+  'Titanes de Bogotá',
+  'Pumas del Tolima',
+] as const;
+interface League {
+  readonly name: string;
+  /** Absent for CONMEBOL: the flag shows a globe. */
+  readonly countryCode?: string;
+  readonly colombian: boolean;
 }
-
-function poissonPmf(lambda: number): number[] {
-  const pmf: number[] = [];
-  let term = Math.exp(-lambda);
-  for (let goals = 0; goals <= MAX_GOALS; goals += 1) {
-    pmf.push(term);
-    term = (term * lambda) / (goals + 1);
-  }
-  return pmf;
-}
-
-interface Strengths {
-  readonly home: number;
-  readonly away: number;
-}
-
-function strengthsFor(rng: () => number): Strengths {
-  return { home: 0.8 + rng() * 1.4, away: 0.6 + rng() * 1.3 };
-}
-
-interface Probabilities {
-  readonly home: number;
-  readonly draw: number;
-  readonly away: number;
-  readonly over: number;
-  readonly yes: number;
-}
-
-function probabilities({ home, away }: Strengths): Probabilities {
-  const homePmf = poissonPmf(home);
-  const awayPmf = poissonPmf(away);
-  let homeWin = 0;
-  let draw = 0;
-  let awayWin = 0;
-  let over = 0;
-  let yes = 0;
-  let total = 0;
-  for (let h = 0; h <= MAX_GOALS; h += 1) {
-    for (let a = 0; a <= MAX_GOALS; a += 1) {
-      const p = (homePmf[h] ?? 0) * (awayPmf[a] ?? 0);
-      total += p;
-      if (h > a) homeWin += p;
-      else if (h === a) draw += p;
-      else awayWin += p;
-      if (h + a > TOTAL_GOALS_LINE) over += p;
-      if (h > 0 && a > 0) yes += p;
-    }
-  }
-  // The truncated tail is below 1e-6; normalise so every market sums to exactly 1.
-  return {
-    home: homeWin / total,
-    draw: draw / total,
-    away: awayWin / total,
-    over: over / total,
-    yes: yes / total,
-  };
-}
+/** Colombian football first (GANNAR is Colombian): repeated entries weigh the draw. */
+const BETPLAY: League = { name: 'Liga BetPlay DIMAYOR', countryCode: 'CO', colombian: true };
+const LEAGUES: readonly League[] = [
+  BETPLAY,
+  BETPLAY,
+  BETPLAY,
+  { name: 'Copa Colombia', countryCode: 'CO', colombian: true },
+  { name: 'Copa Colombia', countryCode: 'CO', colombian: true },
+  { name: 'CONMEBOL Libertadores', colombian: true },
+  { name: 'CONMEBOL Sudamericana', colombian: true },
+  { name: 'Premier League', countryCode: 'GB', colombian: false },
+  { name: 'LaLiga', countryCode: 'ES', colombian: false },
+  { name: 'Serie A', countryCode: 'IT', colombian: false },
+  { name: 'Bundesliga', countryCode: 'DE', colombian: false },
+];
+/** Kickoffs of upcoming matches: 12:00 to 22:30 in America/Bogota (UTC-5, no daylight saving). */
+const BOGOTA_OFFSET_MS = 5 * 3_600_000;
+const FIRST_SLOT_MINUTES = 12 * 60;
+const SLOTS_PER_DAY = 22;
+const SLOT_MINUTES = 30;
+const DAY_MS = 86_400_000;
+/** Futures simulated to price a live match given the score so far. */
+const LIVE_SIMULATIONS = 2000;
+/** A live market with a selection above this probability is suspended. */
+const DECIDED_ABOVE = 0.97;
 
 /** Odds with margin as the contract string, clamped to the valid range (1.01..999.99 here). */
 function priced(probability: number): string {
   const scaled = Math.round(100 / (probability * MARGIN));
   return formatOdds(BigInt(Math.min(MAX_ODDS_SCALED, Math.max(MIN_ODDS_SCALED, scaled))));
-}
-
-interface MarketSpec {
-  readonly market: string;
-  readonly selections: readonly { readonly label: string; readonly probability: number }[];
-}
-
-function marketSpecs(p: Probabilities): MarketSpec[] {
-  return [
-    {
-      market: 'match_winner',
-      selections: [
-        { label: 'home', probability: p.home },
-        { label: 'draw', probability: p.draw },
-        { label: 'away', probability: p.away },
-      ],
-    },
-    {
-      market: 'double_chance',
-      selections: [
-        { label: 'home_or_draw', probability: p.home + p.draw },
-        { label: 'home_or_away', probability: p.home + p.away },
-        { label: 'draw_or_away', probability: p.draw + p.away },
-      ],
-    },
-    {
-      market: 'total_goals',
-      selections: [
-        { label: 'over', probability: p.over },
-        { label: 'under', probability: 1 - p.over },
-      ],
-    },
-    {
-      market: 'both_teams_to_score',
-      selections: [
-        { label: 'yes', probability: p.yes },
-        { label: 'no', probability: 1 - p.yes },
-      ],
-    },
-  ];
 }
 
 /** Unique within a match; the front pairs it with `market`. */
@@ -163,10 +109,11 @@ function selectionIdOf(market: string, label: string): string {
 interface Seed {
   readonly homeIndex: number;
   readonly awayIndex: number;
-  readonly competition: string | undefined;
+  readonly league: League;
   readonly isLive: boolean;
   readonly minutes: number;
-  readonly strengths: Strengths;
+  readonly upcomingMinutes: number;
+  readonly model: MatchModel;
 }
 
 /** Every random choice of a match, drawn in a fixed order from one stream. */
@@ -174,78 +121,237 @@ function seedOf(matchId: string): Seed {
   const rng = rngFor(matchId, 'match');
   const homeIndex = Math.floor(rng() * TEAMS.length);
   const awayIndex = (homeIndex + 1 + Math.floor(rng() * (TEAMS.length - 1))) % TEAMS.length;
-  const competition = COMPETITIONS[Math.floor(rng() * COMPETITIONS.length)];
+  const league = LEAGUES[Math.floor(rng() * LEAGUES.length)] ?? BETPLAY;
   const isLive = rng() < 0.4;
   const minutes = 1 + Math.floor(rng() * 89);
-  return { homeIndex, awayIndex, competition, isLive, minutes, strengths: strengthsFor(rng) };
+  const goals = { home: 0.8 + rng() * 1.4, away: 0.6 + rng() * 1.3 };
+  const corners = { home: 3.6 + goals.home * 1.5, away: 3 + goals.away * 1.4 };
+  const cards = { home: 1.2 + rng() * 1.4, away: 1.2 + rng() * 1.4 };
+  const upcomingMinutes = 5 + Math.floor(rng() * UPCOMING_WINDOW_MINUTES);
+  return {
+    homeIndex,
+    awayIndex,
+    league,
+    isLive,
+    minutes,
+    upcomingMinutes,
+    model: { goals, corners, cards },
+  };
 }
 
-/** The match of `matchId`. `now` only places `startsAt` (past when live, future otherwise). */
-export function generateMatch(matchId: string, now: Date): DemoMatch {
+/** Probability of every selection of every market of a match (the price before margin). */
+export function modelProbabilities(matchId: string): Record<string, number[]> {
+  return priceModel(seedOf(matchId).model);
+}
+
+/** Kickoff of an upcoming match: a Bogota-hour slot (12:00-22:30) on one of the next days. */
+function upcomingKickoff(now: Date, upcomingMinutes: number): Date {
+  const localNow = now.getTime() - BOGOTA_OFFSET_MS;
+  const dayStart =
+    Math.floor(localNow / DAY_MS) * DAY_MS + Math.floor(upcomingMinutes / 1440) * DAY_MS;
+  const slot = FIRST_SLOT_MINUTES + (upcomingMinutes % SLOTS_PER_DAY) * SLOT_MINUTES;
+  const at = dayStart + slot * 60_000 + BOGOTA_OFFSET_MS;
+  return new Date(at <= now.getTime() + 5 * 60_000 ? at + DAY_MS : at);
+}
+
+const countGoals = (events: readonly TeamEvent[], team: Side): number =>
+  events.filter((event) => event.team === team).length;
+
+/** Events up to and including `minute`: what a live match has shown so far. */
+function elapsedOf(facts: MatchFacts, minute: number): MatchFacts {
+  const upTo = (events: readonly TeamEvent[]): TeamEvent[] =>
+    events.filter((event) => event.minute <= minute);
+  return { goals: upTo(facts.goals), corners: upTo(facts.corners), cards: upTo(facts.cards) };
+}
+
+interface LivePrices {
+  /** Only the markets still open, with the probability of each selection given the play so far. */
+  readonly open: ReadonlyMap<string, readonly number[]>;
+}
+const livePriceCache = new Map<string, LivePrices>();
+const LIVE_CACHE_LIMIT = 500;
+
+/**
+ * Prices a live match by simulating the rest of it from the model (same rates and time profile as
+ * the real timeline) on top of what already happened. A market whose winner is the same in every
+ * simulated future is decided and is suspended; the others carry conditional probabilities.
+ */
+function livePrices(matchId: string, seed: Seed, elapsed: MatchFacts): LivePrices {
+  const rng = rngFor(matchId, 'live-sim');
+  const wins = new Map<string, number[]>(MARKET_DEFS.map((d) => [d.id, d.selections.map(() => 0)]));
+  const rest = (
+    events: readonly TeamEvent[],
+    rates: { home: number; away: number },
+  ): TeamEvent[] => [...events, ...drawStream(rng, rates, seed.minutes)];
+  for (let run = 0; run < LIVE_SIMULATIONS; run += 1) {
+    recordWins(wins, {
+      goals: rest(elapsed.goals, seed.model.goals),
+      corners: rest(elapsed.corners, seed.model.corners),
+      cards: rest(elapsed.cards, seed.model.cards),
+    });
+  }
+  const open = new Map<string, readonly number[]>();
+  for (const [id, counts] of wins) {
+    // Decided, or so close that the 1.01 odds floor would pay more than the fair price.
+    const decided = counts.some((n) => n / LIVE_SIMULATIONS > DECIDED_ABOVE);
+    if (!decided)
+      open.set(
+        id,
+        counts.map((n) => Math.max(n, 0.5) / LIVE_SIMULATIONS),
+      );
+  }
+  return { open };
+}
+
+/** Adds one simulated match to the win counts of every selection. */
+function recordWins(wins: Map<string, number[]>, facts: MatchFacts): void {
+  for (const def of MARKET_DEFS) {
+    const counts = wins.get(def.id);
+    if (counts === undefined) continue;
+    for (const label of settleMarket(def.id, facts)) {
+      const index = def.selections.indexOf(label);
+      counts[index] = (counts[index] ?? 0) + 1;
+    }
+  }
+}
+
+function cachedLivePrices(matchId: string, seed: Seed, secret: string | null): LivePrices {
+  const key = `${matchId}|${secret ?? ''}`;
+  const hit = livePriceCache.get(key);
+  if (hit) return hit;
+  const prices = livePrices(matchId, seed, elapsedOf(drawFacts(matchId, secret), seed.minutes));
+  if (livePriceCache.size >= LIVE_CACHE_LIMIT) livePriceCache.clear();
+  livePriceCache.set(key, prices);
+  return prices;
+}
+
+/** The markets on offer and the probability of each selection: pre-match, or live and conditional. */
+function offeredMarkets(
+  matchId: string,
+  seed: Seed,
+  secret: string | null,
+): { def: MarketDef; probabilities: readonly number[] }[] {
+  if (!seed.isLive) {
+    const all = priceModel(seed.model);
+    return MARKET_DEFS.map((def) => ({ def, probabilities: all[def.id] ?? [] }));
+  }
+  const { open } = cachedLivePrices(matchId, seed, secret);
+  return MARKET_DEFS.flatMap((def) => {
+    const probabilities = open.get(def.id);
+    return probabilities === undefined ? [] : [{ def, probabilities }];
+  });
+}
+
+/**
+ * The match of `matchId`. `now` only places `startsAt` (past when live, a Bogota-hour slot ahead
+ * otherwise). A live match carries its clock and the score so far, from goals up to the current
+ * minute of the secret timeline (never a later goal); the markets it offers are priced on that.
+ */
+export function generateMatch(matchId: string, now: Date, secret: string | null = null): DemoMatch {
   const seed = seedOf(matchId);
-  const offsetMs = seed.minutes * 60_000;
-  const startsAt = new Date(now.getTime() + (seed.isLive ? -offsetMs : offsetMs));
+  const pool = seed.league.colombian ? TEAMS_CO : TEAMS;
+  const startsAt = seed.isLive
+    ? new Date(now.getTime() - seed.minutes * 60_000)
+    : upcomingKickoff(now, seed.upcomingMinutes);
+  const sofar = seed.isLive ? elapsedOf(drawFacts(matchId, secret), seed.minutes) : undefined;
   return {
     matchId,
-    ...(seed.competition === undefined ? {} : { competition: seed.competition }),
-    homeTeam: TEAMS[seed.homeIndex] ?? TEAMS[0],
-    awayTeam: TEAMS[seed.awayIndex] ?? TEAMS[1],
+    competition: seed.league.name,
+    ...(seed.league.countryCode === undefined ? {} : { countryCode: seed.league.countryCode }),
+    homeTeam: pool[seed.homeIndex] ?? pool[0],
+    awayTeam: pool[seed.awayIndex] ?? pool[1],
     startsAt: startsAt.toISOString(),
     isLive: seed.isLive,
-    markets: marketSpecs(probabilities(seed.strengths)).map((spec) => ({
-      market: spec.market,
+    ...(sofar === undefined
+      ? {}
+      : {
+          live: {
+            minute: seed.minutes,
+            homeScore: countGoals(sofar.goals, 'home'),
+            awayScore: countGoals(sofar.goals, 'away'),
+          },
+        }),
+    markets: offeredMarkets(matchId, seed, secret).map(({ def, probabilities }) => ({
+      market: def.id,
+      group: def.group,
+      ...(def.line === undefined ? {} : { line: def.line }),
       isLive: seed.isLive,
-      selections: spec.selections.map((selection) => ({
-        selectionId: selectionIdOf(spec.market, selection.label),
-        label: selection.label,
-        odds: priced(selection.probability),
+      selections: def.selections.map((label, index) => ({
+        selectionId: selectionIdOf(def.id, label),
+        label,
+        odds: priced(probabilities[index] ?? 0),
       })),
     })),
   };
 }
 
-function drawGoals(rng: () => number, lambda: number): number {
-  const pmf = poissonPmf(lambda);
-  let remaining = rng();
-  for (let goals = 0; goals <= MAX_GOALS; goals += 1) {
-    remaining -= pmf[goals] ?? 0;
-    if (remaining < 0) return goals;
-  }
-  return MAX_GOALS;
+/** The seeded catalogue: a fixed set of match ids, soonest kickoff first (live ones lead). */
+export function generateCatalogue(now: Date, secret: string | null = null): DemoMatch[] {
+  return Array.from({ length: CATALOGUE_SIZE }, (_, index) =>
+    generateMatch(`LM-${String(index + 1).padStart(2, '0')}`, now, secret),
+  ).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
-/** Final score from the same model the odds were priced with, so favourites win more often. */
-function finalScore(matchId: string, secret: string | null): { home: number; away: number } {
-  const { strengths } = seedOf(matchId);
-  const rng = rngFor(matchId, 'score', secret);
-  return { home: drawGoals(rng, strengths.home), away: drawGoals(rng, strengths.away) };
+function drawCount(rng: () => number, lambda: number): number {
+  const pmf = poissonPmf(lambda, EVENTS_PER_HALF_CAP);
+  let remaining = rng();
+  for (const [count, p] of pmf.entries()) {
+    remaining -= p;
+    if (remaining < 0) return count;
+  }
+  return EVENTS_PER_HALF_CAP;
+}
+
+/**
+ * One stream of events after minute `after`: per team and half a Poisson count over the part of
+ * the half still to play, minutes uniform inside it (the whole match when `after` is 0).
+ */
+function drawStream(
+  rng: () => number,
+  rates: { home: number; away: number },
+  after = 0,
+): TeamEvent[] {
+  const events: TeamEvent[] = [];
+  for (const team of ['home', 'away'] as const satisfies readonly Side[]) {
+    for (const [start, end] of [
+      [0, HALF_MINUTES],
+      [HALF_MINUTES, 2 * HALF_MINUTES],
+    ] as const) {
+      const from = Math.max(start, after);
+      if (from >= end) continue;
+      const count = drawCount(rng, rates[team] * share(from, end));
+      for (let n = 0; n < count; n += 1) {
+        events.push({ minute: from + 1 + Math.floor(rng() * (end - from)), team });
+      }
+    }
+  }
+  return events.sort((a, b) => a.minute - b.minute);
+}
+
+/** What happens in the match: goals, corners and cards drawn from the model the odds come from. */
+export function drawFacts(matchId: string, secret: string | null = null): MatchFacts {
+  const { model } = seedOf(matchId);
+  const rng = rngFor(matchId, 'timeline', secret);
+  return {
+    goals: drawStream(rng, model.goals),
+    corners: drawStream(rng, model.corners),
+    cards: drawStream(rng, model.cards),
+  };
 }
 
 /** One outcome per selection of every market (D904), in the order of `generateMatch`. */
 export function decideResults(matchId: string, secret: string | null = null): DemoMatchResults {
-  const { home, away } = finalScore(matchId, secret);
-  const winning: Record<string, ReadonlySet<string>> = {
-    match_winner: new Set([home > away ? 'home' : home === away ? 'draw' : 'away']),
-    double_chance: new Set(
-      home > away
-        ? ['home_or_draw', 'home_or_away']
-        : home === away
-          ? ['home_or_draw', 'draw_or_away']
-          : ['home_or_away', 'draw_or_away'],
-    ),
-    total_goals: new Set([home + away > TOTAL_GOALS_LINE ? 'over' : 'under']),
-    both_teams_to_score: new Set([home > 0 && away > 0 ? 'yes' : 'no']),
-  };
-  const template = generateMatch(matchId, new Date(0));
+  const facts = drawFacts(matchId, secret);
   return {
     matchId,
-    outcomes: template.markets.flatMap((market) =>
-      market.selections.map((selection) => ({
-        market: market.market,
-        selectionId: selection.selectionId,
-        isWinning: winning[market.market]?.has(selection.label) ?? false,
-      })),
-    ),
+    outcomes: MARKET_DEFS.flatMap((def) => {
+      const winning = new Set(settleMarket(def.id, facts));
+      return def.selections.map((label) => ({
+        market: def.id,
+        selectionId: selectionIdOf(def.id, label),
+        isWinning: winning.has(label),
+      }));
+    }),
   };
 }
 

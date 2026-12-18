@@ -6,7 +6,9 @@ import {
   DemoBetSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
+  DemoMatchListSchema,
   ErrorSchema,
+  MARKET_DEFS,
 } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module';
@@ -79,7 +81,8 @@ describe('T08 GET /v1/demo/match', () => {
     const first = DemoMatchSchema.parse((await call('GET', '/v1/demo/match')).body);
     const second = DemoMatchSchema.parse((await call('GET', '/v1/demo/match')).body);
     expect(first.matchId).not.toBe(second.matchId);
-    expect(first.markets.length).toBe(4);
+    expect(first.markets.length).toBeLessThanOrEqual(MARKET_DEFS.length);
+    expect(first.markets.length).toBeGreaterThan(MARKET_DEFS.length / 2);
   });
 
   it('returns the same markets for the same matchId', async () => {
@@ -94,6 +97,25 @@ describe('T08 GET /v1/demo/match', () => {
     const response = await call('GET', '/v1/demo/match?matchId=bad%20id!');
     expect(response.status).toBe(400);
     expect(ErrorSchema.parse(response.body).code).toBe('VALIDATION_FAILED');
+  });
+});
+
+describe('T47 GET /v1/demo/matches', () => {
+  it('requires the provider key', async () => {
+    expect((await call('GET', '/v1/demo/matches', undefined, null)).status).toBe(401);
+  });
+
+  it('lists the seeded catalogue, each match equal to GET match of its id', async () => {
+    const response = await call('GET', '/v1/demo/matches');
+    expect(response.status).toBe(200);
+    const matches = DemoMatchListSchema.parse(response.body);
+    expect(matches.length).toBeGreaterThanOrEqual(20);
+    const first = matches[0];
+    const single = DemoMatchSchema.parse(
+      (await call('GET', `/v1/demo/match?matchId=${first?.matchId ?? ''}`)).body,
+    );
+    expect(single.markets).toEqual(first?.markets);
+    expect(single.homeTeam).toBe(first?.homeTeam);
   });
 });
 

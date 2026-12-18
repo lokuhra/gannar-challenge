@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   BalanceSchema,
   DemoBetSchema,
+  DemoMatchListSchema,
   DemoMatchResultsSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
@@ -186,6 +187,17 @@ export async function handleMatch(request: Request, deps: PlayerDeps): Promise<R
       : `/v1/demo/match?matchId=${encodeURIComponent(requested)}`;
   try {
     return Response.json(await clientOf(deps).get(path, DemoMatchSchema, PROVIDER));
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `GET /api/demo/matches`: the seeded catalogue, public data (T47). */
+export async function handleMatches(_request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    return Response.json(
+      await clientOf(deps).get('/v1/demo/matches', DemoMatchListSchema, PROVIDER),
+    );
   } catch (error) {
     return fromUpstream(error);
   }
