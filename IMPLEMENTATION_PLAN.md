@@ -223,7 +223,7 @@ Start the stack, place N bets, fire 20,000 settles in 60 s (30% before debit), k
 **Verification:** `node scripts/evidence.ts T15 crash-mid-batch -- node loadtest/chaos/crash-mid-batch.ts`
 **Dep.:** T14 · **Folders:** `loadtest/chaos` · **Size:** M
 
-### - [ ] T16 [A]: k6 load suite
+### - [ ] T16 [B]: k6 load suite (moved from lane A, D018)
 k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, constant arrival rate, mixed reserve/debit), `same-player-burst`, `retry-storm`, `settle-storm` (20,000/min). Thresholds encode the guarantees (p99 < 300 ms, error rate). Summary JSON + a short `.md` per run in `docs/test-evidence/`, with reconciliation after each run.
 **Criteria:** spec 003 CA-13 measured and saved.
 **Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all`
@@ -243,7 +243,7 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 
 ## Phase 5 - Deployment and deliverables (15 points + the rest)
 
-### - [ ] T19 [A]: Production compose for BOSGAME
+### - [ ] T19 [B]: Production compose for BOSGAME (moved from lane A, D018)
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
 **Criteria:** `docker compose config` valid; smoke script passes against it locally; Caddy routes `/api/simulation*` of a session to one web replica (sticky by cookie), because a simulator run lives in the replica that started it (D907); the web image is `apps/web/Dockerfile` from T27a; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
 **Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`

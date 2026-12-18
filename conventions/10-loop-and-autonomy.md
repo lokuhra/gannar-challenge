@@ -15,8 +15,8 @@ Method: `base-method.md` (kept at `D:\dev`), applied by the `loop-task` skill (`
 | Role | Where | Owns | Never touches |
 |---|---|---|---|
 | **Supervisor** (owner's main chat, Opus) | main tree | `specs/`, `contracts/`, `docs/` (except evidence and diagrams), plan structure, merges, phase reviews, deploy (owner OK), README, reporting | feature code |
-| **Lane A** (backend loop) | `.worktrees/loop-a`, branch `loop-a/<phase>` | `apps/api`, `packages/contracts`, `loadtest/`, `infra/`, `scripts/smoke.ts`, `scripts/deploy-bosgame.ts`, root tool configs | `apps/web`, `apps/simulator`, `packages/ui`, `packages/i18n`, `contracts/` |
-| **Lane B** (front loop) | `.worktrees/loop-b`, branch `loop-b/<phase>` | `apps/web`, `apps/simulator`, `packages/ui`, `packages/i18n`, `docs/diagrams`, `docs/aws-cost.md` | `apps/api`, migrations, `infra/`, `contracts/` |
+| **Lane A** (backend loop) | `.worktrees/loop-a`, branch `loop-a/<phase>` | `apps/api`, `packages/contracts`, `loadtest/chaos`, `infra/dev`, `scripts/smoke.ts`, root tool configs | `apps/web`, `apps/simulator`, `packages/ui`, `packages/i18n`, `contracts/` |
+| **Lane B** (front loop) | `.worktrees/loop-b`, branch `loop-b/<phase>` | `apps/web`, `apps/simulator`, `packages/ui`, `packages/i18n`, `docs/diagrams`, `docs/aws-cost.md`, `loadtest/k6`, `loadtest/run.ts`, `infra/prod`, `scripts/deploy-bosgame.ts` (D018) | `apps/api`, migrations, `infra/dev`, `contracts/` |
 
 - Tasks in `IMPLEMENTATION_PLAN.md` carry a lane tag `[A]`, `[B]` or `[S]`. A loop takes only tasks of its lane.
 - `contracts/openapi.yaml` is frozen; only the supervisor changes it, additively. A loop that needs a change stops that task and reports it.
