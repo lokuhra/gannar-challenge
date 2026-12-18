@@ -1,0 +1,44 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T05:52:50.754Z
+commit:    098160b
+exit code: 1
+------------------------------------------------------------
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.6s using pnpm v10.6.4
+Scope: all 7 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck: Done
+apps/simulator typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 7 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/web/test/real-api/real-api-stack.ts
+. lint:   141:37  error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+. lint: /work/apps/web/test/real-api/real-api.test.ts
+. lint:   60:30  error  'input' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+. lint:   73:77  error  Arrow function has too many lines (93). Maximum allowed is 60                                 max-lines-per-function
+. lint:   74:89  error  Async arrow function has too many lines (91). Maximum allowed is 60                           max-lines-per-function
+. lint:   76:28  error  This assertion is unnecessary since the receiver accepts the original type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+. lint:   77:14  error  'input' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+. lint: ✖ 6 problems (6 errors, 0 warnings)
+. lint:   2 errors and 0 warnings potentially fixable with the `--fix` option.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

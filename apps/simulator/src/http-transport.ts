@@ -1,4 +1,4 @@
-import { Pool, request } from 'undici';
+import { Pool } from 'undici';
 import type { HttpRequest, HttpResponse, Transport } from './transport';
 
 export interface HttpTransportOptions {
@@ -43,8 +43,8 @@ export function createHttpTransport(options: HttpTransportOptions): {
       headers['x-provider-key'] = options.providerKey;
     }
     try {
-      const response = await request(req.path, {
-        dispatcher: pool,
+      const response = await pool.request({
+        path: req.path,
         method: req.method,
         headers,
         ...(req.body === undefined ? {} : { body: JSON.stringify(req.body) }),

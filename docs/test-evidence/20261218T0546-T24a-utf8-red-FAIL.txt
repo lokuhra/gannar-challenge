@@ -1,0 +1,45 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo utf8-text-files
+timestamp: 2026-12-18T05:46:28.967Z
+commit:    098160b
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1123[2mms[22m[39m
+   [31m❯[39m repository hygiene [2m(1)[22m
+[31m     [31m×[31m has only valid UTF-8 text files[39m[33m 1121[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 05:46:27
+[2m   Duration [22m 1.48s[2m (tests 95%, transform 3%, import 2%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797572787164 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/utf8-text-files.test.ts[2m > [22mrepository hygiene[2m > [22mhas only valid UTF-8 text files
+[31m[1mAssertionError[22m: expected [ 'tmp-invalid-utf8.md' ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "tmp-invalid-utf8.md",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/utf8-text-files.test.ts:[2m43:21[22m[39m
+    [90m 41|[39m       [33m.[39m[34mfilter[39m((file) [33m=>[39m [33m![39m[34misValidUtf8[39m(file))
+    [90m 42|[39m       [33m.[39m[34mmap[39m((file) [33m=>[39m path[33m.[39m[34mrelative[39m(root[33m,[39m file))[33m;[39m
+    [90m 43|[39m     [34mexpect[39m(invalid)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 44|[39m   })[33m;[39m
+    [90m 45|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

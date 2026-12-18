@@ -128,3 +128,9 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Kept:** stateless generator seeded from the match id (Poisson pricing with margin, score drawn from the same model); D902 keys verbatim; per-selection results (D904); players via `ON CONFLICT DO NOTHING` in sorted order (D108).
 - **Discarded:** persisting matches; wall-clock seeds; upsert on players; a 404 path for results.
 - **Verified:** red against a stub generator, on assertions (`*-T08-demo-red-FAIL.txt`); a first green attempt failed on a SQL parameter typing error (500s), fixed with explicit casts; 22 tests pass incl. 20 concurrent creations and reconciliation after each; full workspace check green (`*-T08-full-pass.txt`, one earlier lint failure fixed).
+
+## T24a - Real-API integration (lane B)
+- **Kept:** the built API as a child process on a throwaway database; simulator and BFF handlers against it; API reconciliation after each scenario; UTF-8 hygiene test.
+- **Discarded:** tsx to start the API (no decorator metadata: 500 on reserve, and the first simulator run passed vacuously because wallets became inconclusive, hence the non-vacuous assertions); new web dependencies.
+- **Verified:** red first (`*-T24a-real-api-red-FAIL.txt`: every simulator call failed with HTTP 0, an undici Invalid URL bug in `createHttpTransport`), green after the fix; UTF-8 test red against a temporary invalid file; full workspace check green (`*-T24a-full-pass.txt`).
+

@@ -1,0 +1,59 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/real-api
+timestamp: 2026-12-18T05:48:29.947Z
+commit:    098160b
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 3324[2mms[22m[39m
+   [31m❯[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+[31m     [31m×[31m ends a chaos run with zero reconciliation mismatches[39m[32m 7[2mms[22m[39m
+   [31m❯[39m player front BFF flow against the real API (T24 + T05 + T08) [2m(1)[22m
+[31m     [31m×[31m reserve -> debit -> finish match -> settle keeps the wallet reconciled[39m[33m 330[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 05:48:24
+[2m   Duration [22m 5.27s[2m (tests 65%, transform 25%, setup 5%, import 4%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/real-api
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797572904225 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22msimulator over HTTP against the real API (T25 + T05 + T08)[2m > [22mends a chaos run with zero reconciliation mismatches
+[31m[1mError[22m: cannot create the simulated players (HTTP 0)[39m
+[36m [2m❯[22m Simulation.createPlayers ../simulator/src/runner.ts:[2m148:15[22m[39m
+    [90m146|[39m       })[33m;[39m
+    [90m147|[39m       [35mif[39m ([33m![39m[34misOk[39m(response))
+    [90m148|[39m         throw new Error(`cannot create the simulated players (HTTP ${S…
+    [90m   |[39m               [31m^[39m
+    [90m149|[39m       [35mfor[39m ([35mconst[39m created [35mof[39m response[33m.[39mbody [35mas[39m [33mDemoPlayer[39m[])
+    [90m150|[39m         baseline.set(created.playerId, parseMoney(created.balance.tota…
+[90m [2m❯[22m Simulation.run ../simulator/src/runner.ts:[2m113:22[22m[39m
+[90m [2m❯[22m test/real-api/real-api.test.ts:[2m32:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22mplayer front BFF flow against the real API (T24 + T05 + T08)[2m > [22mreserve -> debit -> finish match -> settle keeps the wallet reconciled
+[31m[1mAssertionError[22m: expected 'error' to be 'accepted' // Object.is equality[39m
+
+Expected: [32m"accepted"[39m
+Received: [31m"error"[39m
+
+[36m [2m❯[22m test/real-api/real-api.test.ts:[2m118:25[22m[39m
+    [90m116|[39m       ][33m,[39m
+    [90m117|[39m     })[33m;[39m
+    [90m118|[39m     [34mexpect[39m(placed[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'accepted'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m119|[39m     [35mif[39m (placed[33m.[39mkind [33m!==[39m [32m'accepted'[39m) [35mreturn[39m[33m;[39m
+    [90m120|[39m     [34mexpect[39m(placed[33m.[39mbalance[33m.[39mtotal)[33m.[39m[34mtoBe[39m([32m'490.00'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
