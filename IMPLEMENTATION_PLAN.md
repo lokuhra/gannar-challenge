@@ -354,6 +354,10 @@ Amounts keep their numbers (USD ~ EUR, no rescaling of balances, rule-set limits
 Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
 **Dep.:** T48 · **Size:** M
 
+### - [ ] T54 [A]: Hot-event liability and the remaining race cases (from the comparison with other public solutions, 2026-12-18)
+Measure before changing: a k6 scenario where all bets go to one event and one market at 1,000 rps, with event liability on 1 counter and on K sharded counters (K = 8), and save both runs. If 1 counter degrades p99, shard it, with the cap check still exact (a fast path on one shard, and when it is near the cap a slow path that locks every shard in order), and keep the experiment as the evidence for the decision. Tests, each red first: (1) cancel arrives before its reserve: the late reserve is rejected and no funds stay held; (2) settle arrives while the reserve transaction has not committed yet: the result is never lost, so the bet ends settled exactly once, through the inbox or the implicit debit; (3) reusing a reserve key with any other field changed (payout, selections, odds) gives IDEMPOTENCY_CONFLICT. Also: `/health` shows the deployed commit; a reconciliation check of the invariants is saved after every k6 and chaos run.
+**Dep.:** T47b · **Size:** M
+
 ---
 
 ## Spec coverage (specs/001 CA -> tasks)
