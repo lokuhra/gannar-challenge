@@ -183,7 +183,13 @@ Operator starts a bounded simulation (profile mix, rate, duration capped) from t
 `apps/simulator` and `apps/web` Vitest configs load `contracts` from source with the `source` export condition (as `apps/api` and `i18n`, D104); `apps/web/Dockerfile` builds `contracts` before `next build`.
 **Criteria:** simulator and web tests do not need `contracts/dist`; the web image builds and serves `/` 200 and `/api/simulation` 401.
 **Verification:** `node scripts/evidence.ts T27b web-image -- node apps/web/scripts/check-image.ts` and the full workspace check. The red run (`*-T27b-sim-web-red-pass.txt`) did not reproduce in this worktree (simulator resolved `contracts` here), so the failing run is the main check `20261218T0210-T05-merged-main-FAIL.txt`.
-**Dep.:** T27a � **Folders:** `apps/simulator`, `apps/web` � **Size:** S
+**Dep.:** T27a · **Folders:** `apps/simulator`, `apps/web` · **Size:** S
+
+### - [ ] T24a [B]: Player front and simulator against the real API (supervisor follow-up)
+T24 and T25 were tested with mocks only. Now that the wallet operations (T05) and demo endpoints (T08) are merged: an integration test that starts the API against a test database and drives the simulator's `createHttpTransport` (reserve, debit, settle, duplicates, out-of-order) and the web BFF calls of the player front, then checks the API's reconciliation is clean. Adjust the front if the real responses differ (draw_no_bet is gone, D108).
+**Criteria:** simulator run over HTTP ends with zero reconciliation mismatches; player front BFF flow reserve -> debit -> finish match -> settle works against the real API.
+**Verification:** `node scripts/evidence.ts T24a real-api -- <command that runs the integration tests>` (red first)
+**Dep.:** T05, T08 · **Folders:** `apps/simulator`, `apps/web` · **Size:** M
 
 ### - [ ] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
