@@ -16,7 +16,12 @@ test('opens a match from the list, bets on its event page and settles from My be
   const playerId = await openPlayerFront(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
-  const card = app.getByRole('article').first();
+  // A settle closes the match for new bets (D134): each locale settles a card of its own, and no
+  // card the other specs bet on (the first one).
+  const locales = ['en', 'es', 'pt'];
+  const card = app
+    .getByRole('article')
+    .nth(1 + Math.max(0, locales.indexOf(test.info().project.name)));
   await expect(card).toBeVisible();
   await card.getByRole('link').click();
   await app.waitForURL('**/match/*');

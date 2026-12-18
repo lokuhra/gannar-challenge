@@ -1,0 +1,138 @@
+command:   scripts\pnpm.cmd --filter web e2e
+timestamp: 2026-12-18T19:18:38.084Z
+commit:    20676e2
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test
+
+
+Running 23 tests using 1 worker
+
+  ✓   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (5.8s)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (3.7s)
+  ✓   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (3.5s)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.3s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (2.5s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (2.3s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (2.1s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (2.6s)
+  ✓   9 [en] › e2e/account.spec.ts:4:1 › sign out starts over with a new demo player and a fresh balance (2.0s)
+  ✓  10 [en] › e2e/account.spec.ts:18:1 › the side menu opens as a drawer on a phone and shows only real destinations (1.1s)
+  ✓  11 [en] › e2e/backoffice-risk.spec.ts:34:1 › shows a risky simulated player with level, signals and requests analysed (12.8s)
+  ✓  12 [en] › e2e/icons.spec.ts:4:1 › favicon.ico and icon.svg are served (449ms)
+  ✓  13 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (749ms)
+  ✓  14 [en] › e2e/rejected-bet.spec.ts:13:1 › rejects a stake above the maximum with a localized reason and no debit (724ms)
+  ✓  15 [en] › e2e/roles.spec.ts:4:1 › viewer sees the rules read-only and the API refuses a publish (698ms)
+  ✓  16 [en] › e2e/roles.spec.ts:24:1 › operator sees the edit controls (647ms)
+  ✓  17 [en] › e2e/rules-edit.spec.ts:43:1 › a lowered maximum stake rejects the next bet and shows in the history (2.3s)
+  ✓  18 [en] › e2e/screenshots.spec.ts:18:3 › sportsbook screens at 1440 (1.7s)
+  ✘  19 [en] › e2e/screenshots.spec.ts:18:3 › sportsbook screens at 390 (979ms)
+  ✓  20 [en] › e2e/sportsbook.spec.ts:12:1 › opens a match from the list, bets on its event page and settles from My bets (2.7s)
+  ✓  21 [en] › e2e/sportsbook.spec.ts:47:1 › the sports menu lists only real entries and Live / Upcoming open their lists (983ms)
+  ✘  22 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (12.7s)
+  ✘  23 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (11.6s)
+
+
+  1) [en] › e2e/screenshots.spec.ts:18:3 › sportsbook screens at 390 ───────────────────────────────
+
+    Error: response.json: Protocol error (Network.getResponseBody): No resource with given identifier found
+    Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+
+       at support.ts:66
+
+      64 |   const response = await session;
+      65 |   expect(response.status()).toBe(200);
+    > 66 |   const body = (await response.json()) as { playerId: string };
+         |                                ^
+      67 |   return body.playerId;
+      68 | }
+      69 |
+        at openPlayerFront (/work/apps/web/e2e/support.ts:66:32)
+        at /work/apps/web/e2e/screenshots.spec.ts:35:5
+
+    Error Context: e2e/.results/screenshots-sportsbook-screens-at-390-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/screenshots-sportsbook-screens-at-390-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/screenshots-sportsbook-screens-at-390-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ─
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: 'Apuesta aceptada' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Apuesta aceptada' }) with timeout 10000ms
+      - waiting for getByRole('status').filter({ hasText: 'Apuesta aceptada' })
+
+
+      15 |   await pickFirstSelection(app);
+      16 |   await placeBet(app, t, '25.00');
+    > 17 |   await expect(app.getByRole('status').filter({ hasText: t('player.betAccepted') })).toBeVisible();
+         |                                                                                      ^
+      18 |   await expect.poll(() => walletTotal(playerId)).toBe('975.00');
+      19 |   await expect(balanceOf(app)).toContainText('975');
+      20 |   await app.getByRole('tab', { name: t('slip.tabMyBets') }).click();
+        at /work/apps/web/e2e/place-bet.spec.ts:17:86
+
+    Error Context: e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ─
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: 'Aposta aceita' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Aposta aceita' }) with timeout 10000ms
+      - waiting for getByRole('status').filter({ hasText: 'Aposta aceita' })
+
+
+      15 |   await pickFirstSelection(app);
+      16 |   await placeBet(app, t, '25.00');
+    > 17 |   await expect(app.getByRole('status').filter({ hasText: t('player.betAccepted') })).toBeVisible();
+         |                                                                                      ^
+      18 |   await expect.poll(() => walletTotal(playerId)).toBe('975.00');
+      19 |   await expect(balanceOf(app)).toContainText('975');
+      20 |   await app.getByRole('tab', { name: t('slip.tabMyBets') }).click();
+        at /work/apps/web/e2e/place-bet.spec.ts:17:86
+
+    Error Context: e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/place-bet-places-an-accept-aa029--balance-drops-by-the-stake-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [en] › e2e/screenshots.spec.ts:18:3 › sportsbook screens at 390 ────────────────────────────────
+    [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ──
+    [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake ──
+  20 passed (2.4m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test`
+Exit status 1

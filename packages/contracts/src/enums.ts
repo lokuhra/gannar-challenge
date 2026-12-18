@@ -32,6 +32,8 @@ export const REASON_CODES = [
   'UNKNOWN_PLAYER',
   'MARKET_SUSPENDED',
   'ODDS_CHANGED',
+  'EVENT_CLOSED',
+  'SAME_EVENT_LEGS',
 ] as const;
 export const ReasonCodeSchema = z.enum(REASON_CODES);
 export type ReasonCode = z.infer<typeof ReasonCodeSchema>;

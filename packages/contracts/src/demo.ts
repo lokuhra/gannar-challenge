@@ -84,6 +84,10 @@ export const CreateDemoPlayersRequestSchema = z.strictObject({
 });
 export type CreateDemoPlayersRequest = z.infer<typeof CreateDemoPlayersRequestSchema>;
 
+/** Optional body of the results call: the moment of the bet, which names the instance (T47a). */
+export const DemoResultsRequestSchema = z.strictObject({ at: DateTimeSchema.optional() });
+export type DemoResultsRequest = z.infer<typeof DemoResultsRequestSchema>;
+
 export const DemoMatchResultsSchema = z.object({
   matchId: EventIdSchema,
   outcomes: z.array(

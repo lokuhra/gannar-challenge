@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from './fixtures';
 import { useTestDatabase } from './test-database';
-import { acceptedBet, debitRequest, operationsServiceFor, settleRequest } from '../wallet/operations-helpers';
+import {
+  acceptedBet,
+  debitRequest,
+  operationsServiceFor,
+  settleRequest,
+} from '../wallet/operations-helpers';
 import { assertReconciled } from '../wallet/reconciliation-helper';
 import { reserve, reserveRequest, reserveServiceFor } from '../wallet/reserve-helpers';
 
@@ -57,9 +62,21 @@ beforeAll(async () => {
   }
   const service = reserveServiceFor(db.pool);
   const operations = operationsServiceFor(db.pool);
-  const open = await acceptedBet(service, { playerId: 'eur-1', currency: 'EUR', reserveId: 'R-open' });
-  const debited = await acceptedBet(service, { playerId: 'eur-1', currency: 'EUR', reserveId: 'R-debited' });
-  const settled = await acceptedBet(service, { playerId: 'eur-2', currency: 'EUR', reserveId: 'R-settled' });
+  const open = await acceptedBet(service, {
+    playerId: 'eur-1',
+    currency: 'EUR',
+    reserveId: 'R-open',
+  });
+  const debited = await acceptedBet(service, {
+    playerId: 'eur-1',
+    currency: 'EUR',
+    reserveId: 'R-debited',
+  });
+  const settled = await acceptedBet(service, {
+    playerId: 'eur-2',
+    currency: 'EUR',
+    reserveId: 'R-settled',
+  });
   await operations.debit(debitRequest(debited));
   await operations.debit(debitRequest(settled));
   await operations.settle(settleRequest(settled, 'WON', '20.00'));
@@ -82,13 +99,22 @@ describe('convert_demo_currency: EUR to USD, amounts untouched', () => {
   it('converts wallets, bets and decisions in one call; money and ledger are identical', async () => {
     const before = await totals();
     const { rows } = await db.pool.query<{ result: Record<string, unknown> }>(CONVERT);
-    expect(rows[0]?.result).toMatchObject({ wallets: 2, bets: 3, reconciledBefore: true, reconciledAfter: true });
+    expect(rows[0]?.result).toMatchObject({
+      wallets: 2,
+      bets: 3,
+      reconciledBefore: true,
+      reconciledAfter: true,
+    });
     expect(await currencies('wallets')).toEqual(['USD']);
     expect(await currencies('bets')).toEqual(['USD']);
     expect(await totals()).toEqual(before);
-    const stale = await db.pool.query(`SELECT 1 FROM decisions WHERE explanation::text LIKE '%"EUR"%'`);
+    const stale = await db.pool.query(
+      `SELECT 1 FROM decisions WHERE explanation::text LIKE '%"EUR"%'`,
+    );
     expect(stale.rowCount).toBe(0);
-    const converted = await db.pool.query(`SELECT 1 FROM decisions WHERE explanation::text LIKE '%"USD"%'`);
+    const converted = await db.pool.query(
+      `SELECT 1 FROM decisions WHERE explanation::text LIKE '%"USD"%'`,
+    );
     expect(converted.rowCount).toBeGreaterThan(0);
     await assertReconciled(db.pool);
   });
@@ -107,24 +133,34 @@ describe('convert_demo_currency: EUR to USD, amounts untouched', () => {
       reconciled_before: true,
       reconciled_after: true,
     });
-    await expect(db.pool.query(`UPDATE currency_conversions SET actor = 'x'`)).rejects.toThrow(/append-only/);
+    await expect(db.pool.query(`UPDATE currency_conversions SET actor = 'x'`)).rejects.toThrow(
+      /append-only/,
+    );
     await expect(db.pool.query('DELETE FROM currency_conversions')).rejects.toThrow(/append-only/);
   });
+});
 
+describe('convert_demo_currency: reruns, refusals and what follows', () => {
   it('is idempotent: a second run converts nothing, changes nothing and is audited as a no-op', async () => {
     const before = await totals();
     const { rows } = await db.pool.query<{ result: Record<string, unknown> }>(CONVERT);
     expect(rows[0]?.result).toMatchObject({ wallets: 0, bets: 0, decisions: 0 });
     expect(await totals()).toEqual(before);
-    const audit = await db.pool.query('SELECT wallets_converted FROM currency_conversions ORDER BY converted_at');
+    const audit = await db.pool.query(
+      'SELECT wallets_converted FROM currency_conversions ORDER BY converted_at',
+    );
     // The migration itself ran on the empty database first (0), then the seeded run (2), then this one (0).
-    expect(audit.rows.map((r: { wallets_converted: number }) => r.wallets_converted)).toEqual([0, 2, 0]);
+    expect(audit.rows.map((r: { wallets_converted: number }) => r.wallets_converted)).toEqual([
+      0, 2, 0,
+    ]);
     await assertReconciled(db.pool);
   });
 
   it('refuses to convert a database that does not reconcile (nothing is changed)', async () => {
     await createPlayer(db.pool, 'eur-broken', 5_000n);
-    await db.pool.query(`UPDATE wallets SET currency = 'EUR', balance = 4000 WHERE player_id = 'eur-broken'`);
+    await db.pool.query(
+      `UPDATE wallets SET currency = 'EUR', balance = 4000 WHERE player_id = 'eur-broken'`,
+    );
     await expect(db.pool.query(CONVERT)).rejects.toThrow(/reconcil/i);
     expect(await currencies('wallets')).toEqual(['EUR', 'USD']);
     await db.pool.query(`UPDATE wallets SET balance = 5000 WHERE player_id = 'eur-broken'`);

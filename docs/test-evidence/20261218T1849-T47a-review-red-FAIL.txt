@@ -1,0 +1,72 @@
+command:   scripts\pnpm.cmd --filter contracts test test/demo-events
+timestamp: 2026-12-18T18:49:54.131Z
+commit:    20676e2
+exit code: 1
+------------------------------------------------------------
+
+> contracts@0.0.0 test /work/packages/contracts
+> vitest run test/demo-events
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+
+ [31m❯[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 10[2mms[22m[39m
+   [31m❯[39m demo event instances [2m(3)[22m
+[31m     [31m×[31m an instance is 90 minutes and starts at a per-event offset[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m the offset is the sum of the character codes modulo 90 (the SQL twin uses the same rule)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m classifies ids: catalogue, minted, invalid demo-namespace (any case), foreign[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m   Start at [22m 18:49:53
+[2m   Duration [22m 436ms[2m (transform 58%, import 37%, tests 4%, worker 2%)[22m
+
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run test/demo-events`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/demo-events.test.ts[2m > [22mdemo event instances[2m > [22man instance is 90 minutes and starts at a per-event offset
+[31m[1mAssertionError[22m: expected undefined to be 5400000 // Object.is equality[39m
+
+[32m- Expected:[39m
+5400000
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/demo-events.test.ts:[2m15:25[22m[39m
+    [90m 13|[39m [34mdescribe[39m([32m'demo event instances'[39m[33m,[39m () [33m=>[39m {
+    [90m 14|[39m   it('an instance is 90 minutes and starts at a per-event offset', () …
+    [90m 15|[39m     [34mexpect[39m([33mINSTANCE_MS[39m)[33m.[39m[34mtoBe[39m([34m90[39m [33m*[39m [34m60_000[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 16|[39m     [35mconst[39m id [33m=[39m [32m'LM-05'[39m[33m;[39m
+    [90m 17|[39m     [35mconst[39m at [33m=[39m [35mnew[39m [33mDate[39m([32m'2026-12-18T20:00:00Z'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/demo-events.test.ts[2m > [22mdemo event instances[2m > [22mthe offset is the sum of the character codes modulo 90 (the SQL twin uses the same rule)
+[31m[1mTypeError[22m: eventOffsetMinutes is not a function[39m
+[36m [2m❯[22m test/demo-events.test.ts:[2m28:12[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m   it('the offset is the sum of the character codes modulo 90 (the SQL …
+    [90m 28|[39m     expect(eventOffsetMinutes('LM-05')).toBe(([...'LM-05'].reduce((s, …
+    [90m   |[39m            [31m^[39m
+    [90m 29|[39m   })[33m;[39m
+    [90m 30|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/demo-events.test.ts[2m > [22mdemo event instances[2m > [22mclassifies ids: catalogue, minted, invalid demo-namespace (any case), foreign
+[31m[1mAssertionError[22m: Target cannot be null or undefined.[39m
+[36m [2m❯[22m test/demo-events.test.ts:[2m32:27[22m[39m
+    [90m 30|[39m
+    [90m 31|[39m   it('classifies ids: catalogue, minted, invalid demo-namespace (any c…
+    [90m 32|[39m     [34mexpect[39m([33mCATALOGUE_IDS[39m)[33m.[39m[34mtoHaveLength[39m([34m24[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 33|[39m     [34mexpect[39m([34mclassifyDemoEvent[39m([32m'LM-01'[39m))[33m.[39m[34mtoBe[39m([32m'catalogue'[39m)[33m;[39m
+    [90m 34|[39m     [34mexpect[39m([34mclassifyDemoEvent[39m([32m'LM-24'[39m))[33m.[39m[34mtoBe[39m([32m'catalogue'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

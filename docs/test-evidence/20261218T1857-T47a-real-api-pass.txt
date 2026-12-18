@@ -1,0 +1,27 @@
+command:   scripts\pnpm.cmd --filter web test test/real-api
+timestamp: 2026-12-18T18:57:57.214Z
+commit:    20676e2
+exit code: 0
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/real-api
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 17596[2mms[22m[39m
+   [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+     [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5395[2mms[22m[39m
+   [32m✓[39m player front BFF flow against the real API (T24 + T05 + T08, T40b session) [2m(1)[22m
+     [33m[2m✓[22m[39m session -> bet -> finish match -> settle keeps the wallet reconciled[33m 360[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:57:38
+[2m   Duration [22m 18.73s[2m (tests 95%, transform 3%, import 1%, setup 1%)[22m
+
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797620257979 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

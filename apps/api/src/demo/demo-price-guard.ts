@@ -1,8 +1,5 @@
-import { parseOdds, type Selection } from 'contracts';
+import { classifyDemoEvent, parseOdds, type Selection } from 'contracts';
 import { generateMatch } from './match-generator';
-
-/** Event ids the API itself prices (`M-...` from `GET /v1/demo/match`, `LM-...` of the catalogue). */
-const DEMO_EVENT = /^L?M-/;
 
 /** How many selections of a bet the server refuses, by reason. */
 export interface PriceVerdict {
@@ -31,7 +28,14 @@ export class DemoPriceGuard {
     const now = this.clock();
     const matches = new Map<string, ReturnType<typeof generateMatch>>();
     for (const selection of selections) {
-      if (!DEMO_EVENT.test(selection.eventId)) continue;
+      const kind = classifyDemoEvent(selection.eventId);
+      if (kind === 'foreign') continue;
+      // An id that only looks like a demo id (other case, invented number or suffix) is not a
+      // match this API knows: never priced, never simulated (T47a H2, M4).
+      if (kind === 'invalid') {
+        suspended += 1;
+        continue;
+      }
       const match =
         matches.get(selection.eventId) ?? generateMatch(selection.eventId, now, this.secret);
       matches.set(selection.eventId, match);
@@ -40,10 +44,11 @@ export class DemoPriceGuard {
         suspended += 1;
         continue;
       }
-      const offered = market.selections.some(
-        (item) => parseOdds(item.odds) === parseOdds(selection.odds),
-      );
-      if (!offered || selection.isLive !== match.isLive) changed += 1;
+      // The odds must be those of the chosen selection, not of any selection of the market (H1).
+      const chosen = market.selections.find((item) => item.selectionId === selection.selectionId);
+      const isOffered =
+        chosen !== undefined && parseOdds(chosen.odds) === parseOdds(selection.odds);
+      if (!isOffered || selection.isLive !== match.isLive) changed += 1;
     }
     return { suspended, changed };
   }

@@ -5,6 +5,7 @@ import {
   handleBet,
   handleBets,
   handleMatch,
+  handleMatches,
   handleSession,
   handleSignOut,
   handleSettle,
@@ -17,7 +18,7 @@ import { issueTicket, readTicket } from '../../lib/player/ticket';
 const SECRET = 'k'.repeat(32);
 const settings = { apiBaseUrl: 'http://api.test', providerApiKey: 'provider-key-123456' };
 const match = {
-  matchId: 'E-1',
+  matchId: 'LM-01',
   homeTeam: 'Lions',
   awayTeam: 'Tigers',
   startsAt: '2026-12-17T20:00:00.000Z',
@@ -98,13 +99,17 @@ const BET = {
   potentialPayout: '23.00',
   payout: '23.00',
   settleResult: 'WON',
-  selections: [{ eventId: 'E-1', market: 'match_winner', odds: '2.30', isLive: false }],
+  selections: [{ eventId: 'LM-01', market: 'match_winner', odds: '2.30', isLive: false }],
   createdAt: '2026-12-17T10:00:00.000Z',
 };
 
 const RESULTS = {
-  matchId: 'E-1',
-  outcomes: [{ market: 'match_winner', selectionId: 'home', isWinning: true }],
+  matchId: 'LM-01',
+  outcomes: [
+    { market: 'match_winner', selectionId: 'home', isWinning: true },
+    { market: 'match_winner', selectionId: 'away', isWinning: false },
+    { market: 'total_goals', selectionId: 'over', isWinning: true },
+  ],
 };
 
 function answer(pathname: string, body: Body): Response {
@@ -117,7 +122,9 @@ function answer(pathname: string, body: Body): Response {
       return createdPlayer(body);
     case '/v1/demo/match':
       return Response.json(match);
-    case '/v1/demo/matches/E-1/results':
+    case '/v1/demo/matches':
+      return Response.json([match]);
+    case '/v1/demo/matches/LM-01/results':
       return Response.json(RESULTS);
     case '/v1/wallet/reserve':
       return reserved(body, playerId);
@@ -207,9 +214,9 @@ describe('wallet', () => {
 
 describe('match by id (T48): the event page reloads the same match', () => {
   it('forwards a valid matchId, so the id derives the same match', async () => {
-    const response = await handleMatch(request('/api/demo/match?matchId=E-1', null), deps);
+    const response = await handleMatch(request('/api/demo/match?matchId=LM-01', null), deps);
     expect(response.status).toBe(200);
-    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/match?matchId=E-1']);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/match?matchId=LM-01']);
   });
 
   it('without an id it asks for a new match, and an invalid id is refused', async () => {
@@ -223,12 +230,9 @@ describe('match by id (T48): the event page reloads the same match', () => {
 });
 
 const slip = {
-  matchId: 'E-1',
+  matchId: 'LM-01',
   stake: '10.00',
-  picks: [
-    { market: 'match_winner', selectionId: 'home' },
-    { market: 'total_goals', selectionId: 'over' },
-  ],
+  picks: [{ market: 'match_winner', selectionId: 'home' }],
 };
 
 describe('bet', () => {
@@ -239,9 +243,9 @@ describe('bet', () => {
       ticket: string;
       potentialPayout: string;
     };
-    expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout: '92.00' });
+    expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout: '23.00' });
     expect(sent.map((call) => call.path)).toEqual([
-      '/v1/demo/match?matchId=E-1',
+      '/v1/demo/match?matchId=LM-01',
       '/v1/wallet/reserve',
       '/v1/wallet/debit',
     ]);
@@ -249,10 +253,15 @@ describe('bet', () => {
     expect(reserve).toMatchObject({
       playerId: 'web-abc',
       stake: '10.00',
-      potentialPayout: '92.00',
+      potentialPayout: '23.00',
       selections: [
-        { eventId: 'E-1', market: 'match_winner', odds: '2.30', isLive: false },
-        { eventId: 'E-1', market: 'total_goals', odds: '4.00', isLive: true },
+        {
+          eventId: 'LM-01',
+          market: 'match_winner',
+          odds: '2.30',
+          isLive: false,
+          selectionId: 'home',
+        },
       ],
     });
     expect(sent[2]?.body).toEqual({
@@ -263,8 +272,8 @@ describe('bet', () => {
     expect(sent.every((call) => call.providerKey === settings.providerApiKey)).toBe(true);
     expect(readTicket(body.ticket, SECRET)).toMatchObject({
       playerId: 'web-abc',
-      matchId: 'E-1',
-      potentialPayout: '92.00',
+      matchId: 'LM-01',
+      potentialPayout: '23.00',
       reserveId: reserve?.['reserveId'],
     });
   });
@@ -288,6 +297,10 @@ describe('bet: rejections and refusals', () => {
       { ...slip, potentialPayout: '999999.00' },
       { ...slip, picks: [{ market: 'match_winner', selectionId: 'nobody' }] },
       { ...slip, picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away' }] },
+      { ...slip, picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over' }] },
+      { ...slip, matchId: 'M-0123456789ab' },
+      { ...slip, matchId: 'LM-99' },
+      { ...slip, matchId: 'lm-01' },
     ]) {
       expect((await handleBet(request('/api/wallet/bet', 'web-abc', body), deps)).status).toBe(400);
     }
@@ -297,7 +310,7 @@ describe('bet: rejections and refusals', () => {
 });
 
 describe('settle', () => {
-  const ticketOf = (playerId: string, matchId = 'E-1', selectionId = 'home'): string =>
+  const ticketOf = (playerId: string, matchId = 'LM-01', selectionId = 'home'): string =>
     issueTicket(
       {
         reserveId: `W-${selectionId}`,
@@ -313,8 +326,8 @@ describe('settle', () => {
   it('settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00', async () => {
     const response = await handleSettle(
       request('/api/wallet/settle', 'web-abc', {
-        matchId: 'E-1',
-        tickets: [ticketOf('web-abc'), ticketOf('web-abc', 'E-1', 'away')],
+        matchId: 'LM-01',
+        tickets: [ticketOf('web-abc'), ticketOf('web-abc', 'LM-01', 'away')],
       }),
       deps,
     );
@@ -326,6 +339,52 @@ describe('settle', () => {
       { reserveId: 'W-home', playerId: 'web-abc', result: 'WON', payout: '23.00' },
       { reserveId: 'W-away', playerId: 'web-abc', result: 'LOST', payout: '0.00' },
     ]);
+  });
+});
+
+describe('settle: the answer holds only the bettor own outcomes (T47a C1)', () => {
+  it('never returns the outcomes of selections the player did not bet on, and asks the instance of the bet', async () => {
+    const ticket = issueTicket(
+      {
+        reserveId: 'W-home',
+        playerId: 'web-abc',
+        matchId: 'LM-01',
+        stake: '10.00',
+        potentialPayout: '23.00',
+        picks: [{ market: 'match_winner', selectionId: 'home' }],
+        placedAt: '2026-12-17T10:00:00.000Z',
+      },
+      SECRET,
+    );
+    const response = await handleSettle(
+      request('/api/wallet/settle', 'web-abc', { matchId: 'LM-01', tickets: [ticket] }),
+      deps,
+    );
+    const body = (await response.json()) as { results: { outcomes: unknown[] } };
+    expect(body.results.outcomes).toEqual([
+      { market: 'match_winner', selectionId: 'home', isWinning: true },
+    ]);
+    const asked = sent.find((call) => call.path === '/v1/demo/matches/LM-01/results');
+    expect(asked?.body).toEqual({ at: '2026-12-17T10:00:00.000Z' });
+  });
+});
+
+describe('match ids: only the catalogue (T47a M4)', () => {
+  it('refuses made-up ids on the match route, and accepts the catalogue ones', async () => {
+    for (const id of ['M-0123456789ab', 'LM-25', 'lm-01', 'E-1']) {
+      const response = await handleMatch(request(`/api/demo/match?matchId=${id}`, null), deps);
+      expect(response.status, id).toBe(400);
+    }
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('catalogue list (T47a)', () => {
+  it('lists the catalogue without a session and asks the API only for the catalogue route', async () => {
+    const response = await handleMatches(request('/api/demo/matches', null), deps);
+    expect(response.status).toBe(200);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/matches']);
+    expect(response.headers.get('set-cookie')).toBeNull();
   });
 });
 
@@ -345,9 +404,9 @@ describe('settle: refusals', () => {
 
   it("refuses another player's ticket, another match's ticket, a forged ticket or no session", async () => {
     const attempts = [
-      { matchId: 'E-1', tickets: [ticketOf('web-victim', 'E-1')] },
-      { matchId: 'E-1', tickets: [ticketOf('web-abc', 'E-2')] },
-      { matchId: 'E-1', tickets: ['eyJ9.forged'] },
+      { matchId: 'LM-01', tickets: [ticketOf('web-victim', 'LM-01')] },
+      { matchId: 'LM-01', tickets: [ticketOf('web-abc', 'LM-02')] },
+      { matchId: 'LM-01', tickets: ['eyJ9.forged'] },
     ];
     for (const body of attempts) {
       expect(
@@ -356,7 +415,7 @@ describe('settle: refusals', () => {
     }
     const noSession = request('/api/wallet/settle', null, attempts[0]);
     expect((await handleSettle(noSession, deps)).status).toBe(401);
-    const withResult = { matchId: 'E-1', tickets: [ticketOf('web-abc', 'E-1')], result: 'WON' };
+    const withResult = { matchId: 'LM-01', tickets: [ticketOf('web-abc', 'LM-01')], result: 'WON' };
     expect(
       (await handleSettle(request('/api/wallet/settle', 'web-abc', withResult), deps)).status,
     ).toBe(400);
@@ -366,7 +425,7 @@ describe('settle: refusals', () => {
 
 describe('betOutcome', () => {
   const results = {
-    matchId: 'E-1',
+    matchId: 'LM-01',
     outcomes: [
       { market: 'match_winner', selectionId: 'home', isWinning: true },
       { market: 'total_goals', selectionId: 'over', isWinning: false },

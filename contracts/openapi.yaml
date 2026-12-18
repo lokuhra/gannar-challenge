@@ -468,6 +468,15 @@ paths:
       security: [{ providerKey: [] }]
       parameters:
         - { name: matchId, in: path, required: true, schema: { $ref: '#/components/schemas/EventId' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                at: { type: string, format: date-time, description: 'Moment of the bet: the outcomes are those of the instance of the match played then (T47a). Defaults to now; a future moment is refused.' }
       responses:
         '200':
           description: Outcome per market
@@ -717,6 +726,8 @@ components:
         - UNKNOWN_PLAYER
         - MARKET_SUSPENDED
         - ODDS_CHANGED
+        - EVENT_CLOSED
+        - SAME_EVENT_LEGS
     SignalCode:
       type: string
       enum: [STAKE_SPIKE, SHARP_PROFIT, LIVE_HEAVY, BURST_CADENCE, LIMIT_PROBING, LONGSHOT_ACCA, HIGH_REJECT_RATIO]
@@ -746,6 +757,7 @@ components:
         market: { type: string, minLength: 1, maxLength: 120 }
         odds: { $ref: '#/components/schemas/Odds' }
         isLive: { type: boolean }
+        selectionId: { type: string, minLength: 1, maxLength: 128, description: 'Id of the chosen selection within the market. Required on demo events (T47a).' }
 
     ReserveRequest:
       type: object

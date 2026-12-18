@@ -91,6 +91,23 @@ function checkDuplicates(request: ReserveRequest): LimitCheck {
   return check('DUPLICATE_SELECTION', duplicates.toString(), '0', duplicates === 0);
 }
 
+/**
+ * SAME_EVENT_LEGS (T47a C2): two markets of one event in one bet. Their outcomes are correlated
+ * (a correct score implies the match winner), so multiplying their odds as if independent prices a
+ * ~12% event at ~56x. A repeated market is DUPLICATE_SELECTION and is not counted here.
+ */
+function checkSameEventLegs(request: ReserveRequest): LimitCheck {
+  const marketsByEvent = new Map<string, Set<string>>();
+  for (const selection of request.selections) {
+    const markets = marketsByEvent.get(selection.eventId) ?? new Set<string>();
+    markets.add(selection.market);
+    marketsByEvent.set(selection.eventId, markets);
+  }
+  let extra = 0;
+  for (const markets of marketsByEvent.values()) extra += markets.size - 1;
+  return check('SAME_EVENT_LEGS', extra.toString(), '0', extra === 0);
+}
+
 /** What the server offers for the demo matches it generates (T47); see `DemoPriceGuard`. */
 export interface PriceGuard {
   verdict(selections: ReserveRequest['selections']): { suspended: number; changed: number };
@@ -122,6 +139,7 @@ export function evaluatePureChecks(
     ...checkOddsRange(oddsScaled, rules, isLive),
     checkPayout(request, oddsScaled),
     checkDuplicates(request),
+    checkSameEventLegs(request),
     ...(prices === undefined ? [] : checkPrices(request, prices)),
   ];
   const failed = new Set(limitChecks.filter((item) => !item.isPassed).map((item) => item.code));

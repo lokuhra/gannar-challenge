@@ -31,8 +31,9 @@ export function payloadHash(payload: Json): string {
 export function reserveFingerprint(request: ReserveRequest): string {
   return payloadHash({
     ...request,
-    selections: request.selections.map((item) => ({
+    selections: request.selections.map(({ selectionId, ...item }) => ({
       ...item,
+      ...(selectionId === undefined ? {} : { selectionId }),
       odds: formatOdds(parseOdds(item.odds)),
     })),
   });

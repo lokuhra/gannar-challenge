@@ -1,4 +1,4 @@
-import { type DemoMatch } from 'contracts';
+import { CATALOGUE_IDS, type DemoMatch, type Selection } from 'contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DemoPriceGuard } from '../../src/demo/demo-price-guard';
 import { generateMatch } from '../../src/demo/match-generator';
@@ -15,7 +15,17 @@ import { fixedRuleSet, reserve, reserveRequest, selection, walletState } from '.
 const db = useTestDatabase();
 useReconciliation(db);
 const SECRET = 'price-guard-secret-0123456789abcdef';
-const NOW = new Date();
+/** A fixed moment at which some catalogue match is live past minute 31 (the live clock follows the wall clock). */
+const NOW = ((): Date => {
+  for (let step = 0; step < 200; step += 1) {
+    const at = new Date(Date.UTC(2026, 11, 18, 12, 0, 0) + step * 7 * 60_000);
+    const found = CATALOGUE_IDS.some(
+      (id) => (generateMatch(id, at, SECRET).live?.minute ?? 0) > 31,
+    );
+    if (found) return at;
+  }
+  throw new Error('no moment with a live match');
+})();
 
 const guard = new DemoPriceGuard(() => NOW, SECRET);
 const service = (): ReserveService =>
@@ -24,11 +34,25 @@ const service = (): ReserveService =>
   });
 
 function findMatch(isLive: boolean, accept: (m: DemoMatch) => boolean = () => true): DemoMatch {
-  for (let n = 0; n < 500; n += 1) {
-    const match = generateMatch(`M-guard-${String(n)}`, NOW, SECRET);
+  for (const id of CATALOGUE_IDS) {
+    const match = generateMatch(id, NOW, SECRET);
     if (match.isLive === isLive && accept(match)) return match;
   }
   throw new Error('no such match');
+}
+
+/** A reserve selection of the n-th selection of a market, with its id (T47a H1). */
+function pickOf(
+  match: DemoMatch,
+  market: DemoMatch['markets'][number] | undefined,
+  index = 0,
+): Selection {
+  const chosen = market?.selections[index];
+  return selection(match.matchId, chosen?.odds ?? '', {
+    market: market?.market ?? '',
+    isLive: match.isLive,
+    selectionId: chosen?.selectionId ?? '',
+  });
 }
 
 const pre = findMatch(false);
@@ -49,16 +73,9 @@ describe('T47 server-side price guard on reserve', () => {
       ['pg-2', live, liveMarket],
     ] as const;
     for (const [playerId, match, market] of bets) {
-      const odds = market?.selections[0]?.odds ?? '';
       const response = await reserve(
         service(),
-        reserveRequest({
-          playerId,
-          stake: '1.00',
-          selections: [
-            selection(match.matchId, odds, { market: market?.market ?? '', isLive: match.isLive }),
-          ],
-        }),
+        reserveRequest({ playerId, stake: '1.00', selections: [pickOf(match, market)] }),
       );
       expect(response.decision, `${playerId} ${market?.market ?? ''}`).toBe('ACCEPTED');
     }
@@ -71,7 +88,12 @@ describe('T47 server-side price guard on reserve', () => {
       reserveRequest({
         playerId: 'pg-3',
         stake: '1.00',
-        selections: [selection(pre.matchId, '9.99', { market: market?.market ?? '' })],
+        selections: [
+          selection(pre.matchId, '9.99', {
+            market: market?.market ?? '',
+            selectionId: market?.selections[0]?.selectionId ?? '',
+          }),
+        ],
       }),
     );
     expect(response.decision).toBe('REJECTED');
@@ -88,12 +110,7 @@ describe('T47 server-side price guard on reserve: closed markets and claims', ()
       reserveRequest({
         playerId: 'pg-4',
         stake: '1.00',
-        selections: [
-          selection(live.matchId, market?.selections[0]?.odds ?? '', {
-            market: market?.market ?? '',
-            isLive: false,
-          }),
-        ],
+        selections: [{ ...pickOf(live, market), isLive: false }],
       }),
     );
     expect(response.reasonCodes).toEqual(['ODDS_CHANGED']);

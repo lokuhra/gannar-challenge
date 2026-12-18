@@ -65,6 +65,8 @@ Every operation commits to PostgreSQL (`synchronous_commit = on`) before returni
 
 `reserve` refuses a selection of a match this API generates (`M-`/`LM-` event ids) when its market is not on offer now (`MARKET_SUSPENDED`) or its odds / `isLive` differ from what the server offers (`ODDS_CHANGED`). Evaluated with the other pure checks, so the decision is persisted and the hold atomic like any rejection (CA-7). Provider-priced events are not touched.
 
+T47a (D134): the odds must be those of the **selection** named by `Selection.selectionId` (required on demo events); a demo-looking id that is not exactly `LM-01..LM-24` or `M-` + 12 hex digits (any case) is `MARKET_SUSPENDED` and never priced. A demo match is played in **instances** of 90 minutes (the live minute follows the clock; each instance draws a fresh timeline). A settle closes the demo events of the bet for the instance the bet was placed in (`closed_events`, written by `apply_settle` in the settle transaction); `reserve` then rejects any leg on a closed event with `EVENT_CLOSED`, decided in its own transaction. `POST /v1/demo/matches/{id}/results` takes an optional `at` (the moment of the bet) to name the instance.
+
 ## Authentication
 Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back office uses operator sessions (spec 004).
 

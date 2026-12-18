@@ -1,4 +1,11 @@
-import { DemoMatchSchema, type DemoMatch, MARKET_DEFS, parseOdds, settleMarket } from 'contracts';
+import {
+  DemoMatchSchema,
+  type DemoMatch,
+  MARKET_DEFS,
+  instanceOf,
+  parseOdds,
+  settleMarket,
+} from 'contracts';
 import { describe, expect, it } from 'vitest';
 import {
   decideResults,
@@ -80,7 +87,7 @@ describe('T47 Colombian catalogue and live state', () => {
         expect(match.live).toBeUndefined();
         continue;
       }
-      const facts = drawFacts(match.matchId, 'secret-1');
+      const facts = drawFacts(match.matchId, 'secret-1', instanceOf(match.matchId, NOW));
       const minute = match.live?.minute ?? 0;
       const sofar = facts.goals.filter((g) => g.minute <= minute);
       expect(match.live).toEqual({

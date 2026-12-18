@@ -1,7 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import {
   MARKET_DEFS,
+  classifyDemoEvent,
   formatOdds,
+  instanceOf,
+  instanceStart,
   settleMarket,
   type DemoMatch,
   type DemoMatchResults,
@@ -27,6 +30,11 @@ import { rngFor } from './seeded-rng';
 /** Overround: the implied probabilities of a market add up to about 1.06. */
 const MARGIN = 1.06;
 const MIN_ODDS_SCALED = 101;
+/**
+ * No selection is priced from a probability below this (odds at most 188.68): a rare outcome is
+ * never offered at a price above its fair one (T47a M2/M3), whatever the sampling noise.
+ */
+const MIN_PROBABILITY = 0.005;
 const MAX_ODDS_SCALED = 99_999;
 const MAX_ID_LENGTH = 64;
 const HALF_MINUTES = 45;
@@ -97,7 +105,7 @@ const DECIDED_ABOVE = 0.97;
 
 /** Odds with margin as the contract string, clamped to the valid range (1.01..999.99 here). */
 function priced(probability: number): string {
-  const scaled = Math.round(100 / (probability * MARGIN));
+  const scaled = Math.round(100 / (Math.max(probability, MIN_PROBABILITY) * MARGIN));
   return formatOdds(BigInt(Math.min(MAX_ODDS_SCALED, Math.max(MIN_ODDS_SCALED, scaled))));
 }
 
@@ -122,7 +130,10 @@ function seedOf(matchId: string): Seed {
   const homeIndex = Math.floor(rng() * TEAMS.length);
   const awayIndex = (homeIndex + 1 + Math.floor(rng() * (TEAMS.length - 1))) % TEAMS.length;
   const league = LEAGUES[Math.floor(rng() * LEAGUES.length)] ?? BETPLAY;
-  const isLive = rng() < 0.4;
+  // Only the catalogue plays live: the live pricing simulates the rest of the match, which must
+  // never be triggered by an arbitrary id (T47a H2).
+  const live = rng() < 0.4;
+  const isLive = live && classifyDemoEvent(matchId) === 'catalogue';
   const minutes = 1 + Math.floor(rng() * 89);
   const goals = { home: 0.8 + rng() * 1.4, away: 0.6 + rng() * 1.3 };
   const corners = { home: 3.6 + goals.home * 1.5, away: 3 + goals.away * 1.4 };
@@ -164,25 +175,37 @@ function elapsedOf(facts: MatchFacts, minute: number): MatchFacts {
   return { goals: upTo(facts.goals), corners: upTo(facts.corners), cards: upTo(facts.cards) };
 }
 
+/** Where a match is in its play: the minute of the instance being played. */
+interface Playing {
+  readonly minute: number;
+  readonly instance: number;
+}
+
 interface LivePrices {
   /** Only the markets still open, with the probability of each selection given the play so far. */
   readonly open: ReadonlyMap<string, readonly number[]>;
 }
+/** Least recently used: a hit moves the entry to the back, the front is evicted (T47a H2). */
 const livePriceCache = new Map<string, LivePrices>();
-const LIVE_CACHE_LIMIT = 500;
+const LIVE_CACHE_LIMIT = 200;
 
 /**
  * Prices a live match by simulating the rest of it from the model (same rates and time profile as
  * the real timeline) on top of what already happened. A market whose winner is the same in every
  * simulated future is decided and is suspended; the others carry conditional probabilities.
  */
-function livePrices(matchId: string, seed: Seed, elapsed: MatchFacts): LivePrices {
-  const rng = rngFor(matchId, 'live-sim');
+function livePrices(
+  matchId: string,
+  seed: Seed,
+  elapsed: MatchFacts,
+  { minute, instance }: Playing,
+): LivePrices {
+  const rng = rngFor(matchId, `live-sim#${String(instance)}#${String(minute)}`);
   const wins = new Map<string, number[]>(MARKET_DEFS.map((d) => [d.id, d.selections.map(() => 0)]));
   const rest = (
     events: readonly TeamEvent[],
     rates: { home: number; away: number },
-  ): TeamEvent[] => [...events, ...drawStream(rng, rates, seed.minutes)];
+  ): TeamEvent[] => [...events, ...drawStream(rng, rates, minute)];
   for (let run = 0; run < LIVE_SIMULATIONS; run += 1) {
     recordWins(wins, {
       goals: rest(elapsed.goals, seed.model.goals),
@@ -195,9 +218,11 @@ function livePrices(matchId: string, seed: Seed, elapsed: MatchFacts): LivePrice
     // Decided, or so close that the 1.01 odds floor would pay more than the fair price.
     const decided = counts.some((n) => n / LIVE_SIMULATIONS > DECIDED_ABOVE);
     if (!decided)
+      // A selection that never occurred in the simulated futures is not offered; a rare one is
+      // priced from an upper bound of its frequency (about two standard deviations above).
       open.set(
         id,
-        counts.map((n) => Math.max(n, 0.5) / LIVE_SIMULATIONS),
+        counts.map((n) => (n === 0 ? 0 : Math.min(1, (n + 2 * Math.sqrt(n)) / LIVE_SIMULATIONS))),
       );
   }
   return { open };
@@ -215,14 +240,34 @@ function recordWins(wins: Map<string, number[]>, facts: MatchFacts): void {
   }
 }
 
-function cachedLivePrices(matchId: string, seed: Seed, secret: string | null): LivePrices {
-  const key = `${matchId}|${secret ?? ''}`;
+function cachedLivePrices(
+  matchId: string,
+  seed: Seed,
+  secret: string | null,
+  playing: Playing,
+): LivePrices {
+  const { minute, instance } = playing;
+  const key = `${matchId}|${String(instance)}|${String(minute)}|${secret ?? ''}`;
   const hit = livePriceCache.get(key);
-  if (hit) return hit;
-  const prices = livePrices(matchId, seed, elapsedOf(drawFacts(matchId, secret), seed.minutes));
-  if (livePriceCache.size >= LIVE_CACHE_LIMIT) livePriceCache.clear();
+  if (hit) {
+    livePriceCache.delete(key);
+    livePriceCache.set(key, hit);
+    return hit;
+  }
+  const facts = elapsedOf(drawFacts(matchId, secret, instance), minute);
+  const prices = livePrices(matchId, seed, facts, playing);
+  if (livePriceCache.size >= LIVE_CACHE_LIMIT) {
+    const oldest = livePriceCache.keys().next();
+    if (!oldest.done) livePriceCache.delete(oldest.value);
+  }
   livePriceCache.set(key, prices);
   return prices;
+}
+
+/** The minute of a live match at `now`: minutes since its instance kicked off, 1..90. */
+function liveMinute(matchId: string, now: Date, instance: number): number {
+  const elapsed = Math.floor((now.getTime() - instanceStart(matchId, instance).getTime()) / 60_000);
+  return Math.min(90, Math.max(1, elapsed + 1));
 }
 
 /** The markets on offer and the probability of each selection: pre-match, or live and conditional. */
@@ -230,12 +275,13 @@ function offeredMarkets(
   matchId: string,
   seed: Seed,
   secret: string | null,
+  playing: Playing,
 ): { def: MarketDef; probabilities: readonly number[] }[] {
   if (!seed.isLive) {
     const all = priceModel(seed.model);
     return MARKET_DEFS.map((def) => ({ def, probabilities: all[def.id] ?? [] }));
   }
-  const { open } = cachedLivePrices(matchId, seed, secret);
+  const { open } = cachedLivePrices(matchId, seed, secret, playing);
   return MARKET_DEFS.flatMap((def) => {
     const probabilities = open.get(def.id);
     return probabilities === undefined ? [] : [{ def, probabilities }];
@@ -250,10 +296,12 @@ function offeredMarkets(
 export function generateMatch(matchId: string, now: Date, secret: string | null = null): DemoMatch {
   const seed = seedOf(matchId);
   const pool = seed.league.colombian ? TEAMS_CO : TEAMS;
+  const instance = instanceOf(matchId, now);
+  const minute = liveMinute(matchId, now, instance);
   const startsAt = seed.isLive
-    ? new Date(now.getTime() - seed.minutes * 60_000)
+    ? instanceStart(matchId, instance)
     : upcomingKickoff(now, seed.upcomingMinutes);
-  const sofar = seed.isLive ? elapsedOf(drawFacts(matchId, secret), seed.minutes) : undefined;
+  const sofar = seed.isLive ? elapsedOf(drawFacts(matchId, secret, instance), minute) : undefined;
   return {
     matchId,
     competition: seed.league.name,
@@ -266,22 +314,31 @@ export function generateMatch(matchId: string, now: Date, secret: string | null 
       ? {}
       : {
           live: {
-            minute: seed.minutes,
+            minute,
             homeScore: countGoals(sofar.goals, 'home'),
             awayScore: countGoals(sofar.goals, 'away'),
           },
         }),
-    markets: offeredMarkets(matchId, seed, secret).map(({ def, probabilities }) => ({
-      market: def.id,
-      group: def.group,
-      ...(def.line === undefined ? {} : { line: def.line }),
-      isLive: seed.isLive,
-      selections: def.selections.map((label, index) => ({
-        selectionId: selectionIdOf(def.id, label),
-        label,
-        odds: priced(probabilities[index] ?? 0),
-      })),
-    })),
+    markets: offeredMarkets(matchId, seed, secret, { minute, instance }).map(
+      ({ def, probabilities }) => ({
+        market: def.id,
+        group: def.group,
+        ...(def.line === undefined ? {} : { line: def.line }),
+        isLive: seed.isLive,
+        // A selection with no chance at all is not offered (never a 999.99 for nothing).
+        selections: def.selections.flatMap((label, index) =>
+          (probabilities[index] ?? 0) > 0
+            ? [
+                {
+                  selectionId: selectionIdOf(def.id, label),
+                  label,
+                  odds: priced(probabilities[index] ?? 0),
+                },
+              ]
+            : [],
+        ),
+      }),
+    ),
   };
 }
 
@@ -311,7 +368,7 @@ function drawStream(
   rates: { home: number; away: number },
   after = 0,
 ): TeamEvent[] {
-  const events: TeamEvent[] = [];
+  const events: (TeamEvent & { tie: number })[] = [];
   for (const team of ['home', 'away'] as const satisfies readonly Side[]) {
     for (const [start, end] of [
       [0, HALF_MINUTES],
@@ -321,17 +378,20 @@ function drawStream(
       if (from >= end) continue;
       const count = drawCount(rng, rates[team] * share(from, end));
       for (let n = 0; n < count; n += 1) {
-        events.push({ minute: from + 1 + Math.floor(rng() * (end - from)), team });
+        events.push({ minute: from + 1 + Math.floor(rng() * (end - from)), team, tie: rng() });
       }
     }
   }
-  return events.sort((a, b) => a.minute - b.minute);
+  // Events of the same minute are ordered at random, not by team: "first goal" must not favour home.
+  return events
+    .sort((a, b) => a.minute - b.minute || a.tie - b.tie)
+    .map(({ minute, team }) => ({ minute, team }));
 }
 
 /** What happens in the match: goals, corners and cards drawn from the model the odds come from. */
-export function drawFacts(matchId: string, secret: string | null = null): MatchFacts {
+export function drawFacts(matchId: string, secret: string | null = null, instance = 0): MatchFacts {
   const { model } = seedOf(matchId);
-  const rng = rngFor(matchId, 'timeline', secret);
+  const rng = rngFor(matchId, `timeline#${String(instance)}`, secret);
   return {
     goals: drawStream(rng, model.goals),
     corners: drawStream(rng, model.corners),
@@ -340,8 +400,12 @@ export function drawFacts(matchId: string, secret: string | null = null): MatchF
 }
 
 /** One outcome per selection of every market (D904), in the order of `generateMatch`. */
-export function decideResults(matchId: string, secret: string | null = null): DemoMatchResults {
-  const facts = drawFacts(matchId, secret);
+export function decideResults(
+  matchId: string,
+  secret: string | null = null,
+  instance = 0,
+): DemoMatchResults {
+  const facts = drawFacts(matchId, secret, instance);
   return {
     matchId,
     outcomes: MARKET_DEFS.flatMap((def) => {

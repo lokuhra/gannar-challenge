@@ -1,0 +1,192 @@
+command:   scripts\pnpm.cmd --filter web test
+timestamp: 2026-12-18T18:56:45.694Z
+commit:    20676e2
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1593[2mms[22m[39m
+   [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+     [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 1546[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 428[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale-switcher.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 644[2mms[22m[39m
+   [32m✓[39m locale switcher with flags (T41b) [2m(5)[22m
+     [33m[2m✓[22m[39m lists flag and name per language, checks the current one and switches the cookie[33m 311[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice-account.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 471[2mms[22m[39m
+   [32m✓[39m back office account menu (T41b) [2m(1)[22m
+     [33m[2m✓[22m[39m shows username and role, and signs out[33m 464[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/responsible-gaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 337[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 617[2mms[22m[39m
+   [32m✓[39m OverviewPage (spec 004 overview) [2m(2)[22m
+     [33m[2m✓[22m[39m shows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters[33m 311[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/gannar-icons.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 806[2mms[22m[39m
+   [32m✓[39m GANNAR icons (T41e) [2m(3)[22m
+     [33m[2m✓[22m[39m both hamburger buttons render exactly design/gannar/icons/menu.svg[33m 574[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1399[2mms[22m[39m
+   [32m✓[39m SimulationPanel [2m(3)[22m
+     [33m[2m✓[22m[39m starts a run with the values of the form[33m 381[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1680[2mms[22m[39m
+   [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(3)[22m
+     [33m[2m✓[22m[39m sends the filters to the API[33m 716[2mms[22m[39m
+   [32m✓[39m Decision explanation drawer (CA-9) [2m(2)[22m
+     [33m[2m✓[22m[39m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[33m 412[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 160[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2063[2mms[22m[39m
+   [32m✓[39m PlayerDetail override (CA-5, CA-6) [2m(3)[22m
+     [33m[2m✓[22m[39m lets the operator override the level with a required reason[33m 654[2mms[22m[39m
+     [33m[2m✓[22m[39m offers to clear an existing override[33m 386[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2000[2mms[22m[39m
+   [32m✓[39m player header (T41b) [2m(3)[22m
+     [33m[2m✓[22m[39m shows the available balance in the header pill and opens total, held and available[33m 582[2mms[22m[39m
+   [32m✓[39m account menu (T41b) [2m(2)[22m
+     [33m[2m✓[22m[39m account menu: demo player name, latest bets with status and result, sign out[33m 305[2mms[22m[39m
+     [33m[2m✓[22m[39m sign out calls the server, drops the local state and starts over[33m 310[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/client-bundle.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5984[2mms[22m[39m
+   [32m✓[39m client bundle [2m(1)[22m
+     [33m[2m✓[22m[39m no "use client" module reaches the simulator, undici or a Node built-in[33m 5976[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/market-labels.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 169[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/icons.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/host-route-coverage.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 3430[2mms[22m[39m
+   [32m✓[39m match list (T48) [2m(3)[22m
+     [33m[2m✓[22m[39m shows the circular spinner while the matches load[33m 363[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [33m[2m✓[22m[39m refuses an invalid stake before calling the API[33m 302[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 4463[2mms[22m[39m
+   [32m✓[39m RulesPage editor (CA-5) [2m(1)[22m
+     [33m[2m✓[22m[39m shows the active rule set in a form built from the schema[33m 914[2mms[22m[39m
+   [32m✓[39m RulesPage publishing (CA-5) [2m(2)[22m
+     [33m[2m✓[22m[39m requires a reason before it publishes anything[33m 718[2mms[22m[39m
+     [33m[2m✓[22m[39m publishes the edited rules with the base version and the reason, then shows success[33m 917[2mms[22m[39m
+   [32m✓[39m RulesPage validation and stale versions (CA-5) [2m(3)[22m
+     [33m[2m✓[22m[39m flags an invalid field locally and does not call the API[33m 575[2mms[22m[39m
+     [33m[2m✓[22m[39m maps API field errors (400) to the field they name[33m 603[2mms[22m[39m
+     [33m[2m✓[22m[39m handles a stale version (409): explains, and reloads the current rules on demand[33m 563[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/authenticate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/pointer-cursor.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/demo-currency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 22487[2mms[22m[39m
+   [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+     [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5405[2mms[22m[39m
+   [31m❯[39m player front BFF flow against the real API (T24 + T05 + T08, T40b session) [2m(1)[22m
+[31m     [31m×[31m session -> bet -> finish match -> settle keeps the wallet reconciled[39m[32m 72[2mms[22m[39m
+   [31m❯[39m the BFF never reaches another player's wallet (T40b H1) [2m(1)[22m
+[31m     [31m×[31m refuses to read, bet, settle, cancel or list for a player that is not the session one[39m[32m 30[2mms[22m[39m
+   [31m❯[39m a session player stays inside its own wallet (T40b H1, D913) [2m(1)[22m
+[31m     [31m×[31m cannot name another player, settle or tamper with another's ticket, or write cross-site[39m[32m 17[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m39 passed[39m[22m[90m (40)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m290 passed[39m[22m[90m (293)[39m
+[2m   Start at [22m 18:56:19
+[2m   Duration [22m 25.78s[2m (tests 33%, environment 24%, transform 19%, import 15%, setup 9%)[22m
+
+[2m    Isolate [22m [33m40 workers spawned[39m[2m · ~1.18s startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.97s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797620179343 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+[22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22mplayer front BFF flow against the real API (T24 + T05 + T08, T40b session)[2m > [22msession -> bet -> finish match -> settle keeps the wallet reconciled
+[31m[1mAssertionError[22m: expected { kind: 'error', …(1) } to match object { kind: 'accepted' }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "kind": "accepted",[39m
+[31m+   "kind": "error",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/real-api/real-api.test.ts:[2m136:20[22m[39m
+    [90m134|[39m     [35mconst[39m input [33m=[39m [34mbetOn[39m(match[33m,[39m [32m'10.00'[39m)[33m;[39m
+    [90m135|[39m     [35mconst[39m placed [33m=[39m [35mawait[39m [34mplaceBet[39m(input)[33m;[39m
+    [90m136|[39m     [34mexpect[39m(placed)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'accepted'[39m })[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m137|[39m     [35mif[39m (placed[33m.[39mkind [33m!==[39m [32m'accepted'[39m) [35mreturn[39m[33m;[39m
+    [90m138|[39m     [34mexpect[39m(placed[33m.[39mbalance[33m.[39mtotal)[33m.[39m[34mtoBe[39m([32m'990.00'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22mthe BFF never reaches another player's wallet (T40b H1)[2m > [22mrefuses to read, bet, settle, cancel or list for a player that is not the session one
+[31m[1mAssertionError[22m: expected 409 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+[36m [2m❯[22m seedVictimWithOpenBet test/real-api/real-api.test.ts:[2m248:24[22m[39m
+    [90m246|[39m     amount[33m:[39m [32m'10.00'[39m[33m,[39m
+    [90m247|[39m   })[33m;[39m
+    [90m248|[39m   [34mexpect[39m(debit[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m249|[39m   [35mreturn[39m { selections[33m,[39m reserveId }[33m;[39m
+    [90m250|[39m }
+[90m [2m❯[22m test/real-api/real-api.test.ts:[2m285:39[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22ma session player stays inside its own wallet (T40b H1, D913)[2m > [22mcannot name another player, settle or tamper with another's ticket, or write cross-site
+[31m[1mZodError[22m: [
+  {
+    "code": "invalid_union",
+    "errors": [],
+    "note": "No matching discriminator",
+    "discriminator": "decision",
+    "options": [
+      "ACCEPTED",
+      "REJECTED"
+    ],
+    "path": [
+      "decision"
+    ],
+    "message": "Invalid discriminator value. Expected 'ACCEPTED' | 'REJECTED'"
+  }
+][39m
+[36m [2m❯[22m aliceBets test/real-api/real-api.test.ts:[2m324:41[22m[39m
+    [90m322|[39m     picks[33m:[39m [{ market[33m:[39m market[33m.[39mmarket[33m,[39m selectionId[33m:[39m pick[33m.[39mselectionId }][33m,[39m
+    [90m323|[39m   }[33m;[39m
+    [90m324|[39m   [35mconst[39m placed [33m=[39m [33mPlaceBetResponseSchema[39m[33m.[39m[34mparse[39m(
+    [90m   |[39m                                         [31m^[39m
+    [90m325|[39m     [35mawait[39m ([35mawait[39m [34mpostJson[39m(alice[33m,[39m [32m'/api/wallet/bet'[39m[33m,[39m bet))[33m.[39m[34mjson[39m()[33m,[39m
+    [90m326|[39m   )[33m;[39m
+[90m [2m❯[22m test/real-api/real-api.test.ts:[2m347:29[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

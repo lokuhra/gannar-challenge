@@ -100,6 +100,13 @@ function routeApiCallsThroughTheBff(): void {
   );
 }
 
+/** A fresh catalogue match per flow: settling one closes it for the rest of its instance (D134). */
+let catalogueCursor = 0;
+function nextCatalogueId(): string {
+  catalogueCursor += 1;
+  return `LM-${String(catalogueCursor).padStart(2, '0')}`;
+}
+
 function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   const market = match.markets[0];
   const pick = market?.selections[0];
@@ -129,7 +136,7 @@ describe('player front BFF flow against the real API (T24 + T05 + T08, T40b sess
     const player = await bettingApi.startSession();
     expect(player.balance.total).toBe('1000.00');
     expect((await bettingApi.startSession()).playerId).toBe(player.playerId);
-    const match = await bettingApi.getMatch();
+    const match = await bettingApi.getMatch(nextCatalogueId());
 
     const input = betOn(match, '10.00');
     const placed = await placeBet(input);
@@ -172,6 +179,12 @@ describe('player front BFF flow against the real API (T24 + T05 + T08, T40b sess
         : '990.00';
     expect(wallet.total).toBe(expected);
     expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
+
+    // C1 (T47a): the answer holds only the outcome of what the player bet on, and the settled match
+    // is closed: a second bet on it is rejected by the wallet, whatever the stake.
+    expect(settled?.results.outcomes).toHaveLength(1);
+    const closed = await placeBet(betOn(match, '1.00'));
+    expect(closed).toMatchObject({ kind: 'rejected', reasonCodes: ['EVENT_CLOSED'] });
 
     // A bet the API rejects never debits: the balance the front shows is the unchanged one.
     const rejected = await placeBet(betOn(match, '100000.00'));
@@ -228,7 +241,13 @@ async function seedVictimWithOpenBet(): Promise<{ selections: Selection[]; reser
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   const selections = [
-    { eventId: match.matchId, market: market.market, odds: pick.odds, isLive: market.isLive },
+    {
+      eventId: match.matchId,
+      market: market.market,
+      odds: pick.odds,
+      isLive: market.isLive,
+      selectionId: pick.selectionId,
+    },
   ];
   const reserveId = 'V-victim-bet-1';
   const reserved = await direct('/v1/wallet/reserve', {
@@ -312,7 +331,9 @@ async function sessionOf(tab: Tab): Promise<string> {
 
 /** Alice's accepted bet: its match, picks and signed ticket. */
 async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: string }> {
-  const match = (await (await alice('/api/demo/match')).json()) as DemoMatch;
+  const match = (await (
+    await alice(`/api/demo/match?matchId=${nextCatalogueId()}`)
+  ).json()) as DemoMatch;
   const market = match.markets[0];
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');

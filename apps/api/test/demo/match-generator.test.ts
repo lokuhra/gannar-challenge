@@ -1,4 +1,5 @@
 import {
+  CATALOGUE_IDS,
   DemoMatchResultsSchema,
   type DemoMatch,
   DemoMatchSchema,
@@ -65,7 +66,7 @@ describe('T08 seeded match generator', () => {
   });
 
   it('marks live matches with live markets and upcoming ones without', () => {
-    const matches = SEEDS.map((seed) => generateMatch(seed, NOW));
+    const matches = [...CATALOGUE_IDS, ...SEEDS].map((seed) => generateMatch(seed, NOW));
     expect(matches.some((m) => m.isLive)).toBe(true);
     expect(matches.some((m) => !m.isLive)).toBe(true);
     for (const match of matches) {

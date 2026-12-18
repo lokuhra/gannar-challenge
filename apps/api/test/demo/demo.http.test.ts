@@ -138,6 +138,31 @@ describe('T08 POST /v1/demo/matches/{id}/results', () => {
   });
 });
 
+describe('T47a demo ids and the moment of a bet', () => {
+  it('refuses invented ids of the demo namespace, in any case, before pricing them', async () => {
+    for (const id of ['LM-99', 'lm-05', 'M-guard-1', 'LM-1']) {
+      expect((await call('GET', `/v1/demo/match?matchId=${id}`)).status, id).toBe(400);
+      expect((await call('POST', `/v1/demo/matches/${id}/results`, {})).status, id).toBe(400);
+    }
+    expect((await call('GET', '/v1/demo/match?matchId=LM-05')).status).toBe(200);
+    expect((await call('GET', '/v1/demo/match?matchId=M-0123456789ab')).status).toBe(200);
+  });
+
+  it('results are those of the instance of the bet: another instance, other outcomes; the future is refused', async () => {
+    const url = '/v1/demo/matches/LM-05/results';
+    const now = Date.now();
+    const a = await call('POST', url, { at: new Date(now).toISOString() });
+    const b = await call('POST', url, { at: new Date(now - 90 * 60_000).toISOString() });
+    expect(a.status).toBe(200);
+    expect(b.status).toBe(200);
+    expect(a.body).not.toEqual(b.body);
+    expect((await call('POST', url, { at: new Date(now + 3_600_000).toISOString() })).status).toBe(
+      400,
+    );
+    expect((await call('POST', url, { at: 'yesterday' })).status).toBe(400);
+  });
+});
+
 describe('T08 demo players', () => {
   it('creates players with wallets, idempotently', async () => {
     const body = { players: [player('dp-1', '250.50', { profile: 'sharp' }), player('dp-2')] };

@@ -8,10 +8,12 @@ import {
   DemoPlayerSchema,
   ErrorSchema,
   EventIdSchema,
+  classifyDemoEvent,
   OperationResponseSchema,
   ReserveResponseSchema,
   type Balance,
   type DemoMatch,
+  type DemoMatchResults,
   type Selection,
 } from 'contracts';
 import { z } from 'zod';
@@ -66,6 +68,12 @@ function fromUpstream(error: unknown): Response {
   }
   return errorResponse(502, 'INTERNAL', 'unexpected answer from the API');
 }
+
+/**
+ * The browser may only name matches of the seeded catalogue (LM-01..LM-24): an invented id would
+ * each get its own event liability cap (T47a M4) and its own pricing work (H2).
+ */
+const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId) === 'catalogue';
 
 const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no demo player session');
 const invalid = (message: string): Response => errorResponse(400, 'VALIDATION_FAILED', message);
@@ -178,8 +186,11 @@ export function handleSignOut(): Promise<Response> {
  */
 export async function handleMatch(request: Request, deps: PlayerDeps): Promise<Response> {
   const requested = new URL(request.url).searchParams.get('matchId');
-  if (requested !== null && !EventIdSchema.safeParse(requested).success) {
-    return invalid('matchId is not a valid match id');
+  if (
+    requested !== null &&
+    (!EventIdSchema.safeParse(requested).success || !isCatalogueMatch(requested))
+  ) {
+    return invalid('matchId is not a match of the catalogue');
   }
   const path =
     requested === null
@@ -218,6 +229,7 @@ function resolvePicks(match: DemoMatch, picks: readonly Pick[]): Selection[] | n
       market: market.market,
       odds: choice.odds,
       isLive: market.isLive,
+      selectionId: choice.selectionId,
     });
   }
   return selections;
@@ -237,6 +249,9 @@ async function planBet(
   const parsed = PlaceBetRequestSchema.safeParse(body);
   if (!parsed.success) return invalid('the bet must name a match, a stake and up to 3 picks');
   const { matchId, stake, picks } = parsed.data;
+  if (!isCatalogueMatch(matchId)) return invalid('matchId is not a match of the catalogue');
+  // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
+  if (picks.length !== 1) return invalid('a bet takes one selection of one match');
   const match = await client.get(
     `/v1/demo/match?matchId=${encodeURIComponent(matchId)}`,
     DemoMatchSchema,
@@ -288,12 +303,13 @@ export async function handleBet(request: Request, deps: PlayerDeps): Promise<Res
       ...PROVIDER,
       body: { reserveId: ticket.reserveId, playerId, amount: ticket.stake },
     });
+    const placed = { ...ticket, placedAt: decision.decidedAt };
     const accepted: PlaceBetResponse = {
       decision: 'ACCEPTED',
       reserveId: ticket.reserveId,
       potentialPayout: ticket.potentialPayout,
       balance: debit.balance,
-      ticket: issueTicket(ticket, deps.secret),
+      ticket: issueTicket(placed, deps.secret),
     };
     return Response.json(accepted);
   } catch (error) {
@@ -331,15 +347,36 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
   if (tickets === null) return errorResponse(403, 'FORBIDDEN', 'a ticket is not yours');
   const client = clientOf(deps);
   try {
-    const results = await client.post(
-      `/v1/demo/matches/${encodeURIComponent(matchId)}/results`,
-      DemoMatchResultsSchema,
-      { ...PROVIDER, body: {} },
+    // The outcomes are those of the instance of the match the bet was placed in (D134).
+    const moments = [...new Set(tickets.map((ticket) => ticket.placedAt))];
+    const fetched = await Promise.all(
+      moments.map((placedAt) =>
+        client.post(
+          `/v1/demo/matches/${encodeURIComponent(matchId)}/results`,
+          DemoMatchResultsSchema,
+          {
+            ...PROVIDER,
+            body: placedAt === undefined ? {} : { at: placedAt },
+          },
+        ),
+      ),
     );
+    const resultsAt = new Map(moments.map((placedAt, index) => [placedAt, fetched[index]]));
+    const own: DemoMatchResults['outcomes'] = [];
     const settled: SettleMatchResponse['settled'] = [];
     let balance: Balance | undefined;
     for (const ticket of tickets) {
+      const results = resultsAt.get(ticket.placedAt);
+      if (!results) return errorResponse(502, 'INTERNAL', 'unexpected answer from the API');
       const outcome = betOutcome(ticket.picks, ticket.potentialPayout, results);
+      // The player learns only the outcomes of what they bet on, never the rest of the match (C1).
+      own.push(
+        ...results.outcomes.filter((item) =>
+          ticket.picks.some(
+            (pick) => pick.market === item.market && pick.selectionId === item.selectionId,
+          ),
+        ),
+      );
       // Sequential on purpose (D915): settlements keep ticket order and stop at the first failure, so a
       // retry replays the same prefix (spec 003); parallel calls would break that and the wallet order.
       // react-doctor-disable-next-line react-doctor/async-await-in-loop
@@ -351,7 +388,7 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
       balance = operation.balance;
     }
     if (!balance) return invalid('no bet to settle');
-    const response: SettleMatchResponse = { results, settled, balance };
+    const response: SettleMatchResponse = { results: { matchId, outcomes: own }, settled, balance };
     return Response.json(response);
   } catch (error) {
     return fromUpstream(error);

@@ -12,7 +12,10 @@ import {
 } from '@nestjs/common';
 import {
   CreateDemoPlayersRequestSchema,
+  DemoResultsRequestSchema,
   EventIdSchema,
+  classifyDemoEvent,
+  instanceOf,
   PlayerIdSchema,
   type Balance,
   type DemoBet,
@@ -23,13 +26,22 @@ import {
 } from 'contracts';
 import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config/app-config';
+import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
 import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
 
-const eventIdPipe = new ZodValidationPipe(EventIdSchema);
-const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
+/** A demo id must be exactly valid (catalogue or minted), in any case; other ids are not demo ids (T47a H2). */
+const DemoEventIdSchema = EventIdSchema.refine((id) => classifyDemoEvent(id) !== 'invalid', {
+  error: 'not a demo match id',
+});
+const eventIdPipe = new ZodValidationPipe(DemoEventIdSchema);
+const optionalEventIdPipe = new ZodValidationPipe(DemoEventIdSchema.optional());
+const resultsBodyPipe = new ZodValidationPipe(DemoResultsRequestSchema.optional());
+
+/** Tolerated clock difference between the BFF and the API when it names the moment of a bet. */
+const CLOCK_SKEW_MS = 5_000;
 
 /** Demo data for the player front and the simulator (spec 004). Same provider key as the wallet. */
 @Controller('v1/demo')
@@ -55,8 +67,16 @@ export class DemoController {
   /** Outcomes only, one per selection (D904); callers settle through `/v1/wallet/settle`. */
   @Post('matches/:matchId/results')
   @HttpCode(HttpStatus.OK)
-  finishMatch(@Param('matchId', eventIdPipe) matchId: string): DemoMatchResults {
-    return decideResults(matchId, this.config.demoResultSecret);
+  finishMatch(
+    @Param('matchId', eventIdPipe) matchId: string,
+    @Body(resultsBodyPipe) body?: { at?: string },
+  ): DemoMatchResults {
+    const now = new Date();
+    const at = body?.at === undefined ? now : new Date(body.at);
+    if (at.getTime() > now.getTime() + CLOCK_SKEW_MS) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'at is in the future');
+    }
+    return decideResults(matchId, this.config.demoResultSecret, instanceOf(matchId, at));
   }
 
   @Get('players')
