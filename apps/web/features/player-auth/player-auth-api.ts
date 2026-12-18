@@ -1,4 +1,9 @@
-import { BalanceSchema, ErrorSchema, PlayerTopupResultSchema, type PlayerTopupResult } from 'contracts';
+import {
+  BalanceSchema,
+  ErrorSchema,
+  PlayerTopupResultSchema,
+  type PlayerTopupResult,
+} from 'contracts';
 import { z } from 'zod';
 import { ApiFailure } from '../betting/betting-api';
 

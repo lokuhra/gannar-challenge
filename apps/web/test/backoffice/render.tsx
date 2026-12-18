@@ -22,7 +22,11 @@ export function renderPage(ui: ReactElement, locale: Locale = 'en'): void {
 }
 
 /** Picks an option of a Radix select: opens the trigger named by `label`, then clicks the option. */
-export async function choose(label: string, option: string, scope = screen): Promise<void> {
+export async function choose(
+  label: string,
+  option: string,
+  scope: Pick<typeof screen, 'getByLabelText'> = screen,
+): Promise<void> {
   await userEvent.click(scope.getByLabelText(label));
   await userEvent.click(await screen.findByRole('option', { name: option }));
 }

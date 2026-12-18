@@ -18,12 +18,14 @@ const EXPECTED_TABLES = [
   'operations',
   'operators',
   'player_level_history',
+  'player_revoked_tokens',
   'player_risk',
   'players',
   'rule_audit',
   'rule_sets',
   'sessions',
   'tombstones',
+  'wallet_topups',
   'wallets',
 ];
 

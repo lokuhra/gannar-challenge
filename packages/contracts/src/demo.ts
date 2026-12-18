@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BetStateSchema, DemoProfileSchema, SettleResultSchema } from './enums';
+import { BetStateSchema, DemoProfileSchema, SettleResultSchema, TopupOutcomeSchema } from './enums';
 import {
   CurrencySchema,
   DateTimeSchema,
@@ -152,9 +152,8 @@ export type PlayerRevokeTokenRequest = z.infer<typeof PlayerRevokeTokenRequestSc
 export const PlayerTopupRequestSchema = z.strictObject({ key: z.string().min(1).max(64) });
 export type PlayerTopupRequest = z.infer<typeof PlayerTopupRequestSchema>;
 
-export const TOPUP_OUTCOMES = ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'] as const;
 export const PlayerTopupResultSchema = z.object({
-  outcome: z.enum(TOPUP_OUTCOMES),
+  outcome: TopupOutcomeSchema,
   amount: MoneySchema,
   balance: BalanceSchema,
   retryAfterSeconds: z.int().min(1).optional(),

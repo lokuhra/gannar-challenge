@@ -1,0 +1,29 @@
+command:   scripts\pnpm.cmd --filter web e2e e2e/login.spec.ts e2e/account.spec.ts e2e/a11y.spec.ts e2e/rules-edit.spec.ts --project=en
+timestamp: 2026-12-18T22:34:51.719Z
+commit:    42e1c57
+exit code: 0
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test e2e/login.spec.ts e2e/account.spec.ts e2e/a11y.spec.ts e2e/rules-edit.spec.ts --project\=en
+
+
+Running 15 tests using 1 worker
+
+  ✓   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (7.2s)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (2.3s)
+  ✓   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (5.0s)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.2s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (2.4s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (2.8s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (2.1s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (2.4s)
+  ✓   9 [en] › e2e/account.spec.ts:4:1 › log out ends the session: the header offers Log in and the old cookie is refused (1.9s)
+  ✓  10 [en] › e2e/account.spec.ts:16:1 › logging out ends only this session; Log out everywhere ends the others too; Reset demo balance answers (T55a) (1.9s)
+  ✓  11 [en] › e2e/account.spec.ts:45:1 › the side menu opens as a drawer on a phone and shows only real destinations (693ms)
+  ✓  12 [en] › e2e/login.spec.ts:6:1 › a visitor browses without a session, picking an odd sends them to log in and back (1.7s)
+  ✓  13 [en] › e2e/login.spec.ts:35:1 › the login page has no accessibility violations and lists the demo accounts (1.2s)
+  ✓  14 [en] › e2e/login.spec.ts:48:1 › a request without a session cannot bet or read a wallet (101ms)
+  ✓  15 [en] › e2e/rules-edit.spec.ts:45:1 › a lowered maximum stake rejects the next bet and shows in the history (3.4s)
+
+  15 passed (1.8m)

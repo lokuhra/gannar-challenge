@@ -18,7 +18,7 @@ afterAll(async () => {
 const PASSWORD = 'player-demo';
 
 async function request(
-  method: 'GET' | 'POST' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   url: string,
   body?: unknown,
   key: string | null = PROVIDER_KEY,

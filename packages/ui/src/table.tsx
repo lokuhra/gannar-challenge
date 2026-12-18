@@ -14,13 +14,13 @@ export function TablePanel({ className, ...props }: HTMLAttributes<HTMLDivElemen
     />
   );
 }
-/** `stacked`: under 48rem each row becomes a card, every cell led by its `label` (see `.gnr-stacked`). */
+/** `stacked`: under 48rem each row becomes a card, every cell led by its `label` (see `.ui-stacked`). */
 export function Table({
   className,
   stacked = false,
   ...props
 }: HTMLAttributes<HTMLTableElement> & { stacked?: boolean }): ReactElement {
-  return <table className={cn('gnr-table', stacked && 'gnr-stacked', className)} {...props} />;
+  return <table className={cn('gnr-table', stacked && 'ui-stacked', className)} {...props} />;
 }
 export function TableHeader(props: HTMLAttributes<HTMLTableSectionElement>): ReactElement {
   return <thead {...props} />;

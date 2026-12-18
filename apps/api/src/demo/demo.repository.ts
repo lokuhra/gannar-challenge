@@ -208,7 +208,7 @@ export class DemoRepository {
 
   /** Revokes one session token until it would have expired; also forgets the expired ones. False for an unknown player. */
   async revokeToken(playerId: string, jti: string, expiresAt: Date): Promise<boolean> {
-    if ((await this.tokenExists(playerId)) === false) return false;
+    if (!(await this.tokenExists(playerId))) return false;
     await this.pool.query(
       `INSERT INTO player_revoked_tokens (player_id, jti, expires_at) VALUES ($1, $2, $3)
        ON CONFLICT (player_id, jti) DO NOTHING`,

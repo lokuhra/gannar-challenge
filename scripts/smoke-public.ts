@@ -109,7 +109,9 @@ const topup = await call('POST', '/api/player/topup', {});
 check(
   'demo balance reset answers',
   topup.status === 200 &&
-    ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'].includes((topup.json as { outcome?: string }).outcome ?? ''),
+    ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'].includes(
+      (topup.json as { outcome?: string }).outcome ?? '',
+    ),
   `${String(topup.status)} ${String((topup.json as { outcome?: string }).outcome)}`,
 );
 
@@ -135,7 +137,7 @@ const pick = { market: market.market, selectionId: selection.selectionId };
 
 const stake = '10.00';
 const bet = await call('POST', '/api/wallet/bet', { matchId: match.matchId, stake, picks: [pick] });
-const placed = bet.json as { decision?: string; ticket?: string };
+const placed = bet.json as { decision?: string; ticket?: string; reserveId?: string };
 check(
   'bet accepted',
   bet.status === 200 && placed.decision === 'ACCEPTED',
@@ -162,10 +164,17 @@ check(
 
 const settleBody = { matchId: match.matchId, tickets: [placed.ticket] };
 const settle = await call('POST', '/api/wallet/settle', settleBody);
-const settled = settle.json as { settled?: { reserveId: string; payout: string }[]; balance?: Balance };
+const settled = settle.json as {
+  settled?: { reserveId: string; payout: string }[];
+  balance?: Balance;
+};
 check('settle', settle.status === 200, `${String(settle.status)}, ${String(settle.ms)} ms`);
 const mine = settled.settled?.find((item) => item.reserveId === placed.reserveId);
-check('this bet settled once, with its payout', mine !== undefined, JSON.stringify(settled.settled));
+check(
+  'this bet settled once, with its payout',
+  mine !== undefined,
+  JSON.stringify(settled.settled),
+);
 const afterSettle = await ownBet();
 check(
   'this bet is settled and no longer holds its stake',
@@ -179,7 +188,9 @@ const again = await call('POST', '/api/wallet/settle', settleBody);
 const afterReplay = await ownBet();
 check(
   'settle replay does not pay this bet twice',
-  again.status === 200 && afterReplay?.payout === afterSettle?.payout && afterReplay?.state === 'SETTLED',
+  again.status === 200 &&
+    afterReplay?.payout === afterSettle?.payout &&
+    afterReplay?.state === 'SETTLED',
   `${String(again.status)}, payout ${String(afterSettle?.payout)} -> ${String(afterReplay?.payout)}`,
 );
 

@@ -64,7 +64,9 @@ describe('PlayersPage (CA-4)', () => {
     expect(calm.getByText(t.players.riskNo)).toBeInTheDocument();
     expect(calm.getByText(t.players.noSignals)).toBeInTheDocument();
   });
+});
 
+describe('PlayersPage cards and currency (T53a)', () => {
   it('labels every cell with its column, so a phone shows each row as a card (T53a)', async () => {
     mockBackoffice(routes());
     renderPage(<PlayersPage />);

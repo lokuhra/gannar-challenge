@@ -59,7 +59,8 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
   if (url === '/api/demo/wallet') return Promise.resolve(Response.json(wallet));
   if (url.startsWith('/api/demo/bets')) return Promise.resolve(Response.json(bets));
   if (url === '/api/player/topup') return Promise.resolve(Response.json(topup));
-  if (url === '/api/player/logout' || url === '/api/player/logout-all') return Promise.resolve(Response.json({ ok: true }));
+  if (url === '/api/player/logout' || url === '/api/player/logout-all')
+    return Promise.resolve(Response.json({ ok: true }));
   return Promise.resolve(Response.json({}));
 }
 

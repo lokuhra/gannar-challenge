@@ -128,7 +128,9 @@ describe('POST /v1/demo/players/{id}/topup', () => {
     expect(await balanceOf('player4')).toBe('20000');
     expect(await topupRows('player4')).toBe(1);
   });
+});
 
+describe('POST /v1/demo/players/{id}/topup access', () => {
   it('is refused for a player without a demo account, an unknown one, and without the provider key', async () => {
     await app.inject({
       method: 'POST',
@@ -144,7 +146,9 @@ describe('POST /v1/demo/players/{id}/topup', () => {
     expect((await topup('ghost', 'k-ghost')).status).toBe(404);
     expect((await topup('player1', 'k-nokey', null)).status).toBe(401);
   });
+});
 
+describe('POST /v1/demo/players/{id}/topup under load', () => {
   it('never double-credits or breaks reconciliation when top-ups race with bets', async () => {
     await spend('player5', '400.00');
     await spend('player5', '400.00');

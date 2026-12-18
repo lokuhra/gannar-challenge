@@ -345,7 +345,10 @@ describe('POST /api/player/logout-all', () => {
   });
 
   it('without a valid session revokes nobody', async () => {
-    const response = await handleLogoutAll(req('POST', '/api/player/logout-all', undefined, {}), deps);
+    const response = await handleLogoutAll(
+      req('POST', '/api/player/logout-all', undefined, {}),
+      deps,
+    );
     expect(response.status).toBe(204);
     expect(tokenVersion).toBe(0);
   });
@@ -353,7 +356,9 @@ describe('POST /api/player/logout-all', () => {
 
 describe('POST /api/player/topup', () => {
   it('needs a session', async () => {
-    expect((await handleTopup(req('POST', '/api/player/topup', undefined, {}), deps)).status).toBe(401);
+    expect((await handleTopup(req('POST', '/api/player/topup', undefined, {}), deps)).status).toBe(
+      401,
+    );
     expect(sent.some((call) => call.path.endsWith('/topup'))).toBe(false);
   });
 
@@ -364,10 +369,14 @@ describe('POST /api/player/topup', () => {
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({ outcome: 'TOPPED_UP', amount: '800.00' });
     await handleTopup(req('POST', '/api/player/topup', cookieOf(token), {}), deps);
-    const keys = sent.filter((call) => call.path.endsWith('/topup')).map((call) => call.body?.['key']);
+    const keys = sent
+      .filter((call) => call.path.endsWith('/topup'))
+      .map((call) => call.body?.['key']);
     expect(keys).toHaveLength(2);
     expect(new Set(keys).size).toBe(2);
-    expect(sent.find((call) => call.path.endsWith('/topup'))?.path).toBe('/v1/demo/players/player1/topup');
+    expect(sent.find((call) => call.path.endsWith('/topup'))?.path).toBe(
+      '/v1/demo/players/player1/topup',
+    );
   });
 });
 

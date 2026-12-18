@@ -97,10 +97,15 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
   await page.waitForURL('**/backoffice');
 }
 
-/** The first odds button of the first match card (its name ends in the odds, in every language). */
+/**
+ * The first odds button of the first match card that offers odds (its name ends in the odds, in every
+ * language). A live match whose markets are "Not offered" has none, and the list is time dependent.
+ */
 export function firstOdds(page: Page): Locator {
+  const odds = page.getByRole('button', { name: /\d\.\d\d$/ });
   return page
     .getByRole('article')
+    .filter({ has: odds })
     .first()
     .getByRole('button', { name: /\d\.\d\d$/ })
     .first();

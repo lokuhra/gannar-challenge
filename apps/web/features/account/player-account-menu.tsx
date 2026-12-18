@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut, LogOutIcon, RotateCcw } from 'lucide-react';
+import { ChevronDown, LogOut, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
@@ -18,6 +18,60 @@ import { LoginLink } from '../player-auth/login-link';
 import { BetList } from './bet-list';
 import { useBets, useMoney, useResetDemoBalance, useSignOutPlayer } from './use-account';
 
+/** The latest bets of the account, or why there are none to show. */
+function LatestBets({ bets }: { bets: ReturnType<typeof useBets> }): ReactElement {
+  const t = useTranslations();
+  return (
+    <div className="px-3 pb-2">
+      {bets.isError ? (
+        <p role="alert" className="text-sm">
+          {t('account.betsError')}
+        </p>
+      ) : bets.data === undefined ? (
+        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+      ) : bets.data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('account.noBets')}</p>
+      ) : (
+        <BetList bets={bets.data} dense={true} />
+      )}
+    </div>
+  );
+}
+
+/** "Reset demo balance" and what the server answered, in a status line under it (T55a). */
+function ResetBalanceItem(): ReactElement {
+  const t = useTranslations();
+  const money = useMoney();
+  const reset = useResetDemoBalance();
+  const note = ((): string | null => {
+    if (reset.isError) return t('account.resetFailed');
+    const result = reset.data;
+    if (result === undefined) return null;
+    if (result.outcome === 'TOPPED_UP')
+      return t('account.resetDone', { amount: money(result.amount, result.balance.currency) });
+    if (result.outcome === 'COOLDOWN')
+      return t('account.resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
+    return t('account.resetNotNeeded');
+  })();
+  return (
+    <>
+      <DropdownMenuItem
+        disabled={reset.isPending}
+        onSelect={(event) => {
+          event.preventDefault();
+          reset.mutate();
+        }}
+      >
+        <RotateCcw aria-hidden={true} className="size-4" />
+        {reset.isPending ? t('account.resettingBalance') : t('account.resetBalance')}
+      </DropdownMenuItem>
+      <p role="status" className="px-3 pb-1 text-xs text-muted-foreground empty:hidden">
+        {note}
+      </p>
+    </>
+  );
+}
+
 const LATEST = 5;
 
 /** Account menu of the signed-in player: name, latest bets and Log out; a visitor sees the Log in button (T55). */
@@ -28,18 +82,6 @@ export function PlayerAccountMenu(): ReactElement {
   const bets = useBets(LATEST, open && session.data != null);
   const { signOut, isPending } = useSignOutPlayer();
   const everywhere = useSignOutPlayer(true);
-  const reset = useResetDemoBalance();
-  const money = useMoney();
-  const resetNote = ((): string | null => {
-    if (reset.isError) return t('account.resetFailed');
-    const result = reset.data;
-    if (result === undefined) return null;
-    if (result.outcome === 'TOPPED_UP')
-      return t('account.resetDone', { amount: money(result.amount, result.balance.currency) });
-    if (result.outcome === 'COOLDOWN')
-      return t('account.resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
-    return t('account.resetNotNeeded');
-  })();
   if (session.data === null) return <LoginLink />;
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -57,36 +99,12 @@ export function PlayerAccountMenu(): ReactElement {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>{t('account.latestBets')}</DropdownMenuLabel>
-        <div className="px-3 pb-2">
-          {bets.isError ? (
-            <p role="alert" className="text-sm">
-              {t('account.betsError')}
-            </p>
-          ) : bets.data === undefined ? (
-            <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
-          ) : bets.data.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('account.noBets')}</p>
-          ) : (
-            <BetList bets={bets.data} dense={true} />
-          )}
-        </div>
+        <LatestBets bets={bets} />
         <DropdownMenuItem asChild={true}>
           <Link href="/bets">{t('account.seeAll')}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          disabled={reset.isPending}
-          onSelect={(event) => {
-            event.preventDefault();
-            reset.mutate();
-          }}
-        >
-          <RotateCcw aria-hidden={true} className="size-4" />
-          {reset.isPending ? t('account.resettingBalance') : t('account.resetBalance')}
-        </DropdownMenuItem>
-        <p role="status" className="px-3 pb-1 text-xs text-muted-foreground empty:hidden">
-          {resetNote}
-        </p>
+        <ResetBalanceItem />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={everywhere.isPending}
@@ -95,7 +113,7 @@ export function PlayerAccountMenu(): ReactElement {
             everywhere.signOut();
           }}
         >
-          <LogOutIcon aria-hidden={true} className="size-4" />
+          <LogOut aria-hidden={true} className="size-4" />
           {t('account.signOutEverywhere')}
         </DropdownMenuItem>
         <DropdownMenuItem
