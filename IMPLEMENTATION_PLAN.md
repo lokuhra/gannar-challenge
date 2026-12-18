@@ -114,10 +114,10 @@ Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Sec
 **Verification:** `node scripts/evidence.ts T12 backoffice-api -- scripts\pnpm.cmd --filter api test test/backoffice`
 **Dep.:** T09, T10 · **Folders:** `apps/api/src/backoffice`, `apps/api/test/backoffice` · **Size:** L
 
-### - [ ] T20 [B]: Diagram 1 - components, bet journey, failures
+### - [x] T20 [B]: Diagram 1 - components, bet journey, failures
 `docs/diagrams/01-system.md` with Mermaid: component diagram, sequence of a bet (reserve -> debit -> settle, including retries and settle-before-debit), and a failure table/diagram (instance dies, DB restart, retry storm, crash mid-batch). Rendered PNG/SVG next to it.
-**Criteria:** matches specs 003 and 005; renders on GitHub.
-**Verification:** `node scripts/evidence.ts T20 diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg`
+**Criteria:** [x] matches specs 003 and 005; [x] renders on GitHub (8 Mermaid blocks, all rendered by mermaid-cli without errors).
+**Verification:** `node scripts/evidence.ts T20 diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg` (`-p` added, see D900)
 **Dep.:** T00 · **Folders:** `docs/diagrams` · **Size:** M
 
 ### - [ ] T21 [B]: `packages/ui` - tokens and shadcn components
@@ -281,3 +281,4 @@ Public repository with history, final push, deployment kept up until the review.
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |
