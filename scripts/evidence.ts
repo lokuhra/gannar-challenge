@@ -5,6 +5,7 @@
 // Exit code of this script = exit code of the command, so loops can use it as backpressure.
 // Runs on the host Node 24 with native type stripping (no build step, no dependencies).
 import { spawnSync } from 'node:child_process';
+import { stripVTControlCharacters } from 'node:util';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -50,7 +51,7 @@ const MAX_FAILURE_LINES = 80;
 const FAILURE_PATTERN = /(FAIL|✗|×|Error|error TS|ERR_|AssertionError|expected|threshold|crossed)/;
 
 function digest(text: string): string {
-  const lines = text.replace(/\x1b\[[0-9;]*m/g, '').split('\n');
+  const lines = stripVTControlCharacters(text).split('\n');
   const tail = lines.slice(-TAIL_LINES);
   if (exitCode === 0) {
     return tail.join('\n');
