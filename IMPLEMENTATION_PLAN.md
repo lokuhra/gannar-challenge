@@ -100,6 +100,12 @@ Versioned immutable rule sets, zod validation (ranges, `LOW >= MEDIUM >= HIGH` m
 **Verification:** `node scripts/evidence.ts T09 rules -- scripts\pnpm.cmd --filter api test test/rules`
 **Dep.:** T04 · **Folders:** `apps/api/src/rules`, `apps/api/test/rules` · **Size:** M
 
+### - [ ] T09a [A]: Stable database tests (supervisor follow-up)
+The full suite on main fails about 1 run in 3 with `HookTimeoutError` in database setup hooks (`docs/test-evidence/20261218T0808-T09-merged-main-rerun-FAIL.txt`, `20261218T0811-...-FAIL.txt`), while the run in between passes. The toolchain container reaches the dev Postgres through `host.docker.internal` (Windows port forwarding), which stalls under load. Connect the toolchain container to the dev compose network and reach Postgres by service name (`scripts/pnpm.cmd` joins the network when it exists; the database URL in tests follows); keep a fallback to `host.docker.internal`. Then size workers and hook timeouts from measurement, and make leftover `gannar_t_*` databases impossible to accumulate (drop stale ones at suite start).
+**Criteria:** five consecutive full runs green; no `gannar_t_*` database left after a run.
+**Verification:** `node scripts/evidence.ts T09a stable -- <command that runs the full workspace test 5 times and fails on the first failure>` (red: the existing FAIL files above)
+**Dep.:** T09 · **Folders:** `scripts/pnpm.cmd`, `apps/api/test`, `infra/dev`, root configs · **Size:** S
+
 ### - [ ] T10 [A]: Signals, score, levels, override
 Rolling counters on `player_risk` updated on reserve/settle, the seven signals of spec 002, score, levels, immediate escalation, 15 min de-escalation cool-down, operator override (audited), level history.
 **Criteria:** spec 002 CA-4, CA-5, CA-8.
