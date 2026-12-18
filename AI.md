@@ -36,3 +36,10 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Kept:** hand-written zod per area with a schema/body registry; tests that walk the OpenAPI document so a new schema, enum or example without a zod counterpart fails; `toJSONSchema` shape parity; `fast-check` property tests; payout = exact bigint product rounded once half up to the cent (D101), mismatch when off by more than 1 cent.
 - **Discarded:** runtime codegen from OpenAPI (less control over money formats); query-parameter schemas and SSE/metrics bodies (not JSON bodies, left to the endpoints); split red runs per CA (one combined red run, 22/25 failing on stub exports).
 - **Verified:** red `docs/test-evidence/20261218T0024-T02-contracts-red-FAIL.txt`, green `docs/test-evidence/20261218T0028-T02-contracts-pass.txt` (re-run by the lane session); `-r typecheck` and `-r lint` green, including `scripts/`.
+
+
+### T29 - diagram 2, AWS production and cost (lane B)
+- **Asked:** draw.io AWS diagram, per-service justification and discarded alternatives, guarantee-to-AWS mapping, monthly cost in us-east-1 and sa-east-1.
+- **Used:** one opus subagent (per the model table) with the public AWS price list JSON read on 2026-12-17; `docs/diagrams/02-aws-cost.ts` recomputes the cost.
+- **Discarded:** CloudFront on the provider API, NAT gateway, ElastiCache, SQS (D901).
+- **Verified:** `scripts/check-diagram-exports.ts` (red run first, then green). I fixed its regex, which matched mermaid's embedded CSS. Not verified: the `.drawio` was never opened (no draw.io CLI), only its XML structure was checked; p99 on AWS is unmeasured.

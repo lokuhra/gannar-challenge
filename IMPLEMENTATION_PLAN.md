@@ -219,10 +219,10 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 **Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
 **Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
 
-### - [ ] T29 [B]: Diagram 2 - AWS production architecture and monthly cost
+### - [x] T29 [B]: Diagram 2 - AWS production architecture and monthly cost
 Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): CloudFront + WAF, ALB, ECS Fargate (API and web, multi-AZ, autoscaling), RDS PostgreSQL Multi-AZ (+ RDS Proxy), ElastiCache only if justified, SQS for the inbox if justified, CloudWatch/X-Ray, Secrets Manager, ECR, Route 53. Justification per service and alternatives. `docs/aws-cost.md`: monthly cost at 1,000 req/s peak with assumptions (hours at peak, instance sizes, data transfer) from the public AWS price list.
 **Criteria:** exported PNG/SVG committed; every service justified; cost table with assumptions.
-**Verification:** `node scripts/evidence.ts T29 diagram2 -- node scripts/check-diagram-exports.ts docs/diagrams/02-aws-production` (a small TypeScript check, written in this task, that fails unless the `.drawio` source and its exported `.png` and `.svg` exist, are non-empty and the SVG has no error marker)
+**Verification:** `node scripts/evidence.ts T29 diagram2 -- node scripts/check-diagram-exports.ts docs/diagrams/02-aws-production` (a small TypeScript check, written in this task, that fails unless the `.drawio` source and its exported `.png` and `.svg` exist, are non-empty and the SVG has no error marker; red run `diagram2-red` first)
 **Dep.:** T20 · **Folders:** `docs/diagrams`, `docs/aws-cost.md` · **Size:** M
 
 ### - [ ] T40 [S]: Phase reviews
@@ -290,3 +290,4 @@ Public repository with history, final push, deployment kept up until the review.
 |---|---|---|---|---|
 | 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |
 | 2026-12-18 | T20a | (this commit) | `*-T20a-diagram1-pass.txt` | Late debit `200 ALREADY_APPLIED`, cancel-before-reserve `202 PARKED`; SVGs re-rendered. TDD exception (conventions/13): diagram/docs task, no red step. Done by me (Sonnet) directly, no haiku subagent: a 2-line edit |
+| 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
