@@ -1,0 +1,26 @@
+{
+  "name": "simulator",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Seeded activity simulator for the wallet API: CLI and library (profiles, chaos mode, match-end mode, summary, reconciliation).",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "bin": {
+    "simulator": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "contracts": "workspace:*",
+    "undici": "^7.16.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

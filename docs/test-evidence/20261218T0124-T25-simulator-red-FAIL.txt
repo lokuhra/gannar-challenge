@@ -1,0 +1,309 @@
+command:   scripts\pnpm.cmd --filter simulator test
+timestamp: 2026-12-18T01:24:16.226Z
+commit:    d181174
+exit code: 1
+------------------------------------------------------------
+
+> simulator@0.0.0 test /work/apps/simulator
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+
+ [31m❯[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 10[2mms[22m[39m
+   [31m❯[39m match-end mode [2m(2)[22m
+[31m     [31m×[31m delivers all results inside the window, evenly, after the warm-up[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m handles 20,000 results in 60 s (virtual time) and reconciles[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+   [31m❯[39m CA-8: duplicates and reorders, reconciliation holds [2m(4)[22m
+[31m     [31m×[31m plans resends of every kind and settles before the debit[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m sends more requests than bets, charges each bet once and reconciles[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m counts rejections by reason instead of failing the run[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m flags a mismatch when the wallet charges twice (detector self-check)[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m11 failed[39m[2m)[22m[32m 21[2mms[22m[39m
+   [31m❯[39m CA-7: seeded determinism [2m(3)[22m
+[31m     [31m×[31m builds the same plan for the same seed and another for a different seed[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m sends identical request sequences for a fixed seed[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m prints the summary and the reconciliation[39m[32m 1[2mms[22m[39m
+   [31m❯[39m profiles [2m(4)[22m
+[31m     [31m×[31m covers the six profiles[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m high rollers stake more than casuals and probers stay just under the cap[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m sharps win far more than the others and chasers raise the stake after a loss[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m bots place bursts and settled amounts follow the contract money rules[39m[32m 0[2mms[22m[39m
+   [31m❯[39m statistics and CLI [2m(4)[22m
+[31m     [31m×[31m computes nearest-rank percentiles[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m parses flags and the environment[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m switches to match-end mode with its defaults[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m rejects a rate or duration above the safety caps[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m17 failed[39m[22m[90m (17)[39m
+[2m   Start at [22m 01:24:14
+[2m   Duration [22m 1.13s[2m (transform 87%, import 11%, tests 2%)[22m
+
+/work/apps/simulator:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  simulator@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 17 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/chaos-mode.test.ts[2m > [22mCA-8: duplicates and reorders, reconciliation holds[2m > [22mplans resends of every kind and settles before the debit
+[31m[1mAssertionError[22m: expected Set{} to deeply equal Set{ 'duplicate', 'after_delay', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Set {[39m
+[32m-   "after_delay",[39m
+[32m-   "after_response",[39m
+[32m-   "duplicate",[39m
+[32m- }[39m
+[31m+ Set {}[39m
+
+[36m [2m❯[22m test/chaos-mode.test.ts:[2m38:19[22m[39m
+    [90m 36|[39m     [35mconst[39m { bets } [33m=[39m [34mbuildPlan[39m([33mCONFIG[39m)[33m;[39m
+    [90m 37|[39m     const kinds = new Set(bets.flatMap((bet) => Object.values(bet.rese…
+    [90m 38|[39m     expect(kinds).toEqual(new Set(['duplicate', 'after_delay', 'after_…
+    [90m   |[39m                   [31m^[39m
+    [90m 39|[39m     expect(bets.filter((bet) => bet.settleBeforeDebit).length).toBeGre…
+    [90m 40|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/chaos-mode.test.ts[2m > [22mCA-8: duplicates and reorders, reconciliation holds[2m > [22msends more requests than bets, charges each bet once and reconciles
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/chaos-mode.test.ts:[2m45:37[22m[39m
+    [90m 43|[39m     [35mconst[39m { wallet[33m,[39m report } [33m=[39m [35mawait[39m [34mchaosRun[39m()[33m;[39m
+    [90m 44|[39m     [35mconst[39m { bets } [33m=[39m [34mbuildPlan[39m([33mCONFIG[39m)[33m;[39m
+    [90m 45|[39m     expect(report.summary.requests).toBeGreaterThan(bets.length * 3 * …
+    [90m   |[39m                                     [31m^[39m
+    [90m 46|[39m     [34mexpect[39m(report[33m.[39msummary[33m.[39mreplays)[33m.[39m[34mtoBeGreaterThan[39m([34m50[39m)[33m;[39m
+    [90m 47|[39m     [34mexpect[39m(wallet[33m.[39m[34msettleBeforeDebit[39m())[33m.[39m[34mtoBeGreaterThan[39m([34m10[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/chaos-mode.test.ts[2m > [22mCA-8: duplicates and reorders, reconciliation holds[2m > [22mcounts rejections by reason instead of failing the run
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/chaos-mode.test.ts:[2m59:37[22m[39m
+    [90m 57|[39m   it('counts rejections by reason instead of failing the run', async (…
+    [90m 58|[39m     [35mconst[39m { report } [33m=[39m [35mawait[39m [34mchaosRun[39m()[33m;[39m
+    [90m 59|[39m     [34mexpect[39m(report[33m.[39msummary[33m.[39mrejected)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m 60|[39m     expect(report.summary.rejectedByReason['INSUFFICIENT_FUNDS']).toBe…
+    [90m 61|[39m     [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(report[33m.[39msummary[33m.[39merrors))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/chaos-mode.test.ts[2m > [22mCA-8: duplicates and reorders, reconciliation holds[2m > [22mflags a mismatch when the wallet charges twice (detector self-check)
+[31m[1mAssertionError[22m: expected undefined to be 'MISMATCH' // Object.is equality[39m
+
+[32m- Expected:[39m
+"MISMATCH"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/chaos-mode.test.ts:[2m73:50[22m[39m
+    [90m 71|[39m     })[33m;[39m
+    [90m 72|[39m     [34mexpect[39m(report[33m.[39mreconciliation[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 73|[39m     [34mexpect[39m(report[33m.[39mreconciliation[33m.[39mserver[33m?.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m 74|[39m     [34mexpect[39m(report[33m.[39mreconciliation[33m.[39mclientMismatches)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m 75|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mCA-7: seeded determinism[2m > [22mbuilds the same plan for the same seed and another for a different seed
+[31m[1mAssertionError[22m: expected 0 to be greater than 50[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m26:31[22m[39m
+    [90m 24|[39m   it('builds the same plan for the same seed and another for a differe…
+    [90m 25|[39m     [35mconst[39m first [33m=[39m [34mbuildPlan[39m([33mBASE[39m)[33m;[39m
+    [90m 26|[39m     [34mexpect[39m(first[33m.[39mbets[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m50[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 27|[39m     [34mexpect[39m(first[33m.[39mplayers)[33m.[39m[34mtoHaveLength[39m([34m30[39m)[33m;[39m
+    [90m 28|[39m     [34mexpect[39m([34mbuildPlan[39m([33mBASE[39m))[33m.[39m[34mtoEqual[39m(first)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mCA-7: seeded determinism[2m > [22msends identical request sequences for a fixed seed
+[31m[1mAssertionError[22m: expected 0 to be greater than 150[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m36:26[22m[39m
+    [90m 34|[39m     [35mconst[39m b [33m=[39m [35mawait[39m [34mrunOnce[39m([34m42[39m)[33m;[39m
+    [90m 35|[39m     [35mconst[39m c [33m=[39m [35mawait[39m [34mrunOnce[39m([34m43[39m)[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(a[33m.[39mlog[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m150[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 37|[39m     [34mexpect[39m(b[33m.[39mlog)[33m.[39m[34mtoEqual[39m(a[33m.[39mlog)[33m;[39m
+    [90m 38|[39m     [34mexpect[39m(c[33m.[39mlog)[33m.[39mnot[33m.[39m[34mtoEqual[39m(a[33m.[39mlog)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mCA-7: seeded determinism[2m > [22mprints the summary and the reconciliation
+[31m[1mAssertionError[22m: expected 0 to be greater than 150[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m43:37[22m[39m
+    [90m 41|[39m   [34mit[39m([32m'prints the summary and the reconciliation'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 42|[39m     [35mconst[39m { report } [33m=[39m [35mawait[39m [34mrunOnce[39m([34m42[39m)[33m;[39m
+    [90m 43|[39m     [34mexpect[39m(report[33m.[39msummary[33m.[39mrequests)[33m.[39m[34mtoBeGreaterThan[39m([34m150[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m 44|[39m     expect(report.summary.accepted + report.summary.rejected).toBeGrea…
+    [90m 45|[39m     [34mexpect[39m(report[33m.[39msummary[33m.[39mlatencyMs[33m.[39mp50)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mprofiles[2m > [22mcovers the six profiles
+[31m[1mAssertionError[22m: casual: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m65:49[22m[39m
+    [90m 63|[39m   [34mit[39m([32m'covers the six profiles'[39m[33m,[39m () [33m=>[39m {
+    [90m 64|[39m     for (const profile of ['casual', 'high_roller', 'sharp', 'bot', 'p…
+    [90m 65|[39m       [34mexpect[39m([34mstakesOf[39m(profile)[33m.[39mlength[33m,[39m profile)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                                                 [31m^[39m
+    [90m 66|[39m     }
+    [90m 67|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mprofiles[2m > [22mhigh rollers stake more than casuals and probers stay just under the cap
+[31m[1mAssertionError[22m: expected NaN to be greater than NaN[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m70:43[22m[39m
+    [90m 68|[39m
+    [90m 69|[39m   it('high rollers stake more than casuals and probers stay just under…
+    [90m 70|[39m     expect(mean(stakesOf('high_roller'))).toBeGreaterThan(mean(stakesO…
+    [90m   |[39m                                           [31m^[39m
+    [90m 71|[39m     [35mconst[39m prober [33m=[39m [34mstakesOf[39m([32m'prober'[39m)[33m;[39m
+    [90m 72|[39m     expect(prober.every((stake) => stake <= 499.99 && stake >= 450)).t…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mprofiles[2m > [22msharps win far more than the others and chasers raise the stake after a loss
+[31m[1mAssertionError[22m: expected NaN to be greater than 0.7[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m81:30[22m[39m
+    [90m 79|[39m       return bets.filter((bet) => bet.result === 'WON').length / bets.…
+    [90m 80|[39m     }[33m;[39m
+    [90m 81|[39m     [34mexpect[39m([34mwinRate[39m([32m'sharp'[39m))[33m.[39m[34mtoBeGreaterThan[39m([34m0.7[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m 82|[39m     [34mexpect[39m([34mwinRate[39m([32m'casual'[39m))[33m.[39m[34mtoBeLessThan[39m([34m0.5[39m)[33m;[39m
+    [90m 83|[39m     [35mconst[39m byPlayer [33m=[39m [33mMap[39m[33m.[39m[34mgroupBy[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mprofiles[2m > [22mbots place bursts and settled amounts follow the contract money rules
+[31m[1mAssertionError[22m: expected 0 to be greater than 5[39m
+[36m [2m❯[22m test/determinism.test.ts:[2m109:26[22m[39m
+    [90m107|[39m       return previous !== undefined && bet.playerId === previous.playe…
+    [90m108|[39m     })[33m;[39m
+    [90m109|[39m     [34mexpect[39m(tight[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m5[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m110|[39m     [35mfor[39m ([35mconst[39m bet [35mof[39m plan[33m.[39mbets) {
+    [90m111|[39m       [34mexpect[39m(bet[33m.[39mstake)[33m.[39m[34mtoMatch[39m([36m/^(0|[1-9][0-9]*)\.[0-9]{2}$/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mstatistics and CLI[2m > [22mcomputes nearest-rank percentiles
+[31m[1mAssertionError[22m: expected +0 to be 50 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 50[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/determinism.test.ts:[2m122:36[22m[39m
+    [90m120|[39m   [34mit[39m([32m'computes nearest-rank percentiles'[39m[33m,[39m () [33m=>[39m {
+    [90m121|[39m     const values = Array.from({ length: 100 }, (_, index) => 100 - ind…
+    [90m122|[39m     [34mexpect[39m([34mpercentile[39m(values[33m,[39m [34m50[39m))[33m.[39m[34mtoBe[39m([34m50[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m123|[39m     [34mexpect[39m([34mpercentile[39m(values[33m,[39m [34m95[39m))[33m.[39m[34mtoBe[39m([34m95[39m)[33m;[39m
+    [90m124|[39m     [34mexpect[39m([34mpercentile[39m(values[33m,[39m [34m99[39m))[33m.[39m[34mtoBe[39m([34m99[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mstatistics and CLI[2m > [22mparses flags and the environment
+[31m[1mAssertionError[22m: expected '' to be 'http://api:8080' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- http://api:8080[39m
+
+[36m [2m❯[22m test/determinism.test.ts:[2m133:29[22m[39m
+    [90m131|[39m       { SIM_BASE_URL: 'http://api:8080', PROVIDER_API_KEY: 'k', OPERAT…
+    [90m132|[39m     )[33m;[39m
+    [90m133|[39m     [34mexpect[39m(options[33m.[39mbaseUrl)[33m.[39m[34mtoBe[39m([32m'http://api:8080'[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m134|[39m     [34mexpect[39m(options[33m.[39mproviderKey)[33m.[39m[34mtoBe[39m([32m'k'[39m)[33m;[39m
+    [90m135|[39m     [34mexpect[39m(options[33m.[39mjson)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mstatistics and CLI[2m > [22mswitches to match-end mode with its defaults
+[31m[1mAssertionError[22m: expected 'steady' to be 'match-end' // Object.is equality[39m
+
+Expected: [32m"match-end"[39m
+Received: [31m"steady"[39m
+
+[36m [2m❯[22m test/determinism.test.ts:[2m146:25[22m[39m
+    [90m144|[39m   [34mit[39m([32m'switches to match-end mode with its defaults'[39m[33m,[39m () [33m=>[39m {
+    [90m145|[39m     [35mconst[39m { config } [33m=[39m [34mparseCliArgs[39m([[32m'--match-end'[39m][33m,[39m {})[33m;[39m
+    [90m146|[39m     [34mexpect[39m(config[33m.[39mmode)[33m.[39m[34mtoBe[39m([32m'match-end'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m147|[39m     expect(config.matchEnd).toEqual({ results: 20_000, windowMs: 60_00…
+    [90m148|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mstatistics and CLI[2m > [22mrejects a rate or duration above the safety caps
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/determinism.test.ts:[2m151:55[22m[39m
+    [90m149|[39m
+    [90m150|[39m   [34mit[39m([32m'rejects a rate or duration above the safety caps'[39m[33m,[39m () [33m=>[39m {
+    [90m151|[39m     [34mexpect[39m(() [33m=>[39m [34mparseCliArgs[39m([[32m'--rate'[39m[33m,[39m [32m'abc'[39m][33m,[39m {}))[33m.[39m[34mtoThrow[39m([36m/rate/[39m)[33m;[39m
+    [90m   |[39m                                                       [31m^[39m
+    [90m152|[39m     [34mexpect[39m(() [33m=>[39m [34mparseCliArgs[39m([[32m'--rate'[39m[33m,[39m [32m'-5'[39m][33m,[39m {}))[33m.[39m[34mtoThrow[39m([36m/rate/[39m)[33m;[39m
+    [90m153|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/match-end.test.ts[2m > [22mmatch-end mode[2m > [22mdelivers all results inside the window, evenly, after the warm-up
+[31m[1mAssertionError[22m: expected [] to have a length of 600 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 600[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/match-end.test.ts:[2m33:25[22m[39m
+    [90m 31|[39m   it('delivers all results inside the window, evenly, after the warm-u…
+    [90m 32|[39m     [35mconst[39m { settleTimes[33m,[39m report } [33m=[39m [35mawait[39m [34mmatchEnd[39m([34m600[39m[33m,[39m [34m6000[39m)[33m;[39m
+    [90m 33|[39m     [34mexpect[39m(settleTimes)[33m.[39m[34mtoHaveLength[39m([34m600[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 34|[39m     [35mconst[39m first [33m=[39m [33mMath[39m[33m.[39m[34mmin[39m([33m...[39msettleTimes)[33m;[39m
+    [90m 35|[39m     [35mconst[39m last [33m=[39m [33mMath[39m[33m.[39m[34mmax[39m([33m...[39msettleTimes)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/match-end.test.ts[2m > [22mmatch-end mode[2m > [22mhandles 20,000 results in 60 s (virtual time) and reconciles
+[31m[1mAssertionError[22m: expected [] to have a length of 20000 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20000[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/match-end.test.ts:[2m46:25[22m[39m
+    [90m 44|[39m   it('handles 20,000 results in 60 s (virtual time) and reconciles', a…
+    [90m 45|[39m     [35mconst[39m { settleTimes[33m,[39m report } [33m=[39m [35mawait[39m [34mmatchEnd[39m([34m20_000[39m[33m,[39m [34m60_000[39m)[33m;[39m
+    [90m 46|[39m     [34mexpect[39m(settleTimes)[33m.[39m[34mtoHaveLength[39m([34m20_000[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 47|[39m     expect(Math.max(...settleTimes) - Math.min(...settleTimes)).toBeLe…
+    [90m 48|[39m     [34mexpect[39m(report[33m.[39mreconciliation[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯[22m[39m
+
