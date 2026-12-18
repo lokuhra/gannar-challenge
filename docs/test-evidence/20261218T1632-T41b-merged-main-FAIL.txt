@@ -1,0 +1,45 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T16:32:15.700Z
+commit:    0f7be63
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 2.2s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck: Done
+apps/simulator typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/api/src/demo/demo.controller.ts
+. lint:   33:7  error  The value assigned to 'betLimitPipe' is not used in subsequent statements  no-useless-assignment
+. lint: ✖ 1 problem (1 error, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

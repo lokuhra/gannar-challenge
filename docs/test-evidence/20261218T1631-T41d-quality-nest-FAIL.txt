@@ -1,0 +1,82 @@
+command:   node scripts/check-quality.ts nest
+timestamp: 2026-12-18T16:31:01.807Z
+commit:    0f7be63
+exit code: 1
+------------------------------------------------------------
+
+  [2m┌─────────────────────────────────────────────────────────────────┐[22m
+  [2m│[22m [32m┌───────┐[39m                                                       [2m│[22m
+  [2m│[22m [32m│ ◠ ◠ ◠ │[39m  NestJS Doctor                                        [2m│[22m
+  [2m│[22m [32m│ ╰───╯ │[39m                                                       [2m│[22m
+  [2m│[22m [32m└───────┘[39m                                                       [2m│[22m
+  [2m│[22m                                                                 [2m│[22m
+  [2m│[22m [32m89[39m / 100  [32m★★★★☆[39m  [32mGood[39m                                           [2m│[22m
+  [2m│[22m                                                                 [2m│[22m
+  [2m│[22m [32m█████████████████████████████████████████████[39m[2m░░░░░[22m              [2m│[22m
+  [2m│[22m                                                                 [2m│[22m
+  [2m│[22m [31m✗ 5 errors[39m  [33m⚠ 6 warnings[39m  [36m● 4 info[39m  [2macross 11/81 files[22m  [2min 1.2s[22m [2m│[22m
+  [2m└─────────────────────────────────────────────────────────────────┘[22m
+
+[2m  Project: api | NestJS 11.2.14 | 11 modules[22m
+
+  [31m✗[39m Controller method 'login' contains business logic (0 if, 0 loops, 1 switch). Move to a service.[31m (4)[39m
+[2m    Extract branches, loops, and complex calculations into a service method.[22m
+[2m    /work/apps/api/src/backoffice/auth/auth.controller.ts: 31[22m
+[2m    /work/apps/api/src/backoffice/overview/stream.controller.ts: 29[22m
+[2m    /work/apps/api/src/backoffice/players/players.controller.ts: 72[22m
+[2m    /work/apps/api/src/backoffice/rules/rules.controller.ts: 78[22m
+
+  [31m✗[39m Controller injects repository 'DemoRepository' directly. Use a service layer instead.
+[2m    Move database access to a service and inject the service into the controller instead.[22m
+[2m    /work/apps/api/src/demo/demo.controller.ts: 41[22m
+
+  [33m⚠[39m Endpoint 'login' has no @UseGuards() at class or method level.[33m (4)[39m
+[2m    Add @UseGuards(AuthGuard) to the controller class or individual route handlers, or mark routes as @Public(). A guard bound through APP_GUARD or app.useGlobalGuards(), inherited from a guarded base class, or applied by a decorator whose every return is UseGuards(...), directly or through applyDecorators(...), already counts — but APP_GUARD only when the token is written as APP_GUARD, not through an aliased import, and a decorator imported from another package is read when that package is a workspace link, not when it is an installed copy.[22m
+[2m    /work/apps/api/src/backoffice/auth/auth.controller.ts: 31[22m
+[2m    /work/apps/api/src/health/health.controller.ts: 9, 15[22m
+[2m    /work/apps/api/src/observability/metrics.controller.ts: 9[22m
+
+  [36m●[39m Module 'ObservabilityModule' exports 'DECISION_LOG' but no importing module uses it.[36m (4)[39m
+[2m    Remove the unused export or use the provider in an importing module.[22m
+[2m    /work/apps/api/src/observability/observability.module.ts: 9, 9[22m
+[2m    /work/apps/api/src/risk/risk.module.ts: 15, 15[22m
+
+[2m  Not scored (2)[22m
+[2m    Reported only. These do not move the score.[22m
+
+  [33m⚠[39m Async method 'authenticate()' has no await expression.[33m (2)[39m
+[2m    Either add an await expression or remove the async keyword. Framework entry points are exempted, since Nest awaits what they return: route handlers, GraphQL resolvers, WebSocket, microservice, ts-rest and gRPC handlers.[22m
+[2m    /work/apps/api/src/backoffice/auth/auth.service.ts: 68[22m
+[2m    /work/apps/api/src/risk/override.service.ts: 59[22m
+
+quality gate: nest -> FAIL
+quality gate FAILED (nest): fix the findings above, see conventions/14-code-quality-doctors.md. The push is blocked.
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 45, reused 45, downloaded 0, added 0
+Packages: +57
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 57, reused 57, downloaded 0, added 56
+Progress: resolved 57, reused 57, downloaded 0, added 57, done
+⠋ Scanning...
+⠋ Colnning...
+⠙ Parsing filfi ██░░░░░░░░░░░░░░░░░░ 8/81
+⠙ Parsing files ████░░░░░░░░░░░░░░░░ 17/81
+⠹ Parsing files ██████░░░░░░░░░░░░░░ 26/81
+⠹ Parsing files █████████░░░░░░░░░░░ 36/81
+⠸ Parsing files ███████████░░░░░░░░░ 45/81
+⠸ Parsing files ██████████████░░░░░░ 55/81
+⠼ Parsing files ████████████████░░░░ 65/81
+⠼ Analing files
+⠼ Analyzing les
+⠴ Analyzing the p
+⠦ Analyzing the project ░░░░░░░░░░░░░░░░░░░░ 2/81
+⠦ Analyzing the project ███████░░░░░░░░░░░░░ 29/81
+⠧ Running ruthe █░░░░░░░░░░░░░░░░░░░ 4/81
+⠧ Running rules ███░░░░░░░░░░░░░░░░░ 10/81
+⠇ Running rules █████░░░░░░░░░░░░░░░ 18/81
+⠇ Running rules ███████░░░░░░░░░░░░░ 27/81
+⠏ Running rules ██████████░░░░░░░░░░ 40/81
+⠏ Running rules █████████████░░░░░░░ 52/81
+⠋ Running rules ████████████████░░░░ 63/81
+✔ Scan complete
+[31mScore 89 is below the minimum threshold of 98.[39m
