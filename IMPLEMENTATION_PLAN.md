@@ -346,6 +346,10 @@ Each sport with its own seeded model, its results drawn from the same model, the
 ### ~~T50 [A]: Void and half outcomes (draw no bet, Asian handicap)~~ dropped by the owner (2026-12-18)
 Not built: these markets refund the stake or half of it, a new money path where an error is a wrong charge (automatic fail). Recorded as a known limitation in the README, with how it would be done (VOID/HALF outcomes, outcome table in spec 003, property tests over every quarter line, crash and settle-storm reruns).
 
+### - [ ] T52 [A]: Demo currency USD (owner decision 2026-12-18: GANNAR is Colombian, USD chosen over COP)
+Amounts keep their numbers (USD ~ EUR, no rescaling of balances, rule-set limits or k6 amounts); only the currency changes, end to end: contracts, wallet and ledger currency, demo seed and players, BFF and UI formatting ("$" per UI locale), simulator, k6 checks, tests and README. Production data: an audited migration that moves the existing demo wallets, holds and ledger to USD in one transaction (or a documented reset of demo data with the owner's OK), reconciliation clean before and after. Red tests first; T15 crash test and k6 reserve rerun.
+**Dep.:** T47 · **Size:** M
+
 ### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
 Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
 **Dep.:** T48 · **Size:** M

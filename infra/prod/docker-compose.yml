@@ -194,7 +194,9 @@ services:
       # Loopback only: the tunnel (and the local smoke) reach it here; nothing else is published.
       - '127.0.0.1:${GANNAR_HTTP_PORT:-8580}:80'
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The folder, not the file: a deploy replaces the file (new inode) and a single-file bind mount keeps
+      # showing the old one. deploy.sh also reloads Caddy after every up.
+      - ./caddy:/etc/caddy:ro
     environment:
       TRUSTED_EDGE: ${TRUSTED_EDGE:-172.31.89.20/32 172.31.89.21/32 172.31.89.1/32}
       # Caddy routes by Host (Caddyfile): the same two names the web replicas check.
