@@ -1,0 +1,689 @@
+command:   scripts\pnpm.cmd --filter api test test/backoffice test/wallet/reconciliation
+timestamp: 2026-12-18T09:47:03.814Z
+commit:    6134a7b
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/backoffice test/wallet/reconciliation
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 602[2mms[22m[39m
+   [2m[90m↓[39m[22m GET /v1/backoffice/overview [2m(1)[22m
+     [2m[90m↓[39m[22m returns the live figures with the contract shape
+   [2m[90m↓[39m[22m GET /v1/backoffice/reconciliation (spec 003 CA-11) [2m(1)[22m
+     [2m[90m↓[39m[22m returns the contract counters behind the session
+   [2m[90m↓[39m[22m GET /v1/backoffice/dead-letters [2m(2)[22m
+     [2m[90m↓[39m[22m lists dead letters newest first with the contract ParkedEvent shape
+     [2m[90m↓[39m[22m pages with a cursor and answers 400 for a bad one
+   [2m[90m↓[39m[22m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+     [2m[90m↓[39m[22m sends overview events every second and a decision event per new decision
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/players.test.ts [2m([22m[2m13 tests[22m[2m | [22m[33m13 skipped[39m[2m)[22m[33m 610[2mms[22m[39m
+   [2m[90m↓[39m[22m GET /v1/backoffice/players [2m(6)[22m
+     [2m[90m↓[39m[22m lists every player with the contract summary, riskiest first
+     [2m[90m↓[39m[22m isRisky and level use the effective level (override first)
+     [2m[90m↓[39m[22m searches id and display name, with LIKE wildcards taken literally
+     [2m[90m↓[39m[22m sorts by requests and exposure, descending
+     [2m[90m↓[39m[22m pages with a cursor without gaps or duplicates
+     [2m[90m↓[39m[22m answers 400 for unknown sorts, levels, parameters and cursors
+   [2m[90m↓[39m[22m GET /v1/backoffice/players/{playerId} [2m(3)[22m
+     [2m[90m↓[39m[22m details signals, effective limits, history and recent decisions
+     [2m[90m↓[39m[22m scales the effective limits by the effective level and shows the override
+     [2m[90m↓[39m[22m answers 404 for an unknown or malformed player id
+   [2m[90m↓[39m[22m PUT /v1/backoffice/players/{playerId}/level-override (spec 002 CA-8) [2m(4)[22m
+     [2m[90m↓[39m[22m sets the level, audits the operator, and the next bet runs at that level
+     [2m[90m↓[39m[22m clears the override with level null
+     [2m[90m↓[39m[22m answers 400 for a short or blank reason and an unknown level
+     [2m[90m↓[39m[22m answers 404 for an unknown player
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/access.test.ts [2m([22m[2m33 tests[22m[2m | [22m[33m33 skipped[39m[2m)[22m[33m 608[2mms[22m[39m
+   [2m[90m↓[39m[22m 401 without a session [2m(16)[22m
+     [2m[90m↓[39m[22m POST /v1/backoffice/auth/logout
+     [2m[90m↓[39m[22m GET /v1/backoffice/auth/me
+     [2m[90m↓[39m[22m GET /v1/backoffice/overview
+     [2m[90m↓[39m[22m GET /v1/backoffice/stream
+     [2m[90m↓[39m[22m GET /v1/backoffice/players
+     [2m[90m↓[39m[22m GET /v1/backoffice/players/acc-1
+     [2m[90m↓[39m[22m PUT /v1/backoffice/players/acc-1/level-override
+     [2m[90m↓[39m[22m GET /v1/backoffice/decisions
+     [2m[90m↓[39m[22m GET /v1/backoffice/decisions/00000000-0000-4000-8000-000000000000
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/active
+     [2m[90m↓[39m[22m POST /v1/backoffice/rules
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/history
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/1
+     [2m[90m↓[39m[22m GET /v1/backoffice/reconciliation
+     [2m[90m↓[39m[22m GET /v1/backoffice/dead-letters
+     [2m[90m↓[39m[22m the provider key is not a back-office credential
+   [2m[90m↓[39m[22m 403 for the viewer role on write routes (spec 004 CA-6, API side) [2m(4)[22m
+     [2m[90m↓[39m[22m cannot publish a rule set, and no version is created
+     [2m[90m↓[39m[22m is refused before the body is validated (no shape oracle for viewers)
+     [2m[90m↓[39m[22m cannot override a level, and nothing is stored or audited
+     [2m[90m↓[39m[22m the operator role may do both
+   [2m[90m↓[39m[22m the viewer role reads everything [2m(11)[22m
+     [2m[90m↓[39m[22m GET /v1/backoffice/auth/me -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/overview -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/players -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/players/acc-1 -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/decisions -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/decisions/00000000-0000-4000-8000-000000000000 -> 404
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/active -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/history -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/rules/1 -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/reconciliation -> 200
+     [2m[90m↓[39m[22m GET /v1/backoffice/dead-letters -> 200
+   [2m[90m↓[39m[22m deny by default [2m(2)[22m
+     [2m[90m↓[39m[22m a route that declares no allowed roles is refused even to the operator
+     [2m[90m↓[39m[22m a route that allows only operators refuses the viewer
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/rules.test.ts [2m([22m[2m9 tests[22m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 612[2mms[22m[39m
+   [2m[90m↓[39m[22m GET /v1/backoffice/rules/active and /rules/{version} [2m(2)[22m
+     [2m[90m↓[39m[22m returns the rule set in force with the contract shape
+     [2m[90m↓[39m[22m returns a past version, 404 for one that does not exist or is not a version number
+   [2m[90m↓[39m[22m POST /v1/backoffice/rules [2m(5)[22m
+     [2m[90m↓[39m[22m publishes a new version (201), effective at once, audited with the operator and reason
+     [2m[90m↓[39m[22m answers 409 RULESET_STALE when the base version is no longer active
+     [2m[90m↓[39m[22m answers 400 RULESET_INVALID with the field paths of every problem
+     [2m[90m↓[39m[22m answers 400 RULESET_INVALID for a rule set that breaks the contract schema
+     [2m[90m↓[39m[22m answers 400 VALIDATION_FAILED for a malformed envelope
+   [2m[90m↓[39m[22m GET /v1/backoffice/rules/history [2m(2)[22m
+     [2m[90m↓[39m[22m pages newest first with an opaque cursor
+     [2m[90m↓[39m[22m answers 400 for a cursor that does not decode and for a limit out of range
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 605[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation of consistent data [2m(2)[22m
+     [32m✓[39m reports OK with every wallet checked after every bet state of spec 003[32m 6[2mms[22m[39m
+     [32m✓[39m assertReconciled passes on consistent data[32m 4[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: wallet amounts [2m(2)[22m
+     [32m✓[39m a balance changed without a ledger row is a BALANCE_MISMATCH of that player[32m 4[2mms[22m[39m
+     [32m✓[39m a held amount changed without a ledger row is a HELD_MISMATCH and an OPEN_HOLDS_MISMATCH[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: ledger and exposure counters [2m(2)[22m
+     [32m✓[39m a ledger row without the wallet change is a BALANCE_MISMATCH of that player[32m 3[2mms[22m[39m
+     [32m✓[39m an exposure counter that drifted from the open bets is an EXPOSURE_MISMATCH[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: negative amounts [2m(2)[22m
+     [32m✓[39m a negative balance (constraints dropped) is reported as NEGATIVE_BALANCE[32m 4[2mms[22m[39m
+     [32m✓[39m a hold above the balance is reported as NEGATIVE_AVAILABLE[32m 5[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: risk caps [2m(2)[22m
+     [32m✓[39m player exposure above the cap is a PLAYER_EXPOSURE_ABOVE_CAP with the cap and the value[32m 3[2mms[22m[39m
+     [32m✓[39m event liability above the cap is an EVENT_LIABILITY_ABOVE_CAP of that event[32m 3[2mms[22m[39m
+   [32m✓[39m spec 003 CA-11: reconciliation detects corrupted data: the test helper [2m(2)[22m
+     [32m✓[39m after every rollback the data reconciles again[32m 3[2mms[22m[39m
+     [32m✓[39m assertReconciled throws with the violation list on corrupted data[32m 3[2mms[22m[39m
+   [31m❯[39m spec 003 CA-11: GET /v1/backoffice/reconciliation [2m(1)[22m
+[31m     [31m×[31m answers 200 with exactly the contract Reconciliation shape (operator session, T12)[39m[32m 22[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/auth.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m14 failed[39m[2m)[22m[33m 613[2mms[22m[39m
+   [31m❯[39m demo accounts (D903) [2m(3)[22m
+[31m     [31m×[31m are seeded by the migrations with argon2id hashes and their roles[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m { username: 'operator', …(1) } logs in with role operator[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m { username: 'viewer', …(1) } logs in with role viewer[39m[32m 2[2mms[22m[39m
+   [31m❯[39m session cookie [2m(2)[22m
+[31m     [31m×[31m is __Host- prefixed, HttpOnly, Secure, SameSite=Strict, Path=/ and has no Domain[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m holds a random 256-bit token; the database stores only its SHA-256[39m[32m 2[2mms[22m[39m
+   [31m❯[39m login failures [2m(2)[22m
+[31m     [31m×[31m a wrong password and an unknown user get the same 401 answer[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m rejects a malformed body with 400 and unknown fields[39m[32m 1[2mms[22m[39m
+   [31m❯[39m me [2m(3)[22m
+[31m     [31m×[31m returns the operator of the session[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m answers 401 without a cookie, with a forged token and with a malformed cookie[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m answers 401 once the session has expired[39m[32m 2[2mms[22m[39m
+   [31m❯[39m logout [2m(2)[22m
+[31m     [31m×[31m ends the session (204), clears the cookie, and the token no longer works[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m answers 401 without a session[39m[32m 1[2mms[22m[39m
+   [31m❯[39m cross-site requests [2m(2)[22m
+[31m     [31m×[31m refuses a state-changing request a browser marks cross-site (CSRF, defence in depth)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m a login answer never carries the token in the body[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/password.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 6[2mms[22m[39m
+   [31m❯[39m argon2id password hashing [2m(4)[22m
+[31m     [31m×[31m produces a PHC argon2id string with the OWASP minimum cost and a random salt[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m verifies the right password and refuses a wrong one[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m verifies hashes made with other parameters (rotated env hashes)[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m refuses malformed, non-argon2id or absurdly expensive hashes instead of throwing[39m[32m 0[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/decisions.test.ts [2m([22m[2m6 tests[22m[2m | [22m[33m6 skipped[39m[2m)[22m[33m 393[2mms[22m[39m
+   [2m[90m↓[39m[22m GET /v1/backoffice/decisions [2m(4)[22m
+     [2m[90m↓[39m[22m lists decisions newest first with the contract summary
+     [2m[90m↓[39m[22m filters by player, reserve id, decision, reason code and time
+     [2m[90m↓[39m[22m pages with a cursor without gaps or duplicates
+     [2m[90m↓[39m[22m answers 400 for malformed filters and cursors
+   [2m[90m↓[39m[22m GET /v1/backoffice/decisions/{decisionId} [2m(2)[22m
+     [2m[90m↓[39m[22m explains a rejection: limit checks, signals, rule-set version, timings, balances
+     [2m[90m↓[39m[22m answers 404 for an unknown or malformed decision id
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 337[2mms[22m[39m
+   [31m❯[39m POST /v1/backoffice/auth/login rate limit [2m(2)[22m
+[31m     [31m×[31m after the allowed failures even the right password is answered 429 with Retry-After[39m[32m 20[2mms[22m[39m
+[31m     [31m×[31m another account from the same client is not locked by those failures[39m[32m 2[2mms[22m[39m
+   [31m❯[39m LoginRateLimiter [2m(4)[22m
+[31m     [31m×[31m blocks an account on one client after the allowed failures, until the window passes[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m a success clears the failures of that account and client[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m caps the attempts of one client over every account name[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m account names are compared case-insensitively[39m[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m9 failed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m12 passed[39m[22m[2m | [22m[33m66 skipped[39m[90m (103)[39m
+[2m   Start at [22m 09:46:59
+[2m   Duration [22m 3.78s[2m (transform 54%, tests 26%, import 20%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/backoffice test/wallet/reconciliation`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/access.test.ts[2m [ test/backoffice/access.test.ts ][22m
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/access.test.ts:[2m79:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/decisions.test.ts[2m [ test/backoffice/decisions.test.ts ][22m
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/decisions.test.ts:[2m44:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/overview.test.ts[2m [ test/backoffice/overview.test.ts ][22m
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/overview.test.ts:[2m36:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/players.test.ts[2m [ test/backoffice/players.test.ts ][22m
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/players.test.ts:[2m37:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/rules.test.ts[2m [ test/backoffice/rules.test.ts ][22m
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/rules.test.ts:[2m21:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 25 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mdemo accounts (D903)[2m > [22mare seeded by the migrations with argon2id hashes and their roles
+[31m[1mAssertionError[22m: expected [] to deeply equal [ [ 'operator', 'operator' ], …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "operator",[39m
+[32m-     "operator",[39m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     "viewer",[39m
+[32m-     "viewer",[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/backoffice/auth.test.ts:[2m43:57[22m[39m
+    [90m 41|[39m       'SELECT username, role, password_hash FROM operators ORDER BY us…
+    [90m 42|[39m     )[33m;[39m
+    [90m 43|[39m     [34mexpect[39m(rows[33m.[39m[34mmap[39m((row) [33m=>[39m [row[33m.[39musername[33m,[39m row[33m.[39mrole]))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                                         [31m^[39m
+    [90m 44|[39m       [[32m'operator'[39m[33m,[39m [32m'operator'[39m][33m,[39m
+    [90m 45|[39m       [[32m'viewer'[39m[33m,[39m [32m'viewer'[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mdemo accounts (D903)[2m > [22m{ username: 'operator', …(1) } logs in with role operator
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mdemo accounts (D903)[2m > [22m{ username: 'viewer', …(1) } logs in with role viewer
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/backoffice/auth.test.ts:[2m55:27[22m[39m
+    [90m 53|[39m   ])([32m'%o logs in with role %s'[39m[33m,[39m [35masync[39m (account[33m,[39m role) [33m=>[39m {
+    [90m 54|[39m     [35mconst[39m answer [33m=[39m [35mawait[39m [34mcall[39m(app[33m,[39m [32m'POST'[39m[33m,[39m [33mLOGIN[39m[33m,[39m { body[33m:[39m account })[33m;[39m
+    [90m 55|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 56|[39m     expect(OperatorSchema.strict().parse(answer.body)).toEqual({ usern…
+    [90m 57|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22msession cookie[2m > [22mis __Host- prefixed, HttpOnly, Secure, SameSite=Strict, Path=/ and has no Domain
+[31m[1mError[22m: no Set-Cookie header[39m
+[36m [2m❯[22m setCookieOf test/backoffice/backoffice-helpers.ts:[2m51:40[22m[39m
+    [90m 49|[39m   [35mconst[39m header [33m=[39m answer[33m.[39mheaders[[32m'set-cookie'[39m][33m;[39m
+    [90m 50|[39m   [35mconst[39m value [33m=[39m [33mArray[39m[33m.[39m[34misArray[39m(header) [33m?[39m header[[34m0[39m] [33m:[39m header[33m;[39m
+    [90m 51|[39m   if (typeof value !== 'string') throw new Error('no Set-Cookie header…
+    [90m   |[39m                                        [31m^[39m
+    [90m 52|[39m   [35mreturn[39m value[33m;[39m
+    [90m 53|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m63:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22msession cookie[2m > [22mholds a random 256-bit token; the database stores only its SHA-256
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m77:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mlogin failures[2m > [22ma wrong password and an unknown user get the same 401 answer
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m99:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mlogin failures[2m > [22mrejects a malformed body with 400 and unknown fields
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m107:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mme[2m > [22mreturns the operator of the session
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m118:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mme[2m > [22manswers 401 without a cookie, with a forged token and with a malformed cookie
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m125:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mme[2m > [22manswers 401 once the session has expired
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m133:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mlogout[2m > [22mends the session (204), clears the cookie, and the token no longer works
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m146:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mlogout[2m > [22manswers 401 without a session
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m156:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mcross-site requests[2m > [22mrefuses a state-changing request a browser marks cross-site (CSRF, defence in depth)
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m162:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/auth.test.ts[2m > [22mcross-site requests[2m > [22ma login answer never carries the token in the body
+[31m[1mError[22m: no Set-Cookie header[39m
+[36m [2m❯[22m setCookieOf test/backoffice/backoffice-helpers.ts:[2m51:40[22m[39m
+    [90m 49|[39m   [35mconst[39m header [33m=[39m answer[33m.[39mheaders[[32m'set-cookie'[39m][33m;[39m
+    [90m 50|[39m   [35mconst[39m value [33m=[39m [33mArray[39m[33m.[39m[34misArray[39m(header) [33m?[39m header[[34m0[39m] [33m:[39m header[33m;[39m
+    [90m 51|[39m   if (typeof value !== 'string') throw new Error('no Set-Cookie header…
+    [90m   |[39m                                        [31m^[39m
+    [90m 52|[39m   [35mreturn[39m value[33m;[39m
+    [90m 53|[39m }
+[90m [2m❯[22m sessionPairOf test/backoffice/backoffice-helpers.ts:[2m57:16[22m[39m
+[90m [2m❯[22m test/backoffice/auth.test.ts:[2m178:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mPOST /v1/backoffice/auth/login rate limit[2m > [22mafter the allowed failures even the right password is answered 429 with Retry-After
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m31:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mPOST /v1/backoffice/auth/login rate limit[2m > [22manother account from the same client is not locked by those failures
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m41:27[22m[39m
+    [90m 39|[39m   it('another account from the same client is not locked by those fail…
+    [90m 40|[39m     const answer = await call(app, 'POST', '/v1/backoffice/auth/login'…
+    [90m 41|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 42|[39m   })[33m;[39m
+    [90m 43|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mblocks an account on one client after the allowed failures, until the window passes
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m LoginRateLimiter.check src/backoffice/auth/login-rate-limiter.ts:[2m8:11[22m[39m
+    [90m  6|[39m   [34mconstructor[39m([35mprivate[39m readonly now[33m:[39m () [33m=>[39m number [33m=[39m [33mDate[39m[33m.[39mnow) {}
+    [90m  7|[39m   [34mcheck[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [33mRateDecision[39m {
+    [90m  8|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m'not implemented'[39m)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m  9|[39m   }
+    [90m 10|[39m   [34mrecordAttempt[39m(_client[33m:[39m string)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m59:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22ma success clears the failures of that account and client
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m LoginRateLimiter.recordFailure src/backoffice/auth/login-rate-limiter.ts:[2m14:11[22m[39m
+    [90m 12|[39m   }
+    [90m 13|[39m   [34mrecordFailure[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [35mvoid[39m {
+    [90m 14|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m'not implemented'[39m)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m 15|[39m   }
+    [90m 16|[39m   [34mrecordSuccess[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m74:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22mcaps the attempts of one client over every account name
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m LoginRateLimiter.check src/backoffice/auth/login-rate-limiter.ts:[2m8:11[22m[39m
+    [90m  6|[39m   [34mconstructor[39m([35mprivate[39m readonly now[33m:[39m () [33m=>[39m number [33m=[39m [33mDate[39m[33m.[39mnow) {}
+    [90m  7|[39m   [34mcheck[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [33mRateDecision[39m {
+    [90m  8|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m'not implemented'[39m)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m  9|[39m   }
+    [90m 10|[39m   [34mrecordAttempt[39m(_client[33m:[39m string)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m84:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts[2m > [22mLoginRateLimiter[2m > [22maccount names are compared case-insensitively
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m LoginRateLimiter.recordFailure src/backoffice/auth/login-rate-limiter.ts:[2m14:11[22m[39m
+    [90m 12|[39m   }
+    [90m 13|[39m   [34mrecordFailure[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [35mvoid[39m {
+    [90m 14|[39m     [35mthrow[39m [35mnew[39m [33mError[39m([32m'not implemented'[39m)[33m;[39m
+    [90m   |[39m           [31m^[39m
+    [90m 15|[39m   }
+    [90m 16|[39m   [34mrecordSuccess[39m(_client[33m:[39m string[33m,[39m _username[33m:[39m string)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/backoffice/login-rate-limit.test.ts:[2m95:15[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/password.test.ts[2m > [22margon2id password hashing[2m > [22mproduces a PHC argon2id string with the OWASP minimum cost and a random salt
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m hashPassword src/backoffice/auth/password.ts:[2m7:25[22m[39m
+    [90m  5|[39m }
+    [90m  6|[39m export function hashPassword(_password: string, _cost?: Argon2Cost): P…
+    [90m  7|[39m   [35mreturn[39m [33mPromise[39m[33m.[39m[34mreject[39m([35mnew[39m [33mError[39m([32m'not implemented'[39m))[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m  8|[39m }
+    [90m  9|[39m export function verifyPassword(_hash: string, _password: string): Prom…
+[90m [2m❯[22m test/backoffice/password.test.ts:[2m7:25[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/password.test.ts[2m > [22margon2id password hashing[2m > [22mverifies the right password and refuses a wrong one
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m hashPassword src/backoffice/auth/password.ts:[2m7:25[22m[39m
+    [90m  5|[39m }
+    [90m  6|[39m export function hashPassword(_password: string, _cost?: Argon2Cost): P…
+    [90m  7|[39m   [35mreturn[39m [33mPromise[39m[33m.[39m[34mreject[39m([35mnew[39m [33mError[39m([32m'not implemented'[39m))[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m  8|[39m }
+    [90m  9|[39m export function verifyPassword(_hash: string, _password: string): Prom…
+[90m [2m❯[22m test/backoffice/password.test.ts:[2m14:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/password.test.ts[2m > [22margon2id password hashing[2m > [22mverifies hashes made with other parameters (rotated env hashes)
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m hashPassword src/backoffice/auth/password.ts:[2m7:25[22m[39m
+    [90m  5|[39m }
+    [90m  6|[39m export function hashPassword(_password: string, _cost?: Argon2Cost): P…
+    [90m  7|[39m   [35mreturn[39m [33mPromise[39m[33m.[39m[34mreject[39m([35mnew[39m [33mError[39m([32m'not implemented'[39m))[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m  8|[39m }
+    [90m  9|[39m export function verifyPassword(_hash: string, _password: string): Prom…
+[90m [2m❯[22m test/backoffice/password.test.ts:[2m21:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/password.test.ts[2m > [22margon2id password hashing[2m > [22mrefuses malformed, non-argon2id or absurdly expensive hashes instead of throwing
+[31m[1mError[22m: not implemented[39m
+[36m [2m❯[22m hashPassword src/backoffice/auth/password.ts:[2m7:25[22m[39m
+    [90m  5|[39m }
+    [90m  6|[39m export function hashPassword(_password: string, _cost?: Argon2Cost): P…
+    [90m  7|[39m   [35mreturn[39m [33mPromise[39m[33m.[39m[34mreject[39m([35mnew[39m [33mError[39m([32m'not implemented'[39m))[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m  8|[39m }
+    [90m  9|[39m export function verifyPassword(_hash: string, _password: string): Prom…
+[90m [2m❯[22m test/backoffice/password.test.ts:[2m27:25[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: GET /v1/backoffice/reconciliation[2m > [22manswers 200 with exactly the contract Reconciliation shape (operator session, T12)
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m login test/backoffice/backoffice-helpers.ts:[2m68:25[22m[39m
+    [90m 66|[39m )[33m:[39m [33mPromise[39m[33m<[39mstring[33m>[39m {
+    [90m 67|[39m   const answer = await call(app, 'POST', '/v1/backoffice/auth/login', …
+    [90m 68|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 69|[39m   [35mreturn[39m [34msessionPairOf[39m(answer)[33m;[39m
+    [90m 70|[39m }
+[90m [2m❯[22m test/wallet/reconciliation.test.ts:[2m390:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯[22m[39m
+

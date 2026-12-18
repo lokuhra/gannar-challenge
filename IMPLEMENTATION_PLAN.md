@@ -120,9 +120,9 @@ Rolling counters on `player_risk` updated on reserve/settle, the seven signals o
 
 ## Phase 3 - Back office API and apps
 
-### - [ ] T12 [A]: Back office API
+### - [x] T12 [A]: Back office API
 Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Secure, SameSite=Strict), roles viewer/operator (deny by default), players list/detail, decisions list/detail, rules active/publish/history/version, level override, overview, SSE stream, reconciliation, dead letters.
-**Criteria:** every endpoint of the `backoffice` tag tested, including 401/403 paths; spec 004 CA-6 (API side); demo accounts `operator`/`operator-demo` and `viewer`/`viewer-demo` seeded for the reviewer login (D903).
+**Criteria:** [x] every endpoint of the `backoffice` tag tested, including 401/403 paths; [x] spec 004 CA-6 (API side); [x] demo accounts `operator`/`operator-demo` and `viewer`/`viewer-demo` seeded for the reviewer login (D903).
 **Verification:** `node scripts/evidence.ts T12 backoffice-api -- scripts\pnpm.cmd --filter api test test/backoffice`
 **Dep.:** T09, T10 · **Folders:** `apps/api/src/backoffice`, `apps/api/test/backoffice` · **Size:** L
 
@@ -323,6 +323,7 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T09 | (this commit) | `*-T09-rules-pass.txt`, `*-T09-rules-red-FAIL.txt`, `*-T09-rules-concurrency-naive-red-FAIL.txt`, `*-T09-full-pass.txt` | Versioned immutable rule sets: validation, publish with baseVersion (STALE→409, one of 12 concurrent wins), audit with diff, cache via LISTEN/NOTIFY + 5 s poll (D109). HTTP routes wait for T12. |
 | 2026-12-18 | T09a | (this commit) | `20261218T0815-T09a-stable-pass.txt` (red: the main `*-T09-merged-main-*FAIL.txt` runs), `*-T09a-full-pass.txt` | Toolchain container joins the dev compose network and reaches Postgres by service name (fallback `host.docker.internal`); globalSetup drops stale `gannar_t_<epoch>_*` databases; `scripts/repeat.ts`; 5 consecutive full runs green (D110). Sonnet, direct |
 | 2026-12-18 | T10 | (this commit) | `20261218T0923-T10-risk-red-FAIL.txt`, `*-T10-risk-pass.txt`, `*-T10-risk-rerun-pass.txt`, `*-T10-full-rerun-pass.txt` | Seven signals, score, levels, 15 min cool-down, audited override, level history (D111) |
+| 2026-12-18 | T12 | (this commit) | `20261218T0947-T12-backoffice-api-red-FAIL.txt`, `20261218T0954-T12-roles-naive-red-FAIL.txt`, `20261218T0956-T12-backoffice-api-pass.txt`, `20261218T0958-T12-full-pass.txt` | Back office API: argon2id login (built-in `crypto.argon2`), rate limit, `__Host-bo_session`, deny-by-default roles, players/decisions/rules/override/overview/SSE/reconciliation/dead letters, demo accounts by migration; every route tested for 401, writes for viewer 403 (D112). Opus subagent |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

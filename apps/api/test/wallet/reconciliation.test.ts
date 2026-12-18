@@ -12,6 +12,7 @@ import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
 import { startApi } from '../idempotency/http-app';
+import { call, DEMO_VIEWER, login } from '../backoffice/backoffice-helpers';
 import {
   acceptedBet,
   answered,
@@ -385,11 +386,12 @@ describe('spec 003 CA-11: GET /v1/backoffice/reconciliation', () => {
     await app.close();
   });
 
-  it('answers 200 with exactly the contract Reconciliation shape', async () => {
-    const response = await app.inject({ method: 'GET', url: '/v1/backoffice/reconciliation' });
+  it('answers 200 with exactly the contract Reconciliation shape (operator session, T12)', async () => {
+    const cookie = await login(app, DEMO_VIEWER);
+    const response = await call(app, 'GET', '/v1/backoffice/reconciliation', { cookie });
 
-    expect(response.statusCode).toBe(200);
-    const body = ReconciliationSchema.strict().parse(response.json());
+    expect(response.status).toBe(200);
+    const body = ReconciliationSchema.strict().parse(response.body);
     expect(body).toMatchObject({
       status: 'OK',
       walletsChecked: PLAYERS.length,
