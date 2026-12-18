@@ -30,6 +30,7 @@ const LANES: Readonly<Record<Lane, LaneConfig>> = {
 };
 
 const PERMISSION_MODE = 'auto';
+const SUPERVISOR_SESSION = 'Método another-project para challenge técnico';
 
 const RESUME_PROMPT =
   'Your session was restarted because the account changed. Resume the task the supervisor gave you in this ' +
@@ -53,7 +54,8 @@ function taskPrompt(lane: Lane, config: LaneConfig, task: string): string {
     `You are ${config.sessionName}, the coding agent of lane ${lane} of the Gannar challenge, in a fresh session ` +
     'for one task. Follow PROMPT.md and conventions/12 (read CLAUDE.md and only the conventions this task needs). ' +
     `Your task from the supervisor: ${task} ` +
-    'When done or blocked, report to the supervisor session with SendMessage in the PROMPT.md format, then stop.'
+    `When done or blocked, report with SendMessage to the supervisor session, named "${SUPERVISOR_SESSION}" in ` +
+    'ListAgents, in the PROMPT.md format, then stop.'
   );
 }
 
