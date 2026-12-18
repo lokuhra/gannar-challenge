@@ -55,6 +55,13 @@ Score = min(100, sum of signal points). Signals are computed from rolling counte
 
 Escalation is immediate; **de-escalation only after a 15 minute cool-down below the threshold** (stops flapping and probing). An operator can set an override level with a reason (audited). "Does this player represent risk" = level != LOW.
 
+Signal and level details (autonomous decision, see D111):
+- Counters are updated after each fresh reserve decision (accepted or rejected) and each applied WON/LOST settle, in their own transaction under the `player_risk` row lock, after the money transaction committed; a failed or lost update only delays a level change by one event.
+- STAKE_SPIKE compares the stake with the EWMA (alpha 0.1, integer cents) of the player's earlier requested stakes. LIVE_HEAVY and LONGSHOT_ACCA use the last 50 requests, HIGH_REJECT_RATIO the last 20; a `PLAYER_BLOCKED` rejection does not count as a rejection. VOID settlements do not count for SHARP_PROFIT (profit ratio = (payouts - stakes) / stakes).
+- LIMIT_PROBING counts rejections by `STAKE_BELOW_MIN`, `STAKE_ABOVE_MAX`, `PAYOUT_ABOVE_MAX`, `PLAYER_EXPOSURE_LIMIT`, `EVENT_LIABILITY_LIMIT`, `VELOCITY_LIMIT` or `TOO_MANY_SELECTIONS`. Window bounds are exclusive.
+- The cool-down starts at the first event that observes the score level below the stored level and ends at the first event at least `deEscalationCooldownSeconds` later; the level then drops straight to the score level. Every level change is written to `player_level_history`.
+- The override is set or cleared (level null) by the `operator` role with a 5-500 character reason; `rule_audit` gets `LEVEL_OVERRIDE_SET`/`LEVEL_OVERRIDE_CLEARED` with the before/after override level. Each decision stores the score and signals stored for the player when it was taken.
+
 ## Runtime editing
 - A **rule set** is an immutable, versioned JSON document (base limits per rule, live overrides, multipliers, thresholds and points). The operator publishes a new version with a mandatory reason; the old version stays queryable. `rule_audit` is append-only (who, when, old, new, reason, diff).
 - API instances cache the active version in memory and refresh on Postgres `LISTEN/NOTIFY` plus a 5 s poll fallback. Each decision stores the rule-set version it used.

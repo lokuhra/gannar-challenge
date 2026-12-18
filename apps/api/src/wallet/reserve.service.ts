@@ -3,6 +3,7 @@ import { parseMoney, type ReserveRequest } from 'contracts';
 import { reserveFingerprint } from './payload-hash';
 import { evaluatePureChecks, isLiveBet } from './reserve-checks';
 import type { ReserveRepository, ReserveResult } from './reserve.repository';
+import { reportRiskEvent, type RiskEvents } from './risk-events';
 import type { RuleSetSource } from './rule-set.source';
 
 export type ReserveOutcome = ReserveResult;
@@ -15,6 +16,7 @@ export class ReserveService {
   constructor(
     private readonly repository: ReserveRepository,
     private readonly ruleSets: RuleSetSource,
+    private readonly riskEvents?: RiskEvents,
   ) {}
 
   /** `parseMs` is the time already spent parsing and validating the request (stage timings). */
@@ -23,7 +25,7 @@ export class ReserveService {
     const { version, rules } = await this.ruleSets.current();
     const checks = evaluatePureChecks(request, rules);
     const riskMs = performance.now() - riskStartedAt;
-    return this.repository.reserve({
+    const outcome = await this.repository.reserve({
       reserveId: request.reserveId,
       playerId: request.playerId,
       currency: request.currency,
@@ -38,6 +40,13 @@ export class ReserveService {
       precheckLimitChecks: checks.limitChecks,
       timings: { parseMs: roundMs(parseMs), riskMs: roundMs(riskMs) },
     });
+    // spec 002: the level is recomputed right after the event; replays are not new events.
+    const { riskEvents } = this;
+    if (outcome.kind === 'DECIDED' && riskEvents) {
+      const { response } = outcome;
+      await reportRiskEvent('reserve', () => riskEvents.reserveDecided(request, response));
+    }
+    return outcome;
   }
 }
 

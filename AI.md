@@ -145,3 +145,9 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Kept:** toolchain container on the dev compose network with Postgres by service name and a `host.docker.internal` fallback; a vitest `globalSetup` that drops session-less `gannar_t_<epoch>_*` databases older than 10 minutes; `scripts/repeat.ts` for the 5-run check (D110).
 - **Discarded:** longer hook timeouts and a higher `max_connections` (hide or misdiagnose the forwarding stall); dropping all `gannar_t_*` at start (would kill a parallel run). Worker cap and hook timeouts left as they were: measurement did not justify changing them.
 - **Verified:** `20261218T0815-T09a-stable-pass.txt`: `scripts/repeat.ts 5 -- scripts\pnpm.cmd -r test`, 5/5 green. The red is the earlier main FAIL runs. A first session was stuck on a permission prompt and left junk paths, which the supervisor removed; this session only recorded and committed the finished work.
+
+### T10 - signals, score, levels, override (lane A, opus subagent, rerun by sonnet lane)
+- **Asked:** rolling counters, the seven signals of spec 002, score, levels, immediate escalation, 15 min cool-down, audited operator override, level history; each signal shown to flag its simulator profile and a casual player kept LOW.
+- **Kept:** counters in `player_risk.counters` (zod-checked), risk update in its own transaction after the money commit (one-event lag), injectable clock, stake EWMA weight 0.1 (D111).
+- **Discarded:** EWMA 0.2 (a doubling chaser never reached 10x), counting funds/bad-data rejections as limit probing, a timer job for de-escalation (events drive it).
+- **Verified:** red `20261218T0923-T10-risk-red-FAIL.txt` (34 assertion failures); green and full check rerun by the lane (`*-T10-risk-rerun-pass.txt`, `*-T10-full-rerun-pass.txt`).

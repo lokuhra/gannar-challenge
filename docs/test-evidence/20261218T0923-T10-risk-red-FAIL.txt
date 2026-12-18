@@ -1,0 +1,865 @@
+command:   scripts\pnpm.cmd --filter api test test/risk test/rules/override
+timestamp: 2026-12-18T09:23:25.987Z
+commit:    c9a8bc6
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/risk test/rules/override
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/rules/override.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 607[2mms[22m[39m
+   [31m❯[39m spec 002 CA-8: operator override [2m(6)[22m
+[31m     [31m×[31m HIGH takes effect on the next bet: limits x0.2, the response reports HIGH[39m[32m 29[2mms[22m[39m
+[31m     [31m×[31m is audited with actor, reason and before/after, and recorded in the level history[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m wins over the score level, and score recomputation never undoes it[39m[32m 55[2mms[22m[39m
+[31m     [31m×[31m clearing it (level null) returns to the score level on the next bet, audited[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m requires a reason of 5 to 500 characters (blank padding does not count): nothing changes[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m only the operator role may override (deny by default); unknown players are NOT_FOUND[39m[32m 4[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/risk/levels.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 629[2mms[22m[39m
+   [31m❯[39m spec 002 CA-5: level transitions (pure) [2m(5)[22m
+[31m     [31m×[31m escalates immediately, skipping levels when the score jumps[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m a score below the level starts the cool-down and keeps the level[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m keeps the level until 15 min have passed, then drops straight to the score level[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m a score back at the level cancels the cool-down; above it escalates at once[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m uses the cool-down of the rule set[39m[32m 1[2mms[22m[39m
+   [31m❯[39m spec 002 CA-5: escalation and cool-down through reserve events [2m(3)[22m
+[31m     [31m×[31m escalates on the event that crosses the threshold: the very next bet is decided at MEDIUM[39m[32m 68[2mms[22m[39m
+[31m     [31m×[31m stays MEDIUM for 15 min below the threshold, then de-escalates; history records both[39m[32m 55[2mms[22m[39m
+[31m     [31m×[31m a new burst during the cool-down cancels it: the 15 min count again from scratch[39m[32m 109[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 687[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/risk/signals.test.ts [2m([22m[2m28 tests[22m[2m | [22m[31m20 failed[39m[2m)[22m[33m 743[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: STAKE_SPIKE (stake vs player EWMA, >= 5 bets of history) [2m(2)[22m
+[31m     [31m×[31m 4.999x is 0 points, 5x is 20, 9.999x is 20, 10x is 35[39m[32m 7[2mms[22m[39m
+     [32m✓[39m needs 5 bets of history: a 10x stake after 4 bets is 0 points[32m 0[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: SHARP_PROFIT (profit ratio of the last 50 settled, >= 20 settled) [2m(3)[22m
+[31m     [31m×[31m ratio 0.4995 is 0 points, 0.5 is 25, 0.9995 is 25, 1.0 is 40[39m[32m 1[2mms[22m[39m
+     [32m✓[39m needs 20 settled bets; VOID results do not count[32m 0[2mms[22m[39m
+[31m     [31m×[31m only the last 50 settled bets count[39m[32m 1[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: LIVE_HEAVY (live share of the last 50 bets, >= 10 bets) [2m(2)[22m
+[31m     [31m×[31m 7 of 10 live is 0 points, 8 of 10 is 10[39m[32m 1[2mms[22m[39m
+     [32m✓[39m needs 10 bets: 9 live bets are 0 points[32m 0[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: BURST_CADENCE (bets in 10 s) [2m(2)[22m
+[31m     [31m×[31m 9 bets is 0 points, 10 is 15, 19 is 15, 20 is 30[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m a bet exactly 10 s old is outside the window[39m[32m 1[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: LIMIT_PROBING (limit rejections in 5 min) [2m(3)[22m
+[31m     [31m×[31m 2 limit rejections are 0 points, 3 are 20[39m[32m 1[2mms[22m[39m
+     [32m✓[39m counts only limit rejections: insufficient funds or bad data are not probing[32m 0[2mms[22m[39m
+[31m     [31m×[31m a rejection exactly 5 min old is outside the window[39m[32m 1[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: LONGSHOT_ACCA (combined odds >= 50 share of the last 50, >= 10 bets) [2m(2)[22m
+[31m     [31m×[31m 4 of 10 is 0 points, 5 of 10 is 10; combined 49.90 is not a longshot[39m[32m 1[2mms[22m[39m
+     [32m✓[39m needs 10 bets[32m 0[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: HIGH_REJECT_RATIO (rejected share of the last 20, >= 10 requests) [2m(3)[22m
+[31m     [31m×[31m 4 of 10 is 0 points, 5 of 10 is 10; 9 requests are not enough[39m[32m 1[2mms[22m[39m
+     [32m✓[39m only the last 20 requests count[32m 0[2mms[22m[39m
+     [32m✓[39m a PLAYER_BLOCKED rejection is a consequence of the level, not pushing: it does not count[32m 0[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: score, levels and multipliers [2m(4)[22m
+     [32m✓[39m a disabled signal contributes 0 points[32m 0[2mms[22m[39m
+[31m     [31m×[31m reports all seven signals; the score is the sum of points, capped at 100[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m maps the score to the level at the v1 boundaries[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m scales the money and count limits by the level multiplier (rounded down); BLOCKED is 0[39m[32m 2[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: a casual player stays LOW [2m(1)[22m
+[31m     [31m×[31m 30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout[39m[32m 188[2mms[22m[39m
+   [31m❯[39m spec 002 CA-4: each signal flags the simulator profile it targets [2m(6)[22m
+[31m     [31m×[31m sharp (wins 85% on singles) -> SHARP_PROFIT once 20 bets are settled, level MEDIUM[39m[32m 105[2mms[22m[39m
+[31m     [31m×[31m bot (bursts of live singles) -> BURST_CADENCE and LIVE_HEAVY, level MEDIUM[39m[32m 44[2mms[22m[39m
+[31m     [31m×[31m prober (stakes at the cap) -> LIMIT_PROBING and HIGH_REJECT_RATIO; MEDIUM halves its cap[39m[32m 22[2mms[22m[39m
+[31m     [31m×[31m chaser (doubles the stake after each loss) -> STAKE_SPIKE, MEDIUM at 10x its usual stake[39m[32m 45[2mms[22m[39m
+[31m     [31m×[31m high roller (big accumulators) -> LONGSHOT_ACCA, and payout-cap rejections -> LIMIT_PROBING[39m[32m 22[2mms[22m[39m
+[31m     [31m×[31m the next decision stores the score and signals that produced its level[39m[32m 45[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m34 failed[39m[22m[2m | [22m[1m[32m28 passed[39m[22m[90m (62)[39m
+[2m   Start at [22m 09:23:23
+[2m   Duration [22m 1.65s[2m (tests 52%, transform 37%, import 10%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/risk test/rules/override`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 34 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: level transitions (pure)[2m > [22mescalates immediately, skipping levels when the score jumps
+[31m[1mAssertionError[22m: expected { state: { level: 'LOW', …(1) }, …(1) } to deeply equal { …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "change": {[39m
+[32m-     "cause": "SCORE",[39m
+[32m-     "from": "LOW",[39m
+[32m-     "to": "MEDIUM",[39m
+[32m-   },[39m
+[31m+   "change": null,[39m
+[2m    "state": {[22m
+[2m      "belowThresholdSince": null,[22m
+[32m-     "level": "MEDIUM",[39m
+[31m+     "level": "LOW",[39m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m33:69[22m[39m
+    [90m 31|[39m [34mdescribe[39m([32m'spec 002 CA-5: level transitions (pure)'[39m[33m,[39m () [33m=>[39m {
+    [90m 32|[39m   it('escalates immediately, skipping levels when the score jumps', ()…
+    [90m 33|[39m     expect(nextLevel(state('LOW'), 'MEDIUM', T0, COOLDOWN_SECONDS)).to…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m 34|[39m       state[33m:[39m [34mstate[39m([32m'MEDIUM'[39m)[33m,[39m
+    [90m 35|[39m       change[33m:[39m { [35mfrom[39m[33m:[39m [32m'LOW'[39m[33m,[39m to[33m:[39m [32m'MEDIUM'[39m[33m,[39m cause[33m:[39m [32m'SCORE'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: level transitions (pure)[2m > [22ma score below the level starts the cool-down and keeps the level
+[31m[1mAssertionError[22m: expected { Object (state, change) } to deeply equal { Object (state, change) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "change": null,[22m
+[2m    "state": {[22m
+[32m-     "belowThresholdSince": 2026-12-18T12:00:00.000Z,[39m
+[31m+     "belowThresholdSince": null,[39m
+[2m      "level": "HIGH",[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m41:67[22m[39m
+    [90m 39|[39m
+    [90m 40|[39m   it('a score below the level starts the cool-down and keeps the level…
+    [90m 41|[39m     expect(nextLevel(state('HIGH'), 'LOW', T0, COOLDOWN_SECONDS)).toEq…
+    [90m   |[39m                                                                   [31m^[39m
+    [90m 42|[39m       state[33m:[39m [34mstate[39m([32m'HIGH'[39m[33m,[39m [33mT0[39m)[33m,[39m
+    [90m 43|[39m       change[33m:[39m [35mnull[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: level transitions (pure)[2m > [22mkeeps the level until 15 min have passed, then drops straight to the score level
+[31m[1mAssertionError[22m: expected { Object (state, change) } to deeply equal { state: { level: 'LOW', …(1) }, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "change": {[39m
+[32m-     "cause": "COOLDOWN",[39m
+[32m-     "from": "HIGH",[39m
+[32m-     "to": "LOW",[39m
+[32m-   },[39m
+[31m+   "change": null,[39m
+[2m    "state": {[22m
+[32m-     "belowThresholdSince": null,[39m
+[32m-     "level": "LOW",[39m
+[31m+     "belowThresholdSince": 2026-12-18T12:00:00.000Z,[39m
+[31m+     "level": "HIGH",[39m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m53:87[22m[39m
+    [90m 51|[39m       change[33m:[39m [35mnull[39m[33m,[39m
+    [90m 52|[39m     })[33m;[39m
+    [90m 53|[39m     expect(nextLevel(cooling, 'LOW', at(COOLDOWN_SECONDS * 1_000), COO…
+    [90m   |[39m                                                                                       [31m^[39m
+    [90m 54|[39m       state[33m:[39m [34mstate[39m([32m'LOW'[39m)[33m,[39m
+    [90m 55|[39m       change[33m:[39m { [35mfrom[39m[33m:[39m [32m'HIGH'[39m[33m,[39m to[33m:[39m [32m'LOW'[39m[33m,[39m cause[33m:[39m [32m'COOLDOWN'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: level transitions (pure)[2m > [22ma score back at the level cancels the cool-down; above it escalates at once
+[31m[1mAssertionError[22m: expected { …(2) } to deeply equal { …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "change": null,[22m
+[2m    "state": {[22m
+[32m-     "belowThresholdSince": null,[39m
+[31m+     "belowThresholdSince": 2026-12-18T12:00:00.000Z,[39m
+[2m      "level": "MEDIUM",[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m61:72[22m[39m
+    [90m 59|[39m   it('a score back at the level cancels the cool-down; above it escala…
+    [90m 60|[39m     [35mconst[39m cooling [33m=[39m [34mstate[39m([32m'MEDIUM'[39m[33m,[39m [33mT0[39m)[33m;[39m
+    [90m 61|[39m     expect(nextLevel(cooling, 'MEDIUM', at(MINUTE), COOLDOWN_SECONDS))…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m 62|[39m       state[33m:[39m [34mstate[39m([32m'MEDIUM'[39m)[33m,[39m
+    [90m 63|[39m       change[33m:[39m [35mnull[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: level transitions (pure)[2m > [22muses the cool-down of the rule set
+[31m[1mAssertionError[22m: expected 'MEDIUM' to be 'LOW' // Object.is equality[39m
+
+Expected: [32m"LOW"[39m
+Received: [31m"MEDIUM"[39m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m73:72[22m[39m
+    [90m 71|[39m   [34mit[39m([32m'uses the cool-down of the rule set'[39m[33m,[39m () [33m=>[39m {
+    [90m 72|[39m     [35mconst[39m cooling [33m=[39m [34mstate[39m([32m'MEDIUM'[39m[33m,[39m [33mT0[39m)[33m;[39m
+    [90m 73|[39m     expect(nextLevel(cooling, 'LOW', at(60 * SECOND), 60).state.level)…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m 74|[39m   })[33m;[39m
+    [90m 75|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: escalation and cool-down through reserve events[2m > [22mescalates on the event that crosses the threshold: the very next bet is decided at MEDIUM
+[31m[1mAssertionError[22m: expected { score: +0, level: 'LOW', …(4) } to match object { score: 30, level: 'MEDIUM' }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "level": "MEDIUM",[39m
+[32m-   "score": 30,[39m
+[31m+   "level": "LOW",[39m
+[31m+   "score": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m97:49[22m[39m
+    [90m 95|[39m     // The level is recomputed right after each event (spec 002: lag o…
+    [90m 96|[39m     [34mexpect[39m(responses[33m.[39m[34mat[39m([33m-[39m[34m1[39m)[33m?.[39mriskLevel)[33m.[39m[34mtoBe[39m([32m'LOW'[39m)[33m;[39m
+    [90m 97|[39m     expect(await storedRisk(db.pool, playerId)).toMatchObject({ score:…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 98|[39m     const next = await playBet(harness, playerId, { stake: '250.01', o…
+    [90m 99|[39m     expect(next).toMatchObject({ riskLevel: 'MEDIUM', reasonCodes: ['S…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: escalation and cool-down through reserve events[2m > [22mstays MEDIUM for 15 min below the threshold, then de-escalates; history records both
+[31m[1mAssertionError[22m: expected { score: +0, level: 'LOW', …(4) } to match object { score: +0, level: 'MEDIUM' }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "level": "MEDIUM",[39m
+[31m+   "level": "LOW",[39m
+[2m    "score": 0,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m108:21[22m[39m
+    [90m106|[39m     await playBet(harness, playerId, { stake: '1.00', odds: ['1.90'], …
+    [90m107|[39m     [35mconst[39m cooling [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m108|[39m     [34mexpect[39m(cooling)[33m.[39m[34mtoMatchObject[39m({ score[33m:[39m [34m0[39m[33m,[39m level[33m:[39m [32m'MEDIUM'[39m })[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m109|[39m     [34mexpect[39m(cooling[33m.[39mbelowThresholdSince)[33m.[39m[34mtoEqual[39m(harness[33m.[39mclock[33m.[39m[34mnow[39m())[33m;[39m
+    [90m110|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/levels.test.ts[2m > [22mspec 002 CA-5: escalation and cool-down through reserve events[2m > [22ma new burst during the cool-down cancels it: the 15 min count again from scratch
+[31m[1mAssertionError[22m: expected { score: +0, level: 'LOW', …(4) } to match object { level: 'MEDIUM', …(1) }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "belowThresholdSince": null,[22m
+[32m-   "level": "MEDIUM",[39m
+[31m+   "level": "LOW",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/levels.test.ts:[2m139:49[22m[39m
+    [90m137|[39m     harness[33m.[39mclock[33m.[39m[34madvance[39m([34m10[39m [33m*[39m [33mMINUTE[39m)[33m;[39m
+    [90m138|[39m     [35mawait[39m [34mplayBets[39m(harness[33m,[39m playerId[33m,[39m [33mBURST[39m)[33m;[39m
+    [90m139|[39m     [34mexpect[39m([35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId))[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                                 [31m^[39m
+    [90m140|[39m       level[33m:[39m [32m'MEDIUM'[39m[33m,[39m
+    [90m141|[39m       belowThresholdSince[33m:[39m [35mnull[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: STAKE_SPIKE (stake vs player EWMA, >= 5 bets of history)[2m > [22m4.999x is 0 points, 5x is 20, 9.999x is 20, 10x is 35
+[31m[1mAssertionError[22m: expected +0 to be 20 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m82:60[22m[39m
+    [90m 80|[39m   [34mit[39m([32m'4.999x is 0 points, 5x is 20, 9.999x is 20, 10x is 35'[39m[33m,[39m () [33m=>[39m {
+    [90m 81|[39m     [34mexpect[39m([34mpointsAt[39m([34mafterFiveTens[39m([34m4_999n[39m)[33m,[39m [32m'STAKE_SPIKE'[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 82|[39m     [34mexpect[39m([34mpointsAt[39m([34mafterFiveTens[39m([34m5_000n[39m)[33m,[39m [32m'STAKE_SPIKE'[39m))[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m   |[39m                                                            [31m^[39m
+    [90m 83|[39m     [34mexpect[39m([34mpointsAt[39m([34mafterFiveTens[39m([34m9_999n[39m)[33m,[39m [32m'STAKE_SPIKE'[39m))[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m 84|[39m     [34mexpect[39m([34mpointsAt[39m([34mafterFiveTens[39m([34m10_000n[39m)[33m,[39m [32m'STAKE_SPIKE'[39m))[33m.[39m[34mtoBe[39m([34m35[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: SHARP_PROFIT (profit ratio of the last 50 settled, >= 20 settled)[2m > [22mratio 0.4995 is 0 points, 0.5 is 25, 0.9995 is 25, 1.0 is 40
+[31m[1mAssertionError[22m: expected +0 to be 25 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 25[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m115:59[22m[39m
+    [90m113|[39m     // 20 bets of 1.00 staked = 20.00; profit ratio = (payouts - 20.00…
+    [90m114|[39m     [34mexpect[39m([34mpointsAt[39m([34msettled[39m([34m20[39m[33m,[39m [34m2_999n[39m)[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m115|[39m     [34mexpect[39m([34mpointsAt[39m([34msettled[39m([34m20[39m[33m,[39m [34m3_000n[39m)[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m25[39m)[33m;[39m
+    [90m   |[39m                                                           [31m^[39m
+    [90m116|[39m     [34mexpect[39m([34mpointsAt[39m([34msettled[39m([34m20[39m[33m,[39m [34m3_999n[39m)[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m25[39m)[33m;[39m
+    [90m117|[39m     [34mexpect[39m([34mpointsAt[39m([34msettled[39m([34m20[39m[33m,[39m [34m4_000n[39m)[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m40[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: SHARP_PROFIT (profit ratio of the last 50 settled, >= 20 settled)[2m > [22monly the last 50 settled bets count
+[31m[1mAssertionError[22m: expected +0 to be 40 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 40[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m136:46[22m[39m
+    [90m134|[39m       counters = recordSettlement(counters, { stakeMinor: 100n, payout…
+    [90m135|[39m     }
+    [90m136|[39m     [34mexpect[39m([34mpointsAt[39m(winner[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m40[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m137|[39m     [34mexpect[39m([34mpointsAt[39m(counters[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m138|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: LIVE_HEAVY (live share of the last 50 bets, >= 10 bets)[2m > [22m7 of 10 live is 0 points, 8 of 10 is 10
+[31m[1mAssertionError[22m: expected +0 to be 10 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m144:78[22m[39m
+    [90m142|[39m   [34mit[39m([32m'7 of 10 live is 0 points, 8 of 10 is 10'[39m[33m,[39m () [33m=>[39m {
+    [90m143|[39m     expect(pointsAt(requests(10, (i) => ({ isLive: i < 7 })), 'LIVE_HE…
+    [90m144|[39m     expect(pointsAt(requests(10, (i) => ({ isLive: i < 8 })), 'LIVE_HE…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m145|[39m   })[33m;[39m
+    [90m146|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: BURST_CADENCE (bets in 10 s)[2m > [22m9 bets is 0 points, 10 is 15, 19 is 15, 20 is 30
+[31m[1mAssertionError[22m: expected +0 to be 15 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 15[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m159:62[22m[39m
+    [90m157|[39m   [34mit[39m([32m'9 bets is 0 points, 10 is 15, 19 is 15, 20 is 30'[39m[33m,[39m () [33m=>[39m {
+    [90m158|[39m     [34mexpect[39m([34mpointsAt[39m([34mburst[39m([34m9[39m)[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [34mlastOf[39m([34m9[39m)))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m159|[39m     [34mexpect[39m([34mpointsAt[39m([34mburst[39m([34m10[39m)[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [34mlastOf[39m([34m10[39m)))[33m.[39m[34mtoBe[39m([34m15[39m)[33m;[39m
+    [90m   |[39m                                                              [31m^[39m
+    [90m160|[39m     [34mexpect[39m([34mpointsAt[39m([34mburst[39m([34m19[39m)[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [34mlastOf[39m([34m19[39m)))[33m.[39m[34mtoBe[39m([34m15[39m)[33m;[39m
+    [90m161|[39m     [34mexpect[39m([34mpointsAt[39m([34mburst[39m([34m20[39m)[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [34mlastOf[39m([34m20[39m)))[33m.[39m[34mtoBe[39m([34m30[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: BURST_CADENCE (bets in 10 s)[2m > [22ma bet exactly 10 s old is outside the window
+[31m[1mAssertionError[22m: expected +0 to be 15 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 15[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m166:61[22m[39m
+    [90m164|[39m   [34mit[39m([32m'a bet exactly 10 s old is outside the window'[39m[33m,[39m () [33m=>[39m {
+    [90m165|[39m     [35mconst[39m counters [33m=[39m [34mrequests[39m([34m10[39m[33m,[39m (i) [33m=>[39m ({ atMs[33m:[39m [33mT0[39m [33m+[39m i [33m*[39m [34m1_000[39m }))[33m;[39m
+    [90m166|[39m     [34mexpect[39m([34mpointsAt[39m(counters[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [33mT0[39m [33m+[39m [34m9_000[39m))[33m.[39m[34mtoBe[39m([34m15[39m)[33m;[39m
+    [90m   |[39m                                                             [31m^[39m
+    [90m167|[39m     [34mexpect[39m([34mpointsAt[39m(counters[33m,[39m [32m'BURST_CADENCE'[39m[33m,[39m [33mT0[39m [33m+[39m [34m10_000[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m168|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: LIMIT_PROBING (limit rejections in 5 min)[2m > [22m2 limit rejections are 0 points, 3 are 20
+[31m[1mAssertionError[22m: expected +0 to be 20 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m179:81[22m[39m
+    [90m177|[39m   [34mit[39m([32m'2 limit rejections are 0 points, 3 are 20'[39m[33m,[39m () [33m=>[39m {
+    [90m178|[39m     expect(pointsAt(requests(2, rejectedAbove), 'LIMIT_PROBING', T0 + …
+    [90m179|[39m     expect(pointsAt(requests(3, rejectedAbove), 'LIMIT_PROBING', T0 + …
+    [90m   |[39m                                                                                 [31m^[39m
+    [90m180|[39m   })[33m;[39m
+    [90m181|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: LIMIT_PROBING (limit rejections in 5 min)[2m > [22ma rejection exactly 5 min old is outside the window
+[31m[1mAssertionError[22m: expected +0 to be 20 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m197:63[22m[39m
+    [90m195|[39m       reasonCodes[33m:[39m [[32m'PAYOUT_ABOVE_MAX'[39m][33m,[39m
+    [90m196|[39m     }))[33m;[39m
+    [90m197|[39m     [34mexpect[39m([34mpointsAt[39m(counters[33m,[39m [32m'LIMIT_PROBING'[39m[33m,[39m [33mT0[39m [33m+[39m [34m299_999[39m))[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m   |[39m                                                               [31m^[39m
+    [90m198|[39m     [34mexpect[39m([34mpointsAt[39m(counters[33m,[39m [32m'LIMIT_PROBING'[39m[33m,[39m [33mT0[39m [33m+[39m [34m300_000[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m199|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: LONGSHOT_ACCA (combined odds >= 50 share of the last 50, >= 10 bets)[2m > [22m4 of 10 is 0 points, 5 of 10 is 10; combined 49.90 is not a longshot
+[31m[1mAssertionError[22m: expected +0 to be 10 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m210:80[22m[39m
+    [90m208|[39m   it('4 of 10 is 0 points, 5 of 10 is 10; combined 49.90 is not a long…
+    [90m209|[39m     expect(pointsAt(requests(10, atOdds(4, [500n, 1_000n])), 'LONGSHOT…
+    [90m210|[39m     expect(pointsAt(requests(10, atOdds(5, [500n, 1_000n])), 'LONGSHOT…
+    [90m   |[39m                                                                                [31m^[39m
+    [90m211|[39m     expect(pointsAt(requests(10, atOdds(5, [499n, 1_000n])), 'LONGSHOT…
+    [90m212|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: HIGH_REJECT_RATIO (rejected share of the last 20, >= 10 requests)[2m > [22m4 of 10 is 0 points, 5 of 10 is 10; 9 requests are not enough
+[31m[1mAssertionError[22m: expected +0 to be 10 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m226:70[22m[39m
+    [90m224|[39m   it('4 of 10 is 0 points, 5 of 10 is 10; 9 requests are not enough', …
+    [90m225|[39m     expect(pointsAt(requests(10, rejected(4)), 'HIGH_REJECT_RATIO')).t…
+    [90m226|[39m     expect(pointsAt(requests(10, rejected(5)), 'HIGH_REJECT_RATIO')).t…
+    [90m   |[39m                                                                      [31m^[39m
+    [90m227|[39m     expect(pointsAt(requests(9, rejected(9)), 'HIGH_REJECT_RATIO')).to…
+    [90m228|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: score, levels and multipliers[2m > [22mreports all seven signals; the score is the sum of points, capped at 100
+[31m[1mAssertionError[22m: expected +0 to be 40 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 40[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m264:30[22m[39m
+    [90m262|[39m       [32m'HIGH_REJECT_RATIO'[39m[33m,[39m
+    [90m263|[39m     ])[33m;[39m
+    [90m264|[39m     [34mexpect[39m([34mscoreOf[39m(signals))[33m.[39m[34mtoBe[39m([34m40[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m265|[39m     [35mconst[39m maxed [33m=[39m signals[33m.[39m[34mmap[39m((s) [33m=>[39m ({ [33m...[39ms[33m,[39m points[33m:[39m [34m60[39m }))[33m;[39m
+    [90m266|[39m     [34mexpect[39m([34mscoreOf[39m(maxed))[33m.[39m[34mtoBe[39m([34m100[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: score, levels and multipliers[2m > [22mmaps the score to the level at the v1 boundaries
+[31m[1mAssertionError[22m: expected [ 'LOW', 'LOW', 'LOW', 'LOW', …(4) ] to deeply equal [ 'LOW', 'LOW', 'MEDIUM', …(5) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "LOW",[22m
+[2m    "LOW",[22m
+[32m-   "MEDIUM",[39m
+[32m-   "MEDIUM",[39m
+[32m-   "HIGH",[39m
+[32m-   "HIGH",[39m
+[32m-   "BLOCKED",[39m
+[32m-   "BLOCKED",[39m
+[31m+   "LOW",[39m
+[31m+   "LOW",[39m
+[31m+   "LOW",[39m
+[31m+   "LOW",[39m
+[31m+   "LOW",[39m
+[31m+   "LOW",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m271:20[22m[39m
+    [90m269|[39m   [34mit[39m([32m'maps the score to the level at the v1 boundaries'[39m[33m,[39m () [33m=>[39m {
+    [90m270|[39m     const levels = [0, 24, 25, 49, 50, 74, 75, 100].map((score) => lev…
+    [90m271|[39m     expect(levels).toEqual(['LOW', 'LOW', 'MEDIUM', 'MEDIUM', 'HIGH', …
+    [90m   |[39m                    [31m^[39m
+    [90m272|[39m   })[33m;[39m
+    [90m273|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: score, levels and multipliers[2m > [22mscales the money and count limits by the level multiplier (rounded down); BLOCKED is 0
+[31m[1mAssertionError[22m: expected {} to match object { STAKE_ABOVE_MAX: '500.00', …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "PAYOUT_ABOVE_MAX": "50000.00",[39m
+[32m-   "PLAYER_EXPOSURE_LIMIT": "100000.00",[39m
+[32m-   "STAKE_ABOVE_MAX": "500.00",[39m
+[32m-   "VELOCITY_LIMIT": "20",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m275:43[22m[39m
+    [90m273|[39m
+    [90m274|[39m   it('scales the money and count limits by the level multiplier (round…
+    [90m275|[39m     [34mexpect[39m([34meffectiveLimits[39m(rules[33m,[39m [32m'LOW'[39m))[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                           [31m^[39m
+    [90m276|[39m       [33mSTAKE_ABOVE_MAX[39m[33m:[39m [32m'500.00'[39m[33m,[39m
+    [90m277|[39m       [33mPAYOUT_ABOVE_MAX[39m[33m:[39m [32m'50000.00'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: a casual player stays LOW[2m > [22m30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout
+[31m[1mAssertionError[22m: expected [] to have a length of 7 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 7[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m335:26[22m[39m
+    [90m333|[39m     [35mconst[39m risk [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m334|[39m     [34mexpect[39m(risk[33m.[39mscore)[33m.[39m[34mtoBeLessThan[39m([34m25[39m)[33m;[39m
+    [90m335|[39m     [34mexpect[39m(risk[33m.[39msignals)[33m.[39m[34mtoHaveLength[39m([34m7[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m336|[39m   })[33m;[39m
+    [90m337|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22msharp (wins 85% on singles) -> SHARP_PROFIT once 20 bets are settled, level MEDIUM
+[31m[1mAssertionError[22m: expected +0 to be 40 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 40[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m359:44[22m[39m
+    [90m357|[39m     expectAllAccepted(await playBets(harness, playerId, bets.slice(19)…
+    [90m358|[39m     [35mconst[39m risk [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m359|[39m     [34mexpect[39m([34mpointsOf[39m(risk[33m,[39m [32m'SHARP_PROFIT'[39m))[33m.[39m[34mtoBe[39m([34m40[39m)[33m;[39m
+    [90m   |[39m                                            [31m^[39m
+    [90m360|[39m     [34mexpect[39m(risk[33m.[39mlevel)[33m.[39m[34mtoBe[39m([32m'MEDIUM'[39m)[33m;[39m
+    [90m361|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22mbot (bursts of live singles) -> BURST_CADENCE and LIVE_HEAVY, level MEDIUM
+[31m[1mAssertionError[22m: expected +0 to be 30 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 30[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m375:45[22m[39m
+    [90m373|[39m     expectAllAccepted(await playBets(harness, playerId, bets.slice(9))…
+    [90m374|[39m     [35mconst[39m risk [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m375|[39m     [34mexpect[39m([34mpointsOf[39m(risk[33m,[39m [32m'BURST_CADENCE'[39m))[33m.[39m[34mtoBe[39m([34m30[39m)[33m;[39m
+    [90m   |[39m                                             [31m^[39m
+    [90m376|[39m     [34mexpect[39m([34mpointsOf[39m(risk[33m,[39m [32m'LIVE_HEAVY'[39m))[33m.[39m[34mtoBe[39m([34m10[39m)[33m;[39m
+    [90m377|[39m     [34mexpect[39m(risk)[33m.[39m[34mtoMatchObject[39m({ score[33m:[39m [34m40[39m[33m,[39m level[33m:[39m [32m'MEDIUM'[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22mprober (stakes at the cap) -> LIMIT_PROBING and HIGH_REJECT_RATIO; MEDIUM halves its cap
+[31m[1mAssertionError[22m: expected +0 to be 20 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m390:45[22m[39m
+    [90m388|[39m     expect(responses.filter((r) => r.decision === 'REJECTED')).toHaveL…
+    [90m389|[39m     [35mconst[39m risk [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m390|[39m     [34mexpect[39m([34mpointsOf[39m(risk[33m,[39m [32m'LIMIT_PROBING'[39m))[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m   |[39m                                             [31m^[39m
+    [90m391|[39m     [34mexpect[39m([34mpointsOf[39m(risk[33m,[39m [32m'HIGH_REJECT_RATIO'[39m))[33m.[39m[34mtoBe[39m([34m10[39m)[33m;[39m
+    [90m392|[39m     [34mexpect[39m(risk[33m.[39mlevel)[33m.[39m[34mtoBe[39m([32m'MEDIUM'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22mchaser (doubles the stake after each loss) -> STAKE_SPIKE, MEDIUM at 10x its usual stake
+[31m[1mAssertionError[22m: expected [ +0, +0, +0, +0, +0, +0 ] to deeply equal [ +0, +0, 20, 20, 20, 35 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    0,[22m
+[2m    0,[22m
+[32m-   20,[39m
+[32m-   20,[39m
+[32m-   20,[39m
+[32m-   35,[39m
+[31m+   0,[39m
+[31m+   0,[39m
+[31m+   0,[39m
+[31m+   0,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m410:18[22m[39m
+    [90m408|[39m       seen.push(pointsOf(await storedRisk(db.pool, playerId), 'STAKE_S…
+    [90m409|[39m     }
+    [90m410|[39m     [34mexpect[39m(seen)[33m.[39m[34mtoEqual[39m([[34m0[39m[33m,[39m [34m0[39m[33m,[39m [34m20[39m[33m,[39m [34m20[39m[33m,[39m [34m20[39m[33m,[39m [34m35[39m])[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m411|[39m     [34mexpect[39m(([35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId))[33m.[39mlevel)[33m.[39m[34mtoBe[39m([32m'MEDIUM'[39m)[33m;[39m
+    [90m412|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22mhigh roller (big accumulators) -> LONGSHOT_ACCA, and payout-cap rejections -> LIMIT_PROBING
+[31m[1mAssertionError[22m: expected [ 'PAYOUT_ABOVE_MAX', …(3) ] to deeply equal [ 'PAYOUT_ABOVE_MAX', …(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "PAYOUT_ABOVE_MAX",[22m
+[2m    "PAYOUT_ABOVE_MAX",[22m
+[2m    "PAYOUT_ABOVE_MAX",[22m
+[31m+   "PLAYER_EXPOSURE_LIMIT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m423:53[22m[39m
+    [90m421|[39m     )[33m;[39m
+    [90m422|[39m     [35mconst[39m responses [33m=[39m [35mawait[39m [34mplayBets[39m(harness[33m,[39m playerId[33m,[39m bets)[33m;[39m
+    [90m423|[39m     [34mexpect[39m(responses[33m.[39m[34mflatMap[39m((r) [33m=>[39m r[33m.[39mreasonCodes))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                                     [31m^[39m
+    [90m424|[39m       [32m'PAYOUT_ABOVE_MAX'[39m[33m,[39m
+    [90m425|[39m       [32m'PAYOUT_ABOVE_MAX'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/signals.test.ts[2m > [22mspec 002 CA-4: each signal flags the simulator profile it targets[2m > [22mthe next decision stores the score and signals that produced its level
+[31m[1mAssertionError[22m: expected { score: +0, risk_level: 'LOW', …(1) } to match object { score: 40, risk_level: 'MEDIUM' }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "risk_level": "MEDIUM",[39m
+[32m-   "score": 40,[39m
+[31m+   "risk_level": "LOW",[39m
+[31m+   "score": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/signals.test.ts:[2m443:21[22m[39m
+    [90m441|[39m       [response[33m.[39mreserveId][33m,[39m
+    [90m442|[39m     )[33m;[39m
+    [90m443|[39m     [34mexpect[39m(rows[[34m0[39m])[33m.[39m[34mtoMatchObject[39m({ score[33m:[39m [34m40[39m[33m,[39m risk_level[33m:[39m [32m'MEDIUM'[39m })[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m444|[39m     expect(rows[0]?.signals.find((s) => s.code === 'BURST_CADENCE')?.p…
+    [90m445|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22mHIGH takes effect on the next bet: limits x0.2, the response reports HIGH
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', level: 'LOW' } to match object { kind: 'APPLIED', level: 'HIGH' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "kind": "APPLIED",[22m
+[32m-   "level": "HIGH",[39m
+[31m+   "level": "LOW",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m59:68[22m[39m
+    [90m 57|[39m     expect(before).toMatchObject({ riskLevel: 'LOW', decision: 'ACCEPT…
+    [90m 58|[39m
+    [90m 59|[39m     expect(await harness.overrides.setOverride(command(playerId))).toM…
+    [90m   |[39m                                                                    [31m^[39m
+    [90m 60|[39m       kind[33m:[39m [32m'APPLIED'[39m[33m,[39m
+    [90m 61|[39m       level[33m:[39m [32m'HIGH'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22mis audited with actor, reason and before/after, and recorded in the level history
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "actor": "operator",[39m
+[32m-     "diff": [[39m
+[32m-       {[39m
+[32m-         "after": "BLOCKED",[39m
+[32m-         "before": null,[39m
+[32m-         "path": "overrideLevel",[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "kind": "LEVEL_OVERRIDE_SET",[39m
+[32m-     "reason": "Suspected arbitrage, review pending",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m70:39[22m[39m
+    [90m 68|[39m     [35mconst[39m playerId [33m=[39m [35mawait[39m [34mrichPlayer[39m(db[33m.[39mpool[33m,[39m [32m'audit'[39m)[33m;[39m
+    [90m 69|[39m     await harness.overrides.setOverride(command(playerId, { level: 'BL…
+    [90m 70|[39m     [34mexpect[39m([35mawait[39m [34mauditRows[39m(playerId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                       [31m^[39m
+    [90m 71|[39m       {
+    [90m 72|[39m         kind[33m:[39m [32m'LEVEL_OVERRIDE_SET'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22mwins over the score level, and score recomputation never undoes it
+[31m[1mAssertionError[22m: expected { score: +0, level: 'LOW', …(4) } to match object { overrideLevel: 'MEDIUM', …(1) }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "effectiveLevel": "MEDIUM",[39m
+[32m-   "overrideLevel": "MEDIUM",[39m
+[31m+   "effectiveLevel": "LOW",[39m
+[31m+   "overrideLevel": null,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m104:18[22m[39m
+    [90m102|[39m     await playBet(harness, playerId, { stake: '1.00', odds: ['1.90'], …
+    [90m103|[39m     [35mconst[39m risk [33m=[39m [35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+    [90m104|[39m     expect(risk).toMatchObject({ overrideLevel: 'MEDIUM', effectiveLev…
+    [90m   |[39m                  [31m^[39m
+    [90m105|[39m     const next = await playBet(harness, playerId, { stake: '250.01', o…
+    [90m106|[39m     expect(next).toMatchObject({ riskLevel: 'MEDIUM', reasonCodes: ['S…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22mclearing it (level null) returns to the score level on the next bet, audited
+[31m[1mAssertionError[22m: expected [] to deeply equal [ Array(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   [[39m
+[32m-     "LEVEL_OVERRIDE_SET",[39m
+[32m-     [[39m
+[32m-       {[39m
+[32m-         "after": "BLOCKED",[39m
+[32m-         "before": null,[39m
+[32m-         "path": "overrideLevel",[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[32m-   [[39m
+[32m-     "LEVEL_OVERRIDE_CLEARED",[39m
+[32m-     [[39m
+[32m-       {[39m
+[32m-         "after": null,[39m
+[32m-         "before": "BLOCKED",[39m
+[32m-         "path": "overrideLevel",[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-   ],[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m118:76[22m[39m
+    [90m116|[39m     const next = await playBet(harness, playerId, { stake: '10.00', od…
+    [90m117|[39m     expect(next).toMatchObject({ riskLevel: 'LOW', decision: 'ACCEPTED…
+    [90m118|[39m     expect((await auditRows(playerId)).map((row) => [row.kind, row.dif…
+    [90m   |[39m                                                                            [31m^[39m
+    [90m119|[39m       ['LEVEL_OVERRIDE_SET', [{ path: 'overrideLevel', before: null, a…
+    [90m120|[39m       ['LEVEL_OVERRIDE_CLEARED', [{ path: 'overrideLevel', before: 'BL…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22mrequires a reason of 5 to 500 characters (blank padding does not count): nothing changes
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', level: 'LOW' } to match object { kind: 'INVALID', …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "issues": [[39m
+[32m-     {[39m
+[32m-       "path": "reason",[39m
+[32m-     },[39m
+[32m-   ],[39m
+[32m-   "kind": "INVALID",[39m
+[31m+   "kind": "APPLIED",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m131:82[22m[39m
+    [90m129|[39m     [35mconst[39m playerId [33m=[39m [35mawait[39m [34mrichPlayer[39m(db[33m.[39mpool[33m,[39m [32m'reason'[39m)[33m;[39m
+    [90m130|[39m     [35mfor[39m ([35mconst[39m reason [35mof[39m [[32m''[39m[33m,[39m [32m'    '[39m[33m,[39m [32m'abc '[39m[33m,[39m [32m'x'[39m[33m.[39m[34mrepeat[39m([34m501[39m)]) {
+    [90m131|[39m       expect(await harness.overrides.setOverride(command(playerId, { r…
+    [90m   |[39m                                                                                  [31m^[39m
+    [90m132|[39m         kind[33m:[39m [32m'INVALID'[39m[33m,[39m
+    [90m133|[39m         issues[33m:[39m [{ path[33m:[39m [32m'reason'[39m }][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/34]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/override.test.ts[2m > [22mspec 002 CA-8: operator override[2m > [22monly the operator role may override (deny by default); unknown players are NOT_FOUND
+[31m[1mAssertionError[22m: expected { kind: 'APPLIED', level: 'LOW' } to deeply equal { kind: 'FORBIDDEN' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "kind": "FORBIDDEN",[39m
+[31m+   "kind": "APPLIED",[39m
+[31m+   "level": "LOW",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/rules/override.test.ts:[2m144:57[22m[39m
+    [90m142|[39m     [35mconst[39m playerId [33m=[39m [35mawait[39m [34mrichPlayer[39m(db[33m.[39mpool[33m,[39m [32m'role'[39m)[33m;[39m
+    [90m143|[39m     const viewer = command(playerId, { actor: { username: 'viewer', ro…
+    [90m144|[39m     expect(await harness.overrides.setOverride(viewer)).toEqual({ kind…
+    [90m   |[39m                                                         [31m^[39m
+    [90m145|[39m     [34mexpect[39m([35mawait[39m [34mauditRows[39m(playerId))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m146|[39m     expect(await harness.overrides.setOverride(command('nobody-here'))…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/34]⎯[22m[39m
+
