@@ -342,9 +342,8 @@ Match list and event page close to gannar.com (`design/gannar/reference/screens/
 Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
 **Dep.:** T47, T48 · **Size:** L
 
-### - [ ] T50 [A]: Void and half outcomes: draw no bet, Asian handicap (owner decision 2026-12-18, money-critical)
-These markets can refund the stake or half of it. Settlement must express VOID (payout = stake), HALF_WON and HALF_LOST, and an accumulator leg that voids counts at odds 1.00. Before any code: a short spec section in `specs/003` with the outcome table and the exact payout formula per case, reviewed by the supervisor. Then red tests (property test over every score and every quarter line), the wallet settle path proved for refunds (payout never above the potential payout, ledger balanced, idempotent replay, crash mid-batch, reconciliation clean), the T15 crash test and the T16 settle-storm rerun, and a fresh-context spec review (as T40) before merge. Recall D108: draw no bet was removed because a draw settled as LOST.
-**Dep.:** T47 · **Size:** L
+### ~~T50 [A]: Void and half outcomes (draw no bet, Asian handicap)~~ dropped by the owner (2026-12-18)
+Not built: these markets refund the stake or half of it, a new money path where an error is a wrong charge (automatic fail). Recorded as a known limitation in the README, with how it would be done (VOID/HALF outcomes, outcome table in spec 003, property tests over every quarter line, crash and settle-storm reruns).
 
 ### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
 Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
