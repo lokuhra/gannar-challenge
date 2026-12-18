@@ -323,7 +323,8 @@ Public repository with history, final push, deployment kept up until the review.
 ### - [ ] T47 [A]: Match catalogue and more markets, settled exactly (owner request 2026-12-18)
 The player front moves to a GANNAR-like sportsbook (T48), so the API serves several matches and more markets. References: `design/gannar/reference/screens/` (owner screenshots plus live captures of gannar.com).
 - `GET /v1/demo/matches`: a seeded list of matches across a few leagues (league name, country code for the flag, kickoff, live/upcoming), every match keeps the T08/D108 rule: everything derives from its id, results through the HMAC secret. `GET /v1/demo/match` keeps working.
-- Markets, all priced from the same goals model and **all with exactly one winning selection for every final score, no void and no push** (D108: a market that can refund breaks the settle rule): 1x2, double chance, both teams to score, total goals over/under on .5 lines (0.5 to 5.5), each team's total on .5 lines, exact total goals (0..5, 6+), correct score (a grid plus "any other"), winning margin, European 3-way handicap (whole-goal lines). Half-time markets only if the model gets a seeded half-time score (decide, D1xx). Excluded and why (record it): Asian handicap and draw no bet (void/half outcomes), corners, cards, first/last goal and time intervals (the model has no timeline or corners).
+- Markets, all priced from the same seeded model the result is drawn from, and **all with exactly one winning selection for every outcome, no void and no push** (void/push markets are T50): 1x2, double chance, both teams to score, total goals over/under on .5 lines (0.5 to 5.5), each team's total on .5 lines, exact total goals (0..5, 6+), correct score (a grid plus "any other"), winning margin, European 3-way handicap (whole-goal lines).
+- Owner decision 2026-12-18 ("mete todo"): the football model gets a **seeded match timeline** (goal minutes per team, corners and cards per team as their own seeded counts), so half-time, second half, half-time/full-time, interval results (00-15, 15-30, ...), result at minute 30/70, first goal, last goal, both halves over 0.5, corners 1x2 and handicap (3-way), first/last corner, cards 1x2 and first card are priced and settled from the same timeline. Record the model in a D1xx decision.
 - Settlement: one pure function per market, property test over every score 0..10 x 0..10 that exactly one selection of each market wins; payout math unchanged; BFF settle and the simulator use the same functions. Risk: liability and signals keep working per market (check event liability keys).
 - Contract additive (packages/contracts + openapi), red tests first, nestjs-doctor stays at the bar, k6 reserve scenario still passes its thresholds.
 **Dep.:** T41e · **Folders:** `apps/api`, `packages/contracts`, `apps/simulator` (market choice) · **Size:** L
@@ -336,6 +337,18 @@ Match list and event page close to gannar.com (`design/gannar/reference/screens/
 - Loading state: the circular brand-blue spinner of the reference.
 - Host routing (T41f) and smoke updated for the new routes; i18n en/es/pt; a11y; react-doctor zero findings; Playwright e2e for list -> event -> bet -> settle.
 **Dep.:** T41f, T47 contract (types first) · **Folders:** `apps/web`, `packages/ui`, `packages/i18n` · **Size:** L
+
+### - [ ] T49 [A then B]: More sports (owner decision 2026-12-18)
+Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
+**Dep.:** T47, T48 · **Size:** L
+
+### - [ ] T50 [A]: Void and half outcomes: draw no bet, Asian handicap (owner decision 2026-12-18, money-critical)
+These markets can refund the stake or half of it. Settlement must express VOID (payout = stake), HALF_WON and HALF_LOST, and an accumulator leg that voids counts at odds 1.00. Before any code: a short spec section in `specs/003` with the outcome table and the exact payout formula per case, reviewed by the supervisor. Then red tests (property test over every score and every quarter line), the wallet settle path proved for refunds (payout never above the potential payout, ledger balanced, idempotent replay, crash mid-batch, reconciliation clean), the T15 crash test and the T16 settle-storm rerun, and a fresh-context spec review (as T40) before merge. Recall D108: draw no bet was removed because a draw settled as LOST.
+**Dep.:** T47 · **Size:** L
+
+### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
+Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
+**Dep.:** T48 · **Size:** M
 
 ---
 
