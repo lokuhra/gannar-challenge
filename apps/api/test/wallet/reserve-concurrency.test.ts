@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   countRows,
   eventLiabilityUsed,
@@ -19,6 +20,8 @@ import {
 // of concurrency. spec 003 CA-2/CA-3 and spec 002 CA-2/CA-3/CA-3b are fully covered by T06/T11;
 // these are the T04 guards that the reserve function itself never overdraws or double-holds.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const CONCURRENCY = 40;
 let pool: Pool;
 

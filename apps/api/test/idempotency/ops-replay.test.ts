@@ -2,6 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import {
   cancelRequest,
   debitRequest,
@@ -18,6 +19,8 @@ import { postWallet, startApi, withoutReplayFlag, type HttpAnswer } from './http
 // after the response and replays after the service restarted (a new Nest app with a new pool on the
 // same database) all answer the stored response with idempotentReplay: true.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const STORM = 20;
 let app: NestFastifyApplication;
 let playerSequence = 0;

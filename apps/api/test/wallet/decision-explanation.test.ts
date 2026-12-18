@@ -2,6 +2,7 @@ import { LimitCheckSchema, StageTimingsSchema, type LimitCheck } from 'contracts
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   countRows,
   reserve,
@@ -13,6 +14,8 @@ import {
 // spec 002 CA-7: a rejected reserve writes a decision with reason codes, signal values and the
 // limits compared, and no ledger row. Accepted decisions carry the same explanation.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 
 interface DecisionRow {
   decision: string;

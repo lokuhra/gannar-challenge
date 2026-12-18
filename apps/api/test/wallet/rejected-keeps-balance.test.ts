@@ -2,6 +2,7 @@ import type { ReasonCode, ReserveRequest } from 'contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer, HASH_A } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   countRows,
   eventLiabilityUsed,
@@ -15,6 +16,8 @@ import {
 
 // spec 003 CA-1: a rejected reserve leaves wallet and ledger untouched (decision row only).
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const PLAYER = 'rej-1';
 
 beforeAll(async () => {

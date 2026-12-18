@@ -3,6 +3,7 @@ import { ErrorSchema } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import {
   cancelRequest,
   debitRequest,
@@ -20,6 +21,8 @@ import { postWallet, startApi, type HttpAnswer } from './http-app';
 // the canonical payload (D106): key order, whitespace and equivalent odds spellings are not a
 // different payload; any other field difference is.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 let app: NestFastifyApplication;
 let playerSequence = 0;
 

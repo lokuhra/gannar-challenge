@@ -7,11 +7,14 @@ import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import { reserveRequest } from '../wallet/reserve-helpers';
 
 // spec 003 CA-12: missing/invalid provider key returns 401, malformed bodies 400 with stable
 // error codes (contract Error: code, message, requestId).
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const PROVIDER_KEY = 'test-provider-key-0123456789abcdef';
 const URL = '/v1/wallet/reserve';
 let app: NestFastifyApplication;

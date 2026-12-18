@@ -4,6 +4,7 @@ import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import {
   answered,
   betRow,
@@ -28,6 +29,8 @@ import {
 // inbox_events (202 PARKED) and applied exactly once when the reserve is accepted; a cancel before
 // the reserve leaves a tombstone and the late reserve is rejected ALREADY_CANCELLED.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const RACES = 15;
 let pool: Pool;
 let reserves: ReserveService;

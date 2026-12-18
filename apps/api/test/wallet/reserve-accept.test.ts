@@ -2,6 +2,7 @@ import { ReserveResponseSchema, type ReserveResponse } from 'contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   countRows,
   eventLiabilityUsed,
@@ -15,6 +16,8 @@ import {
 
 // spec 003 money model (reserve ACCEPTED: held += stake, ledger HOLD) and idempotency basics.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const HOLD_TTL_MS = 120_000;
 
 beforeAll(async () => {

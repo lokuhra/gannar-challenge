@@ -3,6 +3,7 @@ import { ReserveResponseSchema } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import { expectReconciled, ledgerKinds } from '../wallet/operations-helpers';
 import { countRows, reserveRequest, walletState } from '../wallet/reserve-helpers';
 import { postWallet, startApi, withoutReplayFlag, type HttpAnswer } from './http-app';
@@ -11,6 +12,8 @@ import { postWallet, startApi, withoutReplayFlag, type HttpAnswer } from './http
 // decision; every other answer is the stored response with idempotentReplay: true. The unique
 // (operation, reserveId) key in PostgreSQL is the arbiter, never application memory.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const STORM = 100;
 let app: NestFastifyApplication;
 
