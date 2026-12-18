@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { BackofficeDatabaseService } from '../database/database.service';
 import { ReconciliationService } from './reconciliation.service';
 
 /**
@@ -10,8 +10,8 @@ import { ReconciliationService } from './reconciliation.service';
   providers: [
     {
       provide: ReconciliationService,
-      inject: [DatabaseService],
-      useFactory: (database: DatabaseService) => new ReconciliationService(database.pool),
+      inject: [BackofficeDatabaseService],
+      useFactory: (database: BackofficeDatabaseService) => new ReconciliationService(database.pool),
     },
   ],
   exports: [ReconciliationService],

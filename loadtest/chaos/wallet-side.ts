@@ -15,7 +15,13 @@ interface RawSide {
   debitKeys: number;
   eventLiability: string;
   parkedOrDeadLettered: number;
+  riskPending: number;
+  riskReserves: number;
+  riskSettles: number;
 }
+
+/** How long the read waits for the risk sweeper to apply the events of killed replicas. */
+const RISK_SWEEP_WAIT_MS = 30_000;
 
 /** Run ids are base-36 timestamps, so the LIKE patterns below need no escaping. */
 function sideSql(runId: string): string {
@@ -51,7 +57,12 @@ SELECT json_build_object(
     WHERE event_id LIKE 'E-CH-${runId}-%'),
   'parkedOrDeadLettered', (SELECT (SELECT count(*) FROM inbox_events WHERE reserve_id LIKE ${bets})
     + (SELECT count(*) FROM dead_letters WHERE reserve_id LIKE ${bets})
-    + (SELECT count(*) FROM tombstones WHERE reserve_id LIKE ${bets}))
+    + (SELECT count(*) FROM tombstones WHERE reserve_id LIKE ${bets})),
+  'riskPending', (SELECT count(*) FROM risk_outbox WHERE player_id LIKE ${players}),
+  'riskReserves', (SELECT coalesce(sum((counters ->> 'stakeSample')::int), 0)
+    FROM player_risk WHERE player_id LIKE ${players}),
+  'riskSettles', (SELECT coalesce(sum(jsonb_array_length(counters -> 'settled')), 0)
+    FROM player_risk WHERE player_id LIKE ${players})
 )`;
 }
 
@@ -75,7 +86,13 @@ export async function readWalletSide(
   baseUrl: string,
   cookie: string,
 ): Promise<WalletSide> {
-  const raw = await sqlJson<RawSide>(sideSql(plan.runId).replace(/\s+/g, ' '));
+  // The risk sweeper (every 2 s, events older than 3 s) applies what the killed replicas left.
+  const statement = sideSql(plan.runId).replace(/\s+/g, ' ');
+  let raw = await sqlJson<RawSide>(statement);
+  for (let waited = 0; raw.riskPending > 0 && waited < RISK_SWEEP_WAIT_MS; waited += 2_000) {
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    raw = await sqlJson<RawSide>(statement);
+  }
   const wallets = new Map<string, WalletRow>(
     (raw.wallets ?? []).map(([playerId, balance, held, exposure, ledgerBalance, ledgerHeld]) => [
       playerId,
@@ -100,6 +117,7 @@ export async function readWalletSide(
     debitKeys: raw.debitKeys,
     eventLiability: BigInt(raw.eventLiability),
     parkedOrDeadLettered: raw.parkedOrDeadLettered,
+    risk: { pending: raw.riskPending, reserves: raw.riskReserves, settles: raw.riskSettles },
     server: await serverReconciliation(baseUrl, cookie),
   };
 }

@@ -1,0 +1,71 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/db/backoffice-role.test.ts
+timestamp: 2026-12-18T22:19:47.548Z
+commit:    4f86295
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m23 tests[22m[2m | [22m[33m23 skipped[39m[2m)[22m[32m 255[2mms[22m[39m
+   [2m[90m↓[39m[22m the back-office role [2m(21)[22m
+     [2m[90m↓[39m[22m is not a superuser, owns nothing and is not a member of the player group
+     [2m[90m↓[39m[22m cannot UPDATE a wallet
+     [2m[90m↓[39m[22m cannot INSERT into a wallet
+     [2m[90m↓[39m[22m cannot INSERT into the ledger
+     [2m[90m↓[39m[22m cannot UPDATE a bet
+     [2m[90m↓[39m[22m cannot INSERT a bet
+     [2m[90m↓[39m[22m cannot INSERT an operation
+     [2m[90m↓[39m[22m cannot UPDATE an operation
+     [2m[90m↓[39m[22m cannot write holds
+     [2m[90m↓[39m[22m cannot write a decision
+     [2m[90m↓[39m[22m cannot call wallet_reserve
+     [2m[90m↓[39m[22m cannot call wallet_debit
+     [2m[90m↓[39m[22m cannot call wallet_settle
+     [2m[90m↓[39m[22m cannot call wallet_cancel
+     [2m[90m↓[39m[22m cannot call wallet_expire_holds
+     [2m[90m↓[39m[22m cannot DROP a table
+     [2m[90m↓[39m[22m cannot TRUNCATE
+     [2m[90m↓[39m[22m cannot provision a login
+     [2m[90m↓[39m[22m cannot provision a back-office login
+     [2m[90m↓[39m[22m cannot write the migrations table
+     [2m[90m↓[39m[22m reads what the screens show
+   [2m[90m↓[39m[22m the whole product with two roles [2m(2)[22m
+     [2m[90m↓[39m[22m serves a bet on the player pool and the back office on its own pool
+     [2m[90m↓[39m[22m the back office connections really use the back-office role
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [33m23 skipped[39m[90m (23)[39m
+[2m   Start at [22m 22:19:44
+[2m   Duration [22m 2.57s[2m (transform 62%, import 20%, tests 12%, setup 6%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db/backoffice-role.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/backoffice-role.test.ts[2m [ test/db/backoffice-role.test.ts ][22m
+[31m[1merror[22m: function provision_backoffice_login(unknown, unknown) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/backoffice-role.test.ts:[2m36:3[22m[39m
+    [90m 34|[39m [34mbeforeAll[39m([35masync[39m () [33m=>[39m {
+    [90m 35|[39m   await db.pool.query('SELECT provision_app_login($1, $2)', [APP_ROLE,…
+    [90m 36|[39m   await db.pool.query('SELECT provision_backoffice_login($1, $2)', [BO…
+    [90m   |[39m   [31m^[39m
+    [90m 37|[39m   boUrl [33m=[39m [34murlFor[39m([33mBO_ROLE[39m[33m,[39m [33mBO_PASSWORD[39m)[33m;[39m
+    [90m 38|[39m   [35mawait[39m [34mcreatePlayer[39m(db[33m.[39mpool[33m,[39m [33mPLAYER[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/backoffice-role.test.ts[2m [ test/db/backoffice-role.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'close')[39m
+[36m [2m❯[22m test/db/backoffice-role.test.ts:[2m43:13[22m[39m
+    [90m 41|[39m
+    [90m 42|[39m [34mafterAll[39m([35masync[39m () [33m=>[39m {
+    [90m 43|[39m   [35mawait[39m app[33m.[39m[34mclose[39m()[33m;[39m
+    [90m   |[39m             [31m^[39m
+    [90m 44|[39m   [35mfor[39m ([35mconst[39m role [35mof[39m [[33mAPP_ROLE[39m[33m,[39m [33mBO_ROLE[39m]) {
+    [90m 45|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([32m`DROP OWNED BY "[39m[36m${[39mrole[36m}[39m[32m"`[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

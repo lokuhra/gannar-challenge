@@ -27,6 +27,7 @@ if [ ! -f "$PROD/.env" ]; then
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
     echo "APP_DB_PASSWORD=$(openssl rand -hex 24)"
+    echo "BACKOFFICE_DB_PASSWORD=$(openssl rand -hex 24)"
     echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)"
     echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)"
     echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
@@ -35,9 +36,12 @@ if [ ! -f "$PROD/.env" ]; then
   echo "created $PROD/.env"
 fi
 # An .env of an earlier deploy: add the secrets introduced later
-# (D124 limited API login, D127 demo results, D913 demo player cookie and tickets, shared by both web replicas).
+# (D124 limited API login, T66/D144 back-office login, D127 demo results, D913 demo player cookie and tickets, shared by both web replicas).
 if ! grep -q '^APP_DB_PASSWORD=.' "$PROD/.env"; then
   echo "APP_DB_PASSWORD=$(openssl rand -hex 24)" >> "$PROD/.env"
+fi
+if ! grep -q '^BACKOFFICE_DB_PASSWORD=.' "$PROD/.env"; then
+  echo "BACKOFFICE_DB_PASSWORD=$(openssl rand -hex 24)" >> "$PROD/.env"
 fi
 if ! grep -q '^DEMO_RESULT_SECRET=.' "$PROD/.env"; then
   echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)" >> "$PROD/.env"

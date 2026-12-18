@@ -39,6 +39,15 @@ export interface WalletSide {
   /** Open liability left for the run's events (everything is settled, so 0). */
   readonly eventLiability: bigint;
   readonly parkedOrDeadLettered: number;
+  /**
+   * Risk counters of the run's players (T56, D145): events still in the outbox after the sweeper
+   * had its time, reserves counted (sum of `stakeSample`) and WON/LOST settles counted.
+   */
+  readonly risk: {
+    readonly pending: number;
+    readonly reserves: number;
+    readonly settles: number;
+  };
   /** The API's own reconciliation (GET /v1/backoffice/reconciliation); null if unreadable. */
   readonly server: {
     readonly status: string;
@@ -169,6 +178,13 @@ export function walletChecks(plan: Plan, side: WalletSide): Check[] {
       'liability: player exposure, holds and event liability back to zero',
       exposed === 0 && side.eventLiability === 0n,
       `${exposed.toString()} wallets with exposure or holds, event liability ${money(side.eventLiability)}`,
+    ),
+    check(
+      'risk counters: no event left in the outbox, every reserve and every WON/LOST settle counted once',
+      side.risk.pending === 0 &&
+        side.risk.reserves === plan.bets.length &&
+        side.risk.settles === want.won + want.lost,
+      `pending ${side.risk.pending.toString()}, reserves counted ${side.risk.reserves.toString()} of ${plan.bets.length.toString()}, settles counted ${side.risk.settles.toString()} of ${(want.won + want.lost).toString()}`,
     ),
     check(
       'nothing parked or dead-lettered',
