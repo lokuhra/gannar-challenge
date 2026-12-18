@@ -1,0 +1,38 @@
+command:   node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org
+timestamp: 2026-12-18T22:16:31.065Z
+commit:    4a7456a
+exit code: 1
+------------------------------------------------------------
+PASS  GET /health  (200, 448 ms)
+PASS  GET /ready  (200, 84 ms)
+PASS  GET /  (200, 58 ms)
+PASS  GET /bets  (200)
+PASS  GET /responsible-gaming  (200)
+PASS  GET /icon.svg  (200)
+PASS  GET /apple-icon.png  (200)
+PASS  GET /metrics is not public  (404)
+PASS  demo session  (200)
+PASS  demo match
+FAIL  bet accepted  (400 undefined, 60 ms)
+FAIL  stake left the available balance  (1000.00 -> 1000.00)
+FAIL  settle  (400, 58 ms)
+PASS  nothing held after settle  (0.00)
+PASS  balance never negative  (1000.00)
+FAIL  settle replay does not move money twice  (400, total 1000.00 -> 1000.00)
+PASS  play host: /backoffice is 404  (404)
+PASS  play host: /backoffice/login is 404  (404)
+PASS  play host: /api/backoffice/rules is 404  (404)
+PASS  play host: /api/simulation is 404  (404)
+PASS  back office host: / redirects to /backoffice  (307 /backoffice)
+PASS  back office host: GET /health  (200)
+PASS  back office host: GET /ready  (200)
+PASS  back office host: GET /backoffice/login  (200)
+PASS  back office host: /bets is 404  (404)
+PASS  back office host: /responsible-gaming is 404  (404)
+PASS  back office host: /api/demo/match is 404  (404)
+PASS  back office host: /api/wallet/bet is 404  (404)
+PASS  back office host: /api/demo/session is 404  (404)
+PASS  back office host: /metrics is 404  (404)
+PASS  back office host: GET /icon.svg  (200)
+PASS  back office host: GET /apple-icon.png  (200)
+public smoke: 4 failed
