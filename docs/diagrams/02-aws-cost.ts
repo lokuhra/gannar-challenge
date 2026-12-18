@@ -69,7 +69,7 @@ async function offer(service: string, region: Region | 'global'): Promise<Offer>
   if (!existsSync(file)) {
     const url = region === 'global' ? `${BASE}/${service}/current/index.json` : `${BASE}/${service}/current/${region}/index.json`;
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`${url}: HTTP ${String(response.status)}`);
     writeFileSync(file, await response.text());
   }
   const parsed = JSON.parse(readFileSync(file, 'utf8')) as Offer;
@@ -78,7 +78,16 @@ async function offer(service: string, region: Region | 'global'): Promise<Offer>
   return parsed;
 }
 
+function firstTierPrices(data: Offer, sku: string): number[] {
+  const terms = Object.values(data.terms.OnDemand[sku] ?? {});
+  return terms
+    .flatMap((term) => Object.values(term.priceDimensions))
+    .filter((dim) => dim.beginRange === '0')
+    .map((dim) => Number(dim.pricePerUnit.USD));
+}
+
 // Unit price (USD) of the usage type `<prefix>-<usage>` (or bare `<usage>`), first tier, optional attribute filters.
+// eslint-disable-next-line max-params -- positional helper kept short for the many call sites below
 async function price(service: string, region: Region, usage: string, filters: Record<string, string> = {}, global = false, prefix?: string): Promise<number> {
   const data = await offer(service, global ? 'global' : region);
   const p = prefix ?? REGIONS[region].prefix;
@@ -87,11 +96,13 @@ async function price(service: string, region: Region, usage: string, filters: Re
     const ut = product.attributes.usagetype;
     if (ut !== usage && ut !== `${p}-${usage}`) continue;
     if (!Object.entries(filters).every(([k, v]) => product.attributes[k] === v)) continue;
-    for (const term of Object.values(data.terms.OnDemand[sku] ?? {}))
-      for (const dim of Object.values(term.priceDimensions)) if (dim.beginRange === '0') found.add(Number(dim.pricePerUnit.USD));
+    for (const value of firstTierPrices(data, sku)) found.add(value);
   }
-  if (found.size !== 1) throw new Error(`${service} ${region} ${usage}: expected one price, got [${[...found].join(', ')}]`);
-  return [...found][0]!;
+  const [only] = [...found];
+  if (found.size !== 1 || only === undefined) {
+    throw new Error(`${service} ${region} ${usage}: expected one price, got [${[...found].join(', ')}]`);
+  }
+  return only;
 }
 
 // ---------------------------------------------------------------- the model
@@ -100,11 +111,11 @@ type Line = { item: string; quantity: string; unit: number; cost: number };
 async function monthly(region: Region): Promise<Line[]> {
   const peakH = A.peakHoursPerDay * A.days;
   const requests = (A.peakRps * A.peakHoursPerDay + A.offPeakRps * (24 - A.peakHoursPerDay)) * 3600 * A.days;
-  const gb = (bytesPerReq: number) => (requests * bytesPerReq) / 1e9;
-  const taskHours = (t: { min: number; peak: number }) => t.min * HOURS_MONTH + (t.peak - t.min) * peakH;
+  const gb = (bytesPerReq: number): number => (requests * bytesPerReq) / 1e9;
+  const taskHours = (t: { min: number; peak: number }): number => t.min * HOURS_MONTH + (t.peak - t.min) * peakH;
   const edge = REGIONS[region].edge;
   const lines: Line[] = [];
-  const add = (item: string, qty: number, unitLabel: string, unit: number) =>
+  const add = (item: string, qty: number, unitLabel: string, unit: number): number =>
     lines.push({ item, quantity: `${round(qty)} ${unitLabel}`, unit, cost: qty * unit });
 
   const vcpu = await price('AmazonECS', region, 'Fargate-ARM-vCPU-Hours:perCPU');
@@ -151,8 +162,8 @@ async function monthly(region: Region): Promise<Line[]> {
 function round(n: number): string {
   return n >= 100 ? Math.round(n).toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
-const num = (n: number) => n.toLocaleString('en-US', { maximumSignificantDigits: 6 });
-const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const num = (n: number): string => n.toLocaleString('en-US', { maximumSignificantDigits: 6 });
+const usd = (n: number): string => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const us = await monthly('us-east-1');
 const sa = await monthly('sa-east-1');
@@ -161,9 +172,10 @@ console.log(`Provider API requests per month: ${requests.toLocaleString('en-US')
 console.log('| Item | Quantity / month | us-east-1 unit | us-east-1 USD | sa-east-1 unit | sa-east-1 USD |');
 console.log('|---|---|---|---|---|---|');
 us.forEach((line, i) => {
-  const other = sa[i]!;
+  const other = sa[i];
+  if (!other) throw new Error('region line mismatch');
   console.log(`| ${line.item.replace(/ \((SA|US) edges\)/, '')} | ${line.quantity} | ${num(line.unit)} | ${usd(line.cost)} | ${num(other.unit)} | ${usd(other.cost)} |`);
 });
-const total = (lines: Line[]) => lines.reduce((sum, l) => sum + l.cost, 0);
+const total = (lines: Line[]): number => lines.reduce((sum, l) => sum + l.cost, 0);
 console.log(`| **Total** | | | **${usd(total(us))}** | | **${usd(total(sa))}** |`);
 console.log('\nPrice list publication dates:', JSON.stringify(published));
