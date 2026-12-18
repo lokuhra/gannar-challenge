@@ -1,0 +1,35 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T01:58:24.371Z
+commit:    78cd503
+exit code: 2
+------------------------------------------------------------
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.6s using pnpm v10.6.4
+Scope: all 7 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck: Done
+apps/simulator typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: ../simulator/src/plan.ts(182,25): error TS2550: Property 'groupBy' does not exist on type 'MapConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+apps/web typecheck: ../simulator/src/plan.ts(182,43): error TS7006: Parameter 'player' implicitly has an 'any' type.
+apps/web typecheck: ../simulator/src/plan.ts(193,7): error TS18046: 'owner' is of type 'unknown'.
+apps/web typecheck: ../simulator/src/plan.ts(196,30): error TS18046: 'owner' is of type 'unknown'.
+apps/web typecheck: ../simulator/src/plan.ts(196,55): error TS18046: 'owner' is of type 'unknown'.
+apps/web typecheck: ../simulator/src/runner.ts(232,24): error TS2550: Property 'groupBy' does not exist on type 'MapConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2024' or later.
+apps/web typecheck: ../simulator/src/runner.ts(232,44): error TS7006: Parameter 'bet' implicitly has an 'any' type.
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

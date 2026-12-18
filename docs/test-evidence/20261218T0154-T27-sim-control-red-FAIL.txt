@@ -1,0 +1,501 @@
+command:   scripts\pnpm.cmd --filter web test test/simulation
+timestamp: 2026-12-18T01:54:06.008Z
+commit:    78cd503
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/simulation
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 14[2mms[22m[39m
+   [31m❯[39m StartSimulationSchema (caps of the back office control) [2m(5)[22m
+     [32m✓[39m accepts a request inside the caps[32m 3[2mms[22m[39m
+[31m     [31m×[31m accepts the caps themselves and rejects anything above them[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m rejects zero, negative and fractional values[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a mix with no weight, an unknown profile or a negative weight[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects fields it does not know (no way to smuggle config such as a base url)[39m[32m 1[2mms[22m[39m
+   [31m❯[39m toSimulationConfig [2m(2)[22m
+[31m     [31m×[31m maps the request to a steady-mode simulator config with the given seed[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m turns chaos on only when asked[39m[32m 0[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m11 failed[39m[2m)[22m[33m 1028[2mms[22m[39m
+   [31m❯[39m POST /api/simulation [2m(6)[22m
+[31m     [31m×[31m answers 401 without an operator session and starts nothing[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m answers 403 to the viewer role and starts nothing[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m starts a run for the operator and answers 202 with the status[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a request above the caps with 400 and field details[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects malformed JSON with 400[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m answers 409 when a run is already active[39m[32m 1[2mms[22m[39m
+   [31m❯[39m DELETE /api/simulation [2m(1)[22m
+[31m     [31m×[31m only the operator can stop[39m[32m 1[2mms[22m[39m
+   [31m❯[39m GET /api/simulation [2m(1)[22m
+[31m     [31m×[31m needs a session and returns the current status[39m[32m 1[2mms[22m[39m
+   [31m❯[39m GET /api/simulation/stream [2m(3)[22m
+[31m     [31m×[31m needs a session[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m sends the current status as an SSE progress event and closes when the run is over[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m keeps streaming updates while running and closes after the final one[39m[33m 1002[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 3020[2mms[22m[39m
+   [31m❯[39m SimulationManager [2m(10)[22m
+     [32m✓[39m starts idle[32m 2[2mms[22m[39m
+[31m     [31m×[31m starts a run with the capped config and reports it as running[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m refuses a second run while one is active (one at a time)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m tracks requests sent and elapsed time while running[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m finishes with the summary and reconciliation, and allows a new run afterwards[39m[33m 1002[2mms[22m[39m
+[31m     [31m×[31m stop aborts the run, reports stopping and then stopped[39m[32m 1[2mms[22m[39m
+     [32m✓[39m stop on an idle manager changes nothing[32m 0[2mms[22m[39m
+[31m     [31m×[31m a failing run ends as failed with a generic code and no internal message[39m[33m 1001[2mms[22m[39m
+[31m     [31m×[31m notifies subscribers on state changes and stops after unsubscribe[39m[33m 1001[2mms[22m[39m
+[31m     [31m×[31m throttles progress notifications[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 01:54:01
+[2m   Duration [22m 3.87s[2m (tests 47%, transform 29%, environment 15%, setup 5%, import 4%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/simulation`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797558841567 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 25 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22manswers 401 without an operator session and starts nothing
+[31m[1mAssertionError[22m: expected 501 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m60:29[22m[39m
+    [90m 58|[39m     [35mconst[39m { handlers[33m,[39m manager } [33m=[39m [34msetup[39m([35mnull[39m)[33m;[39m
+    [90m 59|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([33mBODY[39m))[33m;[39m
+    [90m 60|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 61|[39m     [34mexpect[39m(manager[33m.[39mstart)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 62|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22manswers 403 to the viewer role and starts nothing
+[31m[1mAssertionError[22m: expected 501 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m67:29[22m[39m
+    [90m 65|[39m     [35mconst[39m { handlers[33m,[39m manager } [33m=[39m [34msetup[39m([33mVIEWER[39m)[33m;[39m
+    [90m 66|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([33mBODY[39m))[33m;[39m
+    [90m 67|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 68|[39m     expect(((await response.json()) as { code: string }).code).toBe('F…
+    [90m 69|[39m     [34mexpect[39m(manager[33m.[39mstart)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22mstarts a run for the operator and answers 202 with the status
+[31m[1mAssertionError[22m: expected 501 to be 202 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 202[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m75:29[22m[39m
+    [90m 73|[39m     [35mconst[39m { handlers[33m,[39m manager } [33m=[39m [34msetup[39m([33mOPERATOR[39m)[33m;[39m
+    [90m 74|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([33mBODY[39m))[33m;[39m
+    [90m 75|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m202[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 76|[39m     [34mexpect[39m(manager[33m.[39mstart)[33m.[39m[34mtoHaveBeenCalledWith[39m([33mBODY[39m)[33m;[39m
+    [90m 77|[39m     expect(((await response.json()) as SimulationStatus).state).toBe('…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22mrejects a request above the caps with 400 and field details
+[31m[1mAssertionError[22m: expected 501 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m85:29[22m[39m
+    [90m 83|[39m       post({ ...BODY, ratePerSecond: SIMULATION_CAPS.ratePerSecond + 1…
+    [90m 84|[39m     )[33m;[39m
+    [90m 85|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 86|[39m     [35mconst[39m payload [33m=[39m ([35mawait[39m response[33m.[39m[34mjson[39m()) [35mas[39m {
+    [90m 87|[39m       code[33m:[39m string[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22mrejects malformed JSON with 400
+[31m[1mAssertionError[22m: expected 501 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m98:29[22m[39m
+    [90m 96|[39m     [35mconst[39m { handlers[33m,[39m manager } [33m=[39m [34msetup[39m([33mOPERATOR[39m)[33m;[39m
+    [90m 97|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([32m'{not json'[39m))[33m;[39m
+    [90m 98|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 99|[39m     [34mexpect[39m(manager[33m.[39mstart)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m100|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22manswers 409 when a run is already active
+[31m[1mAssertionError[22m: expected 501 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m108:29[22m[39m
+    [90m106|[39m     })[33m;[39m
+    [90m107|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([33mBODY[39m))[33m;[39m
+    [90m108|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m109|[39m     expect(((await response.json()) as { code: string }).code).toBe('S…
+    [90m110|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mDELETE /api/simulation[2m > [22monly the operator can stop
+[31m[1mAssertionError[22m: expected 501 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m117:58[22m[39m
+    [90m115|[39m     const request = new Request('http://web/api/simulation', { method:…
+    [90m116|[39m     [35mconst[39m denied [33m=[39m [34msetup[39m([33mVIEWER[39m)[33m;[39m
+    [90m117|[39m     [34mexpect[39m(([35mawait[39m denied[33m.[39mhandlers[33m.[39m[34mstop[39m(request))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                                                          [31m^[39m
+    [90m118|[39m     [34mexpect[39m(denied[33m.[39mmanager[33m.[39mstop)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m119|[39m     [35mconst[39m anonymous [33m=[39m [34msetup[39m([35mnull[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mGET /api/simulation[2m > [22mneeds a session and returns the current status
+[31m[1mAssertionError[22m: expected 501 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m131:65[22m[39m
+    [90m129|[39m   [34mit[39m([32m'needs a session and returns the current status'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m130|[39m     [35mconst[39m request [33m=[39m [35mnew[39m [33mRequest[39m([32m'http://web/api/simulation'[39m)[33m;[39m
+    [90m131|[39m     expect((await setup(null).handlers.status(request)).status).toBe(4…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m132|[39m     const response = await setup(VIEWER, FINISHED).handlers.status(req…
+    [90m133|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mGET /api/simulation/stream[2m > [22mneeds a session
+[31m[1mAssertionError[22m: expected 501 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 501[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m145:29[22m[39m
+    [90m143|[39m   [34mit[39m([32m'needs a session'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m144|[39m     const response = await setup(null).handlers.stream(new Request('ht…
+    [90m145|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m146|[39m   })[33m;[39m
+    [90m147|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mGET /api/simulation/stream[2m > [22msends the current status as an SSE progress event and closes when the run is over
+[31m[1mAssertionError[22m: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string[39m
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m150:50[22m[39m
+    [90m148|[39m   it('sends the current status as an SSE progress event and closes whe…
+    [90m149|[39m     const response = await setup(OPERATOR, FINISHED).handlers.stream(n…
+    [90m150|[39m     expect(response.headers.get('content-type')).toContain('text/event…
+    [90m   |[39m                                                  [31m^[39m
+    [90m151|[39m     [35mconst[39m text [33m=[39m [35mawait[39m [34mreadAll[39m(response)[33m;[39m
+    [90m152|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m([32m'event: progress'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mGET /api/simulation/stream[2m > [22mkeeps streaming updates while running and closes after the final one
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/simulation/handlers.test.ts:[2m161:30[22m[39m
+    [90m159|[39m     [35mconst[39m reading [33m=[39m [34mreadAll[39m(response)[33m;[39m
+    [90m160|[39m     [35mawait[39m vi[33m.[39m[34mwaitFor[39m(() [33m=>[39m {
+    [90m161|[39m       [34mexpect[39m(listeners[33m.[39msize)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m162|[39m     })[33m;[39m
+    [90m163|[39m     for (const listener of listeners) listener({ ...RUNNING, sent: 10 …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mStartSimulationSchema (caps of the back office control)[2m > [22maccepts the caps themselves and rejects anything above them
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m34:7[22m[39m
+    [90m 32|[39m         ratePerSecond[33m:[39m [33mSIMULATION_CAPS[39m[33m.[39mratePerSecond [33m+[39m [34m1[39m[33m,[39m
+    [90m 33|[39m       })[33m.[39msuccess[33m,[39m
+    [90m 34|[39m     )[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m 35|[39m     [34mexpect[39m(
+    [90m 36|[39m       [33mStartSimulationSchema[39m[33m.[39m[34msafeParse[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mStartSimulationSchema (caps of the back office control)[2m > [22mrejects zero, negative and fractional values
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m54:79[22m[39m
+    [90m 52|[39m       { players[33m:[39m [34m2.5[39m }[33m,[39m
+    [90m 53|[39m     ]) {
+    [90m 54|[39m       expect(StartSimulationSchema.safeParse({ ...VALID, ...patch }).s…
+    [90m   |[39m                                                                               [31m^[39m
+    [90m 55|[39m     }
+    [90m 56|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mStartSimulationSchema (caps of the back office control)[2m > [22mrejects a mix with no weight, an unknown profile or a negative weight
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m59:87[22m[39m
+    [90m 57|[39m
+    [90m 58|[39m   it('rejects a mix with no weight, an unknown profile or a negative w…
+    [90m 59|[39m     expect(StartSimulationSchema.safeParse({ ...VALID, mix: { casual: …
+    [90m   |[39m                                                                                       [31m^[39m
+    [90m 60|[39m     expect(StartSimulationSchema.safeParse({ ...VALID, mix: {} }).succ…
+    [90m 61|[39m     expect(StartSimulationSchema.safeParse({ ...VALID, mix: { whale: 5…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mStartSimulationSchema (caps of the back office control)[2m > [22mrejects fields it does not know (no way to smuggle config such as a base url)
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m66:91[22m[39m
+    [90m 64|[39m
+    [90m 65|[39m   it('rejects fields it does not know (no way to smuggle config such a…
+    [90m 66|[39m     expect(StartSimulationSchema.safeParse({ ...VALID, baseUrl: 'http:…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m 67|[39m       [35mfalse[39m[33m,[39m
+    [90m 68|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mtoSimulationConfig[2m > [22mmaps the request to a steady-mode simulator config with the given seed
+[31m[1mAssertionError[22m: expected 1 to be 99 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 99[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m75:25[22m[39m
+    [90m 73|[39m   it('maps the request to a steady-mode simulator config with the give…
+    [90m 74|[39m     const config = toSimulationConfig(StartSimulationSchema.parse(VALI…
+    [90m 75|[39m     [34mexpect[39m(config[33m.[39mseed)[33m.[39m[34mtoBe[39m([34m99[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 76|[39m     [34mexpect[39m(config[33m.[39mmode)[33m.[39m[34mtoBe[39m([32m'steady'[39m)[33m;[39m
+    [90m 77|[39m     [34mexpect[39m(config[33m.[39mratePerSecond)[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/limits.test.ts[2m > [22mtoSimulationConfig[2m > [22mturns chaos on only when asked
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/simulation/limits.test.ts:[2m86:40[22m[39m
+    [90m 84|[39m   [34mit[39m([32m'turns chaos on only when asked'[39m[33m,[39m () [33m=>[39m {
+    [90m 85|[39m     const config = toSimulationConfig(StartSimulationSchema.parse({ ..…
+    [90m 86|[39m     [34mexpect[39m(config[33m.[39mchaos[33m.[39mduplicateRate)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m 87|[39m     [34mexpect[39m(config[33m.[39mchaos[33m.[39msettleBeforeDebitRate)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m 88|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mstarts a run with the capped config and reports it as running
+[31m[1mAssertionError[22m: expected 'idle' to be 'running' // Object.is equality[39m
+
+Expected: [32m"running"[39m
+Received: [31m"idle"[39m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m67:26[22m[39m
+    [90m 65|[39m     [35mconst[39m { manager[33m,[39m runs } [33m=[39m [34mharness[39m()[33m;[39m
+    [90m 66|[39m     [35mconst[39m status [33m=[39m manager[33m.[39m[34mstart[39m([33mREQUEST[39m)[33m;[39m
+    [90m 67|[39m     [34mexpect[39m(status[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'running'[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 68|[39m     [34mexpect[39m(status[33m.[39mdurationMs)[33m.[39m[34mtoBe[39m([34m20_000[39m)[33m;[39m
+    [90m 69|[39m     [34mexpect[39m(runs)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mrefuses a second run while one is active (one at a time)
+[31m[1mAssertionError[22m: expected function to throw an error, but it didn't[39m
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m77:42[22m[39m
+    [90m 75|[39m     [35mconst[39m { manager[33m,[39m runs } [33m=[39m [34mharness[39m()[33m;[39m
+    [90m 76|[39m     manager[33m.[39m[34mstart[39m([33mREQUEST[39m)[33m;[39m
+    [90m 77|[39m     [34mexpect[39m(() [33m=>[39m manager[33m.[39m[34mstart[39m([33mREQUEST[39m))[33m.[39m[34mtoThrow[39m([33mSimulationBusyError[39m)[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 78|[39m     [34mexpect[39m(runs)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m 79|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mtracks requests sent and elapsed time while running
+[31m[1mAssertionError[22m: expected +0 to be 42 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 42[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m87:25[22m[39m
+    [90m 85|[39m     clock[33m.[39mnow [33m+=[39m [34m5_000[39m[33m;[39m
+    [90m 86|[39m     [35mconst[39m status [33m=[39m manager[33m.[39m[34mstatus[39m()[33m;[39m
+    [90m 87|[39m     [34mexpect[39m(status[33m.[39msent)[33m.[39m[34mtoBe[39m([34m42[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 88|[39m     [34mexpect[39m(status[33m.[39melapsedMs)[33m.[39m[34mtoBe[39m([34m5_000[39m)[33m;[39m
+    [90m 89|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mfinishes with the summary and reconciliation, and allows a new run afterwards
+[31m[1mAssertionError[22m: expected 'idle' to be 'finished' // Object.is equality[39m
+
+Expected: [32m"finished"[39m
+Received: [31m"idle"[39m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m96:38[22m[39m
+    [90m 94|[39m     runs[[34m0[39m][33m?.[39m[34mresolve[39m([33mREPORT[39m)[33m;[39m
+    [90m 95|[39m     [35mawait[39m vi[33m.[39m[34mwaitFor[39m(() [33m=>[39m {
+    [90m 96|[39m       [34mexpect[39m(manager[33m.[39m[34mstatus[39m()[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'finished'[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m 97|[39m     })[33m;[39m
+    [90m 98|[39m     [35mconst[39m result [33m=[39m manager[33m.[39m[34mstatus[39m()[33m.[39mresult[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mstop aborts the run, reports stopping and then stopped
+[31m[1mAssertionError[22m: expected 'idle' to be 'stopping' // Object.is equality[39m
+
+Expected: [32m"stopping"[39m
+Received: [31m"idle"[39m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m115:28[22m[39m
+    [90m113|[39m     manager[33m.[39m[34mstart[39m([33mREQUEST[39m)[33m;[39m
+    [90m114|[39m     [35mconst[39m stopping [33m=[39m manager[33m.[39m[34mstop[39m()[33m;[39m
+    [90m115|[39m     [34mexpect[39m(stopping[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'stopping'[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m116|[39m     [34mexpect[39m(runs[[34m0[39m][33m?.[39msignal[33m.[39maborted)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m117|[39m     runs[[34m0[39m][33m?.[39m[34mresolve[39m([33mREPORT[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22ma failing run ends as failed with a generic code and no internal message
+[31m[1mAssertionError[22m: expected 'idle' to be 'failed' // Object.is equality[39m
+
+Expected: [32m"[7mfa[27mile[7md[27m"[39m
+Received: [31m"i[7md[27mle"[39m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m134:38[22m[39m
+    [90m132|[39m     runs[[34m0[39m][33m?.[39m[34mreject[39m([35mnew[39m [33mError[39m([32m'connect ECONNREFUSED 10.0.0.5:3000'[39m))[33m;[39m
+    [90m133|[39m     [35mawait[39m vi[33m.[39m[34mwaitFor[39m(() [33m=>[39m {
+    [90m134|[39m       [34mexpect[39m(manager[33m.[39m[34mstatus[39m()[33m.[39mstate)[33m.[39m[34mtoBe[39m([32m'failed'[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m135|[39m     })[33m;[39m
+    [90m136|[39m     [35mconst[39m status [33m=[39m manager[33m.[39m[34mstatus[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mnotifies subscribers on state changes and stops after unsubscribe
+[31m[1mAssertionError[22m: expected [] to include 'finished'[39m
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m150:20[22m[39m
+    [90m148|[39m     runs[[34m0[39m][33m?.[39m[34mresolve[39m([33mREPORT[39m)[33m;[39m
+    [90m149|[39m     [35mawait[39m vi[33m.[39m[34mwaitFor[39m(() [33m=>[39m {
+    [90m150|[39m       [34mexpect[39m(seen)[33m.[39m[34mtoContain[39m([32m'finished'[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m151|[39m     })[33m;[39m
+    [90m152|[39m     [34munsubscribe[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager[2m > [22mthrottles progress notifications
+[31m[1mAssertionError[22m: expected undefined to be 101 // Object.is equality[39m
+
+[32m- Expected:[39m
+101
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m168:25[22m[39m
+    [90m166|[39m     clock[33m.[39mnow [33m+=[39m [34m1_000[39m[33m;[39m
+    [90m167|[39m     runs[[34m0[39m][33m?.[39m[34mprogress[39m([34m101[39m)[33m;[39m
+    [90m168|[39m     [34mexpect[39m(seen[33m.[39m[34mat[39m([33m-[39m[34m1[39m))[33m.[39m[34mtoBe[39m([34m101[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m169|[39m   })[33m;[39m
+    [90m170|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
+

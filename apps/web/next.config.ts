@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ['contracts', 'i18n', 'ui'],
+  transpilePackages: ['contracts', 'i18n', 'simulator', 'ui'],
+  serverExternalPackages: ['undici'],
 };
 
 export default withNextIntl(nextConfig);

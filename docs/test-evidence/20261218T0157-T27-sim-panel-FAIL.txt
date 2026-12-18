@@ -1,0 +1,57 @@
+command:   scripts\pnpm.cmd --filter web test test/simulation
+timestamp: 2026-12-18T01:57:14.157Z
+commit:    78cd503
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/simulation
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 386[2mms[22m[39m
+   [31m❯[39m SimulationPanel [2m(7)[22m
+     [32m✓[39m is not rendered for the viewer role[32m 29[2mms[22m[39m
+     [32m✓[39m shows the form with the caps as input limits for the operator[32m 90[2mms[22m[39m
+     [32m✓[39m starts a run with the values of the form[32m 127[2mms[22m[39m
+     [32m✓[39m shows progress while running, follows the SSE stream and can stop[32m 43[2mms[22m[39m
+     [32m✓[39m shows the result with the reconciliation verdict in words once finished[32m 23[2mms[22m[39m
+[31m     [31m×[31m shows a clear message when a run is already active (409) and when the API refuses the values[39m[32m 26[2mms[22m[39m
+     [32m✓[39m does not send values above the caps[32m 45[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m34 passed[39m[22m[90m (35)[39m
+[2m   Start at [22m 01:57:11
+[2m   Duration [22m 2.25s[2m (transform 38%, environment 29%, import 14%, tests 10%, setup 8%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/simulation`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797559031432 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel[2m > [22mshows a clear message when a run is already active (409) and when the API refuses the values
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  A simulation is already running[31m
+Received:
+[31m  Unexpected server error[31m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m188:46[22m[39m
+    [90m186|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m187|[39m     await user.click(await screen.findByRole('button', { name: t.start…
+    [90m188|[39m     expect(await screen.findByRole('alert')).toHaveTextContent(t.error…
+    [90m   |[39m                                              [31m^[39m
+    [90m189|[39m     answer = json({ code: 'VALIDATION_FAILED', message: 'x', requestId…
+    [90m190|[39m     [35mawait[39m user[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m'button'[39m[33m,[39m { name[33m:[39m t[33m.[39mstart }))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

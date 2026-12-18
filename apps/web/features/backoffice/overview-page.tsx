@@ -19,6 +19,7 @@ import {
 import { DecisionsTable } from './decisions-table';
 import { useFormatters } from './format';
 import { Loading, QueryError } from './query-state';
+import { SimulationPanel } from '../simulation/simulation-panel';
 import { useOverview } from './use-backoffice';
 
 function Figure({ label, children }: { label: string; children: ReactNode }): ReactElement {
@@ -157,6 +158,7 @@ export function OverviewPage(): ReactElement {
       ) : (
         <Loading />
       )}
+      <SimulationPanel />
       <section className="space-y-2">
         <h2 className="text-lg font-bold">{t('backoffice.overview.liveDecisions')}</h2>
         {liveDecisions.length === 0 ? (
