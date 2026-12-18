@@ -14,14 +14,34 @@ import { BalanceSchema, SelectionSchema } from './wallet';
 export const DemoMatchSchema = z.object({
   matchId: EventIdSchema,
   competition: z.string().optional(),
+  /** ISO 3166-1 alpha-2 country of the competition, for the flag (T47). */
+  countryCode: z
+    .string()
+    .regex(/^[A-Z]{2}$/)
+    .optional(),
   homeTeam: z.string(),
   awayTeam: z.string(),
   startsAt: DateTimeSchema,
   isLive: z.boolean(),
+  /**
+   * Only on live matches: the clock and the score so far, from goals before the current minute.
+   * Never the final score or a future goal (that stays behind the settlement results, T47).
+   */
+  live: z
+    .strictObject({
+      minute: z.int().min(1).max(90),
+      homeScore: z.int().min(0),
+      awayScore: z.int().min(0),
+    })
+    .optional(),
   markets: z.array(
     z.object({
-      /** Stable market key, translated by the UI. */
+      /** Unique id of the market inside the match (`total_goals_2_5`); bets and results use it. */
       market: z.string(),
+      /** Stable key of the market family, translated by the UI (`total_goals`). Defaults to `market`. */
+      group: z.string().optional(),
+      /** The line of a line market as text (`2.5`, `-1`, `15-30`), shown in the label (T47). */
+      line: z.string().optional(),
       isLive: z.boolean(),
       selections: z.array(
         z.object({
@@ -35,6 +55,10 @@ export const DemoMatchSchema = z.object({
   ),
 });
 export type DemoMatch = z.infer<typeof DemoMatchSchema>;
+
+/** The seeded match catalogue (T47): several leagues, live and upcoming. */
+export const DemoMatchListSchema = z.array(DemoMatchSchema);
+export type DemoMatchList = z.infer<typeof DemoMatchListSchema>;
 
 export const DemoPlayerSchema = z.object({
   playerId: PlayerIdSchema,
