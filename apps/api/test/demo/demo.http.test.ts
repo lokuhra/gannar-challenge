@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import {
   BalanceSchema,
   DemoMatchResultsSchema,
+  DemoBetSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
   ErrorSchema,
@@ -12,6 +13,7 @@ import { AppModule } from '../../src/app.module';
 import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
 import { useTestDatabase } from '../db/test-database';
+import { reserveRequest } from '../wallet/reserve-helpers';
 import { useReconciliation } from '../wallet/reconciliation-helper';
 
 const db = useTestDatabase();
@@ -181,5 +183,45 @@ describe('T08 demo players: errors', () => {
     expect((await call('POST', '/v1/demo/players', { players: [player('x')] }, 'bad')).status).toBe(
       401,
     );
+  });
+});
+
+describe('T41b GET /v1/demo/players/{playerId}/bets', () => {
+  async function bet(playerId: string, stake: string, settle?: 'WON' | 'LOST'): Promise<string> {
+    const request = reserveRequest({ playerId, stake, currency: 'USD' });
+    expect((await call('POST', '/v1/wallet/reserve', request)).status).toBe(200);
+    const debit = { reserveId: request.reserveId, playerId, amount: stake };
+    expect((await call('POST', '/v1/wallet/debit', debit)).status).toBe(200);
+    if (settle !== undefined) {
+      const payout = settle === 'WON' ? request.potentialPayout : '0.00';
+      const body = { reserveId: request.reserveId, playerId, result: settle, payout };
+      expect((await call('POST', '/v1/wallet/settle', body)).status).toBe(200);
+    }
+    return request.reserveId;
+  }
+
+  it('lists the latest bets of that player only, newest first, with state and result', async () => {
+    await call('POST', '/v1/demo/players', { players: [player('bets-a'), player('bets-b')] });
+    const first = await bet('bets-a', '10.00', 'WON');
+    const second = await bet('bets-a', '5.00');
+    await bet('bets-b', '1.00');
+    const response = await call('GET', '/v1/demo/players/bets-a/bets');
+    expect(response.status).toBe(200);
+    const bets = DemoBetSchema.array().parse(response.body);
+    expect(bets.map((item) => item.reserveId)).toEqual([second, first]);
+    expect(bets[0]).toMatchObject({ state: 'DEBITED', stake: '5.00', settleResult: null, payout: null });
+    expect(bets[1]).toMatchObject({ state: 'SETTLED', settleResult: 'WON', payout: '20.00' });
+    expect(bets[1]?.selections).toHaveLength(1);
+  });
+
+  it('honours limit, is empty without bets, 404 for an unknown player, needs the key', async () => {
+    await call('POST', '/v1/demo/players', { players: [player('bets-c'), player('bets-d')] });
+    await bet('bets-c', '2.00');
+    await bet('bets-c', '3.00');
+    expect(((await call('GET', '/v1/demo/players/bets-c/bets?limit=1')).body as unknown[]).length).toBe(1);
+    expect((await call('GET', '/v1/demo/players/bets-d/bets')).body).toEqual([]);
+    expect((await call('GET', '/v1/demo/players/bets-c/bets?limit=99')).status).toBe(400);
+    expect((await call('GET', '/v1/demo/players/nobody/bets')).status).toBe(404);
+    expect((await call('GET', '/v1/demo/players/bets-c/bets', undefined, null)).status).toBe(401);
   });
 });

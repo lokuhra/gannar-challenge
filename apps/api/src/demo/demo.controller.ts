@@ -15,11 +15,13 @@ import {
   EventIdSchema,
   PlayerIdSchema,
   type Balance,
+  type DemoBet,
   type CreateDemoPlayersRequest,
   type DemoMatch,
   type DemoMatchResults,
   type DemoPlayer,
 } from 'contracts';
+import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config/app-config';
 import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
@@ -28,6 +30,7 @@ import { DemoRepository } from './demo.repository';
 import { decideResults, generateMatch, newMatchId } from './match-generator';
 
 const eventIdPipe = new ZodValidationPipe(EventIdSchema);
+const betLimitPipe = new ZodValidationPipe(z.coerce.number().int().min(1).max(20).default(5));
 const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
 
 /** Demo data for the player front and the simulator (spec 004). Same provider key as the wallet. */
@@ -73,5 +76,18 @@ export class DemoController {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown demo player');
     }
     return wallet;
+  }
+
+  /** Latest bets of one player (the player front's account menu); never lists another player's. */
+  @Get('players/:playerId/bets')
+  async listBets(
+    @Param('playerId', new ZodValidationPipe(PlayerIdSchema)) playerId: string,
+    @Query('limit', betLimitPipe) limit: number,
+  ): Promise<DemoBet[]> {
+    const bets = await this.players.listBets(playerId, limit);
+    if (bets === null) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Unknown demo player');
+    }
+    return bets;
   }
 }

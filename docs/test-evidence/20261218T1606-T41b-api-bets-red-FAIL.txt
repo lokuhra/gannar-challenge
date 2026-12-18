@@ -1,0 +1,77 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/demo.http.test.ts
+timestamp: 2026-12-18T16:06:50.596Z
+commit:    9bf2319
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 831[2mms[22m[39m
+   [32m✓[39m T08 GET /v1/demo/match [2m(4)[22m
+     [32m✓[39m requires the provider key[32m 33[2mms[22m[39m
+     [32m✓[39m returns a new valid match per call[32m 8[2mms[22m[39m
+     [32m✓[39m returns the same markets for the same matchId[32m 5[2mms[22m[39m
+     [32m✓[39m rejects a malformed matchId with 400[32m 4[2mms[22m[39m
+   [32m✓[39m T08 POST /v1/demo/matches/{id}/results [2m(2)[22m
+     [32m✓[39m returns one outcome per selection, matching the match of that id[32m 7[2mms[22m[39m
+     [32m✓[39m requires the provider key and a valid id[32m 4[2mms[22m[39m
+   [32m✓[39m T08 demo players [2m(3)[22m
+     [32m✓[39m creates players with wallets, idempotently[32m 15[2mms[22m[39m
+     [32m✓[39m survives concurrent creation of the same player[32m 53[2mms[22m[39m
+     [32m✓[39m lists players with their wallets and reads one wallet[32m 8[2mms[22m[39m
+   [32m✓[39m T08 demo players: errors [2m(2)[22m
+     [32m✓[39m returns 404 NOT_FOUND for an unknown wallet[32m 3[2mms[22m[39m
+     [32m✓[39m rejects invalid bodies with 400 and requires the provider key[32m 6[2mms[22m[39m
+   [31m❯[39m T41b GET /v1/demo/players/{playerId}/bets [2m(2)[22m
+[31m     [31m×[31m lists the latest bets of that player only, newest first, with state and result[39m[32m 67[2mms[22m[39m
+[31m     [31m×[31m honours limit, is empty without bets, 404 for an unknown player, needs the key[39m[32m 25[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 16:06:47
+[2m   Duration [22m 3.09s[2m (transform 43%, tests 30%, import 27%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/demo.http.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT41b GET /v1/demo/players/{playerId}/bets[2m > [22mlists the latest bets of that player only, newest first, with state and result
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m209:29[22m[39m
+    [90m207|[39m     [35mawait[39m [34mbet[39m([32m'bets-b'[39m[33m,[39m [32m'1.00'[39m)[33m;[39m
+    [90m208|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mcall[39m([32m'GET'[39m[33m,[39m [32m'/v1/demo/players/bets-a/bets'[39m)[33m;[39m
+    [90m209|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m210|[39m     [35mconst[39m bets [33m=[39m [33mDemoBetSchema[39m[33m.[39m[34marray[39m()[33m.[39m[34mparse[39m(response[33m.[39mbody)[33m;[39m
+    [90m211|[39m     expect(bets.map((item) => item.reserveId)).toEqual([second, first]…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT41b GET /v1/demo/players/{playerId}/bets[2m > [22mhonours limit, is empty without bets, 404 for an unknown player, needs the key
+[31m[1mAssertionError[22m: expected undefined to be 1 // Object.is equality[39m
+
+[32m- Expected:[39m
+1
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m221:100[22m[39m
+    [90m219|[39m     [35mawait[39m [34mbet[39m([32m'bets-c'[39m[33m,[39m [32m'2.00'[39m)[33m;[39m
+    [90m220|[39m     [35mawait[39m [34mbet[39m([32m'bets-c'[39m[33m,[39m [32m'3.00'[39m)[33m;[39m
+    [90m221|[39m     expect(((await call('GET', '/v1/demo/players/bets-c/bets?limit=1')…
+    [90m   |[39m                                                                                                    [31m^[39m
+    [90m222|[39m     expect((await call('GET', '/v1/demo/players/bets-d/bets')).body).t…
+    [90m223|[39m     expect((await call('GET', '/v1/demo/players/bets-c/bets?limit=99')…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
