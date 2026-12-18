@@ -61,6 +61,10 @@ Every operation commits to PostgreSQL (`synchronous_commit = on`) before returni
 4. Locks are held for microseconds; different players never contend; same-player requests queue on the wallet row.
 5. Pool sized per replica; load shedding returns `503 OVERLOADED` with `Retry-After` rather than queueing unboundedly.
 
+## Demo price control (T47, D132)
+
+`reserve` refuses a selection of a match this API generates (`M-`/`LM-` event ids) when its market is not on offer now (`MARKET_SUSPENDED`) or its odds / `isLive` differ from what the server offers (`ODDS_CHANGED`). Evaluated with the other pure checks, so the decision is persisted and the hold atomic like any rejection (CA-7). Provider-priced events are not touched.
+
 ## Authentication
 Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back office uses operator sessions (spec 004).
 
