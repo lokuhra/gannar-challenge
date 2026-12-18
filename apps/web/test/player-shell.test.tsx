@@ -119,7 +119,9 @@ describe('player header (T41b)', () => {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });
+});
 
+describe('account menu (T41b)', () => {
   it('account menu: demo player name, latest bets with status and result, sign out', async () => {
     const user = userEvent.setup();
     renderShell();
