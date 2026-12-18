@@ -1,0 +1,1141 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player-shell.test.tsx
+timestamp: 2026-12-18T22:16:24.028Z
+commit:    140fa45
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m12 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 4502[2mms[22m[39m
+   [32m✓[39m skip link (T53a) [2m(1)[22m
+     [32m✓[39m is the first focusable element, says Skip to matches and targets the main area[32m 231[2mms[22m[39m
+   [32m✓[39m player header (T41b) [2m(3)[22m
+     [32m✓[39m shows the available balance in the header pill and opens total, held and available[32m 226[2mms[22m[39m
+     [32m✓[39m formats the balance per locale[32m 105[2mms[22m[39m
+     [32m✓[39m has no cashier, search, bell or chat control (nothing is behind them)[32m 52[2mms[22m[39m
+   [32m✓[39m account menu (T41b) [2m(2)[22m
+     [32m✓[39m account menu: demo player name, latest bets with status and result, sign out[32m 151[2mms[22m[39m
+     [32m✓[39m sign out calls the server, drops the local state and starts over[32m 167[2mms[22m[39m
+   [31m❯[39m demo balance and sessions in the account menu (T55a) [2m(3)[22m
+[31m     [31m×[31m Reset demo balance asks the server and says nothing was needed above 500.00[39m[33m 1111[2mms[22m[39m
+[31m     [31m×[31m says how much came back after a top-up and when to try again after a cooldown[39m[33m 1085[2mms[22m[39m
+[31m     [31m×[31m Log out everywhere ends every session of the account and starts over[39m[33m 1125[2mms[22m[39m
+   [32m✓[39m side menu drawer (T41b) [2m(2)[22m
+     [32m✓[39m opens from the menu button with only real destinations and closes with Escape[32m 122[2mms[22m[39m
+     [32m✓[39m the sports group collapses and expands[32m 97[2mms[22m[39m
+   [32m✓[39m player header order (T41e) [2m(1)[22m
+     [32m✓[39m puts the language menu before the account menu so the avatar is right-most[32m 25[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 22:16:15
+[2m   Duration [22m 8.02s[2m (tests 58%, transform 18%, import 11%, environment 9%, setup 4%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player-shell.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797632175243 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mdemo balance and sessions in the account menu (T55a)[2m > [22mReset demo balance asks the server and says nothing was needed above 500.00
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "menuitem"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<a[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mhref[39m=[32m"/bets"[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [0mSee all my bets[0m
+[36m</a>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"24"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"24"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"m16 17 5-5-5-5"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M21 12H9"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0mLog out[0m
+[36m</div>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/player-shell.test.tsx:[2m178:35[22m[39m
+    [90m176|[39m     [34mrenderShell[39m()[33m;[39m
+    [90m177|[39m     [35mawait[39m [34mopenMenu[39m(user)[33m;[39m
+    [90m178|[39m     await user.click(await screen.findByRole('menuitem', { name: en.ac…
+    [90m   |[39m                                   [31m^[39m
+    [90m179|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m180|[39m       [34mexpect[39m(calls)[33m.[39m[34mtoContain[39m([32m'POST /api/player/topup'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mdemo balance and sessions in the account menu (T55a)[2m > [22msays how much came back after a top-up and when to try again after a cooldown
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "menuitem"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<a[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mhref[39m=[32m"/bets"[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [0mSee all my bets[0m
+[36m</a>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"24"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"24"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"m16 17 5-5-5-5"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M21 12H9"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0mLog out[0m
+[36m</div>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/player-shell.test.tsx:[2m190:35[22m[39m
+    [90m188|[39m     [34mrenderShell[39m()[33m;[39m
+    [90m189|[39m     [35mawait[39m [34mopenMenu[39m(user)[33m;[39m
+    [90m190|[39m     await user.click(await screen.findByRole('menuitem', { name: en.ac…
+    [90m   |[39m                                   [31m^[39m
+    [90m191|[39m     expect(await screen.findByRole('status')).toHaveTextContent('$800.…
+    [90m192|[39m     topup = { outcome: 'COOLDOWN', amount: '0.00', balance: wallet, re…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mdemo balance and sessions in the account menu (T55a)[2m > [22mLog out everywhere ends every session of the account and starts over
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "menuitem"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<a[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mhref[39m=[32m"/bets"[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [0mSee all my bets[0m
+[36m</a>[39m
+
+Ignored nodes: comments, script, style
+[36m<div[39m
+  [33mclass[39m=[32m"relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50"[39m
+  [33mdata-orientation[39m=[32m"vertical"[39m
+  [33mdata-radix-collection-item[39m=[32m""[39m
+  [33mrole[39m=[32m"menuitem"[39m
+  [33mtabindex[39m=[32m"-1"[39m
+[36m>[39m
+  [36m<svg[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mclass[39m=[32m"lucide lucide-log-out size-4"[39m
+    [33mfill[39m=[32m"none"[39m
+    [33mheight[39m=[32m"24"[39m
+    [33mstroke[39m=[32m"currentColor"[39m
+    [33mstroke-linecap[39m=[32m"round"[39m
+    [33mstroke-linejoin[39m=[32m"round"[39m
+    [33mstroke-width[39m=[32m"2"[39m
+    [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [33mwidth[39m=[32m"24"[39m
+    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+  [36m>[39m
+    [36m<path[39m
+      [33md[39m=[32m"m16 17 5-5-5-5"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M21 12H9"[39m
+    [36m/>[39m
+    [36m<path[39m
+      [33md[39m=[32m"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"[39m
+    [36m/>[39m
+  [36m</svg>[39m
+  [0mLog out[0m
+[36m</div>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mdata-scroll-locked[39m=[32m"1"[39m
+  [33mstyle[39m=[32m"pointer-events: none;"[39m
+[36m>[39m
+  [36m<span[39m
+    [33maria-hidden[39m=[32m"true"[39m
+    [33mdata-aria-hidden[39m=[32m"true"[39m
+    [33mdata-radix-focus-guard[39m=[32m""[39m
+    [33mstyle[39m=[32m"outline: medium; opacity: 0; position: fixed; pointer-events: none;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<p[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"[39m
+        [33mdata-aria-hidden[39m=[32m"true"[39m
+        [33mrole[39m=[32m"note"[39m
+      [36m>[39m
+        [0mDemo environment: simulated money, no real funds[0m
+      [36m</p>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"flex min-w-0 items-center gap-2"[39m
+          [33mdata-aria-hidden[39m=[32m"true"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-haspopup[39m=[32m"dialog"[39m
+            [33maria-label[39m=[32m"Open menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"side-rail"[39m
+            [33maria-expanded[39m=[32m"true"[39m
+            [33maria-label[39m=[32m"Show or hide the side menu"[39m
+            [33mclass[39m=[32m"size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"size-5 text-white"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mviewBox[39m=[32m"0 0 17 12"[39m
+            [36m>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"0"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"16.89"[39m
+                [33my[39m=[32m"5.05"[39m
+              [36m/>[39m
+              [36m<rect[39m
+                [33mfill[39m=[32m"currentColor"[39m
+                [33mheight[39m=[32m"1.88"[39m
+                [33mrx[39m=[32m".94"[39m
+                [33mwidth[39m=[32m"8.44"[39m
+                [33my[39m=[32m"10.09"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M4 22h16"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0mSports[0m
+          [36m</span>[39m
+          [36m<a[39m
+            [33mclass[39m=[32m"hidden rounded-md o...
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/player-shell.test.tsx:[2m204:35[22m[39m
+    [90m202|[39m     [34mrenderShell[39m()[33m;[39m
+    [90m203|[39m     [35mawait[39m [34mopenMenu[39m(user)[33m;[39m
+    [90m204|[39m     await user.click(await screen.findByRole('menuitem', { name: en.ac…
+    [90m   |[39m                                   [31m^[39m
+    [90m205|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m206|[39m       [34mexpect[39m(calls)[33m.[39m[34mtoContain[39m([32m'POST /api/player/logout-all'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

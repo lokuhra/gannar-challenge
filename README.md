@@ -25,10 +25,11 @@ How to read this file: every number links to the saved run that produced it (`do
 | Back office (rules, levels, simulator, reconciliation) | <https://gannar-backoffice.sealwise.org> |
 | Operator (can edit rules and override levels) | `operator` / `operator-demo` |
 | Viewer (read only) | `viewer` / `viewer-demo` |
+| Player (five fixed demo accounts, no sign-up) | `player1` ... `player5` / `player-demo` |
 
 - The demo credentials are public on purpose (spec 004), so the operator can change global rules. **The rules and every player override are restored to the baseline every hour** by a job that publishes the baseline as a new, audited rule set version (D126). Balances, ledger and decisions are never touched.
 - **Two hosts, one deployment** (D914, D916): the player host serves only the player routes and the back office host only `/backoffice*`, the operator API and the simulator; a route of the other host is a bare `404`, and cookies are per host. Both are enforced in the app and in Caddy, and checked from outside by the public smoke (below).
-- **One demo player per browser** (D913): the first visit creates a player with 1,000.00 and a signed `__Host-` cookie. The BFF only lets that session act on its own player; it cannot read or move anyone else's wallet.
+- **Fixed demo players, no sign-up** (D924): anyone can browse matches and odds; picking an odd or placing a bet asks for a login as `player1`..`player5` (public password, simulated money, listed on the login page). The session is an HS256 JWT (`jose`, algorithm pinned, issuer, audience and expiry checked, 8 h) in a `__Host-` HttpOnly Secure SameSite=Lax cookie; logout raises `players.token_version`, so a stolen token dies at logout. The BFF only lets a session act on its own player.
 - Demo match outcomes are drawn under a server secret, so a visitor cannot compute the result of a match from its public id (D127).
 
 ## Quick start (local)

@@ -53,6 +53,7 @@ export function playerDetail(overrides: Partial<PlayerRiskDetail> = {}): PlayerR
       { level: 'HIGH', score: 82, changedAt: '2026-12-17T09:30:00.000Z' },
     ],
     recentDecisions: [decisionSummary()],
+    topups: [],
     ...overrides,
   };
 }

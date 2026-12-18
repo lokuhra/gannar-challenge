@@ -1,0 +1,36 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd typecheck && scripts\pnpm.cmd lint && scripts\pnpm.cmd test && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T21:30:50.995Z
+commit:    b93162e
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.8s using pnpm v10.6.4
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+
+/work/apps/api/db/hash-demo-players.cjs
+  0:0  error  Parsing error: /work/apps/api/db/hash-demo-players.cjs was not found by the project service. Consider either including it in the tsconfig.json or including it in allowDefaultProject
+
+/work/apps/api/test/demo/player-auth.test.ts
+  43:73  error  Missing return type on function                                @typescript-eslint/explicit-function-return-type
+  74:44  error  Arrow function has too many lines (62). Maximum allowed is 60  max-lines-per-function
+
+/work/apps/web/features/sportsbook/match-row.tsx
+  172:8  error  Function 'MatchRow' has too many lines (62). Maximum allowed is 60  max-lines-per-function
+
+/work/apps/web/test/player/auth.test.ts
+   84:97   error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined  @typescript-eslint/no-unnecessary-condition
+  100:149  error  Arrow function has too many parameters (5). Maximum allowed is 4                                    max-params
+
+✖ 6 problems (6 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.

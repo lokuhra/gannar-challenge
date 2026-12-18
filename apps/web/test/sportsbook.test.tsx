@@ -91,10 +91,8 @@ function betAnswer(): Record<string, unknown> {
 }
 
 function bffFetch(url: string): Promise<Response> | null {
-  if (url === '/api/demo/session') {
-    return Promise.resolve(
-      Response.json({ playerId: 'web-abc', displayName: 'Guest abc123', balance: balance(wallet) }),
-    );
+  if (url === '/api/player/me') {
+    return Promise.resolve(Response.json({ username: 'player1', balance: balance(wallet) }));
   }
   if (url === '/api/demo/wallet') return Promise.resolve(Response.json(balance(wallet)));
   if (url === '/api/wallet/bet') return Promise.resolve(Response.json(betAnswer()));

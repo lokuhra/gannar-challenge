@@ -1,0 +1,277 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/player-topup.test.ts test/demo/player-auth.test.ts test/db/demo-accounts-migration.test.ts
+timestamp: 2026-12-18T22:10:39.567Z
+commit:    140fa45
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 592[2mms[22m[39m
+   [31m❯[39m migration demo-player-accounts [2m(2)[22m
+[31m     [31m×[31m fails loudly when player1 already exists without a password hash[39m[32m 182[2mms[22m[39m
+[31m     [31m×[31m seeds the five accounts on a clean database[39m[32m 3[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/player-topup.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 1241[2mms[22m[39m
+   [31m❯[39m POST /v1/demo/players/{id}/topup [2m(6)[22m
+[31m     [31m×[31m does nothing while the available balance is at or above 500.00[39m[32m 46[2mms[22m[39m
+[31m     [31m×[31m tops the wallet back up to 1,000.00 once the player is below 500.00, and reconciliation still holds[39m[32m 62[2mms[22m[39m
+[31m     [31m×[31m replays the same key without a second credit[39m[32m 38[2mms[22m[39m
+[31m     [31m×[31m waits a cooldown before the next top-up of the same account[39m[32m 29[2mms[22m[39m
+[31m     [31m×[31m is refused for a player without a demo account, an unknown one, and without the provider key[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m never double-credits or breaks reconciliation when top-ups race with bets[39m[32m 137[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/player-auth.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 1343[2mms[22m[39m
+   [32m✓[39m the seeded demo accounts [2m(1)[22m
+     [32m✓[39m are five players with argon2id hashes and their own USD wallet[32m 14[2mms[22m[39m
+   [32m✓[39m POST /v1/demo/players/login [2m(6)[22m
+     [32m✓[39m accepts the demo password and returns the account, its balance and the token version[32m 71[2mms[22m[39m
+     [32m✓[39m answers a wrong password and an unknown user with the same 401 and message[32m 111[2mms[22m[39m
+     [32m✓[39m does not let a player made by the simulator (no hash) log in[32m 58[2mms[22m[39m
+     [32m✓[39m needs the provider key[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a body with extra fields[32m 4[2mms[22m[39m
+     [32m✓[39m backs off one account from one client after repeated failures, with Retry-After, and not other clients[32m 252[2mms[22m[39m
+   [32m✓[39m the limiter of the player login [2m(1)[22m
+     [32m✓[39m does not share its counters with the operator login of the same name and client[32m 229[2mms[22m[39m
+   [31m❯[39m token version and logout [2m(2)[22m
+[31m     [31m×[31m starts at 0 and logout raises it, every time[39m[32m 10[2mms[22m[39m
+     [32m✓[39m answers 404 for a player that does not exist and needs the provider key[32m 4[2mms[22m[39m
+   [31m❯[39m revoking one session token (T55a) [2m(3)[22m
+[31m     [31m×[31m reports a token as revoked only after it was revoked, and leaves the other sessions and the version alone[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m is idempotent, validates its input, and answers 404 for an unknown player[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m forgets a token once its expiry has passed (the table does not grow for ever)[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m12 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 22:10:34
+[2m   Duration [22m 4.38s[2m (transform 49%, tests 34%, import 11%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/player-topup.test.ts test/demo/player-auth.test.ts test/db/demo-accounts-migration.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 12 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mtoken version and logout[2m > [22mstarts at 0 and logout raises it, every time
+[31m[1mAssertionError[22m: expected { tokenVersion: +0 } to deeply equal { tokenVersion: +0, isRevoked: false }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "isRevoked": false,[39m
+[2m    "tokenVersion": 0,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m156:24[22m[39m
+    [90m154|[39m   [34mit[39m([32m'starts at 0 and logout raises it, every time'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m155|[39m     const first = await request('GET', '/v1/demo/players/player4/auth'…
+    [90m156|[39m     [34mexpect[39m(first[33m.[39mbody)[33m.[39m[34mtoEqual[39m({ tokenVersion[33m:[39m [34m0[39m[33m,[39m isRevoked[33m:[39m [35mfalse[39m })[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m157|[39m     expect((await request('DELETE', '/v1/demo/players/player4/auth')).…
+    [90m158|[39m     expect((await request('GET', '/v1/demo/players/player4/auth')).bod…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mrevoking one session token (T55a)[2m > [22mreports a token as revoked only after it was revoked, and leaves the other sessions and the version alone
+[31m[1mAssertionError[22m: expected { tokenVersion: +0 } to deeply equal { tokenVersion: +0, isRevoked: false }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "isRevoked": false,[39m
+[2m    "tokenVersion": 0,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m190:25[22m[39m
+    [90m188|[39m   it('reports a token as revoked only after it was revoked, and leaves…
+    [90m189|[39m     const before = await request('GET', '/v1/demo/players/player1/auth…
+    [90m190|[39m     [34mexpect[39m(before[33m.[39mbody)[33m.[39m[34mtoEqual[39m({ tokenVersion[33m:[39m [34m0[39m[33m,[39m isRevoked[33m:[39m [35mfalse[39m })[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m191|[39m     [34mexpect[39m(([35mawait[39m [34mrevoke[39m([32m'player1'[39m[33m,[39m [32m'session-a'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m192|[39m     expect((await request('GET', '/v1/demo/players/player1/auth?jti=se…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mrevoking one session token (T55a)[2m > [22mis idempotent, validates its input, and answers 404 for an unknown player
+[31m[1mAssertionError[22m: expected 404 to be 204 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 204[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m206:59[22m[39m
+    [90m204|[39m
+    [90m205|[39m   it('is idempotent, validates its input, and answers 404 for an unkno…
+    [90m206|[39m     [34mexpect[39m(([35mawait[39m [34mrevoke[39m([32m'player3'[39m[33m,[39m [32m'session-x'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m   |[39m                                                           [31m^[39m
+    [90m207|[39m     [34mexpect[39m(([35mawait[39m [34mrevoke[39m([32m'player3'[39m[33m,[39m [32m'session-x'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m208|[39m     [34mexpect[39m(([35mawait[39m [34mrevoke[39m([32m'player3'[39m[33m,[39m [32m'bad jti!'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mrevoking one session token (T55a)[2m > [22mforgets a token once its expiry has passed (the table does not grow for ever)
+[31m[1merror[22m: relation "player_revoked_tokens" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m217:22[22m[39m
+    [90m215|[39m     await revoke('player4', 'old-session', new Date(Date.now() - 1000)…
+    [90m216|[39m     [35mawait[39m [34mrevoke[39m([32m'player4'[39m[33m,[39m [32m'fresh-session'[39m)[33m;[39m
+    [90m217|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ jti[33m:[39m string }[33m>[39m(
+    [90m   |[39m                      [31m^[39m
+    [90m218|[39m       "SELECT jti FROM player_revoked_tokens WHERE player_id = 'player…
+    [90m219|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mdoes nothing while the available balance is at or above 500.00
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m68:27[22m[39m
+    [90m 66|[39m   it('does nothing while the available balance is at or above 500.00',…
+    [90m 67|[39m     [35mconst[39m answer [33m=[39m [35mawait[39m [34mtopup[39m([32m'player1'[39m[33m,[39m [32m'k-not-needed'[39m)[33m;[39m
+    [90m 68|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 69|[39m     expect(answer.body).toMatchObject({ outcome: 'NOT_NEEDED', amount:…
+    [90m 70|[39m     [34mexpect[39m([35mawait[39m [34mtopupRows[39m([32m'player1'[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mtops the wallet back up to 1,000.00 once the player is below 500.00, and reconciliation still holds
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m78:27[22m[39m
+    [90m 76|[39m     [34mexpect[39m([35mawait[39m [34mbalanceOf[39m([32m'player2'[39m))[33m.[39m[34mtoBe[39m([32m'20000'[39m)[33m;[39m
+    [90m 77|[39m     [35mconst[39m answer [33m=[39m [35mawait[39m [34mtopup[39m([32m'player2'[39m[33m,[39m [32m'k-topup-1'[39m)[33m;[39m
+    [90m 78|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 79|[39m     [34mexpect[39m(answer[33m.[39mbody)[33m.[39m[34mtoMatchObject[39m({
+    [90m 80|[39m       outcome[33m:[39m [32m'TOPPED_UP'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mreplays the same key without a second credit
+[31m[1mAssertionError[22m: expected { code: 'NOT_FOUND', …(2) } to deeply equal { code: 'NOT_FOUND', …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "code": "NOT_FOUND",[22m
+[2m    "message": "Cannot POST /v1/demo/players/player3/topup",[22m
+[32m-   "requestId": "52932e47-b9f7-421a-a7ae-2241b08d3e78",[39m
+[31m+   "requestId": "893a1a9c-cb02-4a0d-bac2-1051e9bac517",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m93:24[22m[39m
+    [90m 91|[39m     [35mconst[39m first [33m=[39m [35mawait[39m [34mtopup[39m([32m'player3'[39m[33m,[39m [32m'k-replay'[39m)[33m;[39m
+    [90m 92|[39m     [35mconst[39m again [33m=[39m [35mawait[39m [34mtopup[39m([32m'player3'[39m[33m,[39m [32m'k-replay'[39m)[33m;[39m
+    [90m 93|[39m     [34mexpect[39m(again[33m.[39mbody)[33m.[39m[34mtoEqual[39m(first[33m.[39mbody)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 94|[39m     [34mexpect[39m([35mawait[39m [34mtopupRows[39m([32m'player3'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m 95|[39m     [34mexpect[39m([35mawait[39m [34mbalanceOf[39m([32m'player3'[39m))[33m.[39m[34mtoBe[39m([32m'100000'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mwaits a cooldown before the next top-up of the same account
+[31m[1mAssertionError[22m: expected undefined to be 'TOPPED_UP' // Object.is equality[39m
+
+[32m- Expected:[39m
+"TOPPED_UP"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m101:66[22m[39m
+    [90m 99|[39m     [35mawait[39m [34mspend[39m([32m'player4'[39m[33m,[39m [32m'400.00'[39m)[33m;[39m
+    [90m100|[39m     [35mawait[39m [34mspend[39m([32m'player4'[39m[33m,[39m [32m'400.00'[39m)[33m;[39m
+    [90m101|[39m     expect((await topup('player4', 'k-cool-1')).body['outcome']).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m102|[39m     [35mawait[39m [34mspend[39m([32m'player4'[39m[33m,[39m [32m'400.00'[39m)[33m;[39m
+    [90m103|[39m     [35mawait[39m [34mspend[39m([32m'player4'[39m[33m,[39m [32m'400.00'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mis refused for a player without a demo account, an unknown one, and without the provider key
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m123:62[22m[39m
+    [90m121|[39m     [34mexpect[39m(([35mawait[39m [34mtopup[39m([32m'sim-topup'[39m[33m,[39m [32m'k-sim'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m122|[39m     [34mexpect[39m(([35mawait[39m [34mtopup[39m([32m'ghost'[39m[33m,[39m [32m'k-ghost'[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m123|[39m     [34mexpect[39m(([35mawait[39m [34mtopup[39m([32m'player1'[39m[33m,[39m [32m'k-nokey'[39m[33m,[39m [35mnull[39m))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                                                              [31m^[39m
+    [90m124|[39m   })[33m;[39m
+    [90m125|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-topup.test.ts[2m > [22mPOST /v1/demo/players/{id}/topup[2m > [22mnever double-credits or breaks reconciliation when top-ups race with bets
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/demo/player-topup.test.ts:[2m133:80[22m[39m
+    [90m131|[39m     [35mconst[39m answers [33m=[39m [35mawait[39m [33mPromise[39m[33m.[39m[34mall[39m(topups)[33m;[39m
+    [90m132|[39m     [35mawait[39m [33mPromise[39m[33m.[39m[34mall[39m(bets)[33m;[39m
+    [90m133|[39m     expect(answers.filter((answer) => answer.body['outcome'] === 'TOPP…
+    [90m   |[39m                                                                                [31m^[39m
+    [90m134|[39m     [34mexpect[39m([35mawait[39m [34mtopupRows[39m([32m'player5'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m135|[39m     expect(Number(await balanceOf('player5'))).toBeGreaterThanOrEqual(…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts[2m > [22mmigration demo-player-accounts[2m > [22mfails loudly when player1 already exists without a password hash
+[31m[1mAssertionError[22m: promise resolved "undefined" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/db/demo-accounts-migration.test.ts:[2m25:34[22m[39m
+    [90m 23|[39m       "INSERT INTO players (player_id, display_name, profile) VALUES (…
+    [90m 24|[39m     )[33m;[39m
+    [90m 25|[39m     [35mawait[39m [34mexpect[39m([34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m))[33m.[39mrejects[33m.[39m[34mtoThrow[39m([36m/player1/[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 26|[39m     const { rows } = await client.query("SELECT display_name FROM play…
+    [90m 27|[39m     [34mexpect[39m(rows)[33m.[39m[34mtoEqual[39m([{ display_name[33m:[39m [32m'Squatter'[39m }])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts[2m > [22mmigration demo-player-accounts[2m > [22mseeds the five accounts on a clean database
+[31m[1merror[22m: update or delete on table "players" violates foreign key constraint "wallets_player_id_fkey" on table "wallets"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m test/db/demo-accounts-migration.test.ts:[2m31:5[22m[39m
+    [90m 29|[39m
+    [90m 30|[39m   [34mit[39m([32m'seeds the five accounts on a clean database'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 31|[39m     await client.query("DELETE FROM players WHERE player_id = 'player1…
+    [90m   |[39m     [31m^[39m
+    [90m 32|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 33|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯[22m[39m
+

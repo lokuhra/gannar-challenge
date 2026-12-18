@@ -1,0 +1,201 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/auth.test.ts
+timestamp: 2026-12-18T21:24:05.995Z
+commit:    b93162e
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m13 failed[39m[2m)[22m[32m 39[2mms[22m[39m
+   [31m❯[39m the session token [2m(5)[22m
+[31m     [31m×[31m carries sub, jti, ver, issuer, audience and 8 h of life, signed HS256[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m gives each token its own jti[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m refuses another key, another algorithm, none, another issuer or audience, an expired or malformed token[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m travels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m needs its own secret: required in production, 32+ characters[39m[32m 1[2mms[22m[39m
+   [31m❯[39m POST /api/player/login [2m(3)[22m
+[31m     [31m×[31m sets the session cookie with the version the API answered and returns the username and balance[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m answers 401 without a cookie for a wrong password and relays the rate limit with Retry-After[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m refuses a malformed body and fields it does not know, before calling the API[39m[32m 1[2mms[22m[39m
+   [31m❯[39m GET /api/player/me [2m(3)[22m
+[31m     [31m×[31m answers the username and balance of a session at the current version[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m is 401 with no cookie, a forged one, and a token whose version logout has passed[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m is 401 for a token of a player the API no longer knows[39m[32m 1[2mms[22m[39m
+   [31m❯[39m POST /api/player/logout [2m(2)[22m
+[31m     [31m×[31m raises the token version, clears the cookie, and kills the old token[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m without a session, or with an already revoked token, only clears the cookie and revokes nobody[39m[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m13 failed[39m[22m[90m (13)[39m
+[2m   Start at [22m 21:24:03
+[2m   Duration [22m 1.70s[2m (transform 78%, setup 11%, import 8%, tests 3%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/auth.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797629043698 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 13 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mcarries sub, jti, ver, issuer, audience and 8 h of life, signed HS256
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m83:25[22m[39m
+    [90m 81|[39m [34mdescribe[39m([32m'the session token'[39m[33m,[39m () [33m=>[39m {
+    [90m 82|[39m   it('carries sub, jti, ver, issuer, audience and 8 h of life, signed …
+    [90m 83|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m3[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 84|[39m     const [header, payload] = token.split('.').map((part) => JSON.pars…
+    [90m 85|[39m     [34mexpect[39m(header)[33m.[39m[34mtoMatchObject[39m({ alg[33m:[39m [32m'HS256'[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mgives each token its own jti
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m93:25[22m[39m
+    [90m 91|[39m
+    [90m 92|[39m   [34mit[39m([32m'gives each token its own jti'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 93|[39m     [35mconst[39m first [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 94|[39m     [35mconst[39m second [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m 95|[39m     [34mexpect[39m(first)[33m.[39mnot[33m.[39m[34mtoBe[39m(second)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mrefuses another key, another algorithm, none, another issuer or audience, an expired or malformed token
+[31m[1mTypeError[22m: verifySessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m102:18[22m[39m
+    [90m100|[39m     const base = (alg: string, secret = JWT_SECRET, iss = 'gannar-play…
+    [90m101|[39m       new SignJWT(claims).setProtectedHeader({ alg }).setSubject('play…
+    [90m102|[39m     expect(await verifySessionToken(await base('HS256', 'x'.repeat(32)…
+    [90m   |[39m                  [31m^[39m
+    [90m103|[39m     expect(await verifySessionToken(await base('HS512'), JWT_SECRET)).…
+    [90m104|[39m     expect(await verifySessionToken(await base('HS256', JWT_SECRET, 's…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mtravels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h
+[31m[1mTypeError[22m: The "key" argument must be of type string or an instance of ArrayBuffer, Buffer, TypedArray, DataView, KeyObject, or CryptoKey. Received undefined[39m
+[36m [2m❯[22m mac lib/player/signing.ts:[2m10:10[22m[39m
+    [90m  8|[39m
+    [90m  9|[39m function mac(secret: string, purpose: SignPurpose, data: string): stri…
+    [90m 10|[39m   return createHmac('sha256', secret).update(`${purpose}:${data}`).dig…
+    [90m   |[39m          [31m^[39m
+    [90m 11|[39m }
+    [90m 12|[39m
+[90m [2m❯[22m sign lib/player/signing.ts:[2m15:21[22m[39m
+[90m [2m❯[22m playerSessionCookie lib/player/session.ts:[2m39:38[22m[39m
+[90m [2m❯[22m test/player/auth.test.ts:[2m118:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mneeds its own secret: required in production, 32+ characters
+[31m[1mTypeError[22m: parsePlayerJwtSecret is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m129:12[22m[39m
+    [90m127|[39m     expect(() => parsePlayerJwtSecret({ NODE_ENV: 'production' })).toT…
+    [90m128|[39m     expect(() => parsePlayerJwtSecret({ PLAYER_JWT_SECRET: 'short' }))…
+    [90m129|[39m     expect(parsePlayerJwtSecret({ NODE_ENV: 'production', PLAYER_JWT_S…
+    [90m   |[39m            [31m^[39m
+    [90m130|[39m     expect(parsePlayerJwtSecret({ NODE_ENV: 'test' }).length).toBeGrea…
+    [90m131|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/login[2m > [22msets the session cookie with the version the API answered and returns the username and balance
+[31m[1mTypeError[22m: handleLogin is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m137:28[22m[39m
+    [90m135|[39m   it('sets the session cookie with the version the API answered and re…
+    [90m136|[39m     tokenVersion [33m=[39m [34m2[39m[33m;[39m
+    [90m137|[39m     const response = await handleLogin(req('POST', '/api/player/login'…
+    [90m   |[39m                            [31m^[39m
+    [90m138|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m139|[39m     expect(await response.json()).toEqual({ username: 'player1', balan…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/login[2m > [22manswers 401 without a cookie for a wrong password and relays the rate limit with Retry-After
+[31m[1mTypeError[22m: handleLogin is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m149:25[22m[39m
+    [90m147|[39m   it('answers 401 without a cookie for a wrong password and relays the…
+    [90m148|[39m     loginAnswer = Response.json({ code: 'UNAUTHORIZED', message: 'Inva…
+    [90m149|[39m     const wrong = await handleLogin(req('POST', '/api/player/login', u…
+    [90m   |[39m                         [31m^[39m
+    [90m150|[39m     [34mexpect[39m(wrong[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m151|[39m     [34mexpect[39m(wrong[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/login[2m > [22mrefuses a malformed body and fields it does not know, before calling the API
+[31m[1mTypeError[22m: handleLogin is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m160:21[22m[39m
+    [90m158|[39m   it('refuses a malformed body and fields it does not know, before cal…
+    [90m159|[39m     for (const body of [{}, { username: 'player1' }, { username: 'play…
+    [90m160|[39m       expect((await handleLogin(req('POST', '/api/player/login', undef…
+    [90m   |[39m                     [31m^[39m
+    [90m161|[39m     }
+    [90m162|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mGET /api/player/me[2m > [22manswers the username and balance of a session at the current version
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m168:25[22m[39m
+    [90m166|[39m [34mdescribe[39m([32m'GET /api/player/me'[39m[33m,[39m () [33m=>[39m {
+    [90m167|[39m   it('answers the username and balance of a session at the current ver…
+    [90m168|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m169|[39m     const response = await handleMe(req('GET', '/api/player/me', cooki…
+    [90m170|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mGET /api/player/me[2m > [22mis 401 with no cookie, a forged one, and a token whose version logout has passed
+[31m[1mTypeError[22m: handleMe is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m175:19[22m[39m
+    [90m173|[39m
+    [90m174|[39m   it('is 401 with no cookie, a forged one, and a token whose version l…
+    [90m175|[39m     expect((await handleMe(req('GET', '/api/player/me'), deps)).status…
+    [90m   |[39m                   [31m^[39m
+    [90m176|[39m     expect((await handleMe(req('GET', '/api/player/me', cookieOf('forg…
+    [90m177|[39m     [35mconst[39m old [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mGET /api/player/me[2m > [22mis 401 for a token of a player the API no longer knows
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m183:25[22m[39m
+    [90m181|[39m
+    [90m182|[39m   it('is 401 for a token of a player the API no longer knows', async (…
+    [90m183|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'ghost'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m184|[39m     expect((await handleMe(req('GET', '/api/player/me', cookieOf(token…
+    [90m185|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout[2m > [22mraises the token version, clears the cookie, and kills the old token
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m190:25[22m[39m
+    [90m188|[39m [34mdescribe[39m([32m'POST /api/player/logout'[39m[33m,[39m () [33m=>[39m {
+    [90m189|[39m   it('raises the token version, clears the cookie, and kills the old t…
+    [90m190|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m191|[39m     const response = await handleLogout(req('POST', '/api/player/logou…
+    [90m192|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout[2m > [22mwithout a session, or with an already revoked token, only clears the cookie and revokes nobody
+[31m[1mTypeError[22m: issueSessionToken is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m199:25[22m[39m
+    [90m197|[39m
+    [90m198|[39m   it('without a session, or with an already revoked token, only clears…
+    [90m199|[39m     [35mconst[39m stale [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m200|[39m     tokenVersion [33m=[39m [34m1[39m[33m;[39m
+    [90m201|[39m     for (const cookie of [undefined, cookieOf(stale), cookieOf('forged…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯[22m[39m
+

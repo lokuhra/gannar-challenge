@@ -1,17 +1,28 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import * as demoRoute from '../../app/api/demo/[...path]/route';
+import * as playerRoute from '../../app/api/player/[action]/route';
 import * as walletRoute from '../../app/api/wallet/[action]/route';
 
 const WEB = 'http://web.test';
 
-function demo(method: 'GET' | 'POST', path: string[]): Promise<Response> {
-  const request = new Request(`${WEB}/api/demo/${path.join('/')}`, {
+function demo(method: 'GET', path: string[]): Promise<Response> {
+  const request = new Request(`${WEB}/api/demo/${path.join('/')}`, { method });
+  return demoRoute.GET(request, { params: Promise.resolve({ path }) });
+}
+
+function player(
+  method: 'GET' | 'POST',
+  action: string,
+  headers: Record<string, string> = {},
+): Promise<Response> {
+  const request = new Request(`${WEB}/api/player/${action}`, {
     method,
+    headers,
     ...(method === 'POST' ? { body: '{}' } : {}),
   });
-  const handler = method === 'GET' ? demoRoute.GET : demoRoute.POST;
-  return handler(request, { params: Promise.resolve({ path }) });
+  const handler = method === 'GET' ? playerRoute.GET : playerRoute.POST;
+  return handler(request, { params: Promise.resolve({ action }) });
 }
 
 function wallet(action: string, headers: Record<string, string> = {}): Promise<Response> {
@@ -32,23 +43,24 @@ describe('player BFF routes (T40b H1, deny by default)', () => {
 
   it('does not list or create players, nor finish matches, from the browser', async () => {
     expect((await demo('GET', ['players'])).status).toBe(404);
-    expect((await demo('POST', ['players'])).status).toBe(404);
     expect((await demo('GET', ['players', 'p-1', 'wallet'])).status).toBe(404);
-    expect((await demo('POST', ['matches', 'E-1', 'results'])).status).toBe(404);
+    expect((await demo('GET', ['matches', 'E-1', 'results'])).status).toBe(404);
+    // anonymous session creation is gone (T55): sessions come only from a login
     expect((await demo('GET', ['session'])).status).toBe(404);
-    expect((await demo('POST', ['wallet'])).status).toBe(404);
+    expect((await demo('GET', ['signout'])).status).toBe(404);
+    expect(demoRoute).not.toHaveProperty('POST');
   });
 
-  it('refuses a cross-site sign out and does not accept it as a GET (T41b)', async () => {
-    const out = new Request(`${WEB}/api/demo/signout`, {
-      method: 'POST',
-      headers: { 'sec-fetch-site': 'cross-site' },
-      body: '{}',
-    });
-    const response = await demoRoute.POST(out, { params: Promise.resolve({ path: ['signout'] }) });
-    expect(response.status).toBe(403);
-    expect((await demo('GET', ['signout'])).status).toBe(404);
-    expect((await demo('POST', ['bets'])).status).toBe(404);
+  it('refuses a cross-site login or logout, and knows only me, login and logout (T55)', async () => {
+    for (const action of ['login', 'logout']) {
+      const response = await player('POST', action, { 'sec-fetch-site': 'cross-site' });
+      expect(response.status).toBe(403);
+    }
+    expect((await player('POST', 'me')).status).toBe(404);
+    expect((await player('GET', 'login')).status).toBe(404);
+    expect((await player('POST', 'register')).status).toBe(404);
+    expect((await player('POST', 'signup')).status).toBe(404);
+    expect((await player('POST', 'constructor')).status).toBe(404);
   });
 
   it('refuses a cross-site write before doing anything (L1)', async () => {

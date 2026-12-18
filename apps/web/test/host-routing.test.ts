@@ -37,7 +37,7 @@ describe('decideHost on the play host', () => {
   it.each([
     '/',
     '/api/demo/match',
-    '/api/demo/session',
+    '/api/player/login',
     '/api/wallet/bet',
     '/api/locale',
     '/_next/static/chunks/a.js',
@@ -98,7 +98,7 @@ describe('decideHost on the back office host', () => {
 
   it.each([
     '/api/demo/match',
-    '/api/demo/session',
+    '/api/player/login',
     '/api/wallet/bet',
     '/backofficex',
     '/api/simulations',

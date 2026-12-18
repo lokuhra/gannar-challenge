@@ -40,6 +40,12 @@ export interface PlayerOverrideRow {
   readonly override_at: Date | null;
 }
 
+export interface TopupRow {
+  readonly amount: string;
+  readonly balance_after: string;
+  readonly created_at: Date;
+}
+
 export interface LevelHistoryRow {
   readonly level: RiskLevel;
   readonly score: number;
@@ -99,6 +105,14 @@ const HISTORY_SQL = `
   SELECT to_level AS level, score, created_at AS changed_at FROM player_level_history
   WHERE player_id = $1 ORDER BY created_at DESC, entry_id DESC LIMIT $2`;
 
+const TOPUPS_SQL = `
+  SELECT l.balance_delta::text AS amount,
+         (w.opening_balance + (SELECT sum(x.balance_delta) FROM ledger x
+           WHERE x.player_id = l.player_id AND x.entry_id <= l.entry_id))::text AS balance_after,
+         l.created_at
+  FROM ledger l JOIN wallets w USING (player_id)
+  WHERE l.player_id = $1 AND l.topup_id IS NOT NULL ORDER BY l.entry_id DESC LIMIT $2`;
+
 const RECENT_DECISIONS_SQL = `
   SELECT ${DECISION_SUMMARY_COLUMNS}
   FROM decisions d LEFT JOIN bets b ON b.reserve_id = d.reserve_id
@@ -139,6 +153,11 @@ export class PlayersRepository {
 
   async levelHistory(playerId: string, limit: number): Promise<LevelHistoryRow[]> {
     const { rows } = await this.pool.query<LevelHistoryRow>(HISTORY_SQL, [playerId, limit]);
+    return rows;
+  }
+
+  async topups(playerId: string, limit: number): Promise<TopupRow[]> {
+    const { rows } = await this.pool.query<TopupRow>(TOPUPS_SQL, [playerId, limit]);
     return rows;
   }
 

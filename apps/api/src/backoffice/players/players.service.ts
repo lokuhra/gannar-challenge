@@ -135,11 +135,12 @@ export class PlayersService {
     if (!PlayerIdSchema.safeParse(playerId).success) return undefined;
     const row = await this.repository.find(playerId);
     if (!row) return undefined;
-    const [active, override, history, decisions] = await Promise.all([
+    const [active, override, history, decisions, topups] = await Promise.all([
       this.rules.active(),
       this.repository.findOverride(playerId),
       this.repository.levelHistory(playerId, HISTORY_ROWS),
       this.repository.recentDecisions(playerId, RECENT_DECISIONS),
+      this.repository.topups(playerId, HISTORY_ROWS),
     ]);
     return {
       ...toSummary(row),
@@ -153,6 +154,11 @@ export class PlayersService {
         changedAt: entry.changed_at.toISOString(),
       })),
       recentDecisions: decisions.map(toDecisionSummary),
+      topups: topups.map((entry) => ({
+        amount: formatMoney(BigInt(entry.amount)),
+        balanceAfter: formatMoney(BigInt(entry.balance_after)),
+        createdAt: entry.created_at.toISOString(),
+      })),
     };
   }
 

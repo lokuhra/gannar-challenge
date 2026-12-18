@@ -1,7 +1,13 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { DemoBet } from 'contracts';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import type { DemoBet, PlayerTopupResult } from 'contracts';
 import { useLocale } from 'next-intl';
 import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import { bettingKeys } from '../betting/use-betting';
@@ -26,14 +32,26 @@ export function useMoney(): (amount: string, currency: string) => string {
   return (amount, currency) => formatMoneyForLocale(amount, currency, locale);
 }
 
+/** "Reset demo balance" (T55a): the wallet and the bets list follow the result. */
+export function useResetDemoBalance(): UseMutationResult<PlayerTopupResult> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: playerAuthApi.topup,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: bettingKeys.wallet });
+      void queryClient.invalidateQueries({ queryKey: bettingKeys.session });
+    },
+  });
+}
+
 /**
  * Log out: the server ends the session (its token version is bumped), this browser forgets everything it
  * cached about the player and a full load shows the page as a visitor (T55).
  */
-export function useSignOutPlayer(): { signOut: () => void; isPending: boolean } {
+export function useSignOutPlayer(everywhere = false): { signOut: () => void; isPending: boolean } {
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: playerAuthApi.logout,
+    mutationFn: everywhere ? playerAuthApi.logoutEverywhere : playerAuthApi.logout,
     onSuccess: () => {
       queryClient.clear();
       useSlipStore.getState().clear();

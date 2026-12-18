@@ -112,9 +112,14 @@ export const RECONCILIATION_STATUSES = ['OK', 'MISMATCH'] as const;
 export const ReconciliationStatusSchema = z.enum(RECONCILIATION_STATUSES);
 export type ReconciliationStatus = z.infer<typeof ReconciliationStatusSchema>;
 
+/** What a demo top-up did (T55a). */
+export const TOPUP_OUTCOMES = ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'] as const;
+export const TopupOutcomeSchema = z.enum(TOPUP_OUTCOMES);
+
 /** Every enum by name, for the parity test against the OpenAPI document. */
 export const enumRegistry: Record<string, readonly string[]> = {
   RiskLevel: RISK_LEVELS,
+  TopupOutcome: TOPUP_OUTCOMES,
   Decision: DECISIONS,
   BetState: BET_STATES,
   ReasonCode: REASON_CODES,

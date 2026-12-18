@@ -182,6 +182,7 @@ services:
       # Signs the demo player session cookie (T40b); the same value on both replicas, so a visitor
       # sent to the other replica keeps their player.
       DEMO_SESSION_SECRET: ${DEMO_SESSION_SECRET:-gannar-stack-demo-session-secret-dev-0001}
+      PLAYER_JWT_SECRET: ${PLAYER_JWT_SECRET:-gannar-stack-player-jwt-secret-dev-0001}
     networks: [stack]
   web-2:
     <<: *web

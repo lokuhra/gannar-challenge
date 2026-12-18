@@ -1,8 +1,13 @@
-import { BalanceSchema, ErrorSchema } from 'contracts';
+import {
+  BalanceSchema,
+  ErrorSchema,
+  PlayerTopupResultSchema,
+  type PlayerTopupResult,
+} from 'contracts';
 import { z } from 'zod';
-import { ApiFailure, bettingApi } from '../betting/betting-api';
+import { ApiFailure } from '../betting/betting-api';
 
-/** `GET /api/player/me` and `POST /api/player/login` answer this (T55, lane A). */
+/** `GET /api/player/me` and `POST /api/player/login` answer this (T55). */
 const PlayerMeSchema = z.object({ username: z.string(), balance: BalanceSchema });
 
 /** The signed-in player as the front uses it. */
@@ -21,21 +26,11 @@ const asSession = (me: z.infer<typeof PlayerMeSchema>): PlayerSession => ({
   balance: me.balance,
 });
 
-/**
- * Transitional (D924): until lane A's `/api/player/*` routes are merged the BFF answers 404 and the old anonymous
- * demo player keeps the front working. Delete the two fallbacks below after the merge.
- */
-async function legacySession(): Promise<PlayerSession> {
-  const player = await bettingApi.startSession();
-  return { displayName: player.displayName, balance: player.balance };
-}
-
 export const playerAuthApi = {
   /** The signed-in player, or `null` when there is no session (401). */
   me: async (): Promise<PlayerSession | null> => {
     const response = await fetch('/api/player/me', { cache: 'no-store' });
     if (response.status === 401) return null;
-    if (response.status === 404) return legacySession();
     if (!response.ok) throw await failure(response);
     return asSession(PlayerMeSchema.parse(await response.json()));
   },
@@ -50,8 +45,18 @@ export const playerAuthApi = {
     return asSession(PlayerMeSchema.parse(await response.json()));
   },
   logout: async (): Promise<void> => {
-    let response = await fetch('/api/player/logout', { method: 'POST' });
-    if (response.status === 404) response = await fetch('/api/demo/signout', { method: 'POST' });
+    const response = await fetch('/api/player/logout', { method: 'POST' });
     if (!response.ok) throw await failure(response);
+  },
+  /** Ends every session of the account, not only this browser's (T55a). */
+  logoutEverywhere: async (): Promise<void> => {
+    const response = await fetch('/api/player/logout-all', { method: 'POST' });
+    if (!response.ok) throw await failure(response);
+  },
+  /** "Reset demo balance": the server tops the wallet up to 1,000.00 when it is under 500.00 (T55a). */
+  topup: async (): Promise<PlayerTopupResult> => {
+    const response = await fetch('/api/player/topup', { method: 'POST' });
+    if (!response.ok) throw await failure(response);
+    return PlayerTopupResultSchema.parse(await response.json());
   },
 };

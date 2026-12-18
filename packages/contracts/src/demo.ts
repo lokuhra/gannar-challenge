@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BetStateSchema, DemoProfileSchema, SettleResultSchema } from './enums';
+import { BetStateSchema, DemoProfileSchema, SettleResultSchema, TopupOutcomeSchema } from './enums';
 import {
   CurrencySchema,
   DateTimeSchema,
@@ -115,3 +115,47 @@ export const DemoBetSchema = z.object({
   createdAt: DateTimeSchema,
 });
 export type DemoBet = z.infer<typeof DemoBetSchema>;
+
+/** A login of one of the fixed demo accounts (T55, D924). `client` is the caller's address, for the limiter. */
+export const PlayerLoginRequestSchema = z.strictObject({
+  username: z.string().min(1).max(64),
+  password: z.string().min(1).max(256),
+  client: z.string().min(1).max(64),
+});
+export type PlayerLoginRequest = z.infer<typeof PlayerLoginRequestSchema>;
+
+/** The account behind a valid login: the id the session token names and the version it must carry. */
+export const PlayerSessionSchema = z.strictObject({
+  playerId: PlayerIdSchema,
+  displayName: z.string(),
+  tokenVersion: z.int().min(0),
+  balance: BalanceSchema,
+});
+export type PlayerSession = z.infer<typeof PlayerSessionSchema>;
+
+/** The version a session token of this player must carry now (logout raises it). */
+export const PlayerAuthStateSchema = z.strictObject({
+  tokenVersion: z.int().min(0),
+  /** True when the session token asked about (`jti`) was logged out on its own. */
+  isRevoked: z.boolean(),
+});
+export type PlayerAuthState = z.infer<typeof PlayerAuthStateSchema>;
+
+const TOKEN_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+export const SessionTokenIdSchema = z.string().regex(TOKEN_ID_PATTERN);
+
+/** Logout of one session: its token id stays refused until the token would have expired anyway. */
+export const PlayerRevokeTokenRequestSchema = z.strictObject({ expiresAt: DateTimeSchema });
+export type PlayerRevokeTokenRequest = z.infer<typeof PlayerRevokeTokenRequestSchema>;
+
+/** Balance top-up of a demo account (T55a, D925): the key makes a retry harmless. */
+export const PlayerTopupRequestSchema = z.strictObject({ key: z.string().min(1).max(64) });
+export type PlayerTopupRequest = z.infer<typeof PlayerTopupRequestSchema>;
+
+export const PlayerTopupResultSchema = z.object({
+  outcome: TopupOutcomeSchema,
+  amount: MoneySchema,
+  balance: BalanceSchema,
+  retryAfterSeconds: z.int().min(1).optional(),
+});
+export type PlayerTopupResult = z.infer<typeof PlayerTopupResultSchema>;

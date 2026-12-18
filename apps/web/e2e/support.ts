@@ -51,24 +51,31 @@ export async function open(page: Page, url: string): Promise<void> {
 
 const PROVIDER_HEADERS = { 'x-provider-key': PROVIDER_KEY, 'content-type': 'application/json' };
 
+export const DEMO_PASSWORD = 'player-demo';
+let accountCounter = 0;
+
 /**
- * Opens the player front as a new visitor and returns the id of the demo player its session cookie is
- * bound to (D913), read from the page's own `POST /api/demo/session` answer. A page that already holds
- * the cookie (same browser context) gets the same player back.
+ * Logs the page's browser context in as an account of its own (an `e2e-<worker>-<n>` copy of player1, see
+ * global-setup.ts) and returns its player id. The session cookie is set by the real login route (T55).
  */
-export async function openPlayerFront(page: Page): Promise<string> {
-  const session = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/demo/session') && response.request().method() === 'POST',
-  );
-  await open(page, '/');
-  const response = await session;
+export async function loginAsNewPlayer(page: Page): Promise<string> {
+  const username = `e2e-${String(test.info().workerIndex)}-${String(accountCounter)}`;
+  accountCounter += 1;
+  const response = await page.request.post('/api/player/login', {
+    data: { username, password: DEMO_PASSWORD },
+  });
   expect(response.status()).toBe(200);
-  const body = (await response.json()) as { playerId: string };
-  return body.playerId;
+  return username;
 }
 
-/** Every visitor's demo player starts with this balance (lib/player/session.ts). */
+/** Opens the player front as a signed-in player with a fresh account and returns its id (T55: browsing alone needs no login). */
+export async function openPlayerFront(page: Page): Promise<string> {
+  const playerId = await loginAsNewPlayer(page);
+  await open(page, '/');
+  return playerId;
+}
+
+/** Every demo account starts with this balance (the migration and global-setup seed 1000.00 USD). */
 export const OPENING_BALANCE = '1000.00';
 
 export async function walletTotal(playerId: string): Promise<string> {
@@ -90,12 +97,20 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
   await page.waitForURL('**/backoffice');
 }
 
-/** The first odds button of the first match card (its name ends in the odds, in every language). */
+/**
+ * The first odds button of the page that offers odds. Odds buttons are toggles (`aria-pressed`) whose name ends
+ * in the price, in every language; a live match whose markets are "Not offered" has none, and the list is time
+ * dependent. Works on the list, whatever element a card is (article or group), and on the event page.
+ */
 export function firstOdds(page: Page): Locator {
-  return page
-    .getByRole('article')
+  const odds = page.locator('button[aria-pressed]').filter({ hasText: /\d\.\d\d$/ });
+  // A card is an article (list rows) or a group; the featured carousel is skipped (its slides scroll sideways).
+  const cards = page.locator('main :is(article, [role="group"]):not(section[aria-label] *)');
+  return cards
+    .filter({ has: odds })
     .first()
-    .getByRole('button', { name: /\d\.\d\d$/ })
+    .locator('button[aria-pressed]')
+    .filter({ hasText: /\d\.\d\d$/ })
     .first();
 }
 

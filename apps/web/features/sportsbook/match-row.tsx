@@ -7,6 +7,7 @@ import type { ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
 import { CountryFlag } from '../../components/country-flag';
+import { useSessionPlayer } from '../betting/use-betting';
 import { useFavoritesStore, matchKey } from './favorites-store';
 import { useLabels } from './labels';
 import { ROW_COLUMNS } from './market-columns';
@@ -57,6 +58,24 @@ function StatIcons(): ReactElement {
   );
 }
 
+/**
+ * A visitor without a session sees the same live score as everyone, not the timeline of their own bets (T47b),
+ * so it is labelled as a preview; a signed-in player's score is theirs.
+ */
+function PreviewTag(): ReactElement | null {
+  const t = useTranslations('sportsbook');
+  const session = useSessionPlayer();
+  if (session.data !== null) return null;
+  return (
+    <span
+      title={t('scorePreviewHint')}
+      className="rounded bg-secondary px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground-alt"
+    >
+      {t('scorePreview')}
+    </span>
+  );
+}
+
 function When({ match }: { match: DemoMatch }): ReactElement {
   const t = useTranslations('sportsbook');
   if (!match.isLive) {
@@ -72,6 +91,7 @@ function When({ match }: { match: DemoMatch }): ReactElement {
         {t('liveBadge')}
       </span>
       {match.live === undefined ? null : <ClockText minute={match.live.minute} />}
+      <PreviewTag />
     </span>
   );
 }
@@ -148,6 +168,37 @@ function OddsColumn({ match, id }: { match: DemoMatch; id: string }): ReactEleme
   );
 }
 
+/** The two market columns of a row; a live match whose markets are gone says so instead of showing dashes (T55). */
+function OddsColumns({
+  match,
+  columns,
+}: {
+  match: DemoMatch;
+  columns: readonly [string, string];
+}): ReactElement {
+  const t = useTranslations('sportsbook');
+  if (match.isLive && match.markets.length === 0) {
+    return (
+      <p
+        role="status"
+        className="col-span-2 grid h-12 place-items-center rounded-md bg-secondary/40 px-2 text-center text-sm text-muted-foreground md:col-start-2 md:row-start-1"
+      >
+        {t('marketsUnavailable')}
+      </p>
+    );
+  }
+  return (
+    <>
+      <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1">
+        <OddsColumn match={match} id={columns[0]} />
+      </div>
+      <div className="col-span-2 md:col-span-1 md:col-start-3 md:row-start-1">
+        <OddsColumn match={match} id={columns[1]} />
+      </div>
+    </>
+  );
+}
+
 /** One match as a GANNAR list row: when, league, teams with the live score, two odds columns, chevron. */
 export function MatchRow({
   match,
@@ -183,12 +234,7 @@ export function MatchRow({
         </div>
         <Teams match={match} />
       </div>
-      <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1">
-        <OddsColumn match={match} id={columns[0]} />
-      </div>
-      <div className="col-span-2 md:col-span-1 md:col-start-3 md:row-start-1">
-        <OddsColumn match={match} id={columns[1]} />
-      </div>
+      <OddsColumns match={match} columns={columns} />
       <Link
         href={`/match/${encodeURIComponent(match.matchId)}`}
         aria-label={t('expandMarkets', { home: match.homeTeam, away: match.awayTeam })}

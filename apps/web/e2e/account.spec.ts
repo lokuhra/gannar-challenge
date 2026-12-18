@@ -1,18 +1,45 @@
-import { expect, openPlayerFront, test, OPENING_BALANCE, walletTotal } from './support';
+import { DEMO_PASSWORD, expect, openPlayerFront, test } from './support';
 
-// T41b: account menu of the anonymous demo player, sign out = a new demo player, drawer on mobile.
-test('sign out starts over with a new demo player and a fresh balance', async ({ app, t }) => {
-  const first = await openPlayerFront(app);
+// T41b / T55: account menu of the signed-in player; log out ends the session; drawer on mobile.
+test('log out ends the session: the header offers Log in and the old cookie is refused', async ({
+  app,
+  t,
+}) => {
+  await openPlayerFront(app);
   await app.getByRole('button', { name: t('account.menuLabel') }).click();
   await expect(app.getByRole('menu')).toContainText(t('account.noBets'));
-  const second = app.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/demo/session') && response.request().method() === 'POST',
-  );
-  await app.getByRole('menuitem', { name: t('nav.signOut') }).click();
-  const body = (await (await second).json()) as { playerId: string };
-  expect(body.playerId).not.toBe(first);
-  expect(await walletTotal(body.playerId)).toBe(OPENING_BALANCE);
+  await app.getByRole('menuitem', { name: t('nav.signOut'), exact: true }).click();
+  await expect(app.getByRole('link', { name: t('playerLogin.logIn') })).toBeVisible();
+  expect((await app.request.get('/api/player/me')).status()).toBe(401);
+});
+
+test('logging out ends only this session; Log out everywhere ends the others too; Reset demo balance answers (T55a)', async ({
+  app,
+  request,
+  t,
+}) => {
+  const username = await openPlayerFront(app);
+  const other = await request.post('/api/player/login', {
+    data: { username, password: DEMO_PASSWORD },
+  });
+  expect(other.status()).toBe(200);
+  expect((await request.get('/api/player/me')).status()).toBe(200);
+
+  await app.getByRole('button', { name: t('account.menuLabel') }).click();
+  await app.getByRole('menuitem', { name: t('account.resetBalance') }).click();
+  await expect(
+    app.getByRole('status').filter({ hasText: t('account.resetNotNeeded') }),
+  ).toBeVisible();
+  await app.keyboard.press('Escape');
+
+  await app.getByRole('button', { name: t('account.menuLabel') }).click();
+  await app.getByRole('menuitem', { name: t('nav.signOut'), exact: true }).click();
+  await expect(app.getByRole('link', { name: t('playerLogin.logIn') })).toBeVisible();
+  expect((await app.request.get('/api/player/me')).status()).toBe(401);
+  expect((await request.get('/api/player/me')).status()).toBe(200);
+
+  expect((await request.post('/api/player/logout-all')).status()).toBe(204);
+  expect((await request.get('/api/player/me')).status()).toBe(401);
 });
 
 test('the side menu opens as a drawer on a phone and shows only real destinations', async ({

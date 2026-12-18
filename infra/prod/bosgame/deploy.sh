@@ -30,6 +30,7 @@ if [ ! -f "$PROD/.env" ]; then
     echo "BACKOFFICE_DB_PASSWORD=$(openssl rand -hex 24)"
     echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)"
     echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)"
+    echo "PLAYER_JWT_SECRET=$(openssl rand -hex 32)"
     echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
     echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
   } > "$PROD/.env"
@@ -48,6 +49,10 @@ if ! grep -q '^DEMO_RESULT_SECRET=.' "$PROD/.env"; then
 fi
 if ! grep -q '^DEMO_SESSION_SECRET=.' "$PROD/.env"; then
   echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
+fi
+# T55 (D924): signs the player session JWT; generated here, never committed, the same on both web replicas.
+if ! grep -q '^PLAYER_JWT_SECRET=.' "$PROD/.env"; then
+  echo "PLAYER_JWT_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
 fi
 mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"

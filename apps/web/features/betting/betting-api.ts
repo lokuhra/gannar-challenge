@@ -9,11 +9,9 @@ import {
 import { z } from 'zod';
 import {
   PlaceBetResponseSchema,
-  SessionPlayerSchema,
   SettleMatchResponseSchema,
   type PlaceBetRequest,
   type PlaceBetResponse,
-  type SessionPlayer,
   type SettleMatchRequest,
   type SettleMatchResponse,
 } from './bff-schemas';
@@ -67,8 +65,6 @@ export const bettingApi = {
     ),
   /** The seeded catalogue of the list page (`GET /v1/demo/matches`, T47). */
   getMatches: (): Promise<DemoMatch[]> => call('/api/demo/matches', DemoMatchListSchema),
-  /** The demo player of this browser, created with its cookie on the first visit. */
-  startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),
   placeBet: (request: PlaceBetRequest): Promise<PlaceBetResponse> =>
     call('/api/wallet/bet', PlaceBetResponseSchema, request),

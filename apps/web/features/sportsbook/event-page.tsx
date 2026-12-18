@@ -102,6 +102,11 @@ export function EventPage({ matchId }: { matchId: string }): ReactElement {
       />
       <h1 className="sr-only">{name}</h1>
       <TeamsBar match={match} />
+      {match.isLive && match.markets.length === 0 ? (
+        <p role="status" className="rounded-xl bg-card p-4 text-muted-foreground">
+          {t('sportsbook.marketsUnavailable')}
+        </p>
+      ) : null}
       <div className="space-y-3">
         {match.markets.map((market) => (
           <MarketCard key={market.market} match={match} market={market} />

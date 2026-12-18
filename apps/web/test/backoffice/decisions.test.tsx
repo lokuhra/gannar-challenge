@@ -5,7 +5,7 @@ import { getMessages } from 'i18n';
 import { DecisionsPage } from '../../features/backoffice/decisions-page';
 import { failure, mockBackoffice, ok } from './mock-api';
 import { decisionDetail, decisionSummary } from './fixtures';
-import { renderPage } from './render';
+import { choose, renderPage } from './render';
 
 const messages = getMessages('en');
 const t = messages.backoffice.decisions;
@@ -77,8 +77,8 @@ describe('DecisionsPage (CA-4, CA-9)', () => {
     const api = mockBackoffice(routes());
     renderPage(<DecisionsPage />);
     await screen.findByText('P-risky');
-    await userEvent.selectOptions(screen.getByLabelText(t.decision), 'REJECTED');
-    await userEvent.selectOptions(screen.getByLabelText(t.reasonCode), 'STAKE_ABOVE_MAX');
+    await choose(t.decision, messages.decision.REJECTED);
+    await choose(t.reasonCode, messages.reason.STAKE_ABOVE_MAX);
     await userEvent.type(screen.getByLabelText(t.filterPlayer), 'P-risky');
     await vi.waitFor(() => {
       const last = api.callsTo('GET', '/decisions').at(-1);
@@ -107,7 +107,7 @@ describe('Decision explanation drawer (CA-9)', () => {
     const drawer = within(await screen.findByRole('dialog'));
     const checks = within(await drawer.findByRole('table', { name: t.limitChecks }));
     const failed = within(
-      checks.getByText(messages.reason.STAKE_ABOVE_MAX).closest('tr') as HTMLElement,
+      checks.getByText(messages.limitCheck.STAKE_ABOVE_MAX).closest('tr') as HTMLElement,
     );
     expect(failed.getByText('$80.00')).toBeInTheDocument();
     expect(failed.getByText('$50.00')).toBeInTheDocument();

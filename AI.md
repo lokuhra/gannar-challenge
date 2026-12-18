@@ -389,3 +389,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - T47c: third review. Live prices keyed by the elapsed state with a simulation budget (an earlier cache keyed by state alone still cost one simulation per player late in a match; the benchmark showed it), legacy bets of 18de93a settled by a ported function checked against that commit's own output, `pricedAt` instance check. Verified with the T47b battery plus the benchmark and the upgrade test.
 
 - T54: ran the hot-event experiment before changing anything; first tried the K = 8 change as a migration and discarded it when it broke the seeded-rule-set assumptions of ~40 tests, shipping it as a guarded owner script instead. The three race tests passed first time (behaviour already correct); one was checked against a mutation. The slow path for a full shard was not built, with the reason in D142.
+
+## T55: player login, no sign-up (lane B, 2026-12-18)
+
+- **Used:** the operator login (argon2id, uniform failure, Postgres limiter) as the model for the API side; `jose` for the JWT; a seeded `e2e-*` account per test so balances stay isolated; the real-API test stack to prove a token dies at logout.
+- **Discarded:** a session table, SameSite=Strict, a hard lockout, a short token life instead of revocation (D924). A first attempt shared the limiter counters with the operators; the scope prefix fixed it.
+- **Verified:** red runs `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, then green; API suite 602 tests, web player tests with the real API, e2e (login, logout, redirect back, axe), quality, smoke-prod.
