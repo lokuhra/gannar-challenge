@@ -329,3 +329,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** a pure `decideHost` with exact allowlists (unit-tested, red run saved first); Caddy `handle @play / @backoffice / @local`; smoke-prod sending real Host headers through Caddy.
 - **Discarded:** redirects from the wrong host (leak); trusting `X-Forwarded-Host`; `fetch` for the Host-header checks (it ignores `Host`, `node:http` is used).
 - **Verified:** `*-T41a-host-routing-red-FAIL.txt` then `*-T41a-host-routing-pass.txt`, `*-T41a-smoke-prod-pass.txt` (the first smoke run failed on my own over-strict check, kept), `*-T41a-full-pass.txt`. Also fixed pre-existing strict-typing errors in `scripts/smoke-public.ts` and `scripts/latency-public.ts`.
+
+## T41c (lane B): react-doctor to zero findings
+- **Used:** react-doctor 0.9.23 reports as hypotheses; each read in code before fixing.
+- **Discarded:** parallel settlement; global rule disabling.
+- **Verified:** `*-T41c-react-doctor-before-FAIL.txt`, `*-T41c-react-quality-gate-pass.txt`, `*-T41c-full-pass.txt` (a first full run had a flaky unhandled rejection in apps/api `retry-storm`, not touched by this task; the rerun was green), `*-T41c-e2e-pass.txt` (16 passed).

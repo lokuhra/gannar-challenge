@@ -504,3 +504,15 @@ Format:
 **Left as it was.** The provider API (`/v1/*`, key-authenticated) and the API health stay on the player host in Caddy (providers and review traffic use it); it is not offered on the back office host. Moving it to its own host is a later option.
 **Discarded.** Path-only split with one hostname (no cookie or Access separation). A redirect from the wrong host to the right one (it tells a scanner the route exists). Two deployments or two images (double the operations for no gain). Trusting `X-Forwarded-Host` (spoofable; the Host header is preserved by Caddy and is what Cloudflare routes on).
 **Tests.** `apps/web/test/host-routing.test.ts`, `proxy.test.ts`, `shell.test.tsx`; `scripts/smoke-prod.ts` sends both Host headers through the real Caddy and checks each side (player route 404 on the back office host and the reverse, unknown and loopback hosts); `scripts/smoke-public.ts --backoffice-url` checks both public hostnames.
+
+## D915 - React quality to zero findings: root-cause fixes and two narrow suppressions (2026-12-18, T41c, lane B)
+
+**Context.** `apps/web` had 1 error and 16 warnings in react-doctor 0.9.23 (conventions/14-code-quality-doctors.md: zero findings). Each finding was read as a hypothesis.
+
+**Fixed at the root, behaviour kept.** `pagedQuery` renamed `usePagedQuery` (it calls a hook). The three `call()` helpers check `response.ok` before touching the body (the error body is parsed only on failure). Two near-identical tables in `decision-drawer.tsx` share a `DataTable`. Selection keys use `eventId-market`. Non-component exports moved to `decisions-draft.ts` and made private (`progressPercent`). `Intl.NumberFormat` cached per locale and precision. `OverrideForm` no longer copies a prop into state (`picked ?? player.level`). `Set`/`Map` for lookups in `overview-page.tsx` and `resolvePicks`.
+
+**Suppressed (narrow, inline, with the reason in code).**
+- `lib/player/handlers.ts` settle loop and `features/betting/settle-match.ts` chunk loop (`async-await-in-loop`): settlements must run in ticket order and stop at the first failure so a retry replays the same prefix (spec 003, conventions/03). Parallel calls would break that.
+- `rule-fields.tsx` tiers (`no-array-index-as-key`): the tiers are a fixed-length ordered list edited in place and the position is the form path; no stable id exists.
+
+**Discarded.** `Promise.all` for settlement (order and partial failure). Disabling a rule globally. Adding ids to tiers (contract change, lane A).

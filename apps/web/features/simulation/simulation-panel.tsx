@@ -47,7 +47,7 @@ function toRequest(draft: Draft): unknown {
   };
 }
 
-export function progressPercent(status: SimulationStatus): number {
+function progressPercent(status: SimulationStatus): number {
   if (status.state === 'finished') return FULL;
   if (status.durationMs <= 0) return 0;
   return Math.min(FULL, Math.max(0, Math.round((status.elapsedMs / status.durationMs) * FULL)));

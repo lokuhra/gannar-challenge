@@ -84,7 +84,7 @@ function Figures({ data }: { data: Overview }): ReactElement {
   const { number } = useFormatters();
   const status = STATUS[data.reconciliationStatus];
   const StatusIcon = status.icon;
-  const known: readonly string[] = RISK_LEVELS;
+  const known: ReadonlySet<string> = new Set(RISK_LEVELS);
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -116,7 +116,7 @@ function Figures({ data }: { data: Overview }): ReactElement {
           head={t('common.level')}
           rows={Object.entries(data.playersByLevel).map(([level, count]) => ({
             key: level,
-            label: known.includes(level) ? t(`riskLevel.${level as 'LOW'}`) : level,
+            label: known.has(level) ? t(`riskLevel.${level as 'LOW'}`) : level,
             count,
           }))}
         />

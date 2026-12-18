@@ -54,7 +54,7 @@ export function useCanEdit(): boolean {
   return me.data?.role === 'operator';
 }
 
-function pagedQuery<T, F>(
+function usePagedQuery<T, F>(
   key: readonly unknown[],
   fetchPage: (filters: F, cursor?: string) => Promise<Page<T>>,
   filters: F,
@@ -74,7 +74,7 @@ export function flatten<T>(data: InfiniteData<Page<T>> | undefined): T[] {
 export function usePlayers(
   filters: PlayerFilters,
 ): UseInfiniteQueryResult<InfiniteData<Page<PlayerRiskSummary>>> {
-  return pagedQuery(backofficeKeys.players(filters), backofficeApi.listPlayers, filters);
+  return usePagedQuery(backofficeKeys.players(filters), backofficeApi.listPlayers, filters);
 }
 
 export function usePlayer(playerId: string): UseQueryResult<PlayerRiskDetail> {
@@ -103,7 +103,7 @@ export function useSetLevelOverride(
 export function useDecisions(
   filters: DecisionFilters,
 ): UseInfiniteQueryResult<InfiniteData<Page<DecisionSummary>>> {
-  return pagedQuery(backofficeKeys.decisions(filters), backofficeApi.listDecisions, filters);
+  return usePagedQuery(backofficeKeys.decisions(filters), backofficeApi.listDecisions, filters);
 }
 
 export function useDecision(decisionId: string | null): UseQueryResult<DecisionDetail> {

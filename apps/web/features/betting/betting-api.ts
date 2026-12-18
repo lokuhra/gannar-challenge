@@ -42,11 +42,12 @@ async function call<S extends z.ZodType>(
           body: JSON.stringify(body),
         };
   const response = await fetch(path, init);
-  const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const parsed = ErrorSchema.safeParse(payload);
+    const errorPayload: unknown = await response.json().catch(() => null);
+    const parsed = ErrorSchema.safeParse(errorPayload);
     throw new ApiFailure(response.status, parsed.success ? parsed.data.code : 'INTERNAL');
   }
+  const payload: unknown = await response.json().catch(() => null);
   return schema.parse(payload);
 }
 

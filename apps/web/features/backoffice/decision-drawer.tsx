@@ -63,6 +63,31 @@ function Facts({ decision }: { decision: DecisionDetail }): ReactElement {
   );
 }
 
+function DataTable({
+  label,
+  heads,
+  children,
+}: {
+  label: string;
+  heads: readonly string[];
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <TablePanel>
+      <Table aria-label={label}>
+        <TableHeader>
+          <TableRow>
+            {heads.map((head) => (
+              <TableHead key={head}>{head}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </TablePanel>
+  );
+}
+
 function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElement {
   const t = useTranslations();
   const { money } = useFormatters();
@@ -70,62 +95,50 @@ function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElem
   const amount = (value: string): string =>
     MONEY_PATTERN.test(value) ? money(value, currency) : value;
   return (
-    <TablePanel>
-      <Table aria-label={t('backoffice.decisions.limitChecks')}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('backoffice.decisions.check')}</TableHead>
-            <TableHead>{t('backoffice.decisions.value')}</TableHead>
-            <TableHead>{t('backoffice.decisions.limit')}</TableHead>
-            <TableHead>{t('common.status')}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {decision.limitChecks.map((check) => (
-            <TableRow key={check.code}>
-              <TableCell>{t(`reason.${check.code}`)}</TableCell>
-              <TableCell>{amount(check.value)}</TableCell>
-              <TableCell>{amount(check.limit)}</TableCell>
-              <TableCell>
-                {check.isPassed
-                  ? t('backoffice.decisions.passed')
-                  : t('backoffice.decisions.failed')}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TablePanel>
+    <DataTable
+      label={t('backoffice.decisions.limitChecks')}
+      heads={[
+        t('backoffice.decisions.check'),
+        t('backoffice.decisions.value'),
+        t('backoffice.decisions.limit'),
+        t('common.status'),
+      ]}
+    >
+      {decision.limitChecks.map((check) => (
+        <TableRow key={check.code}>
+          <TableCell>{t(`reason.${check.code}`)}</TableCell>
+          <TableCell>{amount(check.value)}</TableCell>
+          <TableCell>{amount(check.limit)}</TableCell>
+          <TableCell>
+            {check.isPassed ? t('backoffice.decisions.passed') : t('backoffice.decisions.failed')}
+          </TableCell>
+        </TableRow>
+      ))}
+    </DataTable>
   );
 }
 
 function SignalsTable({ decision }: { decision: DecisionDetail }): ReactElement {
   const t = useTranslations();
   return (
-    <TablePanel>
-      <Table aria-label={t('backoffice.decisions.signals')}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('backoffice.rules.signalName')}</TableHead>
-            <TableHead>{t('backoffice.players.value')}</TableHead>
-            <TableHead>{t('backoffice.players.threshold')}</TableHead>
-            <TableHead>{t('backoffice.decisions.score')}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {decision.signals.map((signal) => (
-            <TableRow key={signal.code}>
-              <TableCell>{t(`signal.${signal.code}`)}</TableCell>
-              <TableCell>{signal.value}</TableCell>
-              <TableCell>{signal.threshold}</TableCell>
-              <TableCell>
-                {t('backoffice.players.signalPoints', { points: signal.points })}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TablePanel>
+    <DataTable
+      label={t('backoffice.decisions.signals')}
+      heads={[
+        t('backoffice.rules.signalName'),
+        t('backoffice.players.value'),
+        t('backoffice.players.threshold'),
+        t('backoffice.decisions.score'),
+      ]}
+    >
+      {decision.signals.map((signal) => (
+        <TableRow key={signal.code}>
+          <TableCell>{t(`signal.${signal.code}`)}</TableCell>
+          <TableCell>{signal.value}</TableCell>
+          <TableCell>{signal.threshold}</TableCell>
+          <TableCell>{t('backoffice.players.signalPoints', { points: signal.points })}</TableCell>
+        </TableRow>
+      ))}
+    </DataTable>
   );
 }
 
@@ -170,8 +183,8 @@ function Explanation({ decision }: { decision: DecisionDetail }): ReactElement {
       </Block>
       <Block title={t('backoffice.decisions.selections')}>
         <ul className="space-y-1">
-          {decision.selections.map((selection, index) => (
-            <li key={`${selection.eventId}-${String(index)}`}>
+          {decision.selections.map((selection) => (
+            <li key={`${selection.eventId}-${selection.market}`}>
               {selection.eventId} · {selection.market} · {selection.odds}
               {selection.isLive ? ` · ${t('common.live')}` : ''}
             </li>
