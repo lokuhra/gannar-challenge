@@ -68,7 +68,7 @@ The compiled API cannot load `packages/contracts` at runtime (extensionless TS s
 **Verification:** `node scripts/evidence.ts T04a image -- <command that builds the API image, runs it against the dev Postgres and calls /ready and one reserve>` (red run first: the same command against the current image)
 **Dep.:** T04 · **Folders:** `packages/contracts`, `apps/api`, root configs · **Size:** S
 
-### - [ ] T05 [A]: debit, settle, cancel, state machine, out-of-order, expiry
+### - [x] T05 [A]: debit, settle, cancel, state machine, out-of-order, expiry
 PL/pgSQL functions + endpoints. Implicit debit on settle-before-debit; late debit returns `ALREADY_APPLIED`. Unknown bet: park in `inbox_events` (202) and drain when the reserve is accepted. Cancel before reserve: tombstone. `PAYOUT_EXCEEDS_POTENTIAL` 422. Expiry job with `FOR UPDATE SKIP LOCKED`.
 **Criteria:** spec 003 CA-6, CA-7, CA-7b (parked event + rejected reserve never pays), CA-9, CA-10.
 **Verification:** `node scripts/evidence.ts T05 operations -- scripts\pnpm.cmd --filter api test test/wallet test/out-of-order`
@@ -302,3 +302,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
 | 2026-12-18 | T21 | (this commit) | `*-T21-ui-pass.txt`, `*-T21-ui-red-FAIL.txt` | `packages/ui`: Button, Card, Badge, Pill, Input, Select, Dialog, Tabs, Table, Toaster (Sonner), RiskLevelBadge, Header+demo banner, Sidebar, MobileNav, LiveDot; `styles.css` maps tokens to Tailwind theme colors; CA-10 token test. Montserrat via next/font/local is wired in apps/web (T23). Sonnet, direct |
 | 2026-12-18 | T22 | (this commit) | `*-T22-i18n-pass.txt`, `*-T22-i18n-red-FAIL.txt` | `packages/i18n`: en/es/pt messages for every contract code, key-parity and contract-coverage tests, ICU plurals, Intl money/odds/date helpers; market/selection keys fixed in D902 (lane A demo API must emit them). Sonnet, direct |
+| 2026-12-18 | T05 | (this commit) | `*-T05-operations-pass.txt`, red/naive-red runs `*-T05-*-red-FAIL.txt` | wallet_debit/settle/cancel, implicit debit, parking + drain, tombstone, expiry SKIP LOCKED; D105. Opus subagent, 77 tests green, naive variants fail |

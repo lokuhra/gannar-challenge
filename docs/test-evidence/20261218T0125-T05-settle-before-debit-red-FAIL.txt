@@ -1,0 +1,128 @@
+command:   scripts\pnpm.cmd --filter api test test/out-of-order/settle-before-debit
+timestamp: 2026-12-18T01:25:49.338Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/out-of-order/settle-before-debit
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 474[2mms[22m[39m
+   [31m❯[39m spec 003 CA-6: settle before debit [2m(3)[22m
+[31m     [31m×[31m WON on a reserved bet charges the stake and pays the payout in one step[39m[32m 57[2mms[22m[39m
+[31m     [31m×[31m the late debit is 200 ALREADY_APPLIED and moves no money[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m LOST on a reserved bet charges the stake once; the late debit is a no-op[39m[32m 11[2mms[22m[39m
+   [31m❯[39m spec 003 CA-6: debit and settle racing on one bet [2m(1)[22m
+[31m     [31m×[31m 15 races: the stake is charged exactly once whichever wins[39m[32m 162[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 01:25:47
+[2m   Duration [22m 1.06s[2m (tests 51%, transform 36%, import 12%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/out-of-order/settle-before-debit`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts[2m > [22mspec 003 CA-6: settle before debit[2m > [22mWON on a reserved bet charges the stake and pays the payout in one step
+[31m[1mAssertionError[22m: expected {} to match object { operation: 'SETTLE', …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "balance": {[39m
+[32m-     "available": "110.00",[39m
+[32m-     "held": "0.00",[39m
+[32m-     "total": "110.00",[39m
+[32m-   },[39m
+[32m-   "betState": "SETTLED",[39m
+[32m-   "operation": "SETTLE",[39m
+[32m-   "outcome": "APPLIED",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/out-of-order/settle-before-debit.test.ts:[2m51:22[22m[39m
+    [90m 49|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mnewBet[39m()[33m;[39m
+    [90m 50|[39m     const response = answered(await operations.settle(settleRequest(be…
+    [90m 51|[39m     [34mexpect[39m(response)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                      [31m^[39m
+    [90m 52|[39m       operation[33m:[39m [32m'SETTLE'[39m[33m,[39m
+    [90m 53|[39m       outcome[33m:[39m [32m'APPLIED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts[2m > [22mspec 003 CA-6: settle before debit[2m > [22mthe late debit is 200 ALREADY_APPLIED and moves no money
+[31m[1mAssertionError[22m: expected {} to match object { operation: 'DEBIT', …(4) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "balance": {[39m
+[32m-     "held": "0.00",[39m
+[32m-     "total": "110.00",[39m
+[32m-   },[39m
+[32m-   "betState": "SETTLED",[39m
+[32m-   "idempotentReplay": false,[39m
+[32m-   "operation": "DEBIT",[39m
+[32m-   "outcome": "ALREADY_APPLIED",[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m test/out-of-order/settle-before-debit.test.ts:[2m71:28[22m[39m
+    [90m 69|[39m     [35mconst[39m late [33m=[39m [35mawait[39m operations[33m.[39m[34mdebit[39m([34mdebitRequest[39m(bet))[33m;[39m
+    [90m 70|[39m     [34mexpect[39m(late[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'APPLIED'[39m)[33m;[39m
+    [90m 71|[39m     [34mexpect[39m([34manswered[39m(late))[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                            [31m^[39m
+    [90m 72|[39m       operation[33m:[39m [32m'DEBIT'[39m[33m,[39m
+    [90m 73|[39m       outcome[33m:[39m [32m'ALREADY_APPLIED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts[2m > [22mspec 003 CA-6: settle before debit[2m > [22mLOST on a reserved bet charges the stake once; the late debit is a no-op
+[31m[1mAssertionError[22m: expected undefined to be 'ALREADY_APPLIED' // Object.is equality[39m
+
+[32m- Expected:[39m
+"ALREADY_APPLIED"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/out-of-order/settle-before-debit.test.ts:[2m88:73[22m[39m
+    [90m 86|[39m     [35mconst[39m bet [33m=[39m [35mawait[39m [34mnewBet[39m()[33m;[39m
+    [90m 87|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34msettle[39m([34msettleRequest[39m(bet[33m,[39m [32m'LOST'[39m)))[33m;[39m
+    [90m 88|[39m     expect(answered(await operations.debit(debitRequest(bet))).outcome…
+    [90m   |[39m                                                                         [31m^[39m
+    [90m 89|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+    [90m 90|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts[2m > [22mspec 003 CA-6: debit and settle racing on one bet[2m > [22m15 races: the stake is charged exactly once whichever wins
+[31m[1mAssertionError[22m: expected [ 'HOLD' ] to deeply equal [ 'HOLD', 'DEBIT', 'PAYOUT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "HOLD",[22m
+[32m-   "DEBIT",[39m
+[32m-   "PAYOUT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/out-of-order/settle-before-debit.test.ts:[2m111:57[22m[39m
+    [90m109|[39m     expect(results.filter((result) => result.status === 'rejected')).t…
+    [90m110|[39m     [35mfor[39m ([35mconst[39m bet [35mof[39m bets) {
+    [90m111|[39m       expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD…
+    [90m   |[39m                                                         [31m^[39m
+    [90m112|[39m       expect((await walletState(db.pool, bet.playerId)).balance).toBe(…
+    [90m113|[39m       [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mplayerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -1,0 +1,144 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/expiry
+timestamp: 2026-12-18T01:25:46.304Z
+commit:    c5b376d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/expiry
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 755[2mms[22m[39m
+   [31m❯[39m spec 003 CA-10: expiry job [2m(3)[22m
+[31m     [31m×[31m releases an expired hold once: RELEASE row, held, exposure and event liability back[39m[32m 34[2mms[22m[39m
+[31m     [31m×[31m leaves holds within their TTL and bets already debited untouched[39m[32m 44[2mms[22m[39m
+[31m     [31m×[31m the Nest job runs one pass through the same SQL[39m[32m 17[2mms[22m[39m
+   [31m❯[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+[31m     [31m×[31m 8 jobs at once release every hold exactly once[39m[32m 256[2mms[22m[39m
+[31m     [31m×[31m jobs racing with debits of the same wallets: no deadlock, no lost or double release[39m[32m 128[2mms[22m[39m
+   [31m❯[39m spec 003: parked events older than 24 h move to dead letters [2m(1)[22m
+[31m     [31m×[31m INBOX_EXPIRED for stale events; fresh ones stay parked[39m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m   Start at [22m 01:25:44
+[2m   Duration [22m 1.47s[2m (tests 57%, transform 27%, import 16%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/expiry`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry job[2m > [22mreleases an expired hold once: RELEASE row, held, exposure and event liability back
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m72:55[22m[39m
+    [90m 70|[39m     [35mif[39m ([33m![39mbet) [35mthrow[39m [35mnew[39m [33mError[39m([32m'no bet'[39m)[33m;[39m
+    [90m 71|[39m     [35mawait[39m [34melapseHold[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mreserveId)[33m;[39m
+    [90m 72|[39m     [34mexpect[39m([35mawait[39m [34mexpiryFor[39m(db[33m.[39mpool)[33m.[39m[34mexpireHolds[39m([34m100[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                                       [31m^[39m
+    [90m 73|[39m     [34mexpect[39m([35mawait[39m [34mexpiryFor[39m(db[33m.[39mpool)[33m.[39m[34mexpireHolds[39m([34m100[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 74|[39m     expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD',…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry job[2m > [22mleaves holds within their TTL and bets already debited untouched
+[31m[1mAssertionError[22m: expected { state: 'RESERVED', …(3) } to match object { state: 'DEBITED' }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "state": "DEBITED",[39m
+[31m+   "state": "RESERVED",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m92:54[22m[39m
+    [90m 90|[39m     [34mexpect[39m([35mawait[39m [34mexpiryFor[39m(db[33m.[39mpool)[33m.[39m[34mexpireHolds[39m([34m100[39m))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 91|[39m     expect(await betRow(db.pool, fresh.reserveId)).toMatchObject({ sta…
+    [90m 92|[39m     expect(await betRow(db.pool, debited.reserveId)).toMatchObject({ s…
+    [90m   |[39m                                                      [31m^[39m
+    [90m 93|[39m     [35mawait[39m [34mexpectReconciled[39m(db[33m.[39mpool[33m,[39m [32m'ex-2'[39m)[33m;[39m
+    [90m 94|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: expiry job[2m > [22mthe Nest job runs one pass through the same SQL
+[31m[1mAssertionError[22m: expected 0 to be greater than or equal to 1[39m
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m101:30[22m[39m
+    [90m 99|[39m     [35mawait[39m [34melapseHold[39m(db[33m.[39mpool[33m,[39m bet[33m.[39mreserveId)[33m;[39m
+    [90m100|[39m     [35mconst[39m run [33m=[39m [35mawait[39m [35mnew[39m [33mExpiryJob[39m([34mexpiryFor[39m(db[33m.[39mpool))[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m101|[39m     [34mexpect[39m(run[33m.[39mexpiredHolds)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m102|[39m     expect(await betRow(db.pool, bet.reserveId)).toMatchObject({ state…
+    [90m103|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: concurrent expiry jobs[2m > [22m8 jobs at once release every hold exactly once
+[31m[1mAssertionError[22m: expected +0 to be 60 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 60[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m121:21[22m[39m
+    [90m119|[39m     let expired = runs.reduce((sum, run) => sum + (run.status === 'ful…
+    [90m120|[39m     expired [33m+=[39m [35mawait[39m expiry[33m.[39m[34mexpireHolds[39m([34m1_000[39m)[33m;[39m
+    [90m121|[39m     [34mexpect[39m(expired)[33m.[39m[34mtoBe[39m(bets[33m.[39mlength)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m122|[39m     for (const bet of bets) expect(await releaseCount(bet.reserveId)).…
+    [90m123|[39m     [35mfor[39m ([35mlet[39m index [33m=[39m [34m0[39m[33m;[39m index [33m<[39m [33mPLAYERS[39m[33m;[39m index [33m+=[39m [34m1[39m) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003 CA-10: concurrent expiry jobs[2m > [22mjobs racing with debits of the same wallets: no deadlock, no lost or double release
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m145:70[22m[39m
+    [90m143|[39m     expect(results.filter((result) => result.status === 'rejected')).t…
+    [90m144|[39m     [35mawait[39m expiry[33m.[39m[34mexpireHolds[39m([34m1_000[39m)[33m;[39m
+    [90m145|[39m     for (const bet of due) expect(await releaseCount(bet.reserveId)).t…
+    [90m   |[39m                                                                      [31m^[39m
+    [90m146|[39m     [35mfor[39m ([35mconst[39m bet [35mof[39m live) {
+    [90m147|[39m       expect(await ledgerKinds(db.pool, bet.reserveId)).toEqual(['HOLD…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry.test.ts[2m > [22mspec 003: parked events older than 24 h move to dead letters[2m > [22mINBOX_EXPIRED for stale events; fresh ones stay parked
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/expiry.test.ts:[2m159:69[22m[39m
+    [90m157|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(park[33m,[39m [[32m'EXI-old'[39m[33m,[39m [33mHASH_A[39m[33m,[39m [32m'25 hours'[39m])[33m;[39m
+    [90m158|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(park[33m,[39m [[32m'EXI-new'[39m[33m,[39m [33mHASH_A[39m[33m,[39m [32m'1 hour'[39m])[33m;[39m
+    [90m159|[39m     expect(await expiryFor(db.pool).expireInbox(24 * 60 * 60, 100)).to…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m160|[39m     const { rows } = await db.pool.query<{ reserve_id: string; reason:…
+    [90m161|[39m       "SELECT reserve_id, reason FROM dead_letters WHERE reserve_id LI…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
