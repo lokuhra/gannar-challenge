@@ -103,7 +103,7 @@ Numbers: `reserve-1000rps` 299,968 requests at 995.8/s, p99 reserve 64.4 ms, deb
 **On screen:** diagram 2 (`02-aws-production.svg`), then the Total row of `docs/aws-cost.md`.
 
 **Say:**
-"For production on AWS: CloudFront and WAF at the edge, an ALB over Fargate tasks in three availability zones, RDS PostgreSQL Multi-AZ with a proxy, no NAT gateway, private endpoints instead. This removes the single database node of the demo deployment. On-demand cost with public prices read on December 17th: about 1,734 dollars a month in us-east-1, about 2,720 in sa-east-1, with every assumption listed."
+"For production on AWS: CloudFront and WAF at the edge, an ALB over Fargate tasks in three availability zones, RDS PostgreSQL Multi-AZ with a proxy, no NAT gateway, private endpoints instead. This removes the single database node of the demo deployment. On-demand cost with public prices read on December 17th: about 1,743 dollars a month in us-east-1, about 2,729 in sa-east-1, with every assumption listed."
 
 ## Scene 8 - AI usage and close (4:50-5:00)
 

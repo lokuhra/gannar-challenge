@@ -68,6 +68,9 @@ else
 fi
 "${compose[@]}" build
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
+# Compose does not recreate the proxy when only the Caddyfile changed, and Caddy does not watch its file:
+# reload it so every deploy serves the routes of this commit (a stale Caddyfile once hid new pages, T48).
+"${compose[@]}" exec -T proxy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 "${compose[@]}" ps
 env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2; }
 port=$(env_value GANNAR_HTTP_PORT); port=${port:-8580}

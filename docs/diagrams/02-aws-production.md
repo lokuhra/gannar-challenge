@@ -1,6 +1,6 @@
 # Diagram 2 - AWS production architecture
 
-Sources: `specs/001-challenge-requirements.md` (CA-12: AWS architecture with justified services), `specs/003-wallet-api.md` (money model, idempotency, out of order, durability, hot path), `specs/005-deploy-and-ops.md` (the BOSGAME topology this design replaces, and its single-Postgres weakness), decisions D007, D008, D010. Monthly cost: `docs/aws-cost.md`.
+Sources: `specs/001-challenge-requirements.md` (CA-12: AWS architecture with justified services), `specs/003-wallet-api.md` (money model, idempotency, out of order, durability, hot path), `specs/005-deploy-and-ops.md` (the BOSGAME topology this design replaces, and its single-Postgres weakness), decisions D007, D008, D010, and the two-hostname split of the deployed stack (D914, D916; `infra/prod/caddy/Caddyfile`, `apps/web/lib/host-routing.ts`). Monthly cost: `docs/aws-cost.md`.
 
 Files next to this one:
 
@@ -25,24 +25,28 @@ With draw.io desktop installed, the AWS-icon version exports with `drawio -x -f 
 ```mermaid
 flowchart LR
     subgraph Outside["Outside AWS"]
-        Users["Players and operators<br/>(browser)"]
+        Players["Players<br/>(sportsbook front)"]
+        Operators["Operators<br/>(back office)"]
         Provider["Betting provider<br/>(server to server)"]
     end
 
     subgraph Edge["AWS global edge"]
-        R53["Route 53<br/>alias records"]
-        CF["CloudFront<br/>front + back office"]
-        WAFG["WAF web ACL (CloudFront)<br/>managed rules, rate limit"]
+        R53["Route 53<br/>alias records: play, backoffice, api"]
+        CFP["CloudFront: play host<br/>player front"]
+        CFB["CloudFront: back office host"]
+        WAFP["WAF web ACL (play)<br/>managed rules, rate limit"]
+        WAFB["WAF web ACL (back office)<br/>IP allowlist, managed rules, rate limit"]
+        Cognito["Cognito user pool, SSO<br/>(optional, ALB authenticate-cognito)"]
     end
 
     subgraph Region["AWS Region: us-east-1 or sa-east-1"]
         subgraph VPC["VPC, 3 Availability Zones, no NAT gateway"]
             subgraph Public["Public subnets x3"]
                 WAFR["WAF web ACL (regional)<br/>provider IP allowlist, rate rule"]
-                ALB["Application Load Balancer<br/>cross-zone, health checks"]
+                ALB["Application Load Balancer<br/>host-based rules, cross-zone, health checks"]
             end
             subgraph App["Private app subnets x3"]
-                Web["ECS Fargate: web<br/>Next.js, 2-4 tasks"]
+                Web["ECS Fargate: web<br/>Next.js pages + player and operator BFF,<br/>2-4 tasks"]
                 Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
@@ -53,22 +57,27 @@ flowchart LR
             end
         end
         ECR["ECR<br/>api + web images"]
-        SM["Secrets Manager<br/>DB creds, provider key"]
+        SM["Secrets Manager<br/>DB creds, provider key,<br/>demo session secret"]
         subgraph Aux["Auxiliary"]
             CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"]
             XR["X-Ray<br/>1% sampled traces"]
         end
     end
 
-    Users -->|"1 HTTPS"| CF
-    WAFG -.-|"attached"| CF
-    R53 -.-|"www alias"| CF
+    Players -->|"1a HTTPS, play host"| CFP
+    Operators -->|"1b HTTPS, back office host"| CFB
+    WAFP -.-|"attached"| CFP
+    WAFB -.-|"attached"| CFB
+    R53 -.-|"play alias"| CFP
+    R53 -.-|"backoffice alias"| CFB
     R53 -.-|"api alias"| ALB
-    CF -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB
+    CFP -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB
+    CFB -->|"2 same origin rules"| ALB
+    Cognito -.-|"optional login in front of<br/>the back office rule"| ALB
     Provider -->|"3 api.* HTTPS,<br/>X-Provider-Key"| WAFR
     WAFR --> ALB
-    ALB -->|"4 / web"| Web
-    ALB -->|"5 /v1/*"| Api
+    ALB -->|"4 play host (deny-list: no operator paths)<br/>back office host (allowlist)"| Web
+    ALB -->|"5 api host: /v1/*"| Api
     Web -->|"6 BFF typed client<br/>(Service Connect)"| Api
     Api -->|"7 one PL/pgSQL call per operation"| Proxy
     Proxy --> RDS
@@ -83,12 +92,12 @@ flowchart LR
 
 ## Request path
 
-1. Players and operators reach the player front and the back office through **CloudFront** with a **WAF** web ACL (AWS managed rule groups, rate-based rule). Static assets are cached at the edge.
-2. CloudFront forwards dynamic requests to the **ALB**. The ALB security group accepts only the CloudFront origin-facing prefix list, and a listener rule requires a secret origin header (rotated in Secrets Manager), so nobody bypasses the WAF.
-3. The **betting provider** calls `api.<domain>` (Route 53 alias) **directly on the ALB**, with a regional WAF web ACL: provider IP allowlist, rate rule, managed rules. The app still checks `X-Provider-Key` (constant-time compare, spec 003).
-4. The ALB routes `/` to the **web** service (Next.js on Fargate, 2-4 tasks).
-5. The ALB routes `/v1/*` to the **API** service (NestJS on Fastify, Fargate, 3-6 tasks across 3 AZs, target-tracking autoscaling on CPU and requests per target).
-6. The web tier's BFF calls the API with the typed client over ECS Service Connect; it never talks to the database.
+1. **Two public hostnames, as in the BOSGAME deploy.** Players reach the **play host** and operators the **back office host**, each through its own **CloudFront** distribution with its own **WAF** web ACL (AWS managed rule groups, rate-based rule; the back office ACL adds an operator IP allowlist). Static assets are cached at the edge. Optionally an **Amazon Cognito** user pool (SSO) authenticates operators at the ALB before the back office rule; the app keeps its own operator login and role checks either way.
+2. Both distributions forward dynamic requests to the one **ALB**, which routes **by Host** with the same lists as Caddy (`HOST_ROUTES`): the play host is a deny-list (a fixed 404 for `/backoffice*`, `/api/backoffice*`, `/api/simulation*`, everything else to web), the back office host an allowlist (`/`, `/backoffice*`, `/api/backoffice*`, `/_next/*`, locale and icons), anything else a fixed 404, and `/metrics` is never routed. `apps/web/proxy.ts` repeats the split inside the task. The ALB security group accepts only the CloudFront origin-facing prefix list, and a listener rule requires a secret origin header (rotated in Secrets Manager), so nobody bypasses the WAF.
+3. The **betting provider** calls `api.<domain>` (a third Route 53 alias) **directly on the ALB**, with a regional WAF web ACL: provider IP allowlist, rate rule, managed rules. The app still checks `X-Provider-Key` (constant-time compare, spec 003).
+4. The ALB routes the two browser hosts to the **web** service (Next.js on Fargate, 2-4 tasks): sportsbook pages and the player BFF (signed demo session, `bet`, `settle`; D913) on the play host, the operator BFF on the back office host.
+5. The ALB routes `/v1/*` of the `api.*` host to the **API** service (NestJS on Fastify, Fargate, 3-6 tasks across 3 AZs, target-tracking autoscaling on CPU and requests per target).
+6. The web tier's BFFs call the API with the typed client over ECS Service Connect (the role of Caddy's internal `:8081` listener in the compose stack); it never talks to the database.
 7. Each provider operation is **one PL/pgSQL call** (D007) through **RDS Proxy** to the primary: `INSERT ... ON CONFLICT` on `(operation, reserveId)`, `SELECT ... FOR UPDATE` on the wallet row, hard limits, event liability (**one row per event by default, K = 1; sharded only if measured contention requires it**), append-only ledger, decision row, stored response. 2xx only after `COMMIT`.
 8. **RDS Multi-AZ** replicates synchronously to a standby in another AZ; a committed transaction is on two AZs before the client sees 2xx. Failover is automatic.
 9. Tasks have no internet egress: ECR image pulls, Secrets Manager reads, CloudWatch Logs and X-Ray go through **VPC interface endpoints** (S3 layers through the free gateway endpoint).
@@ -97,18 +106,19 @@ flowchart LR
 
 | Service | Why it is here | Alternative discarded, and why |
 |---|---|---|
-| **Route 53** | Alias records for `www`/`admin` (CloudFront) and `api` (ALB); alias queries are free; health checks available for a later second region. | External DNS (Cloudflare, as in the BOSGAME deploy): works, but splits ownership and loses alias records to AWS targets. |
-| **CloudFront** | TLS at the edge, caching of the Next.js static assets, global WAF attachment point, shields the ALB from direct browser traffic. | Browsers straight to the ALB: no caching, larger attack surface. Putting the provider API behind CloudFront too: POSTs are never cached, each request adds a CDN hop (latency against the p99 budget) and a per-request fee (about $440/month in us-east-1 and $970 in sa-east-1 at this load, see `docs/aws-cost.md`). |
-| **AWS WAF** | Two web ACLs: CloudFront (managed rules, rate limit for browsers) and regional on the ALB (provider IP allowlist, rate rule). Cuts abusive traffic before it costs CPU or DB locks. | Shield Advanced ($3,000/month subscription): not justified for a challenge-size service. Only security groups: no L7 rate limiting or managed rules. |
-| **Application Load Balancer** | L7 routing (`/` vs `/v1/*`), health checks that drop a dead task in seconds (spec 005 CA-2), cross-zone balancing, native ECS integration. | NLB: no path routing or HTTP health semantics. API Gateway: per-request pricing ($1+/million) and an extra hop for a service that is already a long-lived HTTP server; its 29 s timeout and throttling would also need tuning. |
+| **Route 53** | Three alias records: play host and back office host (their CloudFront distributions) and `api` (ALB); alias queries are free; health checks available for a later second region. | External DNS (Cloudflare, as in the BOSGAME deploy): works, but splits ownership and loses alias records to AWS targets. |
+| **CloudFront** (two distributions) | One per public hostname, so each has its own WAF ACL, cache behaviour and access policy; no extra distribution fee. TLS at the edge, caching of the Next.js static assets, global WAF attachment point, shields the ALB from direct browser traffic. | Browsers straight to the ALB: no caching, larger attack surface. Putting the provider API behind CloudFront too: POSTs are never cached, each request adds a CDN hop (latency against the p99 budget) and a per-request fee (about $440/month in us-east-1 and $970 in sa-east-1 at this load, see `docs/aws-cost.md`). |
+| **AWS WAF** | Three web ACLs: CloudFront play host (managed rules, rate limit), CloudFront back office host (operator IP allowlist, managed rules, rate limit) and regional on the ALB (provider IP allowlist, rate rule). Cuts abusive traffic before it costs CPU or DB locks. | Shield Advanced ($3,000/month subscription): not justified for a challenge-size service. Only security groups: no L7 rate limiting or managed rules. |
+| **Application Load Balancer** | L7 routing by host and path (play host, back office host, `api.*`), health checks that drop a dead task in seconds (spec 005 CA-2), cross-zone balancing, native ECS integration. | NLB: no path routing or HTTP health semantics. API Gateway: per-request pricing ($1+/million) and an extra hop for a service that is already a long-lived HTTP server; its 29 s timeout and throttling would also need tuning. |
 | **ECS on Fargate** (API and web) | Same containers as the docker compose deploy, no hosts to patch, tasks spread over 3 AZs, service autoscaling. Graviton (ARM64) tasks are ~20% cheaper. | EKS: control plane fee (~$73/month) and much more to operate for two services. EC2 Auto Scaling groups: cheaper at steady load but we patch and right-size hosts. Lambda: cold starts and per-invocation DB connections hurt the p99 < 300 ms target and connection count at 1,000 req/s. |
 | **RDS for PostgreSQL Multi-AZ** (db.r7g.xlarge) | Money correctness is the database's job (row lock, ledger, unique keys, CHECK constraints, D007); Multi-AZ adds synchronous durability across AZs and automatic failover, removing the single-node weakness of the BOSGAME deploy (spec 005). | Aurora PostgreSQL: faster failover and storage auto-growth, but higher instance price and I/O charges; a valid upgrade if failover time matters more than cost. Multi-AZ DB cluster (two readable standbys): faster failover, ~50% more instance and storage cost, and we do not need read replicas. DynamoDB: no multi-row transactions with the same semantics without redesigning the ledger. |
 | **RDS Proxy** | Pools connections so autoscaling tasks do not exhaust `max_connections`; holds client connections during a Multi-AZ failover and reconnects to the new primary, shortening the outage. Our calls are single statements with no session state, so connections are not pinned. | pgBouncer sidecar or service: we would operate and make it highly available ourselves. No pooler: each task holds its own pool, fine at 6 tasks but failover is slower and scale-out bursts open many connections. |
 | **ECR** | Private image registry in the region, image scanning, pulled through VPC endpoints. | Docker Hub / GHCR: pulls cross the internet and need a NAT gateway and credentials. |
-| **Secrets Manager** | DB credentials (rotation), provider API key, session secret, CloudFront origin secret; injected into tasks at start. | SSM Parameter Store SecureString: cheaper but no managed rotation for RDS; env files baked into images: not acceptable (conventions/05). |
+| **Secrets Manager** | DB credentials (rotation), provider API key, demo session secret (signs the player cookie and tickets, D913), CloudFront origin secret; injected into tasks at start. | SSM Parameter Store SecureString: cheaper but no managed rotation for RDS; env files baked into images: not acceptable (conventions/05). |
 | **VPC interface endpoints** (instead of a NAT gateway) | Tasks need only AWS APIs; endpoints keep traffic private and there is no general internet egress path to abuse. Similar cost to NAT at this volume (NAT: $0.045/h + $0.045/GB in us-east-1, $0.093/h + $0.093/GB in sa-east-1, per AZ). | NAT gateway per AZ: same order of cost, but opens egress to the whole internet. |
 | **CloudWatch** (auxiliary) | JSON decision logs (reason codes, rule-set version, per-stage timings, conventions/06), EMF metrics for the stage histograms and pool gauges, alarms on p99, 5xx, failover and replica lag. | Self-hosted Prometheus/Grafana/Loki: more to run; Amazon Managed Prometheus is an option if the `/metrics` endpoint must be kept as is. |
 | **X-Ray** (auxiliary) | Sampled distributed traces (1%) to see where time goes between ALB, task and database. | 100% tracing: cost grows linearly with requests for little extra insight; logs already carry per-stage timings for every decision. |
+| **Amazon Cognito** (optional) | SSO for operators in front of the back office host (ALB `authenticate-cognito`), instead of relying only on the app login. Not in the cost total: at 5 operators it sits inside the free tier. | Keeping only the app's own operator login (what the BOSGAME deploy does): fine for the challenge, no SSO or MFA. A VPN or IP allowlist alone: no per-user identity. |
 | **ElastiCache: not used** | Nothing to cache safely: balances, holds and limits must be read under the wallet row lock in PostgreSQL (D007); the rule set is cached in process and invalidated by `LISTEN/NOTIFY`. | A Redis cache or counters would be a second source of truth for money (rejected in spec 003 and D007). Revisit only for non-money data (sessions, rate limits) if measurements show a need. |
 | **SQS: not used** | The durable inbox for out-of-order events (settle/debit before reserve) is a PostgreSQL table written in the same transaction as the decision (D008): parking and applying are exactly-once because they share the transaction with the ledger. The provider gets 2xx only after commit, so there is nothing to buffer outside the DB. | SQS between ALB and API: the provider needs a synchronous decision (reserve accept/reject), and moving the inbox to SQS would need an outbox plus deduplication to stay exactly-once (at-least-once delivery), adding a second durability boundary. Revisit only if settlement bursts outgrow the DB, as a queue in front of `settle` with the same idempotency keys. |
 
@@ -130,3 +140,13 @@ The guarantees that make the challenge pass or fail are **the application's and 
 - One writer (the RDS primary) is the throughput ceiling for money operations. Vertical scaling (larger instance) is the first lever; splitting wallets by player across databases is the next and is out of scope.
 - A Multi-AZ failover is not zero-downtime: in-flight transactions abort (never half-applied) and the provider retries.
 - Single region: a region outage stops the service. A second region would need an async replica and a planned, manual promotion to keep the single-writer money model.
+
+## Differences from the deployed BOSGAME stack (checked against the code)
+
+| BOSGAME (`infra/prod`) | This AWS design | Why |
+|---|---|---|
+| The provider API is reachable on the play host (`/v1/*`) and on the loopback port | Only on `api.<domain>` (ALB, regional WAF); the browser hosts never route `/v1/*` | The provider path skips the CDN hop and the browser hosts expose nothing but the front and the BFFs. |
+| Caddy `:8081` internal listener for the web BFF | ECS Service Connect between web and API tasks | Same role: web reaches the API privately and sends the visitor address. |
+| Two cloudflared connectors, one tunnel, both hostnames | Two CloudFront distributions, one ALB, three alias records | Managed edge instead of a tunnel from a home server. |
+| Simulator control on the back office host, sticky by cookie to one web replica | Not deployed on AWS (demo tool, not costed); if wanted, a dedicated web target group with ALB stickiness behind the back office host | The run lives in one replica's memory (D907). |
+| Single Postgres, nightly `pg_dump` | RDS Multi-AZ, automated backups with 7-day PITR | The known weakness of the BOSGAME deploy. |

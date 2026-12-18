@@ -2,9 +2,9 @@
 
 Architecture: `docs/diagrams/02-aws-production.md`. Load from the brief (`specs/001`): peaks above 1,000 provider requests/s in big matches and up to 20,000 results per minute at match end.
 
-**Headline (On-Demand, no free tiers, USD before tax): us-east-1 about $1,734/month, sa-east-1 about $2,720/month (+57%).**
+**Headline (On-Demand, no free tiers, USD before tax): us-east-1 about $1,743/month, sa-east-1 about $2,729/month (+57%).**
 
-Prices were taken on **2026-12-17** from the public AWS Price List (`https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.json`, On-Demand terms). Every unit price below was read from those files; none is estimated. The NAT gateway price quoted for comparison was read from the `AmazonEC2` offer file by hand (too large for the script). Run log: `docs/test-evidence/*-T29-aws-cost-pass.txt`.
+Prices were taken on **2026-12-17** from the public AWS Price List (`https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/<service>/current/<region>/index.json`, On-Demand terms). Every unit price below was read from those files; none is estimated. The NAT gateway price quoted for comparison was read from the `AmazonEC2` offer file by hand (too large for the script). Run logs: `docs/test-evidence/*-T29-aws-cost-pass.txt` (first version), `*-T48a-aws-cost-pass.txt` (two hostnames: only the WAF lines changed, +$9 per region).
 
 ## Assumptions
 
@@ -21,8 +21,8 @@ Prices were taken on **2026-12-17** from the public AWS Price List (`https://pri
 | Hot path | One PL/pgSQL call per operation; event liability is **one row per event by default (K = 1)**, sharded only if measured contention requires it (`specs/002`, D010) | Same design as the BOSGAME deploy; the DB instance is sized for it with headroom. |
 | RDS Proxy | billed per vCPU of the instance (4) | |
 | Load balancer | 1 ALB, 3 public IPv4 addresses, 5.4 LCU at peak (1.5 KB x 1,000 req/s = 5.4 GB/h processed bytes), 0.3 LCU off-peak | Processed bytes is the dominant LCU dimension; connections are kept alive. |
-| CloudFront | Front and back office only: 200 GB and 5 million HTTPS requests per month; viewers on the same continent as the region (US edges for us-east-1, South America edges for sa-east-1) | The provider API does not go through CloudFront (see the diagram doc). |
-| WAF | 2 web ACLs, 9 rules, every provider and web request inspected | |
+| CloudFront | Two distributions, one per public hostname (play host, back office host), no extra distribution fee; front and back office only: 200 GB and 5 million HTTPS requests per month in total; viewers on the same continent as the region (US edges for us-east-1, South America edges for sa-east-1) | The provider API does not go through CloudFront (see the diagram doc). |
+| WAF | 3 web ACLs (CloudFront play host, CloudFront back office host, regional ALB for the provider), 13 rules (9 + 4 for the back office ACL: IP allowlist, rate, two managed groups), every provider and web request inspected | The two-hostname split of the deployed stack (D914) adds one ACL and its rules: +$9/month. Amazon Cognito for operator SSO is optional and not in the total (inside its free tier at a handful of operators). |
 | No NAT gateway | 5 interface endpoints (ecr.api, ecr.dkr, logs, secretsmanager, xray) x 3 AZs, 320 GB processed; S3 through the free gateway endpoint | NAT for comparison: $0.045/h + $0.045/GB (us-east-1), $0.093/h + $0.093/GB (sa-east-1), per AZ. |
 | Data transfer | 350 GB of API responses to the internet; cross-AZ app <-> DB for 2/3 of tasks, billed $0.01/GB each way | Multi-AZ replication traffic is not billed. |
 | Logs | 0.6 KB JSON decision line per request (262 GB/month), Standard class, 30-day retention | conventions/06. |
@@ -46,8 +46,8 @@ Prices were taken on **2026-12-17** from the public AWS Price List (`https://pri
 | Public IPv4 (ALB) | 2,190 IP-h | 0.005 | $10.95 | 0.005 | $10.95 |
 | CloudFront data out | 200 GB | 0.085 | $17.00 | 0.11 | $22.00 |
 | CloudFront HTTPS requests | 5,000,000 req | 0.000001 | $5.00 | 0.0000022 | $11.00 |
-| WAF web ACLs | 2 ACL-mo | 5 | $10.00 | 5 | $10.00 |
-| WAF rules | 9 rule-mo | 1 | $9.00 | 1 | $9.00 |
+| WAF web ACLs | 3 ACL-mo | 5 | $15.00 | 5 | $15.00 |
+| WAF rules | 13 rule-mo | 1 | $13.00 | 1 | $13.00 |
 | WAF requests | 442,400,000 req | 0.0000006 | $265.44 | 0.0000006 | $265.44 |
 | VPC interface endpoints | 10,950 endpoint-AZ-h | 0.01 | $109.50 | 0.021 | $229.95 |
 | VPC endpoint data processed | 320 GB | 0.01 | $3.20 | 0.01 | $3.20 |
@@ -62,7 +62,7 @@ Prices were taken on **2026-12-17** from the public AWS Price List (`https://pri
 | Secrets Manager API calls | 20,000 calls | 0.000005 | $0.10 | 0.000005 | $0.10 |
 | ECR storage | 5 GB-mo | 0.1 | $0.50 | 0.1 | $0.50 |
 | Route 53 hosted zone | 1 zone-mo | 0.5 | $0.50 | 0.5 | $0.50 |
-| **Total** | | | **$1,733.50** | | **$2,719.94** |
+| **Total** | | | **$1,742.50** | | **$2,728.94** |
 
 Price list publication dates of the files used: RDS and CloudWatch 2026-12-17, Data Transfer 2026-12-16, VPC 2026-12-14, ECS/ELB/X-Ray/Secrets Manager/ECR/Route 53 2026-12-10, WAF 2026-12-03, CloudFront 2026-10-19.
 
@@ -82,7 +82,7 @@ The script reads the public price list and recomputes every line with the assump
 node docs/diagrams/02-aws-cost.ts [cacheDir]
 ```
 
-(host Node 24, dependency-free, like `scripts/evidence.ts`; downloads about 60 MB of offer files on the first run into `cacheDir`, default the OS temp folder). To change an assumption, edit the `A` object at the top of the script and run it again; to change a price lookup, edit the usage type in `monthly()`. Save the run with `node scripts/evidence.ts T29 aws-cost -- node docs/diagrams/02-aws-cost.ts`.
+(host Node 24, dependency-free, like `scripts/evidence.ts`; downloads about 60 MB of offer files on the first run into `cacheDir`, default the OS temp folder). To change an assumption, edit the `A` object at the top of the script and run it again; to change a price lookup, edit the usage type in `monthly()`. Save the run with `node scripts/evidence.ts T48a aws-cost -- node docs/diagrams/02-aws-cost.ts`.
 
 Formulas used (H = 730 h/month, P = peak hours per month = 3 x 30 = 90):
 

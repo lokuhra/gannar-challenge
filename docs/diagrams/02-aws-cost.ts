@@ -40,8 +40,8 @@ const A = {
   albOffPeakLcu: 0.3,
   webGbOut: 200, // player front + back office through CloudFront
   webRequests: 5_000_000,
-  wafAcls: 2, // CloudFront (web) + regional on the ALB (provider API)
-  wafRules: 9,
+  wafAcls: 3, // CloudFront play host + CloudFront back office host + regional on the ALB (provider API)
+  wafRules: 13, // 9 before the host split + 4 of the back office ACL (IP allowlist, rate, two managed groups)
   vpcEndpoints: 5, // ecr.api, ecr.dkr, logs, secretsmanager, xray (S3 gateway endpoint is free)
   azs: 3,
   vpcEndpointGb: 320, // image pulls + logs + traces through the endpoints
