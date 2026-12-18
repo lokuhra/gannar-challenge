@@ -173,6 +173,12 @@ Operator starts a bounded simulation (profile mix, rate, duration capped) from t
 **Verification:** `node scripts/evidence.ts T27 sim-control -- scripts\pnpm.cmd --filter web test`
 **Dep.:** T25, T26 · **Folders:** `apps/web/features/simulation` · **Size:** M
 
+### - [ ] T27a [B]: Web production image (supervisor follow-up of T27)
+`apps/web/Dockerfile` (Next.js standalone output, non-root user) that builds and copies the workspace packages the web app needs at runtime, including `apps/simulator` (D907). The simulator control must keep working in the image.
+**Criteria:** `next build` passes with the simulator dependency; the image starts and serves `/` and `/api/simulation` (401 without session).
+**Verification:** `node scripts/evidence.ts T27a web-image -- <command that builds the web image, runs it and checks / and /api/simulation>` (red run first: the same command before the Dockerfile exists)
+**Dep.:** T27 · **Folders:** `apps/web` · **Size:** S
+
 ### - [ ] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
 **Criteria:** spec 004 CA-2 to CA-6, CA-9.
@@ -221,7 +227,7 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 
 ### - [ ] T19 [A]: Production compose for BOSGAME
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
-**Criteria:** `docker compose config` valid; smoke script passes against it locally; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
+**Criteria:** `docker compose config` valid; smoke script passes against it locally; Caddy routes `/api/simulation*` of a session to one web replica (sticky by cookie), because a simulator run lives in the replica that started it (D907); the web image is `apps/web/Dockerfile` from T27a; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
 **Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
 **Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
 
