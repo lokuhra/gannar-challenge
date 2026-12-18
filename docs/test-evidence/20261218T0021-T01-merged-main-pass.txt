@@ -1,0 +1,55 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T00:21:34.570Z
+commit:    d983481
+exit code: 0
+------------------------------------------------------------
+Scope: all 2 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +246
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 246, reused 246, downloaded 0, added 227
+Progress: resolved 246, reused 246, downloaded 0, added 246, done
+.../node_modules/@swc/core postinstall$ node postinstall.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+.../node_modules/@swc/core postinstall: Done
+
+devDependencies:
++ @eslint/js 10.0.1
++ @types/node 26.6.12
++ eslint 10.17.0
++ jiti 2.7.0
++ prettier 3.10.3
++ typescript 6.0.3
++ typescript-eslint 8.76.0
++ vitest 5.1.2
+
+Done in 3.4s using pnpm v10.6.4
+Scope: all 2 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+apps/api typecheck: Done
+Scope: all 2 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+Scope: all 2 workspace projects
+. test$ vitest run --project repo
+apps/api test$ vitest run
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 247[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+. test: [2m   Start at [22m 00:21:31
+. test: [2m   Duration [22m 776ms[2m (tests 48%, transform 33%, import 18%, worker 2%)[22m
+. test: Done
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+apps/api test: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+apps/api test: [2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+apps/api test: [2m   Start at [22m 00:21:31
+apps/api test: [2m   Duration [22m 2.59s[2m (transform 56%, import 34%, tests 10%)[22m
+apps/api test: Done
