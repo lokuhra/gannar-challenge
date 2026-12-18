@@ -1,0 +1,849 @@
+command:   scripts\pnpm.cmd --filter api test test/db
+timestamp: 2026-12-18T00:40:14.422Z
+commit:    42abb85
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/db
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m | [22m[33m7 skipped[39m[2m)[22m[33m 451[2mms[22m[39m
+   [2m[90m↓[39m[22m decisions [2m(4)[22m
+     [2m[90m↓[39m[22m stores one decision per reserveId
+     [2m[90m↓[39m[22m requires reason codes on a rejection and none on an acceptance
+     [2m[90m↓[39m[22m rejects an unknown reason code
+     [2m[90m↓[39m[22m is append-only
+   [2m[90m↓[39m[22m player risk [2m(3)[22m
+     [2m[90m↓[39m[22m rejects a score outside 0..100
+     [2m[90m↓[39m[22m requires a reason and an actor with an override level
+     [2m[90m↓[39m[22m keeps an append-only level history
+ [31m❯[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m | [22m[33m17 skipped[39m[2m)[22m[33m 451[2mms[22m[39m
+   [2m[90m↓[39m[22m ledger: append-only [2m(3)[22m
+     [2m[90m↓[39m[22m rejects UPDATE of a ledger row
+     [2m[90m↓[39m[22m rejects DELETE of a ledger row
+     [2m[90m↓[39m[22m rejects TRUNCATE of the ledger
+   [2m[90m↓[39m[22m ledger: entry kinds and deltas [2m(14)[22m
+     [2m[90m↓[39m[22m has exactly the kinds of spec 003
+     [2m[90m↓[39m[22m rejects HOLD with balance_delta 0 and held_delta -1
+     [2m[90m↓[39m[22m rejects HOLD with balance_delta 5 and held_delta 5
+     [2m[90m↓[39m[22m rejects RELEASE with balance_delta 0 and held_delta 1
+     [2m[90m↓[39m[22m rejects DEBIT with balance_delta -1000 and held_delta 0
+     [2m[90m↓[39m[22m rejects DEBIT with balance_delta 1000 and held_delta 1000
+     [2m[90m↓[39m[22m rejects PAYOUT with balance_delta -1 and held_delta 0
+     [2m[90m↓[39m[22m rejects PAYOUT with balance_delta 1 and held_delta 1
+     [2m[90m↓[39m[22m rejects REFUND with balance_delta 0 and held_delta 0
+     [2m[90m↓[39m[22m accepts RELEASE with balance_delta 0 and held_delta -1000
+     [2m[90m↓[39m[22m accepts DEBIT with balance_delta -1000 and held_delta -1000
+     [2m[90m↓[39m[22m accepts PAYOUT with balance_delta 2000 and held_delta 0
+     [2m[90m↓[39m[22m accepts REFUND with balance_delta 1000 and held_delta 0
+     [2m[90m↓[39m[22m rejects an entry for an unknown bet
+ [31m❯[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 463[2mms[22m[39m
+   [31m❯[39m wallets: a negative balance is impossible [2m(3)[22m
+[31m     [31m×[31m rejects a wallet created with a negative balance[39m[32m 26[2mms[22m[39m
+[31m     [31m×[31m rejects a debit that would take the balance below zero and keeps the old value[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m rejects an opening balance above 12 integer digits (999999999999.99)[39m[32m 14[2mms[22m[39m
+   [31m❯[39m wallets: held funds stay within the balance [2m(4)[22m
+[31m     [31m×[31m rejects held above balance[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m rejects a negative hold[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m accepts held equal to balance (all funds reserved)[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m rejects negative open exposure[39m[32m 16[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 464[2mms[22m[39m
+   [31m❯[39m inbox_events (parked debit/settle) [2m(2)[22m
+[31m     [31m×[31m keeps one parked event per (operation, reserveId)[39m[32m 27[2mms[22m[39m
+[31m     [31m×[31m only parks DEBIT and SETTLE[39m[32m 23[2mms[22m[39m
+   [31m❯[39m tombstones (cancel before reserve) [2m(1)[22m
+[31m     [31m×[31m keeps one tombstone per reserveId[39m[32m 14[2mms[22m[39m
+   [31m❯[39m dead_letters [2m(3)[22m
+[31m     [31m×[31m has the reasons RESERVE_REJECTED and INBOX_EXPIRED[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m stores a parked settle moved there because its reserve was rejected[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m rejects an unknown reason[39m[32m 16[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 464[2mms[22m[39m
+   [31m❯[39m migrations [2m(3)[22m
+[31m     [31m×[31m create every table of the plan[39m[32m 39[2mms[22m[39m
+[31m     [31m×[31m are reversible and re-runnable[39m[32m 63[2mms[22m[39m
+[31m     [31m×[31m are a no-op when already applied[39m[32m 31[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[33m 465[2mms[22m[39m
+   [31m❯[39m operations: one row per (operation, reserveId) [2m(5)[22m
+[31m     [31m×[31m rejects a duplicate operation key[39m[32m 24[2mms[22m[39m
+[31m     [31m×[31m lets ON CONFLICT DO NOTHING detect the duplicate without an error[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m allows the other operations of the same bet[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m has the operation kinds RESERVE, DEBIT, SETTLE, CANCEL[39m[32m 28[2mms[22m[39m
+[31m     [31m×[31m rejects a payload hash that is not 32 bytes[39m[32m 10[2mms[22m[39m
+   [31m❯[39m operations: the stored response is write-once [2m(4)[22m
+[31m     [31m×[31m lets a pending row receive its response once[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m rejects changing the key or the payload hash[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m rejects DELETE[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m requires status and response together[39m[32m 13[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 465[2mms[22m[39m
+   [31m❯[39m operator seed (hashes from env, never committed) [2m(4)[22m
+[31m     [31m×[31m creates the viewer and operator accounts with their roles[39m[32m 25[2mms[22m[39m
+[31m     [31m×[31m is idempotent and rotates hashes on re-run[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m refuses a missing or non-argon2id hash[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m is backed by a database check on the hash format[39m[32m 20[2mms[22m[39m
+   [31m❯[39m sessions [2m(1)[22m
+[31m     [31m×[31m stores only a 32-byte token hash and requires expiry after creation[39m[32m 13[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m | [22m[33m13 skipped[39m[2m)[22m[32m 283[2mms[22m[39m
+   [2m[90m↓[39m[22m database enums match the contract [2m(4)[22m
+     [2m[90m↓[39m[22m bet_state
+     [2m[90m↓[39m[22m risk_level
+     [2m[90m↓[39m[22m decision_outcome
+     [2m[90m↓[39m[22m reason_code
+   [2m[90m↓[39m[22m bets [2m(6)[22m
+     [2m[90m↓[39m[22m stores the net liability charged (potential payout - stake)
+     [2m[90m↓[39m[22m rejects an unknown state
+     [2m[90m↓[39m[22m rejects a zero stake and a potential payout below the stake
+     [2m[90m↓[39m[22m rejects a payout above the potential payout (PAYOUT_EXCEEDS_POTENTIAL backstop)
+     [2m[90m↓[39m[22m rejects SETTLED without a result
+     [2m[90m↓[39m[22m rejects a bet without events
+   [2m[90m↓[39m[22m event liability counters [2m(3)[22m
+     [2m[90m↓[39m[22m rejects a negative used amount
+     [2m[90m↓[39m[22m lets a release subtract exactly what the bet recorded
+     [2m[90m↓[39m[22m rejects a duplicate (event_id, shard) row
+ [31m❯[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[32m 293[2mms[22m[39m
+   [31m❯[39m rule set v1 seed (spec 002 defaults) [2m(3)[22m
+[31m     [31m×[31m is the active version and matches the contract RuleSet schema[39m[32m 19[2mms[22m[39m
+[31m     [31m×[31m carries the spec 002 limits, multipliers, thresholds and K = 1[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m is audited as the first publication[39m[32m 12[2mms[22m[39m
+   [31m❯[39m rule sets are immutable versions with one active [2m(3)[22m
+[31m     [31m×[31m rejects UPDATE and DELETE of a published version[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m makes the newest version active and rejects a duplicate version number[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m requires a non-blank reason[39m[32m 16[2mms[22m[39m
+   [31m❯[39m rule_audit is append-only [2m(1)[22m
+[31m     [31m×[31m rejects UPDATE and DELETE[39m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m9 failed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[31m37 failed[39m[22m[2m | [22m[33m37 skipped[39m[90m (74)[39m
+[2m   Start at [22m 00:40:12
+[2m   Duration [22m 1.77s[2m (transform 53%, tests 38%, import 9%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/db`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/bets-liability.test.ts[2m [ test/db/bets-liability.test.ts ][22m
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/bets-liability.test.ts:[2m9:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/decisions-risk.test.ts[2m [ test/db/decisions-risk.test.ts ][22m
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/decisions-risk.test.ts:[2m12:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/ledger.test.ts[2m [ test/db/ledger.test.ts ][22m
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/ledger.test.ts:[2m11:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/40]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 37 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22minbox_events (parked debit/settle)[2m > [22mkeeps one parked event per (operation, reserveId)
+[31m[1merror[22m: relation "inbox_events" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/inbox.test.ts:[2m12:5[22m[39m
+    [90m 10|[39m [34mdescribe[39m([32m'inbox_events (parked debit/settle)'[39m[33m,[39m () [33m=>[39m {
+    [90m 11|[39m   [34mit[39m([32m'keeps one parked event per (operation, reserveId)'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 12|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([33mPARK[39m[33m,[39m [[32m'SETTLE'[39m[33m,[39m [32m'in-1'[39m[33m,[39m [33mHASH_A[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 13|[39m     await expect(db.pool.query(PARK, ['SETTLE', 'in-1', HASH_A])).reje…
+    [90m 14|[39m       code[33m:[39m [33mPG[39m[33m.[39muniqueViolation[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22minbox_events (parked debit/settle)[2m > [22monly parks DEBIT and SETTLE
+[31m[1mAssertionError[22m: expected error: relation "inbox_events" does not e… { …(15) } to match object { code: '23514' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "23514",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/inbox.test.ts:[2m20:65[22m[39m
+    [90m 18|[39m
+    [90m 19|[39m   [34mit[39m([32m'only parks DEBIT and SETTLE'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 20|[39m     await expect(db.pool.query(PARK, ['RESERVE', 'in-2', HASH_A])).rej…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m 21|[39m       code[33m:[39m [33mPG[39m[33m.[39mcheckViolation[33m,[39m
+    [90m 22|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22mtombstones (cancel before reserve)[2m > [22mkeeps one tombstone per reserveId
+[31m[1merror[22m: relation "tombstones" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/inbox.test.ts:[2m32:5[22m[39m
+    [90m 30|[39m   [34mit[39m([32m'keeps one tombstone per reserveId'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 31|[39m     const insert = "INSERT INTO tombstones (reserve_id, payload, paylo…
+    [90m 32|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(insert[33m,[39m [[33mHASH_A[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 33|[39m     await expect(db.pool.query(insert, [HASH_A])).rejects.toMatchObjec…
+    [90m 34|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22mdead_letters[2m > [22mhas the reasons RESERVE_REJECTED and INBOX_EXPIRED
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'RESERVE_REJECTED', 'INBOX_EXPIRED' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "RESERVE_REJECTED",[39m
+[32m-   "INBOX_EXPIRED",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/db/inbox.test.ts:[2m39:61[22m[39m
+    [90m 37|[39m [34mdescribe[39m([32m'dead_letters'[39m[33m,[39m () [33m=>[39m {
+    [90m 38|[39m   it('has the reasons RESERVE_REJECTED and INBOX_EXPIRED', async () =>…
+    [90m 39|[39m     [34mexpect[39m([35mawait[39m [34menumValues[39m(db[33m.[39mpool[33m,[39m [32m'dead_letter_reason'[39m))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                                             [31m^[39m
+    [90m 40|[39m       [32m'RESERVE_REJECTED'[39m[33m,[39m
+    [90m 41|[39m       [32m'INBOX_EXPIRED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22mdead_letters[2m > [22mstores a parked settle moved there because its reserve was rejected
+[31m[1merror[22m: relation "dead_letters" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/inbox.test.ts:[2m46:5[22m[39m
+    [90m 44|[39m
+    [90m 45|[39m   it('stores a parked settle moved there because its reserve was rejec…
+    [90m 46|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m 47|[39m       `INSERT INTO dead_letters (operation, reserve_id, payload, paylo…
+    [90m 48|[39m        VALUES ('SETTLE', 'dl-1', '{"result": "WON"}', $1, 'RESERVE_REJ…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22mdead_letters[2m > [22mrejects an unknown reason
+[31m[1mAssertionError[22m: expected error: relation "dead_letters" does not e… { …(15) } to match object { code: '22P02' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "22P02",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/inbox.test.ts:[2m62:17[22m[39m
+    [90m 60|[39m         `INSERT INTO dead_letters (operation, reserve_id, payload, pay…
+    [90m 61|[39m          VALUES ('DEBIT', 'dl-2', '{}', $1, 'WHATEVER', now())`[39m[33m,[39m
+    [90m 62|[39m         [[33mHASH_A[39m][33m,[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 63|[39m       )[33m,[39m
+    [90m 64|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39minvalidTextRepresentation })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mcreate every table of the plan
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'bets', 'dead_letters', …(14) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "bets",[39m
+[32m-   "dead_letters",[39m
+[32m-   "decisions",[39m
+[32m-   "event_liability",[39m
+[32m-   "inbox_events",[39m
+[32m-   "ledger",[39m
+[32m-   "operations",[39m
+[32m-   "operators",[39m
+[32m-   "player_level_history",[39m
+[32m-   "player_risk",[39m
+[32m-   "players",[39m
+[32m-   "rule_audit",[39m
+[32m-   "rule_sets",[39m
+[32m-   "sessions",[39m
+[32m-   "tombstones",[39m
+[32m-   "wallets",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m37:28[22m[39m
+    [90m 35|[39m [34mdescribe[39m([32m'migrations'[39m[33m,[39m () [33m=>[39m {
+    [90m 36|[39m   [34mit[39m([32m'create every table of the plan'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 37|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mare reversible and re-runnable
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'bets', 'dead_letters', …(14) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "bets",[39m
+[32m-   "dead_letters",[39m
+[32m-   "decisions",[39m
+[32m-   "event_liability",[39m
+[32m-   "inbox_events",[39m
+[32m-   "ledger",[39m
+[32m-   "operations",[39m
+[32m-   "operators",[39m
+[32m-   "player_level_history",[39m
+[32m-   "player_risk",[39m
+[32m-   "players",[39m
+[32m-   "rule_audit",[39m
+[32m-   "rule_sets",[39m
+[32m-   "sessions",[39m
+[32m-   "tombstones",[39m
+[32m-   "wallets",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m44:28[22m[39m
+    [90m 42|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 43|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 44|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 45|[39m   })[33m;[39m
+    [90m 46|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mare a no-op when already applied
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'bets', 'dead_letters', …(14) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "bets",[39m
+[32m-   "dead_letters",[39m
+[32m-   "decisions",[39m
+[32m-   "event_liability",[39m
+[32m-   "inbox_events",[39m
+[32m-   "ledger",[39m
+[32m-   "operations",[39m
+[32m-   "operators",[39m
+[32m-   "player_level_history",[39m
+[32m-   "player_risk",[39m
+[32m-   "players",[39m
+[32m-   "rule_audit",[39m
+[32m-   "rule_sets",[39m
+[32m-   "sessions",[39m
+[32m-   "tombstones",[39m
+[32m-   "wallets",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m49:28[22m[39m
+    [90m 47|[39m   [34mit[39m([32m'are a no-op when already applied'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 48|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 49|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 50|[39m   })[33m;[39m
+    [90m 51|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: one row per (operation, reserveId)[2m > [22mrejects a duplicate operation key
+[31m[1merror[22m: relation "operations" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operations.test.ts:[2m12:5[22m[39m
+    [90m 10|[39m [34mdescribe[39m([32m'operations: one row per (operation, reserveId)'[39m[33m,[39m () [33m=>[39m {
+    [90m 11|[39m   [34mit[39m([32m'rejects a duplicate operation key'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 12|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([33mINSERT_OPERATION[39m[33m,[39m [[32m'DEBIT'[39m[33m,[39m [32m'op-1'[39m[33m,[39m [33mHASH_A[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 13|[39m     await expect(db.pool.query(INSERT_OPERATION, ['DEBIT', 'op-1', HAS…
+    [90m 14|[39m       code[33m:[39m [33mPG[39m[33m.[39muniqueViolation[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: one row per (operation, reserveId)[2m > [22mlets ON CONFLICT DO NOTHING detect the duplicate without an error
+[31m[1merror[22m: relation "operations" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operations.test.ts:[2m20:5[22m[39m
+    [90m 18|[39m
+    [90m 19|[39m   it('lets ON CONFLICT DO NOTHING detect the duplicate without an erro…
+    [90m 20|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([33mINSERT_OPERATION[39m[33m,[39m [[32m'SETTLE'[39m[33m,[39m [32m'op-2'[39m[33m,[39m [33mHASH_A[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 21|[39m     const second = await db.pool.query(`${INSERT_OPERATION} ON CONFLIC…
+    [90m 22|[39m       [32m'SETTLE'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: one row per (operation, reserveId)[2m > [22mallows the other operations of the same bet
+[31m[1merror[22m: relation "operations" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operations.test.ts:[2m31:7[22m[39m
+    [90m 29|[39m   [34mit[39m([32m'allows the other operations of the same bet'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 30|[39m     [35mfor[39m ([35mconst[39m operation [35mof[39m [[32m'RESERVE'[39m[33m,[39m [32m'DEBIT'[39m[33m,[39m [32m'SETTLE'[39m[33m,[39m [32m'CANCEL'[39m]) {
+    [90m 31|[39m       await db.pool.query(INSERT_OPERATION, [operation, 'op-3', HASH_A…
+    [90m   |[39m       [31m^[39m
+    [90m 32|[39m     }
+    [90m 33|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ count[33m:[39m string }[33m>[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: one row per (operation, reserveId)[2m > [22mhas the operation kinds RESERVE, DEBIT, SETTLE, CANCEL
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'RESERVE', 'DEBIT', 'SETTLE', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "RESERVE",[39m
+[32m-   "DEBIT",[39m
+[32m-   "SETTLE",[39m
+[32m-   "CANCEL",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/db/operations.test.ts:[2m40:57[22m[39m
+    [90m 38|[39m
+    [90m 39|[39m   it('has the operation kinds RESERVE, DEBIT, SETTLE, CANCEL', async (…
+    [90m 40|[39m     [34mexpect[39m([35mawait[39m [34menumValues[39m(db[33m.[39mpool[33m,[39m [32m'operation_kind'[39m))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                                         [31m^[39m
+    [90m 41|[39m       [32m'RESERVE'[39m[33m,[39m
+    [90m 42|[39m       [32m'DEBIT'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: one row per (operation, reserveId)[2m > [22mrejects a payload hash that is not 32 bytes
+[31m[1mAssertionError[22m: expected error: relation "operations" does not exi… { …(15) } to match object { code: '23514' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "23514",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/operations.test.ts:[2m50:74[22m[39m
+    [90m 48|[39m   [34mit[39m([32m'rejects a payload hash that is not 32 bytes'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 49|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 50|[39m       db.pool.query(INSERT_OPERATION, ['DEBIT', 'op-4', Buffer.alloc(1…
+    [90m   |[39m                                                                          [31m^[39m
+    [90m 51|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39mcheckViolation })[33m;[39m
+    [90m 52|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: the stored response is write-once[2m > [22mlets a pending row receive its response once
+[31m[1merror[22m: relation "operations" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operations.test.ts:[2m57:5[22m[39m
+    [90m 55|[39m [34mdescribe[39m([32m'operations: the stored response is write-once'[39m[33m,[39m () [33m=>[39m {
+    [90m 56|[39m   [34mit[39m([32m'lets a pending row receive its response once'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 57|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m 58|[39m       "INSERT INTO operations (operation, reserve_id, payload_hash) VA…
+    [90m 59|[39m       [[33mHASH_A[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: the stored response is write-once[2m > [22mrejects changing the key or the payload hash
+[31m[1merror[22m: relation "operations" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operations.test.ts:[2m70:5[22m[39m
+    [90m 68|[39m
+    [90m 69|[39m   [34mit[39m([32m'rejects changing the key or the payload hash'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 70|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([33mINSERT_OPERATION[39m[33m,[39m [[32m'CANCEL'[39m[33m,[39m [32m'op-6'[39m[33m,[39m [33mHASH_A[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 71|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 72|[39m       db.pool.query("UPDATE operations SET payload_hash = $1 WHERE res…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: the stored response is write-once[2m > [22mrejects DELETE
+[31m[1mAssertionError[22m: expected error: relation "operations" does not exi… { …(15) } to match object { code: 'P0001' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "P0001",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/operations.test.ts:[2m81:21[22m[39m
+    [90m 79|[39m   [34mit[39m([32m'rejects DELETE'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 80|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 81|[39m       db.pool.query("DELETE FROM operations WHERE reserve_id = 'op-6'"…
+    [90m   |[39m                     [31m^[39m
+    [90m 82|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39mraiseException })[33m;[39m
+    [90m 83|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operations.test.ts[2m > [22moperations: the stored response is write-once[2m > [22mrequires status and response together
+[31m[1mAssertionError[22m: expected error: relation "operations" does not exi… { …(15) } to match object { code: '23514' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "23514",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/operations.test.ts:[2m89:17[22m[39m
+    [90m 87|[39m       db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m 88|[39m         "INSERT INTO operations (operation, reserve_id, payload_hash, …
+    [90m 89|[39m         [[33mHASH_A[39m][33m,[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 90|[39m       )[33m,[39m
+    [90m 91|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39mcheckViolation })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operators.test.ts[2m > [22moperator seed (hashes from env, never committed)[2m > [22mcreates the viewer and operator accounts with their roles
+[31m[1merror[22m: relation "operators" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m operators test/db/operators.test.ts:[2m18:20[22m[39m
+    [90m 16|[39m
+    [90m 17|[39m async function operators(): Promise<{ username: string; role: string; …
+    [90m 18|[39m   const { rows } = await db.pool.query<{ username: string; role: strin…
+    [90m   |[39m                    [31m^[39m
+    [90m 19|[39m     'SELECT username, role, password_hash FROM operators ORDER BY user…
+    [90m 20|[39m   )[33m;[39m
+[90m [2m❯[22m test/db/operators.test.ts:[2m27:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operators.test.ts[2m > [22moperator seed (hashes from env, never committed)[2m > [22mis idempotent and rotates hashes on re-run
+[31m[1merror[22m: relation "operators" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m operators test/db/operators.test.ts:[2m18:20[22m[39m
+    [90m 16|[39m
+    [90m 17|[39m async function operators(): Promise<{ username: string; role: string; …
+    [90m 18|[39m   const { rows } = await db.pool.query<{ username: string; role: strin…
+    [90m   |[39m                    [31m^[39m
+    [90m 19|[39m     'SELECT username, role, password_hash FROM operators ORDER BY user…
+    [90m 20|[39m   )[33m;[39m
+[90m [2m❯[22m test/db/operators.test.ts:[2m36:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operators.test.ts[2m > [22moperator seed (hashes from env, never committed)[2m > [22mrefuses a missing or non-argon2id hash
+[31m[1mAssertionError[22m: promise resolved "undefined" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/db/operators.test.ts:[2m42:86[22m[39m
+    [90m 40|[39m
+    [90m 41|[39m   [34mit[39m([32m'refuses a missing or non-argon2id hash'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 42|[39m     await expect(seedOperators(db.pool, { OPERATOR_VIEWER_PASSWORD_HAS…
+    [90m   |[39m                                                                                      [31m^[39m
+    [90m 43|[39m       [36m/OPERATOR_OPERATOR_PASSWORD_HASH/[39m[33m,[39m
+    [90m 44|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operators.test.ts[2m > [22moperator seed (hashes from env, never committed)[2m > [22mis backed by a database check on the hash format
+[31m[1mAssertionError[22m: expected error: relation "operators" does not exist { …(15) } to match object { code: '23514' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "23514",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/operators.test.ts:[2m53:9[22m[39m
+    [90m 51|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 52|[39m       db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m 53|[39m         "INSERT INTO operators (username, role, password_hash) VALUES …
+    [90m   |[39m         [31m^[39m
+    [90m 54|[39m       )[33m,[39m
+    [90m 55|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39mcheckViolation })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/operators.test.ts[2m > [22msessions[2m > [22mstores only a 32-byte token hash and requires expiry after creation
+[31m[1merror[22m: relation "sessions" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/operators.test.ts:[2m61:5[22m[39m
+    [90m 59|[39m [34mdescribe[39m([32m'sessions'[39m[33m,[39m () [33m=>[39m {
+    [90m 60|[39m   it('stores only a 32-byte token hash and requires expiry after creat…
+    [90m 61|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m 62|[39m       "INSERT INTO sessions (token_hash, username, expires_at) VALUES …
+    [90m 63|[39m       [[33mHASH_A[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule set v1 seed (spec 002 defaults)[2m > [22mis the active version and matches the contract RuleSet schema
+[31m[1merror[22m: relation "active_rule_set" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m activeVersion test/db/rules.test.ts:[2m9:20[22m[39m
+    [90m  7|[39m
+    [90m  8|[39m async function activeVersion(): Promise<{ version: number; rules: unkn…
+    [90m  9|[39m   const { rows } = await db.pool.query<{ version: number; rules: unkno…
+    [90m   |[39m                    [31m^[39m
+    [90m 10|[39m     [32m'SELECT version, rules FROM active_rule_set'[39m[33m,[39m
+    [90m 11|[39m   )[33m;[39m
+[90m [2m❯[22m test/db/rules.test.ts:[2m18:20[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule set v1 seed (spec 002 defaults)[2m > [22mcarries the spec 002 limits, multipliers, thresholds and K = 1
+[31m[1merror[22m: relation "active_rule_set" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m activeVersion test/db/rules.test.ts:[2m9:20[22m[39m
+    [90m  7|[39m
+    [90m  8|[39m async function activeVersion(): Promise<{ version: number; rules: unkn…
+    [90m  9|[39m   const { rows } = await db.pool.query<{ version: number; rules: unkno…
+    [90m   |[39m                    [31m^[39m
+    [90m 10|[39m     [32m'SELECT version, rules FROM active_rule_set'[39m[33m,[39m
+    [90m 11|[39m   )[33m;[39m
+[90m [2m❯[22m test/db/rules.test.ts:[2m24:40[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule set v1 seed (spec 002 defaults)[2m > [22mis audited as the first publication
+[31m[1merror[22m: relation "rule_audit" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/rules.test.ts:[2m42:22[22m[39m
+    [90m 40|[39m
+    [90m 41|[39m   [34mit[39m([32m'is audited as the first publication'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 42|[39m     const { rows } = await db.pool.query<{ kind: string; to_version: n…
+    [90m   |[39m                      [31m^[39m
+    [90m 43|[39m       [32m'SELECT kind, to_version FROM rule_audit'[39m[33m,[39m
+    [90m 44|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule sets are immutable versions with one active[2m > [22mrejects UPDATE and DELETE of a published version
+[31m[1mAssertionError[22m: expected error: relation "rule_sets" does not exist { …(15) } to match object { code: 'P0001' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "P0001",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/rules.test.ts:[2m51:32[22m[39m
+    [90m 49|[39m [34mdescribe[39m([32m'rule sets are immutable versions with one active'[39m[33m,[39m () [33m=>[39m {
+    [90m 50|[39m   [34mit[39m([32m'rejects UPDATE and DELETE of a published version'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 51|[39m     await expect(db.pool.query("UPDATE rule_sets SET reason = 'x'")).r…
+    [90m   |[39m                                [31m^[39m
+    [90m 52|[39m       code[33m:[39m [33mPG[39m[33m.[39mraiseException[33m,[39m
+    [90m 53|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule sets are immutable versions with one active[2m > [22mmakes the newest version active and rejects a duplicate version number
+[31m[1merror[22m: relation "rule_sets" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/rules.test.ts:[2m62:5[22m[39m
+    [90m 60|[39m     const publish = `INSERT INTO rule_sets (version, rules, published_…
+    [90m 61|[39m                      SELECT $1, rules, 'operator', 'raise limits' FROM…
+    [90m 62|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(publish[33m,[39m [[34m2[39m])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m 63|[39m     [34mexpect[39m(([35mawait[39m [34mactiveVersion[39m())[33m.[39mversion)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m 64|[39m     await expect(db.pool.query(publish, [2])).rejects.toMatchObject({ …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule sets are immutable versions with one active[2m > [22mrequires a non-blank reason
+[31m[1mAssertionError[22m: expected error: relation "rule_sets" does not exist { …(15) } to match object { code: '23514' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "23514",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/rules.test.ts:[2m70:9[22m[39m
+    [90m 68|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 69|[39m       db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m 70|[39m         "INSERT INTO rule_sets (version, rules, published_by, reason) …
+    [90m   |[39m         [31m^[39m
+    [90m 71|[39m       )[33m,[39m
+    [90m 72|[39m     )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mPG[39m[33m.[39mcheckViolation })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/rules.test.ts[2m > [22mrule_audit is append-only[2m > [22mrejects UPDATE and DELETE
+[31m[1mAssertionError[22m: expected error: relation "rule_audit" does not exi… { …(15) } to match object { code: 'P0001' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "P0001",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/rules.test.ts:[2m78:32[22m[39m
+    [90m 76|[39m [34mdescribe[39m([32m'rule_audit is append-only'[39m[33m,[39m () [33m=>[39m {
+    [90m 77|[39m   [34mit[39m([32m'rejects UPDATE and DELETE'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 78|[39m     await expect(db.pool.query("UPDATE rule_audit SET reason = 'x'")).…
+    [90m   |[39m                                [31m^[39m
+    [90m 79|[39m       code[33m:[39m [33mPG[39m[33m.[39mraiseException[33m,[39m
+    [90m 80|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: a negative balance is impossible[2m > [22mrejects a wallet created with a negative balance
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/wallets.test.ts:[2m9:5[22m[39m
+    [90m  7|[39m [34mdescribe[39m([32m'wallets: a negative balance is impossible'[39m[33m,[39m () [33m=>[39m {
+    [90m  8|[39m   [34mit[39m([32m'rejects a wallet created with a negative balance'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m  9|[39m     await db.pool.query("INSERT INTO players (player_id, display_name)…
+    [90m   |[39m     [31m^[39m
+    [90m 10|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 11|[39m       db[33m.[39mpool[33m.[39m[34mquery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: a negative balance is impossible[2m > [22mrejects a debit that would take the balance below zero and keeps the old value
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/wallets.test.ts:[2m18:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: a negative balance is impossible[2m > [22mrejects an opening balance above 12 integer digits (999999999999.99)
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/wallets.test.ts:[2m29:5[22m[39m
+    [90m 27|[39m
+    [90m 28|[39m   it('rejects an opening balance above 12 integer digits (999999999999…
+    [90m 29|[39m     await db.pool.query("INSERT INTO players (player_id, display_name)…
+    [90m   |[39m     [31m^[39m
+    [90m 30|[39m     [35mawait[39m [34mexpect[39m(
+    [90m 31|[39m       db[33m.[39mpool[33m.[39m[34mquery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: held funds stay within the balance[2m > [22mrejects held above balance
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/wallets.test.ts:[2m40:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: held funds stay within the balance[2m > [22mrejects a negative hold
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/wallets.test.ts:[2m47:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: held funds stay within the balance[2m > [22maccepts held equal to balance (all funds reserved)
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/wallets.test.ts:[2m54:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/40]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/wallets.test.ts[2m > [22mwallets: held funds stay within the balance[2m > [22mrejects negative open exposure
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m15:3[22m[39m
+    [90m 13|[39m /** Creates a player with a USD wallet whose opening balance is `balan…
+    [90m 14|[39m export async function createPlayer(pool: Pool, playerId: string, balan…
+    [90m 15|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 16|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m 17|[39m     `INSERT INTO wallets (player_id, currency, opening_balance, balanc…
+[90m [2m❯[22m test/db/wallets.test.ts:[2m63:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/40]⎯[22m[39m
+

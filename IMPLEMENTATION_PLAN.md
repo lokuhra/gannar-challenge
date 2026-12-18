@@ -48,7 +48,7 @@ zod schemas and inferred types for every schema and request/response of `contrac
 **Verification:** `node scripts/evidence.ts T02 contracts -- scripts\pnpm.cmd --filter contracts test`
 **Dep.:** T01 · **Folders:** `packages/contracts` · **Size:** M
 
-### - [ ] T03 [A]: Database schema, migrations and constraints
+### - [x] T03 [A]: Database schema, migrations and constraints
 `node-pg-migrate` SQL migrations: `players`, `wallets` (balance, held, CHECKs), `ledger` (append-only, trigger blocks UPDATE/DELETE), `bets` (state), `operations` (unique `(operation, reserve_id)`, payload hash, stored response), `decisions`, `inbox_events`, `tombstones`, `dead_letters`, `player_risk`, `player_level_history`, `rule_sets`, `rule_audit`, `event_liability` (event_id, shard), `operators`, `sessions`. Seed rule set v1 (spec 002 defaults) and two operators (viewer, operator) with argon2 hashes from env.
 **Criteria:** constraint tests: negative balance impossible, held > balance impossible, duplicate operation key impossible, ledger immutable.
 **Verification:** `node scripts/evidence.ts T03 schema -- scripts\pnpm.cmd --filter api test test/db`
@@ -56,11 +56,17 @@ zod schemas and inferred types for every schema and request/response of `contrac
 
 ## Phase 1 - Money core (25 points + disqualifying conditions)
 
-### - [ ] T04 [A]: reserve
+### - [x] T04 [A]: reserve
 `wallet_reserve` PL/pgSQL (idempotent insert, wallet `FOR UPDATE`, hard limits against stored level, event-liability shards, HOLD ledger row, bet, decision) + `POST /v1/wallet/reserve` (provider-key guard with constant-time compare, zod pipe, pure checks: payout mismatch, odds range, selection count, duplicates). Decision row with limit checks and stage timings.
 **Criteria:** spec 003 CA-1, CA-12; spec 002 CA-1, CA-7.
 **Verification:** `node scripts/evidence.ts T04 reserve -- scripts\pnpm.cmd --filter api test test/wallet test/risk/hard-limits test/http`
 **Dep.:** T02, T03 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
+
+### - [ ] T04a [A]: `contracts` loadable by the compiled API (supervisor follow-up of T04)
+The compiled API cannot load `packages/contracts` at runtime (extensionless TS source, devDependency only, absent from the `--prod` image). Give `contracts` a build output (`dist` with `exports`), make it a `dependency` of `apps/api`, build and copy it in the API Dockerfile.
+**Criteria:** the production image starts and `POST /v1/wallet/reserve` answers through the compiled code.
+**Verification:** `node scripts/evidence.ts T04a image -- <command that builds the API image, runs it against the dev Postgres and calls /ready and one reserve>` (red run first: the same command against the current image)
+**Dep.:** T04 · **Folders:** `packages/contracts`, `apps/api`, root configs · **Size:** S
 
 ### - [ ] T05 [A]: debit, settle, cancel, state machine, out-of-order, expiry
 PL/pgSQL functions + endpoints. Implicit debit on settle-before-debit; late debit returns `ALREADY_APPLIED`. Unknown bet: park in `inbox_events` (202) and drain when the reserve is accepted. Cancel before reserve: tombstone. `PAYOUT_EXCEEDS_POTENTIAL` 422. Expiry job with `FOR UPDATE SKIP LOCKED`.
@@ -110,7 +116,7 @@ Rolling counters on `player_risk` updated on reserve/settle, the seven signals o
 
 ### - [ ] T12 [A]: Back office API
 Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Secure, SameSite=Strict), roles viewer/operator (deny by default), players list/detail, decisions list/detail, rules active/publish/history/version, level override, overview, SSE stream, reconciliation, dead letters.
-**Criteria:** every endpoint of the `backoffice` tag tested, including 401/403 paths; spec 004 CA-6 (API side).
+**Criteria:** every endpoint of the `backoffice` tag tested, including 401/403 paths; spec 004 CA-6 (API side); demo accounts `operator`/`operator-demo` and `viewer`/`viewer-demo` seeded for the reviewer login (D903).
 **Verification:** `node scripts/evidence.ts T12 backoffice-api -- scripts\pnpm.cmd --filter api test test/backoffice`
 **Dep.:** T09, T10 · **Folders:** `apps/api/src/backoffice`, `apps/api/test/backoffice` · **Size:** L
 
@@ -284,6 +290,8 @@ Public repository with history, final push, deployment kept up until the review.
 |---|---|---|---|---|
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
+| 2026-12-18 | T03 | (this commit) | `20261218T0045-T03-schema-pass.txt` (red: `20261218T0040-T03-schema-red-FAIL.txt`) | 16 tables via node-pg-migrate SQL, wallet/ledger/operation/bet constraints, append-only triggers, enum parity with contracts, rule set v1 (K = 1), operators from env hashes; 74 DB tests, one database per file (D102). API image now installs prod deps from the lockfile and ships migrations (built and smoke-tested) |
+| 2026-12-18 | T04 | (this commit) | `*-T04-reserve-pass.txt`, `*-T04-reserve-red-FAIL.txt`, `*-T04-reserve-naive-red-FAIL.txt`, `*-T04-full-pass.txt` | wallet_reserve + POST /v1/wallet/reserve, 55 tests, D103. Opus subagent. Open: compiled API cannot load `contracts` at runtime (needs build output + dependency + Dockerfile) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

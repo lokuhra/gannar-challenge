@@ -2,15 +2,27 @@ import { z } from 'zod';
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_POOL_MAX = 20;
+/** Shortest accepted provider key: enough entropy that guessing is not an option. */
+const MIN_PROVIDER_KEY_LENGTH = 24;
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  HOST: z.string().min(1).default('0.0.0.0'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  DATABASE_URL: z.string().min(1),
-  DB_POOL_MAX: z.coerce.number().int().min(1).max(500).default(DEFAULT_POOL_MAX),
-});
+const environmentSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    HOST: z.string().min(1).default('0.0.0.0'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_PORT),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    DATABASE_URL: z.string().min(1),
+    DB_POOL_MAX: z.coerce.number().int().min(1).max(500).default(DEFAULT_POOL_MAX),
+    // Shared secret of the betting provider (spec 003). Without it the provider API denies every
+    // request; production refuses to start without one.
+    PROVIDER_API_KEY: z.string().min(MIN_PROVIDER_KEY_LENGTH).optional(),
+  })
+  .refine((values) => values.NODE_ENV !== 'production' || values.PROVIDER_API_KEY !== undefined, {
+    path: ['PROVIDER_API_KEY'],
+    error: 'required in production',
+  });
 
 /** Validated runtime configuration; built once at startup so a bad env fails fast. */
 export type AppConfig = Readonly<{
@@ -20,6 +32,8 @@ export type AppConfig = Readonly<{
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   databaseUrl: string;
   databasePoolMax: number;
+  /** null when not configured: the provider guard then rejects every request. */
+  providerApiKey: string | null;
 }>;
 
 /** Injection token for {@link AppConfig}. */
@@ -42,5 +56,6 @@ export function loadAppConfig(environment: NodeJS.ProcessEnv): AppConfig {
     logLevel: values.LOG_LEVEL,
     databaseUrl: values.DATABASE_URL,
     databasePoolMax: values.DB_POOL_MAX,
+    providerApiKey: values.PROVIDER_API_KEY ?? null,
   };
 }
