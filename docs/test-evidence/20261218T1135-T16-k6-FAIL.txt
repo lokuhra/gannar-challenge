@@ -1,0 +1,52 @@
+command:   node loadtest/run.ts all
+timestamp: 2026-12-18T11:35:44.458Z
+commit:    c43d90b
+exit code: 1
+------------------------------------------------------------
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  dropped_iterations  count<=300
+  FAIL  http_req_failed  rate==0
+  PASS  iterations  count>=252450
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  server_errors  count==0
+  http_reqs: 296503 (983.6263091439945/s)
+reconciliation after: OK (clean: true); saved 20261218T1127-T16-reserve-1000rps.md
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  http_req_failed  rate==0
+  PASS  bets_accepted  count<=10
+  PASS  overdrafts_seen  count==0
+  http_reqs: 402 (490.7587676364189/s)
+reconciliation after: OK (clean: true); saved 20261218T1132-T16-same-player-burst.md
+
+== retry-storm: rate 50 groups/s, 1m; reconciliation before: OK
+k6 summary: retry-storm
+  PASS  retry_consistent  rate==1
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  PASS  double_applied  count==0
+  http_reqs: 57005 (941.6841324928874/s)
+reconciliation after: OK (clean: true); saved 20261218T1132-T16-retry-storm.md
+
+== settle-storm: rate 20000 settles/min, 1m; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  server_errors  count==0
+  PASS  prepare_rejected  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  dropped_iterations{scenario:settle}  count<=20
+  PASS  http_reqs{endpoint:settle}  count>=19800
+  FAIL  http_req_failed  rate==0
+  http_reqs: 55177 (496.52739110640204/s)
+reconciliation after: OK (clean: true); saved 20261218T1133-T16-settle-storm.md
+
+SOME SCENARIOS FAILED
+time="2026-12-18T11:32:44Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
+time="2026-12-18T11:35:43Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:reserve}, http_req_failed' have been crossed"
