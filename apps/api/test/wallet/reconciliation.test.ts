@@ -401,3 +401,55 @@ describe('spec 003 CA-11: GET /v1/backoffice/reconciliation', () => {
     });
   });
 });
+
+describe('D113 (T13): caps are compared with max(stored counter, open-bet total)', () => {
+  it('a player breach hidden by a lost update of the exposure counter is still a PLAYER_EXPOSURE_ABOVE_CAP', async () => {
+    const report = await reconcileCorrupted(async (client) => {
+      // The open bet really carries more than the cap, while the counter (lost update) says less.
+      await client.query(
+        `UPDATE bets SET potential_payout = stake + $2::bigint WHERE reserve_id = $1`,
+        [OPEN_BET.current?.reserveId, (PLAYER_EXPOSURE_CAP + 1n).toString()],
+      );
+    });
+
+    expect(report.status).toBe('MISMATCH');
+    expect(report.exposureBreaches).toBe(1);
+    expect(report.mismatches).toBeGreaterThanOrEqual(1); // the counter no longer matches either
+    expect(report.violations).toEqual(
+      expect.arrayContaining([
+        violation({
+          kind: 'PLAYER_EXPOSURE_ABOVE_CAP',
+          playerId: 'rc-open',
+          expected: PLAYER_EXPOSURE_CAP.toString(),
+          actual: (PLAYER_EXPOSURE_CAP + 1n).toString(),
+        }),
+        expect.objectContaining({ kind: 'EXPOSURE_MISMATCH', playerId: 'rc-open' }),
+      ]),
+    );
+  });
+
+  it('an event breach hidden by a lost update of the liability rows is still an EVENT_LIABILITY_ABOVE_CAP', async () => {
+    const report = await reconcileCorrupted(async (client) => {
+      await client.query(
+        `UPDATE bets SET potential_payout = stake + $2::bigint WHERE reserve_id = $1`,
+        [OPEN_BET.current?.reserveId, (EVENT_LIABILITY_CAP + 1n).toString()],
+      );
+    });
+
+    expect(report.violations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'EVENT_LIABILITY_ABOVE_CAP',
+          eventId: 'RC-E1',
+          expected: EVENT_LIABILITY_CAP.toString(),
+        }),
+        expect.objectContaining({ kind: 'EVENT_LIABILITY_MISMATCH', eventId: 'RC-E1' }),
+      ]),
+    );
+    const breach = report.violations.find(
+      (item) => item.kind === 'EVENT_LIABILITY_ABOVE_CAP' && item.eventId === 'RC-E1',
+    );
+    expect(BigInt(breach?.actual ?? '0')).toBeGreaterThan(EVENT_LIABILITY_CAP);
+    expect(report.exposureBreaches).toBeGreaterThanOrEqual(1);
+  });
+});

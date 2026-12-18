@@ -4,6 +4,9 @@ const DEFAULT_PORT = 3000;
 const DEFAULT_POOL_MAX = 20;
 /** Shortest accepted provider key: enough entropy that guessing is not an option. */
 const MIN_PROVIDER_KEY_LENGTH = 24;
+/** Pool queue length above which requests are shed with 503 (T13). */
+const DEFAULT_LOAD_SHED_QUEUE = 100;
+const DEFAULT_SHUTDOWN_TIMEOUT_MS = 25_000;
 
 const environmentSchema = z
   .object({
@@ -18,6 +21,11 @@ const environmentSchema = z
     // Shared secret of the betting provider (spec 003). Without it the provider API denies every
     // request; production refuses to start without one.
     PROVIDER_API_KEY: z.string().min(MIN_PROVIDER_KEY_LENGTH).optional(),
+    // Comma-separated IPs/CIDRs of the internal proxies (Caddy, the web BFF) whose
+    // X-Forwarded-For is believed (D112). Empty: nobody is trusted, the peer address is the client.
+    TRUSTED_PROXIES: z.string().default(''),
+    LOAD_SHED_QUEUE: z.coerce.number().int().min(0).default(DEFAULT_LOAD_SHED_QUEUE),
+    SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1).default(DEFAULT_SHUTDOWN_TIMEOUT_MS),
   })
   .refine((values) => values.NODE_ENV !== 'production' || values.PROVIDER_API_KEY !== undefined, {
     path: ['PROVIDER_API_KEY'],
@@ -34,6 +42,10 @@ export type AppConfig = Readonly<{
   databasePoolMax: number;
   /** null when not configured: the provider guard then rejects every request. */
   providerApiKey: string | null;
+  trustedProxies: readonly string[];
+  /** Requests waiting for a pool connection above this are answered 503 OVERLOADED. */
+  loadShedQueue: number;
+  shutdownTimeoutMs: number;
 }>;
 
 /** Injection token for {@link AppConfig}. */
@@ -57,5 +69,10 @@ export function loadAppConfig(environment: NodeJS.ProcessEnv): AppConfig {
     databaseUrl: values.DATABASE_URL,
     databasePoolMax: values.DB_POOL_MAX,
     providerApiKey: values.PROVIDER_API_KEY ?? null,
+    trustedProxies: values.TRUSTED_PROXIES.split(',')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry !== ''),
+    loadShedQueue: values.LOAD_SHED_QUEUE,
+    shutdownTimeoutMs: values.SHUTDOWN_TIMEOUT_MS,
   };
 }

@@ -6,6 +6,7 @@ import { ConfigModule } from './config/config.module';
 import { DemoModule } from './demo/demo.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { ObservabilityModule } from './observability/observability.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { WalletModule } from './wallet/wallet.module';
 
@@ -31,6 +32,7 @@ import { WalletModule } from './wallet/wallet.module';
       }),
     }),
     DatabaseModule,
+    ObservabilityModule,
     HealthModule,
     WalletModule,
     DemoModule,
