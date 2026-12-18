@@ -63,8 +63,8 @@ function PlayerHeader({
       </div>
       <BalancePill />
       <div className="flex items-center justify-end gap-1.5">
-        <PlayerAccountMenu />
         <LocaleSwitcher />
+        <PlayerAccountMenu />
       </div>
     </header>
   );
