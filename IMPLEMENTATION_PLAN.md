@@ -242,9 +242,10 @@ During T15 some calls answered 500 while Postgres was down. Map connection error
 **Verification:** `node scripts/evidence.ts T15a db-down -- scripts\pnpm.cmd --filter api test test/http` (red first)
 **Dep.:** T15 · **Folders:** `apps/api` · **Size:** S
 
-### - [ ] T17 [A]: Chaos under load
+### - [x] T17 [A]: Chaos under load
 `kill-replica` (kill one API replica at 30 s, restart at 60 s, during `reserve-1000rps`) and `restart-stack` (restart everything mid-run). Success rate, latency during the event, reconciliation.
-**Criteria:** spec 005 CA-2, CA-3.
+**Criteria:** [x] spec 005 CA-2 (replica kills: > 99.5% success, measured 100%); [x] CA-3 (Postgres and whole-stack restart: nothing lost or duplicated).
+**Done (D119):** `node loadtest/run.ts chaos [kill-replica|restart-stack|all] [--naive]` runs k6 `reserve-1000rps` plus a retrying witness provider; red first with `--naive` (106 duplicated payouts). The first real run exposed a load-balancer bug (retries of POSTs went out with an empty body): `request_buffers` fixed it, replica kills now cost 0 failed requests. Postgres restart: 18 s error window; whole stack: 26 s; no money anomaly.
 **Verification:** `node scripts/evidence.ts T17 chaos -- node loadtest/run.ts chaos`
 **Dep.:** T15, T16 · **Folders:** `loadtest/chaos` · **Size:** M
 

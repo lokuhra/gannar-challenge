@@ -1,5 +1,6 @@
 // Runs the k6 load scenarios in the pinned k6 container and checks reconciliation after each one.
-// Usage: node loadtest/run.ts all|<scenario> [--rate N | --scale 0.05] [--duration 30s|5m]
+// Usage: node loadtest/run.ts chaos [kill-replica|restart-stack|all]  (T17, see chaos/chaos-load.ts)
+//        node loadtest/run.ts all|<scenario> [--rate N | --scale 0.05] [--duration 30s|5m]
 //   env: PROVIDER_KEY (required), API_URL (default http://127.0.0.1:8080),
 //        OPERATOR_USER / OPERATOR_PASSWORD (back-office login, when the API guards reconciliation)
 // Writes <stamp>-T16-<scenario>-summary.json and .md to docs/test-evidence/. Exit code 1 when a
@@ -9,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
+  K6_IMAGE,
   SCENARIOS,
   effectiveRate,
   containerUrl,
@@ -22,9 +24,6 @@ import {
   type Summary,
 } from './k6/src/report.ts';
 
-/** k6 official image, pinned by digest (v2.4.0, TypeScript run natively). */
-const K6_IMAGE =
-  'grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e';
 const THRESHOLDS_CROSSED = 99;
 const root = path.resolve(import.meta.dirname, '..');
 const evidenceDir = path.join(root, 'docs', 'test-evidence');
@@ -135,6 +134,16 @@ async function runScenario(
 }
 
 async function main(): Promise<void> {
+  // T17: `chaos [kill-replica|restart-stack|all] [--naive] ...` is its own program (it owns the stack).
+  if (process.argv[2] === 'chaos') {
+    const chaos = spawnSync(
+      process.execPath,
+      [path.join(import.meta.dirname, 'chaos', 'chaos-load.ts'), ...process.argv.slice(3)],
+      { stdio: 'inherit' },
+    );
+    process.exitCode = chaos.status ?? 1;
+    return;
+  }
   const args = parseArgs(process.argv.slice(2));
   const providerKey = env('PROVIDER_KEY');
   if (providerKey === undefined) throw new Error('PROVIDER_KEY is required');
