@@ -1,0 +1,22 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/player-auth-latency.test.ts
+timestamp: 2026-12-18T22:17:47.645Z
+commit:    140fa45
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+[90mstdout[2m | test/demo/player-auth-latency.test.ts[2m > [22m[2mcost of the session check (T55a L4)[2m > [22m[2mthe auth-state call is a small fraction of the reserve it guards
+[22m[39mauth-state check: p50 0.97 ms, p95 1.35 ms, p99 2.31 ms (n=400)
+reserve (bet hot path): p50 4.83 ms, p95 6.46 ms, p99 8.81 ms (n=400)
+check p50 / reserve p50 = 20.2 %
+
+ [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth-latency.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3215[2mms[22m[39m
+   [32m✓[39m cost of the session check (T55a L4) [2m(1)[22m
+     [33m[2m✓[22m[39m the auth-state call is a small fraction of the reserve it guards[33m 2647[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 22:17:41
+[2m   Duration [22m 6.15s[2m (tests 56%, transform 33%, import 8%, setup 3%)[22m
+

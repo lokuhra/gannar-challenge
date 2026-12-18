@@ -589,28 +589,88 @@ paths:
     get:
       tags: [demo]
       operationId: getDemoPlayerAuth
-      summary: The token version a session of this player must carry now
+      summary: The token version a session of this player must carry now, and whether this very token was revoked
       security: [{ providerKey: [] }]
-      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      parameters:
+        - { $ref: '#/components/parameters/PlayerId' }
+        - { name: jti, in: query, required: false, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }, description: 'Id of the session token to check' }
       responses:
         '200':
-          description: Current token version
+          description: Current token version and the revocation state of the token
           content:
             application/json:
               schema:
                 type: object
-                required: [tokenVersion]
+                required: [tokenVersion, isRevoked]
                 properties:
                   tokenVersion: { type: integer, minimum: 0 }
+                  isRevoked: { type: boolean }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
       tags: [demo]
       operationId: revokeDemoPlayerSessions
-      summary: Log out; raises the token version so every earlier session token is refused
+      summary: Log out everywhere; raises the token version so every earlier session token is refused
       security: [{ providerKey: [] }]
       parameters: [{ $ref: '#/components/parameters/PlayerId' }]
       responses:
         '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/demo/players/{playerId}/revoked-tokens/{jti}:
+    put:
+      tags: [demo]
+      operationId: revokeDemoPlayerToken
+      summary: Revoke one session token until it would have expired (logout of one session)
+      security: [{ providerKey: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PlayerId' }
+        - { name: jti, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expiresAt]
+              properties:
+                expiresAt: { type: string, format: date-time }
+      responses:
+        '204': { description: Revoked (idempotent) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/demo/players/{playerId}/topup:
+    post:
+      tags: [demo]
+      operationId: topUpDemoPlayer
+      summary: Put the wallet of a demo account back to 1,000.00 when its available balance is below 500.00 (audited, once a minute per account)
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [key]
+              properties:
+                key: { type: string, minLength: 1, maxLength: 64, description: 'Idempotency key: the same key never credits twice' }
+      responses:
+        '200':
+          description: What happened and the wallet afterwards
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [outcome, amount, balance]
+                properties:
+                  outcome: { type: string, enum: [TOPPED_UP, NOT_NEEDED, COOLDOWN] }
+                  amount: { $ref: '#/components/schemas/Money' }
+                  balance: { $ref: '#/components/schemas/Balance' }
+                  retryAfterSeconds: { type: integer, minimum: 1 }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /v1/demo/players/{playerId}/wallet:

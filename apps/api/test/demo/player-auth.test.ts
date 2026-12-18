@@ -153,15 +153,17 @@ describe('the limiter of the player login', () => {
 describe('token version and logout', () => {
   it('starts at 0 and logout raises it, every time', async () => {
     const first = await request('GET', '/v1/demo/players/player4/auth');
-    expect(first.body).toEqual({ tokenVersion: 0 });
+    expect(first.body).toEqual({ tokenVersion: 0, isRevoked: false });
     expect((await request('DELETE', '/v1/demo/players/player4/auth')).status).toBe(204);
     expect((await request('GET', '/v1/demo/players/player4/auth')).body).toEqual({
       tokenVersion: 1,
+      isRevoked: false,
     });
     expect((await login('player4', PASSWORD, '10.0.0.7')).body['tokenVersion']).toBe(1);
     await request('DELETE', '/v1/demo/players/player4/auth');
     expect((await request('GET', '/v1/demo/players/player4/auth')).body).toEqual({
       tokenVersion: 2,
+      isRevoked: false,
     });
   });
 
@@ -175,5 +177,63 @@ describe('token version and logout', () => {
       (await request('DELETE', '/v1/demo/players/player1/auth', undefined, 'wrong-key-0123456789'))
         .status,
     ).toBe(401);
+  });
+});
+
+describe('revoking one session token (T55a)', () => {
+  const future = (): string => new Date(Date.now() + 3_600_000).toISOString();
+  const revoke = (
+    playerId: string,
+    jti: string,
+    expiresAt = future(),
+  ): ReturnType<typeof request> =>
+    request('PUT', `/v1/demo/players/${playerId}/revoked-tokens/${jti}`, { expiresAt });
+
+  it('reports a token as revoked only after it was revoked, and leaves the other sessions and the version alone', async () => {
+    const before = await request('GET', '/v1/demo/players/player1/auth?jti=session-a');
+    expect(before.body).toEqual({ tokenVersion: 0, isRevoked: false });
+    expect((await revoke('player1', 'session-a')).status).toBe(204);
+    expect((await request('GET', '/v1/demo/players/player1/auth?jti=session-a')).body).toEqual({
+      tokenVersion: 0,
+      isRevoked: true,
+    });
+    // a second session of the same account keeps working
+    expect((await request('GET', '/v1/demo/players/player1/auth?jti=session-b')).body).toEqual({
+      tokenVersion: 0,
+      isRevoked: false,
+    });
+    // the same jti of another account is not revoked
+    expect(
+      (await request('GET', '/v1/demo/players/player2/auth?jti=session-a')).body['isRevoked'],
+    ).toBe(false);
+  });
+
+  it('is idempotent, validates its input, and answers 404 for an unknown player', async () => {
+    expect((await revoke('player3', 'session-x')).status).toBe(204);
+    expect((await revoke('player3', 'session-x')).status).toBe(204);
+    expect((await revoke('player3', 'bad jti!')).status).toBe(400);
+    expect(
+      (await request('PUT', '/v1/demo/players/player3/revoked-tokens/s1', { nope: 1 })).status,
+    ).toBe(400);
+    expect((await revoke('ghost', 'session-x')).status).toBe(404);
+    expect(
+      (
+        await request(
+          'PUT',
+          '/v1/demo/players/player3/revoked-tokens/s2',
+          { expiresAt: future() },
+          null,
+        )
+      ).status,
+    ).toBe(401);
+  });
+
+  it('forgets a token once its expiry has passed (the table does not grow for ever)', async () => {
+    await revoke('player4', 'old-session', new Date(Date.now() - 1000).toISOString());
+    await revoke('player4', 'fresh-session');
+    const { rows } = await db.pool.query<{ jti: string }>(
+      "SELECT jti FROM player_revoked_tokens WHERE player_id = 'player4'",
+    );
+    expect(rows.map((row) => row.jti)).toEqual(['fresh-session']);
   });
 });

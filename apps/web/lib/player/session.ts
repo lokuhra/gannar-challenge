@@ -20,6 +20,10 @@ export interface SessionClaims {
   playerId: string;
   /** The `players.token_version` the token was issued with; logout raises the stored one. */
   version: number;
+  /** The token id: what a single-session logout revokes. */
+  tokenId: string;
+  /** When the token expires, as an ISO time: a revocation is kept until then. */
+  expiresAt: string;
 }
 
 const keyOf = (secret: string): Uint8Array => new TextEncoder().encode(secret);
@@ -62,7 +66,14 @@ export async function verifySessionToken(
     ) {
       return null;
     }
-    return { playerId: playerId.data, version };
+    const tokenId = payload.jti;
+    if (typeof tokenId !== 'string' || typeof payload.exp !== 'number') return null;
+    return {
+      playerId: playerId.data,
+      version,
+      tokenId,
+      expiresAt: new Date(payload.exp * 1000).toISOString(),
+    };
   } catch {
     return null;
   }

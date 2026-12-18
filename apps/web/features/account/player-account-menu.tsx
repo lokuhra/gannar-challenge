@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ChevronDown, LogOut, LogOutIcon, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
@@ -16,7 +16,7 @@ import { UserAvatar } from '../../components/gannar-icons';
 import { useSessionPlayer } from '../betting/use-betting';
 import { LoginLink } from '../player-auth/login-link';
 import { BetList } from './bet-list';
-import { useBets, useSignOutPlayer } from './use-account';
+import { useBets, useMoney, useResetDemoBalance, useSignOutPlayer } from './use-account';
 
 const LATEST = 5;
 
@@ -27,6 +27,19 @@ export function PlayerAccountMenu(): ReactElement {
   const [open, setOpen] = useState(false);
   const bets = useBets(LATEST, open && session.data != null);
   const { signOut, isPending } = useSignOutPlayer();
+  const everywhere = useSignOutPlayer(true);
+  const reset = useResetDemoBalance();
+  const money = useMoney();
+  const resetNote = ((): string | null => {
+    if (reset.isError) return t('account.resetFailed');
+    const result = reset.data;
+    if (result === undefined) return null;
+    if (result.outcome === 'TOPPED_UP')
+      return t('account.resetDone', { amount: money(result.amount, result.balance.currency) });
+    if (result.outcome === 'COOLDOWN')
+      return t('account.resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
+    return t('account.resetNotNeeded');
+  })();
   if (session.data === null) return <LoginLink />;
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -61,6 +74,30 @@ export function PlayerAccountMenu(): ReactElement {
           <Link href="/bets">{t('account.seeAll')}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={reset.isPending}
+          onSelect={(event) => {
+            event.preventDefault();
+            reset.mutate();
+          }}
+        >
+          <RotateCcw aria-hidden={true} className="size-4" />
+          {reset.isPending ? t('account.resettingBalance') : t('account.resetBalance')}
+        </DropdownMenuItem>
+        <p role="status" className="px-3 pb-1 text-xs text-muted-foreground empty:hidden">
+          {resetNote}
+        </p>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={everywhere.isPending}
+          onSelect={(event) => {
+            event.preventDefault();
+            everywhere.signOut();
+          }}
+        >
+          <LogOutIcon aria-hidden={true} className="size-4" />
+          {t('account.signOutEverywhere')}
+        </DropdownMenuItem>
         <DropdownMenuItem
           disabled={isPending}
           onSelect={(event) => {

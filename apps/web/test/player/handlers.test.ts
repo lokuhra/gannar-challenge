@@ -135,7 +135,7 @@ const fakeApi: typeof fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
   // The session check (token version) is covered in auth.test.ts; it is not part of the business calls below.
   if (/^\/v1\/demo\/players\/[^/]+\/auth$/.test(url.pathname)) {
-    return Promise.resolve(Response.json({ tokenVersion: 0 }));
+    return Promise.resolve(Response.json({ tokenVersion: 0, isRevoked: false }));
   }
   const body: Body =
     typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined;

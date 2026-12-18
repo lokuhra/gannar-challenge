@@ -184,13 +184,78 @@ export class DemoRepository {
     };
   }
 
-  /** The version a session token must carry now; null when the player does not exist. */
-  async tokenVersion(playerId: string): Promise<number | null> {
-    const { rows } = await this.pool.query<{ token_version: number }>(
-      'SELECT token_version FROM players WHERE player_id = $1',
-      [playerId],
+  /**
+   * The version a session token must carry now, and whether this very token (`jti`) was revoked; null when the
+   * player does not exist. One query, so the check costs the same with or without the revocation list.
+   */
+  async authState(
+    playerId: string,
+    jti: string | undefined,
+  ): Promise<{ tokenVersion: number; isRevoked: boolean } | null> {
+    const { rows } = await this.pool.query<{ token_version: number; is_revoked: boolean }>(
+      `SELECT p.token_version,
+              coalesce($2::text IS NOT NULL AND EXISTS (
+                SELECT 1 FROM player_revoked_tokens r
+                 WHERE r.player_id = p.player_id AND r.jti = $2 AND r.expires_at > now()), false) AS is_revoked
+         FROM players p WHERE p.player_id = $1`,
+      [playerId, jti ?? null],
     );
-    return rows[0]?.token_version ?? null;
+    const row = rows[0];
+    return row === undefined
+      ? null
+      : { tokenVersion: row.token_version, isRevoked: row.is_revoked };
+  }
+
+  /** Revokes one session token until it would have expired; also forgets the expired ones. False for an unknown player. */
+  async revokeToken(playerId: string, jti: string, expiresAt: Date): Promise<boolean> {
+    if ((await this.tokenExists(playerId)) === false) return false;
+    await this.pool.query(
+      `INSERT INTO player_revoked_tokens (player_id, jti, expires_at) VALUES ($1, $2, $3)
+       ON CONFLICT (player_id, jti) DO NOTHING`,
+      [playerId, jti, expiresAt],
+    );
+    await this.pool.query(
+      `DELETE FROM player_revoked_tokens WHERE (player_id, jti) IN (
+         SELECT player_id, jti FROM player_revoked_tokens WHERE expires_at <= now()
+          LIMIT 100 FOR UPDATE SKIP LOCKED)`,
+    );
+    return true;
+  }
+
+  private async tokenExists(playerId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM players WHERE player_id = $1', [
+      playerId,
+    ]);
+    return (rowCount ?? 0) > 0;
+  }
+
+  /** `demo_topup` (migration 1766016001600): the decision and the credit happen under the wallet lock. */
+  async topUp(
+    playerId: string,
+    key: string,
+    rules: { thresholdMinor: bigint; targetMinor: bigint; cooldownSeconds: number },
+  ): Promise<{ outcome: string; amount: bigint; retryAfterSeconds: number } | null> {
+    const { rows } = await this.pool.query<{
+      outcome: string;
+      amount: string;
+      retry_after_seconds: number;
+    }>(
+      'SELECT outcome, amount::text, retry_after_seconds FROM demo_topup($1, $2, $3::bigint, $4::bigint, $5::int)',
+      [
+        playerId,
+        key,
+        rules.thresholdMinor.toString(),
+        rules.targetMinor.toString(),
+        rules.cooldownSeconds,
+      ],
+    );
+    const row = rows[0];
+    if (row === undefined || row.outcome === 'UNKNOWN') return null;
+    return {
+      outcome: row.outcome,
+      amount: BigInt(row.amount),
+      retryAfterSeconds: row.retry_after_seconds,
+    };
   }
 
   /** Raises the version by one (logout): atomic, so two logouts never share a number. False when unknown. */

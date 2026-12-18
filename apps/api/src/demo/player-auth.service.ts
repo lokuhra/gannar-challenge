@@ -1,10 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import { HttpStatus } from '@nestjs/common';
-import type { PlayerAuthState, PlayerLoginRequest, PlayerSession } from 'contracts';
+import {
+  formatMoney,
+  type PlayerAuthState,
+  type PlayerLoginRequest,
+  type PlayerSession,
+  type PlayerTopupResult,
+} from 'contracts';
 import type { LoginRateLimiter } from '../backoffice/auth/login-rate-limiter';
 import { hashPassword, verifyPassword } from '../backoffice/auth/password';
 import { ApiException } from '../http/api-exception';
 import type { DemoRepository } from './demo.repository';
+
+/** 500.00 available or more: no top-up; the wallet goes back to 1,000.00; one top-up a minute per account. */
+const TOPUP_RULES = {
+  thresholdMinor: 50_000n,
+  targetMinor: 100_000n,
+  cooldownSeconds: 60,
+} as const;
 
 /** One message for every login failure: it must not tell an unknown account from a wrong password. */
 const INVALID_CREDENTIALS = 'Invalid username or password';
@@ -54,13 +67,35 @@ export class PlayerAuthService {
     };
   }
 
-  async authState(playerId: string): Promise<PlayerAuthState> {
-    const tokenVersion = await this.players.tokenVersion(playerId);
-    if (tokenVersion === null) throw unknownPlayer();
-    return { tokenVersion };
+  async authState(playerId: string, jti: string | undefined): Promise<PlayerAuthState> {
+    const state = await this.players.authState(playerId, jti);
+    if (state === null) throw unknownPlayer();
+    return state;
   }
 
-  /** Logout: every token issued so far carries a lower version and is refused from now on. */
+  /** Logout of one session: only this token id is refused, until the token would have expired. */
+  async revokeToken(playerId: string, jti: string, expiresAt: string): Promise<void> {
+    if (!(await this.players.revokeToken(playerId, jti, new Date(expiresAt))))
+      throw unknownPlayer();
+  }
+
+  /**
+   * Back to the opening amount for a demo account whose available balance fell under 500.00 (D925). The
+   * credit is its own audited entry and reconciliation counts it; see `demo_topup` in the migration.
+   */
+  async topUp(playerId: string, key: string): Promise<PlayerTopupResult> {
+    const result = await this.players.topUp(playerId, key, TOPUP_RULES);
+    const balance = await this.players.findWallet(playerId);
+    if (result === null || balance === null) throw unknownPlayer();
+    return {
+      outcome: result.outcome as PlayerTopupResult['outcome'],
+      amount: formatMoney(result.amount),
+      balance,
+      ...(result.retryAfterSeconds > 0 ? { retryAfterSeconds: result.retryAfterSeconds } : {}),
+    };
+  }
+
+  /** Log out everywhere: every token issued so far carries a lower version and is refused from now on. */
   async revoke(playerId: string): Promise<void> {
     if (!(await this.players.bumpTokenVersion(playerId))) throw unknownPlayer();
   }

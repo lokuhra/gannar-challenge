@@ -84,6 +84,9 @@ ledger_sums AS (
   SELECT player_id, sum(balance_delta) AS balance_delta, sum(held_delta) AS held_delta
   FROM ledger GROUP BY player_id
 ),
+topup_sums AS (
+  SELECT player_id, sum(amount) AS amount FROM wallet_topups GROUP BY player_id
+),
 player_open AS (
   SELECT b.player_id,
     sum(b.stake) FILTER (WHERE b.state = 'RESERVED') AS held,
@@ -94,13 +97,14 @@ player_open AS (
 ),
 wallet_rows AS (
   SELECT w.player_id, w.balance, w.held, w.exposure,
-    w.opening_balance + coalesce(l.balance_delta, 0) AS ledger_balance,
+    w.opening_balance + coalesce(l.balance_delta, 0) + coalesce(tu.amount, 0) AS ledger_balance,
     coalesce(l.held_delta, 0) AS ledger_held,
     coalesce(o.held, 0) AS open_held,
     coalesce(o.exposure, 0) AS open_exposure,
     coalesce(o.cap, (SELECT player_cap FROM active_caps)) AS exposure_cap
   FROM wallets w
   LEFT JOIN ledger_sums l ON l.player_id = w.player_id
+  LEFT JOIN topup_sums tu ON tu.player_id = w.player_id
   LEFT JOIN player_open o ON o.player_id = w.player_id
 ),
 shard_open AS (

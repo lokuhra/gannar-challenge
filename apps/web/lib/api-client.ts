@@ -25,6 +25,8 @@ export interface ApiClient {
   post<S extends z.ZodType>(path: string, schema: S, options?: RequestOptions): Promise<z.infer<S>>;
   /** A call that answers 204 with no body. */
   delete(path: string, options?: RequestOptions): Promise<void>;
+  /** A PUT with a JSON body that answers 204 with no body. */
+  put(path: string, options?: RequestOptions): Promise<void>;
 }
 
 /** Applies the credential for the call kind: provider key or the operator's cookie, never both. */
@@ -62,13 +64,18 @@ export function createApiClient(
       throw new ApiError(response.status, payload, response.headers.get('retry-after'));
     return schema.parse(payload);
   }
-  async function remove(path: string, options: RequestOptions = {}): Promise<void> {
+  async function sendEmpty(
+    method: 'PUT' | 'DELETE',
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<void> {
     const headers = buildAuthHeaders(settings, options.auth);
-    const response = await fetchImpl(`${settings.apiBaseUrl}${path}`, {
-      method: 'DELETE',
-      headers,
-      cache: 'no-store',
-    });
+    const init: RequestInit = { method, headers, cache: 'no-store' };
+    if (options.body !== undefined) {
+      headers.set('content-type', 'application/json');
+      init.body = JSON.stringify(options.body);
+    }
+    const response = await fetchImpl(`${settings.apiBaseUrl}${path}`, init);
     if (!response.ok)
       throw new ApiError(
         response.status,
@@ -77,7 +84,8 @@ export function createApiClient(
       );
   }
   return {
-    delete: remove,
+    delete: (path, options) => sendEmpty('DELETE', path, options),
+    put: (path, options) => sendEmpty('PUT', path, options),
     get: (path, schema, options) => send('GET', path, schema, options),
     post: (path, schema, options) => send('POST', path, schema, options),
   };

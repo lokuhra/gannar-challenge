@@ -2,7 +2,15 @@
 import { SignJWT } from 'jose';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parsePlayerJwtSecret } from '../../lib/env';
-import { handleLogin, handleLogout, handleMe, type PlayerDeps } from '../../lib/player/handlers';
+import {
+  handleLogin,
+  handleLogout,
+  handleLogoutAll,
+  handleMatches,
+  handleMe,
+  handleTopup,
+  type PlayerDeps,
+} from '../../lib/player/handlers';
 import {
   PLAYER_SESSION_COOKIE,
   clearedPlayerSessionCookie,
@@ -19,11 +27,14 @@ const key = (secret: string): Uint8Array => new TextEncoder().encode(secret);
 interface Sent {
   method: string;
   path: string;
+  search: string;
   body: Record<string, unknown> | undefined;
 }
 let sent: Sent[] = [];
 let tokenVersion = 0;
 let loginAnswer: Response | null = null;
+const revoked = new Set<string>();
+let topupAnswer: Record<string, unknown> = {};
 
 const balance = {
   playerId: 'player1',
@@ -37,7 +48,7 @@ const fakeApi: typeof fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
   const body =
     typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined;
-  sent.push({ method: init?.method ?? 'GET', path: url.pathname, body });
+  sent.push({ method: init?.method ?? 'GET', path: url.pathname, search: url.search, body });
   if (url.pathname === '/v1/demo/players/player1/wallet')
     return Promise.resolve(Response.json(balance));
   if (url.pathname === '/v1/demo/players/login') {
@@ -51,8 +62,20 @@ const fakeApi: typeof fetch = (input, init) => {
       tokenVersion += 1;
       return Promise.resolve(new Response(null, { status: 204 }));
     }
-    return Promise.resolve(Response.json({ tokenVersion }));
+    const jti = url.searchParams.get('jti');
+    return Promise.resolve(
+      Response.json({ tokenVersion, isRevoked: jti !== null && revoked.has(jti) }),
+    );
   }
+  const revocation = /^\/v1\/demo\/players\/player1\/revoked-tokens\/([^/]+)$/.exec(url.pathname);
+  if (revocation && init?.method === 'PUT') {
+    revoked.add(revocation[1] ?? '');
+    return Promise.resolve(new Response(null, { status: 204 }));
+  }
+  if (url.pathname === '/v1/demo/players/player1/topup') {
+    return Promise.resolve(Response.json({ balance, amount: '0.00', ...topupAnswer }));
+  }
+  if (url.pathname === '/v1/demo/matches') return Promise.resolve(Response.json([]));
   return Promise.resolve(
     Response.json({ code: 'NOT_FOUND', message: 'x', requestId: 'r' }, { status: 404 }),
   );
@@ -69,6 +92,8 @@ beforeEach(() => {
   sent = [];
   tokenVersion = 0;
   loginAnswer = null;
+  revoked.clear();
+  topupAnswer = {};
 });
 
 function cookieOf(token: string): string {
@@ -133,7 +158,7 @@ describe('the session token', () => {
     });
     expect(typeof claims['jti']).toBe('string');
     expect(Number(claims['exp']) - Number(claims['iat'])).toBe(8 * 60 * 60);
-    expect(await verifySessionToken(token, JWT_SECRET)).toEqual({
+    expect(await verifySessionToken(token, JWT_SECRET)).toMatchObject({
       playerId: 'player1',
       version: 3,
     });
@@ -200,7 +225,7 @@ describe('POST /api/player/login', () => {
     expect(await response.json()).toEqual({ username: 'player1', balance });
     const set = response.headers.get('set-cookie') ?? '';
     const token = set.slice(PLAYER_SESSION_COOKIE.length + 1, set.indexOf(';'));
-    expect(await verifySessionToken(token, JWT_SECRET)).toEqual({
+    expect(await verifySessionToken(token, JWT_SECRET)).toMatchObject({
       playerId: 'player1',
       version: 2,
     });
@@ -274,20 +299,22 @@ describe('GET /api/player/me', () => {
 });
 
 describe('POST /api/player/logout', () => {
-  it('raises the token version, clears the cookie, and kills the old token', async () => {
-    const token = await issueSessionToken('player1', 0, JWT_SECRET);
+  it('revokes only the presented token: the other session of the account keeps working (T55a)', async () => {
+    const mine = await issueSessionToken('player1', 0, JWT_SECRET);
+    const other = await issueSessionToken('player1', 0, JWT_SECRET);
     const response = await handleLogout(
-      req('POST', '/api/player/logout', cookieOf(token), {}),
+      req('POST', '/api/player/logout', cookieOf(mine), {}),
       deps,
     );
     expect(response.status).toBe(204);
     expect(response.headers.get('set-cookie')).toBe(clearedPlayerSessionCookie());
-    expect(
-      sent.some(
-        (call) => call.method === 'DELETE' && call.path === '/v1/demo/players/player1/auth',
-      ),
-    ).toBe(true);
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf(token)), deps)).status).toBe(401);
+    const put = sent.find((call) => call.method === 'PUT');
+    expect(put?.path).toMatch(/^\/v1\/demo\/players\/player1\/revoked-tokens\/[A-Za-z0-9_-]+$/);
+    expect(typeof put?.body?.['expiresAt']).toBe('string');
+    expect(sent.some((call) => call.method === 'DELETE')).toBe(false);
+    expect(tokenVersion).toBe(0);
+    expect((await handleMe(req('GET', '/api/player/me', cookieOf(mine)), deps)).status).toBe(401);
+    expect((await handleMe(req('GET', '/api/player/me', cookieOf(other)), deps)).status).toBe(200);
   });
 
   it('without a session, or with an already revoked token, only clears the cookie and revokes nobody', async () => {
@@ -299,5 +326,69 @@ describe('POST /api/player/logout', () => {
       expect(response.headers.get('set-cookie')).toBe(clearedPlayerSessionCookie());
     }
     expect(tokenVersion).toBe(1);
+    expect(sent.some((call) => call.method === 'PUT' || call.method === 'DELETE')).toBe(false);
+  });
+});
+
+describe('POST /api/player/logout-all', () => {
+  it('raises the token version, so every session of the account ends', async () => {
+    const first = await issueSessionToken('player1', 0, JWT_SECRET);
+    const second = await issueSessionToken('player1', 0, JWT_SECRET);
+    const response = await handleLogoutAll(
+      req('POST', '/api/player/logout-all', cookieOf(first), {}),
+      deps,
+    );
+    expect(response.status).toBe(204);
+    expect(response.headers.get('set-cookie')).toBe(clearedPlayerSessionCookie());
+    expect(tokenVersion).toBe(1);
+    expect((await handleMe(req('GET', '/api/player/me', cookieOf(second)), deps)).status).toBe(401);
+  });
+
+  it('without a valid session revokes nobody', async () => {
+    const response = await handleLogoutAll(req('POST', '/api/player/logout-all', undefined, {}), deps);
+    expect(response.status).toBe(204);
+    expect(tokenVersion).toBe(0);
+  });
+});
+
+describe('POST /api/player/topup', () => {
+  it('needs a session', async () => {
+    expect((await handleTopup(req('POST', '/api/player/topup', undefined, {}), deps)).status).toBe(401);
+    expect(sent.some((call) => call.path.endsWith('/topup'))).toBe(false);
+  });
+
+  it('asks the API for the session player with a fresh key per click and relays the result', async () => {
+    topupAnswer = { outcome: 'TOPPED_UP', amount: '800.00' };
+    const token = await issueSessionToken('player1', 0, JWT_SECRET);
+    const first = await handleTopup(req('POST', '/api/player/topup', cookieOf(token), {}), deps);
+    expect(first.status).toBe(200);
+    expect(await first.json()).toMatchObject({ outcome: 'TOPPED_UP', amount: '800.00' });
+    await handleTopup(req('POST', '/api/player/topup', cookieOf(token), {}), deps);
+    const keys = sent.filter((call) => call.path.endsWith('/topup')).map((call) => call.body?.['key']);
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(2);
+    expect(sent.find((call) => call.path.endsWith('/topup'))?.path).toBe('/v1/demo/players/player1/topup');
+  });
+});
+
+describe('the viewer of a public page (T55a L1)', () => {
+  const viewed = (): string | undefined =>
+    sent.find((call) => call.path === '/v1/demo/matches')?.search;
+
+  it('is the token player while the session is live', async () => {
+    const token = await issueSessionToken('player1', 0, JWT_SECRET);
+    await handleMatches(req('GET', '/api/demo/matches', cookieOf(token)), deps);
+    expect(viewed()).toBe('?playerId=player1');
+  });
+
+  it('is anonymous once that session was logged out, and for a forged token', async () => {
+    const token = await issueSessionToken('player1', 0, JWT_SECRET);
+    await handleLogout(req('POST', '/api/player/logout', cookieOf(token), {}), deps);
+    sent = [];
+    await handleMatches(req('GET', '/api/demo/matches', cookieOf(token)), deps);
+    expect(viewed()).toBe('');
+    sent = [];
+    await handleMatches(req('GET', '/api/demo/matches', cookieOf('forged')), deps);
+    expect(viewed()).toBe('');
   });
 });

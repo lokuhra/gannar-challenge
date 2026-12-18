@@ -1,4 +1,4 @@
-import { BalanceSchema, ErrorSchema } from 'contracts';
+import { BalanceSchema, ErrorSchema, PlayerTopupResultSchema, type PlayerTopupResult } from 'contracts';
 import { z } from 'zod';
 import { ApiFailure } from '../betting/betting-api';
 
@@ -42,5 +42,16 @@ export const playerAuthApi = {
   logout: async (): Promise<void> => {
     const response = await fetch('/api/player/logout', { method: 'POST' });
     if (!response.ok) throw await failure(response);
+  },
+  /** Ends every session of the account, not only this browser's (T55a). */
+  logoutEverywhere: async (): Promise<void> => {
+    const response = await fetch('/api/player/logout-all', { method: 'POST' });
+    if (!response.ok) throw await failure(response);
+  },
+  /** "Reset demo balance": the server tops the wallet up to 1,000.00 when it is under 500.00 (T55a). */
+  topup: async (): Promise<PlayerTopupResult> => {
+    const response = await fetch('/api/player/topup', { method: 'POST' });
+    if (!response.ok) throw await failure(response);
+    return PlayerTopupResultSchema.parse(await response.json());
   },
 };

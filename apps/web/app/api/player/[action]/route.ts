@@ -1,4 +1,10 @@
-import { handleLogin, handleLogout, handleMe } from '../../../../lib/player/handlers';
+import {
+  handleLogin,
+  handleLogout,
+  handleLogoutAll,
+  handleMe,
+  handleTopup,
+} from '../../../../lib/player/handlers';
 import { runPlayerAction, type PlayerHandler } from '../../../../lib/player/routes';
 import type { RouteContext } from '../../../../lib/proxy-route';
 
@@ -12,7 +18,12 @@ type Actions = Readonly<Record<string, PlayerHandler>>;
  * There is no sign-up. Unknown actions are 404 (deny by default).
  */
 const READS: Actions = { me: handleMe };
-const WRITES: Actions = { login: handleLogin, logout: handleLogout };
+const WRITES: Actions = {
+  login: handleLogin,
+  logout: handleLogout,
+  'logout-all': handleLogoutAll,
+  topup: handleTopup,
+};
 
 const pick = (actions: Actions, action: string): PlayerHandler | undefined =>
   Object.hasOwn(actions, action) ? actions[action] : undefined;

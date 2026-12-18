@@ -134,5 +134,29 @@ export const PlayerSessionSchema = z.strictObject({
 export type PlayerSession = z.infer<typeof PlayerSessionSchema>;
 
 /** The version a session token of this player must carry now (logout raises it). */
-export const PlayerAuthStateSchema = z.strictObject({ tokenVersion: z.int().min(0) });
+export const PlayerAuthStateSchema = z.strictObject({
+  tokenVersion: z.int().min(0),
+  /** True when the session token asked about (`jti`) was logged out on its own. */
+  isRevoked: z.boolean(),
+});
 export type PlayerAuthState = z.infer<typeof PlayerAuthStateSchema>;
+
+const TOKEN_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+export const SessionTokenIdSchema = z.string().regex(TOKEN_ID_PATTERN);
+
+/** Logout of one session: its token id stays refused until the token would have expired anyway. */
+export const PlayerRevokeTokenRequestSchema = z.strictObject({ expiresAt: DateTimeSchema });
+export type PlayerRevokeTokenRequest = z.infer<typeof PlayerRevokeTokenRequestSchema>;
+
+/** Balance top-up of a demo account (T55a, D925): the key makes a retry harmless. */
+export const PlayerTopupRequestSchema = z.strictObject({ key: z.string().min(1).max(64) });
+export type PlayerTopupRequest = z.infer<typeof PlayerTopupRequestSchema>;
+
+export const TOPUP_OUTCOMES = ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'] as const;
+export const PlayerTopupResultSchema = z.object({
+  outcome: z.enum(TOPUP_OUTCOMES),
+  amount: MoneySchema,
+  balance: BalanceSchema,
+  retryAfterSeconds: z.int().min(1).optional(),
+});
+export type PlayerTopupResult = z.infer<typeof PlayerTopupResultSchema>;

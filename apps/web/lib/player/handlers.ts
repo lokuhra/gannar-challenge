@@ -11,6 +11,7 @@ import {
   OperationResponseSchema,
   PlayerAuthStateSchema,
   PlayerSessionSchema,
+  PlayerTopupResultSchema,
   ReserveResponseSchema,
   type Balance,
   type DemoMatch,
@@ -38,6 +39,7 @@ import {
   issueSessionToken,
   playerSessionCookie,
   readSessionClaims,
+  type SessionClaims,
 } from './session';
 import { issueTicket, readTicket, type Ticket } from './ticket';
 
@@ -93,24 +95,37 @@ async function readBody(request: Request): Promise<unknown> {
  * API throws, so the caller answers 502 and not a false "logged out".
  */
 async function authenticate(request: Request, deps: PlayerDeps): Promise<string | null> {
+  return (await sessionOf(request, deps))?.playerId ?? null;
+}
+
+/** Like `authenticate`, with the claims, for the callers that need the token id (logout). */
+async function sessionOf(request: Request, deps: PlayerDeps): Promise<SessionClaims | null> {
   const claims = await readSessionClaims(request, deps.jwtSecret);
   if (claims === null) return null;
   try {
     const state = await clientOf(deps).get(
-      `/v1/demo/players/${claims.playerId}/auth`,
+      `/v1/demo/players/${claims.playerId}/auth?jti=${encodeURIComponent(claims.tokenId)}`,
       PlayerAuthStateSchema,
       PROVIDER,
     );
-    return claims.version >= state.tokenVersion ? claims.playerId : null;
+    return claims.version >= state.tokenVersion && !state.isRevoked ? claims : null;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
 }
 
-/** The viewer of a public page (odds, match list): the token's player when its signature is valid. Never used for money. */
+/**
+ * The viewer of a public page (odds, match list): the player of a live session. A revoked, expired or forged
+ * token is anonymous, and so is any failure of the check: a public page must not break because of it (T55a L1).
+ * Never used for money.
+ */
 async function viewerOf(request: Request, deps: PlayerDeps): Promise<string | null> {
-  return (await readSessionClaims(request, deps.jwtSecret))?.playerId ?? null;
+  try {
+    return await authenticate(request, deps);
+  } catch {
+    return null;
+  }
 }
 
 const LoginBodySchema = z.strictObject({
@@ -158,21 +173,60 @@ export async function handleMe(request: Request, deps: PlayerDeps): Promise<Resp
   }
 }
 
+const loggedOut = (): Response =>
+  new Response(null, {
+    status: 204,
+    headers: { 'set-cookie': clearedPlayerSessionCookie(), 'cache-control': 'no-store' },
+  });
+
 /**
- * `POST /api/player/logout`: raises the account's token version (every token issued so far dies) and clears
- * the cookie. A request without a valid current session revokes nobody. If the API cannot be reached the
- * cookie is kept, so the player can retry instead of believing a live token is gone.
+ * `POST /api/player/logout`: revokes only this session's token id (until it would have expired) and clears the
+ * cookie; the account's other sessions keep working (T55a). A request without a valid current session revokes
+ * nobody. If the API cannot be reached the cookie is kept, so the player can retry.
  */
 export async function handleLogout(request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    const session = await sessionOf(request, deps);
+    if (session !== null) {
+      await clientOf(deps).put(
+        `/v1/demo/players/${session.playerId}/revoked-tokens/${encodeURIComponent(session.tokenId)}`,
+        { ...PROVIDER, body: { expiresAt: session.expiresAt } },
+      );
+    }
+    return loggedOut();
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `POST /api/player/logout-all`: raises the account's token version, so every session of the account ends. */
+export async function handleLogoutAll(request: Request, deps: PlayerDeps): Promise<Response> {
   try {
     const playerId = await authenticate(request, deps);
     if (playerId !== null) {
       await clientOf(deps).delete(`/v1/demo/players/${playerId}/auth`, PROVIDER);
     }
-    return new Response(null, {
-      status: 204,
-      headers: { 'set-cookie': clearedPlayerSessionCookie(), 'cache-control': 'no-store' },
-    });
+    return loggedOut();
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/**
+ * `POST /api/player/topup`: "Reset demo balance". The API puts the session player's wallet back to 1,000.00 when
+ * its available balance is under 500.00 (audited entry, once a minute). Each click is its own key, so a double
+ * click is two harmless asks; a retry of the same request is not a thing the browser does.
+ */
+export async function handleTopup(request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
+    const result = await clientOf(deps).post(
+      `/v1/demo/players/${playerId}/topup`,
+      PlayerTopupResultSchema,
+      { ...PROVIDER, body: { key: randomUUID() } },
+    );
+    return Response.json(result, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     return fromUpstream(error);
   }
