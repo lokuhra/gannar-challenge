@@ -1,5 +1,6 @@
 #!/bin/sh
-# Blocks a push when apps/web scores below 98 in react-doctor or has any error (conventions/14).
+# Blocks a push when the code quality gate fails (conventions/14): any react-doctor finding in apps/web,
+# or apps/api below 98 / with errors in nestjs-doctor.
 # Enabled per clone with: git config core.hooksPath .githooks   (CI runs the same check, so --no-verify does not bypass it)
 cd "$(git rev-parse --show-toplevel)" || exit 1
-exec node scripts/check-react-doctor.ts --min 98
+exec node scripts/check-quality.ts
