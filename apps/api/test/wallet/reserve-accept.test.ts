@@ -109,14 +109,14 @@ describe('reserve accepted: rows written', () => {
 });
 
 describe('reserve event liability', () => {
-  it('charges the event liability once per distinct event of the bet', async () => {
+  it('charges the full net liability to each distinct event of the bet', async () => {
     const service = reserveServiceFor(db.pool);
     const request = reserveRequest({
       playerId: 'acc-3',
       stake: '1.00',
       selections: [
         selection('EV-SAME', '2.00'),
-        selection('EV-SAME', '3.00', { market: 'Over 2.5 goals' }),
+        selection('EV-OTHER', '3.00', { market: 'Over 2.5 goals' }),
       ],
     });
 
@@ -124,6 +124,7 @@ describe('reserve event liability', () => {
 
     expect(response.decision).toBe('ACCEPTED');
     expect(await eventLiabilityUsed(db.pool, 'EV-SAME')).toBe(500n);
+    expect(await eventLiabilityUsed(db.pool, 'EV-OTHER')).toBe(500n);
   });
 });
 

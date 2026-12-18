@@ -1,0 +1,22 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T17:55:36.489Z
+commit:    db0d54c
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: /work/packages/contracts/src/markets.ts
+packages/contracts lint:   138:1  error  Function 'build' has too many lines (150). Maximum allowed is 60  max-lines-per-function
+packages/contracts lint: /work/packages/contracts/test/markets.test.ts
+packages/contracts lint:    22:75  error  Arrow function has too many lines (78). Maximum allowed is 60  max-lines-per-function
+packages/contracts lint:    37:11  error  Blocks are nested too deeply (4). Maximum allowed is 3         max-depth
+packages/contracts lint:   104:41  error  Arrow function has too many lines (70). Maximum allowed is 60  max-lines-per-function
+packages/contracts lint: ✖ 4 problems (4 errors, 0 warnings)
+packages/contracts lint: Failed
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 lint: `eslint . --max-warnings 0`
+Exit status 1

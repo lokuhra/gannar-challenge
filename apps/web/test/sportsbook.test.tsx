@@ -20,6 +20,8 @@ vi.mock('next/navigation', () => ({
 const messages = getMessages('en');
 /** A market key the i18n catalogue does not know yet is shown readable (T47 markets arrive without UI changes). */
 const CORRECT_SCORE = 'Correct score';
+/** Line markets carry their line in the title and in the over/under labels (T47). */
+const TOTAL_GOALS = 'Total goals 2.5';
 
 const inHours = (hours: number): string => new Date(Date.now() + hours * 36e5).toISOString();
 const match = {
@@ -40,7 +42,9 @@ const match = {
       ],
     },
     {
-      market: 'total_goals',
+      market: 'total_goals_2_5',
+      group: 'total_goals',
+      line: '2.5',
       isLive: false,
       selections: [
         { selectionId: 'over', label: 'over', odds: '4.00' },
@@ -113,6 +117,7 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     ? (JSON.parse(init.body as string) as Record<string, unknown>)
     : undefined;
   calls.push({ url, ...(body ? { body } : {}) });
+  if (url === '/api/demo/matches') return Promise.resolve(Response.json([match]));
   if (url.startsWith('/api/demo/match')) {
     if (url.includes('matchId=GONE')) {
       return Promise.resolve(
@@ -186,7 +191,7 @@ describe('match list (T48)', () => {
     renderPage(<MatchListPage scope="all" />);
     await screen.findByRole('article', { name: /Lions vs Tigers/ });
     await user.click(within(card()).getByRole('button', { name: messages.sportsbook.nextMarket }));
-    expect(within(card()).getByText(messages.market.total_goals)).toBeInTheDocument();
+    expect(within(card()).getByText(TOTAL_GOALS)).toBeInTheDocument();
     expect(within(card()).getAllByRole('button', { name: /\d\.\d\d$/ })).toHaveLength(2);
     // correct_score has 6 selections: not a card market, so the next arrow wraps to the first one
     await user.click(within(card()).getByRole('button', { name: messages.sportsbook.nextMarket }));
@@ -194,7 +199,7 @@ describe('match list (T48)', () => {
     await user.click(
       within(card()).getByRole('button', { name: messages.sportsbook.previousMarket }),
     );
-    expect(within(card()).getByText(messages.market.total_goals)).toBeInTheDocument();
+    expect(within(card()).getByText(TOTAL_GOALS)).toBeInTheDocument();
   });
 });
 
@@ -247,11 +252,7 @@ describe('event page (T48)', () => {
     const trail = screen.getByRole('navigation', { name: messages.sportsbook.breadcrumb });
     expect(within(trail).getByText('Serie A')).toBeInTheDocument();
     expect(within(trail).getByText('Lions vs Tigers')).toHaveAttribute('aria-current', 'page');
-    for (const title of [
-      messages.market.match_winner,
-      messages.market.total_goals,
-      CORRECT_SCORE,
-    ]) {
+    for (const title of [messages.market.match_winner, TOTAL_GOALS, CORRECT_SCORE]) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument();
     }
     // asked the API for this very match
@@ -265,7 +266,7 @@ describe('event page (T48)', () => {
     const winner = screen.getByRole('region', { name: messages.market.match_winner });
     expect(within(winner).getByRole('list')).toHaveAttribute('data-columns', '3');
     expect(
-      within(screen.getByRole('region', { name: messages.market.total_goals })).getByRole('list'),
+      within(screen.getByRole('region', { name: TOTAL_GOALS })).getByRole('list'),
     ).toHaveAttribute('data-columns', '2');
     const toggle = within(winner).getByRole('button', { name: messages.sportsbook.collapse });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -320,7 +321,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
       );
     };
     await click(messages.market.match_winner, /Lions/);
-    await click(messages.market.total_goals, /Over.*4\.00/);
+    await click(TOTAL_GOALS, /Over 2\.5.*4\.00/);
     expect(screen.getByText('$92.00')).toBeInTheDocument(); // 10.00 x 2.30 x 4.00
     await click(messages.market.match_winner, /Draw/); // same market: replaces
     expect(

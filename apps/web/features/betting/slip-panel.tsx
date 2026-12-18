@@ -6,7 +6,7 @@ import { useState, type ReactElement } from 'react';
 import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import type { ReasonCode } from 'contracts';
 import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger } from 'ui';
-import { keyLabel } from '../sportsbook/labels';
+import { marketText, selectionText } from '../sportsbook/labels';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, potentialPayout, totalOdds } from './slip-math';
@@ -46,8 +46,8 @@ function SlipLines({ odds }: { odds: string[] }): ReactElement {
                   {selection.eventName}
                 </span>
               )}
-              {keyLabel(t, 'market', selection.market)} ·{' '}
-              {keyLabel(t, 'selection', selection.label)}{' '}
+              {marketText(t, selection.market)} ·{' '}
+              {selectionText(t, selection.market, selection.label)}{' '}
               <strong className="text-success">{selection.odds}</strong>
             </span>
             <Button
@@ -247,7 +247,7 @@ function OpenBets({
                     {t('player.betLine', {
                       stake: money(bet.stake, currency),
                       selections: bet.selections
-                        .map((s) => keyLabel(t, 'selection', s.label))
+                        .map((s) => selectionText(t, s.market, s.label))
                         .join(' + '),
                     })}
                   </li>
@@ -270,7 +270,7 @@ export function SlipPanel(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
   const wallet = useWallet(session.isSuccess);
-  const currency = (wallet.data ?? session.data?.balance)?.currency ?? 'EUR';
+  const currency = (wallet.data ?? session.data?.balance)?.currency ?? 'USD';
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   return (
     <div className="space-y-3">

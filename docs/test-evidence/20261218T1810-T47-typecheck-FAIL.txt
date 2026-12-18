@@ -1,0 +1,29 @@
+command:   scripts\pnpm.cmd -r typecheck
+timestamp: 2026-12-18T18:10:06.834Z
+commit:    132633b
+exit code: 2
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck: Done
+apps/simulator typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: test/market-labels.test.ts(9,3): error TS2322: Type 'Translator<{ common: { appName: string; loading: string; retry: string; cancel: string; save: string; close: string; confirm: string; back: string; yes: string; no: string; none: string; all: string; search: string; ... 16 more ...; unexpectedError: string; }; ... 22 more ...; sportsbook: { ...; }; }, NamespaceKeys<...' is not assignable to type 'Translator<Record<string, any>, string>'.
+apps/web typecheck:   Types of parameters 'values' and 'values' are incompatible.
+apps/web typecheck:     Type 'Record<string, string | number | Date> | undefined' is not assignable to type 'undefined'.
+apps/web typecheck:       Type 'Record<string, string | number | Date>' is not assignable to type 'undefined'.
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

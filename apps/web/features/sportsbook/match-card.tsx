@@ -34,7 +34,7 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
       </span>
       {match.competition === undefined ? null : (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CountryFlag />
+          <CountryFlag code={match.countryCode} />
           <span className="truncate">{match.competition}</span>
         </span>
       )}
@@ -98,7 +98,7 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
         <>
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs font-bold text-muted-foreground">
-              {labels.market(market.market)}
+              {labels.market(market.market, match)}
             </span>
             {markets.length > 1 ? (
               <Arrows count={markets.length} index={index} onChange={setIndex} />

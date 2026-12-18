@@ -35,10 +35,12 @@ const TAB =
 function Group({
   title,
   flag,
+  code,
   children,
 }: {
   title: string;
   flag: boolean;
+  code?: string | undefined;
   children: ReactElement;
 }): ReactElement {
   const t = useTranslations('sportsbook');
@@ -47,7 +49,7 @@ function Group({
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl bg-card">
       <div className="flex h-11 items-center gap-2 px-3">
-        {flag ? <CountryFlag /> : null}
+        {flag ? <CountryFlag code={code} /> : null}
         <h2 id={`${id}-title`} className="flex-1 truncate text-sm font-bold">
           {title}
         </h2>
@@ -101,7 +103,12 @@ function Matches({
     return (
       <div className="space-y-3">
         {groupByLeague(matches).map((group) => (
-          <Group key={group.league} title={group.league || t('otherLeague')} flag={true}>
+          <Group
+            key={group.league}
+            title={group.league || t('otherLeague')}
+            flag={true}
+            code={group.matches[0]?.countryCode}
+          >
             <CardGrid matches={group.matches} />
           </Group>
         ))}

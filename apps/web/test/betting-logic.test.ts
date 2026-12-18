@@ -71,7 +71,7 @@ describe('slip store', () => {
 
 const balance = {
   playerId: 'web-abc',
-  currency: 'EUR',
+  currency: 'USD',
   total: '100.00',
   held: '0.00',
   available: '100.00',

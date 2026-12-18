@@ -14,6 +14,7 @@ export interface ScenarioInfo {
 
 export const SCENARIOS: readonly ScenarioInfo[] = [
   { name: 'reserve-1000rps', defaultRate: 1000, unit: 'req/s', defaultDuration: '5m' },
+  { name: 'hot-event', defaultRate: 1000, unit: 'req/s', defaultDuration: '1m' },
   { name: 'same-player-burst', defaultRate: 400, unit: 'iterations', defaultDuration: '10s' },
   { name: 'retry-storm', defaultRate: 50, unit: 'groups/s', defaultDuration: '1m' },
   { name: 'settle-storm', defaultRate: 20_000, unit: 'settles/min', defaultDuration: '1m' },
@@ -117,6 +118,8 @@ export function runPassed(report: RunReport): boolean {
 const PROOF: Record<string, string> = {
   'reserve-1000rps':
     'p99 reserve and debit latency and zero 5xx under mixed provider traffic at the offered rate (spec 003 CA-13, CA-5).',
+  'hot-event':
+    'reserve latency when every bet of every player charges the same event liability counter (T54, D139).',
   'same-player-burst':
     'no more bets accepted than the balance can hold, and no negative balance, when one player is hit concurrently (spec 003 CA-2).',
   'retry-storm':

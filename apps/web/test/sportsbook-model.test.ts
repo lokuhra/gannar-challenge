@@ -12,7 +12,10 @@ import {
   selectionColumns,
 } from '../features/sportsbook/model';
 
-const NOW = new Date(2026, 11, 18, 12, 0, 0); // local noon, 18 Dec 2026
+/** A Dec 2026 instant given in America/Bogota time (UTC-5, no daylight saving): the UI default zone. */
+const bogota = (day: number, hour: number, minute: number): Date =>
+  new Date(Date.UTC(2026, 11, day, hour + 5, minute));
+const NOW = bogota(18, 12, 0); // noon in Bogota, 18 Dec 2026
 
 function match(id: string, startsAt: Date, patch: Partial<DemoMatch> = {}): DemoMatch {
   return {
@@ -76,9 +79,9 @@ describe('cardMarkets: the card shows only markets that fit three odds buttons',
 });
 
 describe('sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming', () => {
-  const later = new Date(2026, 11, 18, 21, 0);
-  const tomorrow = new Date(2026, 11, 19, 9, 0);
-  const next = new Date(2026, 11, 22, 9, 0);
+  const later = bogota(18, 21, 0);
+  const tomorrow = bogota(19, 9, 0);
+  const next = bogota(22, 9, 0);
   it('puts a live match in live whatever its date', () => {
     expect(sectionOf(match('L', later, { isLive: true }), NOW)).toBe('live');
   });
@@ -100,10 +103,10 @@ describe('sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming', () =
 });
 
 describe('grouping', () => {
-  const a = match('A', new Date(2026, 11, 18, 20, 0), { competition: 'Serie A' });
-  const b = match('B', new Date(2026, 11, 18, 14, 0), { competition: 'Serie A' });
-  const c = match('C', new Date(2026, 11, 19, 9, 0), { competition: 'Liga' });
-  const d = match('D', new Date(2026, 11, 19, 10, 0));
+  const a = match('A', bogota(18, 20, 0), { competition: 'Serie A' });
+  const b = match('B', bogota(18, 14, 0), { competition: 'Serie A' });
+  const c = match('C', bogota(19, 9, 0), { competition: 'Liga' });
+  const d = match('D', bogota(19, 10, 0));
   it('by league: groups in first-seen order, matches by kickoff, no league goes last', () => {
     const groups = groupByLeague([a, c, b, d]);
     expect(groups.map((g) => g.league)).toEqual(['Serie A', 'Liga', '']);
@@ -118,7 +121,7 @@ describe('grouping', () => {
 });
 
 describe('kickoff formatting follows the reference card: 18/12 · 14:30', () => {
-  const at = new Date(2026, 11, 8, 4, 5).toISOString();
+  const at = bogota(8, 4, 5).toISOString();
   it('pads day, month, hour and minute in local time', () => {
     expect(formatKickoff(at)).toBe('08/12 · 04:05');
   });

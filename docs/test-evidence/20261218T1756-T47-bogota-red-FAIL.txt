@@ -1,0 +1,126 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook-model.test.ts
+timestamp: 2026-12-18T17:56:44.324Z
+commit:    db0d54c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m17 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 29[2mms[22m[39m
+   [32m✓[39m selectionColumns: a market renders in 2 or 3 columns by its selection count [2m(7)[22m
+     [32m✓[39m 1 selections -> 1 columns[32m 1[2mms[22m[39m
+     [32m✓[39m 2 selections -> 2 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 3 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 4 selections -> 2 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 5 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 6 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 8 selections -> 2 columns[32m 0[2mms[22m[39m
+   [32m✓[39m cycleIndex: the card arrows wrap around [2m(2)[22m
+     [32m✓[39m goes forward and back with wrap[32m 0[2mms[22m[39m
+     [32m✓[39m stays at 0 when there is nothing to cycle[32m 0[2mms[22m[39m
+   [32m✓[39m cardMarkets: the card shows only markets that fit three odds buttons [2m(1)[22m
+     [32m✓[39m keeps order and drops markets with fewer than 2 or more than 3 selections[32m 1[2mms[22m[39m
+   [31m❯[39m sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming [2m(3)[22m
+     [32m✓[39m puts a live match in live whatever its date[32m 0[2mms[22m[39m
+[31m     [31m×[31m splits non-live matches by local calendar day[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m counts every match exactly once[39m[32m 3[2mms[22m[39m
+   [31m❯[39m grouping [2m(2)[22m
+     [32m✓[39m by league: groups in first-seen order, matches by kickoff, no league goes last[32m 0[2mms[22m[39m
+[31m     [31m×[31m by time: one group per local day, earliest first[39m[32m 1[2mms[22m[39m
+   [31m❯[39m kickoff formatting follows the reference card: 18/12 · 14:30 [2m(2)[22m
+[31m     [31m×[31m pads day, month, hour and minute in local time[39m[32m 1[2mms[22m[39m
+     [32m✓[39m formats a day key for the by-time headers[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 17:56:43
+[2m   Duration [22m 873ms[2m (environment 63%, setup 19%, transform 11%, tests 4%, import 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook-model.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797616602933 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22msectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming[2m > [22msplits non-live matches by local calendar day
+[31m[1mAssertionError[22m: expected 'tomorrow' to be 'today' // Object.is equality[39m
+
+Expected: [32m"to[7mday[27m"[39m
+Received: [31m"to[7mmorrow[27m"[39m
+
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m89:47[22m[39m
+    [90m 87|[39m   })[33m;[39m
+    [90m 88|[39m   [34mit[39m([32m'splits non-live matches by local calendar day'[39m[33m,[39m () [33m=>[39m {
+    [90m 89|[39m     [34mexpect[39m([34msectionOf[39m([34mmatch[39m([32m'T'[39m[33m,[39m later)[33m,[39m [33mNOW[39m))[33m.[39m[34mtoBe[39m([32m'today'[39m)[33m;[39m
+    [90m   |[39m                                               [31m^[39m
+    [90m 90|[39m     [34mexpect[39m([34msectionOf[39m([34mmatch[39m([32m'M'[39m[33m,[39m tomorrow)[33m,[39m [33mNOW[39m))[33m.[39m[34mtoBe[39m([32m'tomorrow'[39m)[33m;[39m
+    [90m 91|[39m     [34mexpect[39m([34msectionOf[39m([34mmatch[39m([32m'U'[39m[33m,[39m next)[33m,[39m [33mNOW[39m))[33m.[39m[34mtoBe[39m([32m'upcoming'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22msectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming[2m > [22mcounts every match exactly once
+[31m[1mAssertionError[22m: expected { live: 1, today: +0, …(2) } to deeply equal { Object (live, today, ...) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "live": 1,[22m
+[32m-   "today": 2,[39m
+[32m-   "tomorrow": 1,[39m
+[31m+   "today": 0,[39m
+[31m+   "tomorrow": 3,[39m
+[2m    "upcoming": 1,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m101:41[22m[39m
+    [90m 99|[39m       [34mmatch[39m([32m'U'[39m[33m,[39m next)[33m,[39m
+    [90m100|[39m     ][33m;[39m
+    [90m101|[39m     expect(sectionCounts(matches, NOW)).toEqual({ live: 1, today: 2, t…
+    [90m   |[39m                                         [31m^[39m
+    [90m102|[39m   })[33m;[39m
+    [90m103|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mgrouping[2m > [22mby time: one group per local day, earliest first
+[31m[1mAssertionError[22m: expected [ 'B' ] to deeply equal [ 'B', 'A' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "B",[22m
+[32m-   "A",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m118:54[22m[39m
+    [90m116|[39m     [35mconst[39m groups [33m=[39m [34mgroupByTime[39m([c[33m,[39m a[33m,[39m d[33m,[39m b])[33m;[39m
+    [90m117|[39m     expect(groups.map((g) => g.day)).toEqual(['2026-12-18', '2026-12-1…
+    [90m118|[39m     expect(groups[0]?.matches.map((m) => m.matchId)).toEqual(['B', 'A'…
+    [90m   |[39m                                                      [31m^[39m
+    [90m119|[39m     expect(groups[1]?.matches.map((m) => m.matchId)).toEqual(['C', 'D'…
+    [90m120|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mkickoff formatting follows the reference card: 18/12 · 14:30[2m > [22mpads day, month, hour and minute in local time
+[31m[1mAssertionError[22m: expected '08/12 · 09:05' to be '08/12 · 04:05' // Object.is equality[39m
+
+Expected: [32m"08/12 · 0[7m4[27m:05"[39m
+Received: [31m"08/12 · 0[7m9[27m:05"[39m
+
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m126:31[22m[39m
+    [90m124|[39m   [35mconst[39m at [33m=[39m [34mbogota[39m([34m8[39m[33m,[39m [34m4[39m[33m,[39m [34m5[39m)[33m.[39m[34mtoISOString[39m()[33m;[39m
+    [90m125|[39m   [34mit[39m([32m'pads day, month, hour and minute in local time'[39m[33m,[39m () [33m=>[39m {
+    [90m126|[39m     [34mexpect[39m([34mformatKickoff[39m(at))[33m.[39m[34mtoBe[39m([32m'08/12 · 04:05'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m127|[39m   })[33m;[39m
+    [90m128|[39m   [34mit[39m([32m'formats a day key for the by-time headers'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

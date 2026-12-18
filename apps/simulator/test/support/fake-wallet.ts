@@ -104,7 +104,7 @@ export function createFakeWallet(options: FakeWalletOptions): FakeWallet {
         ? balance(wallet)
         : {
             playerId: request.playerId,
-            currency: 'EUR',
+            currency: 'USD',
             total: '0.00',
             held: '0.00',
             available: '0.00',

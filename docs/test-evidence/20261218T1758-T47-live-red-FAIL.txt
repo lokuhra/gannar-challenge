@@ -1,0 +1,98 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/markets-model.test.ts
+timestamp: 2026-12-18T17:58:10.630Z
+commit:    132633b
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 631[2mms[22m[39m
+   [32m✓[39m T47 match catalogue [2m(3)[22m
+     [32m✓[39m lists several valid matches across leagues, live and upcoming, each with a flag country[32m 20[2mms[22m[39m
+     [32m✓[39m is the same list for the same clock, and each entry equals GET match of its id[32m 103[2mms[22m[39m
+     [32m✓[39m spreads upcoming kickoffs over several days[32m 0[2mms[22m[39m
+   [31m❯[39m T47 Colombian catalogue and live state [2m(4)[22m
+[31m     [31m×[31m leads with Colombian football and CONMEBOL, plus European leagues[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m puts upcoming kickoffs at sensible Bogota hours (12:00-22:30, on the half hour)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m shows the clock and the score so far on live matches only, never past the minute[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m suspends the live markets the elapsed play already decided and reprices the rest[39m[32m 1[2mms[22m[39m
+   [32m✓[39m T47 markets of a match [2m(3)[22m
+     [32m✓[39m offers every market of the catalogue with group, line, valid odds and unique selection ids[32m 12[2mms[22m[39m
+     [32m✓[39m prices probabilities that add up to 1 (2 for double chance) in every market[32m 6[2mms[22m[39m
+     [32m✓[39m applies a bookmaker margin to line markets (implied probabilities above 1)[32m 1[2mms[22m[39m
+   [32m✓[39m T47 timeline drawn from the model the odds come from [2m(4)[22m
+     [32m✓[39m is deterministic per id and secret, sorted, within minutes 1..90[32m 1[2mms[22m[39m
+     [32m✓[39m settles every market of every drawn match with the shared functions[32m 38[2mms[22m[39m
+     [32m✓[39m the odds are the frequencies of the drawn matches in every market (M-2)[32m 246[2mms[22m[39m
+     [32m✓[39m the odds are the frequencies of the drawn matches in every market (LM-05)[32m 190[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 17:58:08
+[2m   Duration [22m 1.59s[2m (tests 51%, transform 32%, import 17%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/markets-model.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/markets-model.test.ts[2m > [22mT47 Colombian catalogue and live state[2m > [22mleads with Colombian football and CONMEBOL, plus European leagues
+[31m[1mAssertionError[22m: expected [ 'Eredivisie', 'LaLiga', …(6) ] to include 'Liga BetPlay DIMAYOR'[39m
+[36m [2m❯[22m test/demo/markets-model.test.ts:[2m48:21[22m[39m
+    [90m 46|[39m   it('leads with Colombian football and CONMEBOL, plus European league…
+    [90m 47|[39m     [35mconst[39m leagues [33m=[39m [35mnew[39m [33mSet[39m(catalogue[33m.[39m[34mmap[39m((m) [33m=>[39m m[33m.[39mcompetition))[33m;[39m
+    [90m 48|[39m     [34mexpect[39m(leagues)[33m.[39m[34mtoContain[39m([32m'Liga BetPlay DIMAYOR'[39m)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 49|[39m     expect(catalogue.filter((m) => m.countryCode === 'CO').length).toB…
+    [90m 50|[39m     const conmebol = catalogue.filter((m) => m.competition?.startsWith…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/markets-model.test.ts[2m > [22mT47 Colombian catalogue and live state[2m > [22mputs upcoming kickoffs at sensible Bogota hours (12:00-22:30, on the half hour)
+[31m[1mAssertionError[22m: LM-01: expected 524 to be greater than or equal to 720[39m
+[36m [2m❯[22m test/demo/markets-model.test.ts:[2m60:38[22m[39m
+    [90m 58|[39m       const bogota = new Date(new Date(match.startsAt).getTime() - 5 *…
+    [90m 59|[39m       const minutes = bogota.getUTCHours() * 60 + bogota.getUTCMinutes…
+    [90m 60|[39m       [34mexpect[39m(minutes[33m,[39m match[33m.[39mmatchId)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m12[39m [33m*[39m [34m60[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m 61|[39m       [34mexpect[39m(minutes[33m,[39m match[33m.[39mmatchId)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m22[39m [33m*[39m [34m60[39m [33m+[39m [34m30[39m)[33m;[39m
+    [90m 62|[39m       [34mexpect[39m(minutes [33m%[39m [34m30[39m)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/markets-model.test.ts[2m > [22mT47 Colombian catalogue and live state[2m > [22mshows the clock and the score so far on live matches only, never past the minute
+[31m[1mAssertionError[22m: expected undefined to deeply equal { minute: +0, homeScore: +0, …(1) }[39m
+
+[32m- Expected:[39m
+{
+  "awayScore": 0,
+  "homeScore": 0,
+  "minute": 0,
+}
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/demo/markets-model.test.ts:[2m78:26[22m[39m
+    [90m 76|[39m       [35mconst[39m minute [33m=[39m match[33m.[39mlive[33m?.[39mminute [33m??[39m [34m0[39m[33m;[39m
+    [90m 77|[39m       [35mconst[39m sofar [33m=[39m facts[33m.[39mgoals[33m.[39m[34mfilter[39m((g) [33m=>[39m g[33m.[39mminute [33m<=[39m minute)[33m;[39m
+    [90m 78|[39m       [34mexpect[39m(match[33m.[39mlive)[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                          [31m^[39m
+    [90m 79|[39m         minute[33m,[39m
+    [90m 80|[39m         homeScore[33m:[39m sofar[33m.[39m[34mfilter[39m((g) [33m=>[39m g[33m.[39mteam [33m===[39m [32m'home'[39m)[33m.[39mlength[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/markets-model.test.ts[2m > [22mT47 Colombian catalogue and live state[2m > [22msuspends the live markets the elapsed play already decided and reprices the rest
+[31m[1mAssertionError[22m: LM-07 total_goals_0_5 is decided but offered: expected 101 to be greater than 101[39m
+[36m [2m❯[22m test/demo/markets-model.test.ts:[2m92:77[22m[39m
+    [90m 90|[39m       [35mfor[39m ([35mconst[39m m [35mof[39m match[33m.[39mmarkets) {
+    [90m 91|[39m         const best = Math.min(...m.selections.map((s) => Number(parseO…
+    [90m 92|[39m         expect(best, `${match.matchId} ${m.market} is decided but offe…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m 93|[39m         [34mexpect[39m(m[33m.[39mselections[33m.[39mlength)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m2[39m)[33m;[39m
+    [90m 94|[39m       }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

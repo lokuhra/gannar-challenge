@@ -1,0 +1,73 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/t47c-live-cost.test.ts test/demo/legacy-upgrade.test.ts test/wallet/instance-boundary.test.ts
+timestamp: 2026-12-18T20:28:11.368Z
+commit:    0c38402
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 298[2mms[22m[39m
+   [31m❯[39m the instance the guard priced is the instance that decides [2m(2)[22m
+[31m     [31m×[31m rejects ODDS_CHANGED when the price was made in another instance of the event[39m[32m 27[2mms[22m[39m
+     [32m✓[39m accepts it when the price and the decision are in the same instance[32m 5[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 446[2mms[22m[39m
+   [31m❯[39m an open bet of 18de93a after the upgrade [2m(2)[22m
+[31m     [31m×[31m is settled with the outcomes 18de93a would have decided, and the bet then settles once[39m[32m 19[2mms[22m[39m
+     [32m✓[39m a bet placed after the upgrade is not legacy: it only gets its own selection[32m 37[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 20:28:08
+[2m   Duration [22m 2.27s[2m (transform 48%, tests 26%, import 25%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/t47c-live-cost.test.ts test/demo/legacy-upgrade.test.ts test/wallet/instance-boundary.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts[2m [ test/demo/t47c-live-cost.test.ts ][22m
+[31m[1mTypeError[22m: "beforeEach" callback value must be function, received "undefined"[39m
+[36m [2m❯[22m test/demo/t47c-live-cost.test.ts:[2m28:3[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m [34mdescribe[39m([32m'live pricing is shared by players in the same state'[39m[33m,[39m () [33m=>[39m {
+    [90m 28|[39m   [34mbeforeEach[39m(resetLiveCache)[33m;[39m
+    [90m   |[39m   [31m^[39m
+    [90m 29|[39m
+    [90m 30|[39m   it('N players run one simulation per distinct state, not one per pla…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts[2m > [22man open bet of 18de93a after the upgrade[2m > [22mis settled with the outcomes 18de93a would have decided, and the bet then settles once
+[31m[1merror[22m: function mark_legacy_demo_bets() does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/demo/legacy-upgrade.test.ts:[2m90:7[22m[39m
+    [90m 88|[39m         selections: [selection(matchId, '2.00', { market: 'total_goals…
+    [90m 89|[39m       })[33m;[39m
+    [90m 90|[39m       [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m([32m'SELECT mark_legacy_demo_bets()'[39m)[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m 91|[39m       [35mconst[39m answer [33m=[39m [35mawait[39m [34mresults[39m([32m'lg-1'[39m[33m,[39m bet[33m.[39mreserveId[33m,[39m matchId)[33m;[39m
+    [90m 92|[39m       [34mexpect[39m(answer[33m.[39mstatus[33m,[39m matchId)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts[2m > [22mthe instance the guard priced is the instance that decides[2m > [22mrejects ODDS_CHANGED when the price was made in another instance of the event
+[31m[1mAssertionError[22m: expected 'ACCEPTED' to be 'REJECTED' // Object.is equality[39m
+
+Expected: [32m"[7mREJEC[27mTED"[39m
+Received: [31m"[7mACCEP[27mTED"[39m
+
+[36m [2m❯[22m test/wallet/instance-boundary.test.ts:[2m30:31[22m[39m
+    [90m 28|[39m       reserveRequest({ playerId: 'ib-1', stake: '1.00', selections: [s…
+    [90m 29|[39m     )[33m;[39m
+    [90m 30|[39m     [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 31|[39m     [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'ODDS_CHANGED'[39m])[33m;[39m
+    [90m 32|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

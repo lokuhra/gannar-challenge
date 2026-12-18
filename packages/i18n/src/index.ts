@@ -8,16 +8,37 @@ export const DEFAULT_LOCALE: Locale = 'en';
 /** Cookie that persists the locale choice in the player front and the back office. */
 export const LOCALE_COOKIE = 'gannar-locale';
 
-/** Stable market keys the demo API sends in `DemoMatch.markets[].market` (D902). */
+/** Stable market family keys the demo API sends in `DemoMatch.markets[].group` (D902, T47). */
 export const MARKET_KEYS = [
   'match_winner',
   'double_chance',
-  'draw_no_bet',
-  'total_goals',
   'both_teams_to_score',
+  'total_goals',
+  'home_total_goals',
+  'away_total_goals',
+  'exact_goals',
+  'correct_score',
+  'winning_margin',
+  'handicap_3way',
+  'first_half_winner',
+  'second_half_winner',
+  'half_time_full_time',
+  'first_half_total_goals',
+  'second_half_total_goals',
+  'both_halves_over_0_5',
+  'interval_result',
+  'result_at_minute',
+  'first_goal',
+  'last_goal',
+  'corners_1x2',
+  'corners_handicap_3way',
+  'first_corner',
+  'last_corner',
+  'cards_1x2',
+  'first_card',
 ] as const;
 
-/** Stable selection keys the demo API sends in `DemoMatch.markets[].selections[].label` (D902). */
+/** Stable selection keys the demo API sends in `DemoMatch.markets[].selections[].label` (D902, T47). Numeric and score labels are shown as they are. */
 export const SELECTION_KEYS = [
   'home',
   'draw',
@@ -29,6 +50,11 @@ export const SELECTION_KEYS = [
   'under',
   'yes',
   'no',
+  'no_goal',
+  'no_corner',
+  'no_card',
+  'other',
+  '6_plus',
 ] as const;
 
 export type Messages = typeof en;

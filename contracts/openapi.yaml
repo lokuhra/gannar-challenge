@@ -438,6 +438,7 @@ paths:
       security: [{ providerKey: [] }]
       parameters:
         - { name: matchId, in: query, schema: { $ref: '#/components/schemas/EventId' } }
+        - { name: playerId, in: query, description: 'The viewing player: a live match is drawn from that player''s own timeline (T47b). Omitted: an anonymous view.', schema: { $ref: '#/components/schemas/PlayerId' } }
       responses:
         '200':
           description: Match
@@ -445,14 +446,42 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/DemoMatch' }
 
+  /v1/demo/matches:
+    get:
+      tags: [demo]
+      operationId: listDemoMatches
+      summary: The seeded match catalogue (leagues, live and upcoming). Every match derives from its id, like /v1/demo/match.
+      security: [{ providerKey: [] }]
+      parameters:
+        - { name: playerId, in: query, description: 'The viewing player (T47b), as in /v1/demo/match.', schema: { $ref: '#/components/schemas/PlayerId' } }
+      responses:
+        '200':
+          description: Matches, soonest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DemoMatch' }
+
   /v1/demo/matches/{matchId}/results:
     post:
       tags: [demo]
       operationId: finishDemoMatch
-      summary: Decide the outcome of every market of a match. Returns outcomes only; callers settle through /v1/wallet/settle.
+      summary: The outcome of the selections of one bet on a match, drawn from the player's own timeline of the instance stored with the bet (T47b). Returns outcomes only; callers settle through /v1/wallet/settle.
       security: [{ providerKey: [] }]
       parameters:
         - { name: matchId, in: path, required: true, schema: { $ref: '#/components/schemas/EventId' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [playerId, reserveId]
+              properties:
+                playerId: { $ref: '#/components/schemas/PlayerId' }
+                reserveId: { $ref: '#/components/schemas/ReserveId' }
       responses:
         '200':
           description: Outcome per market
@@ -700,6 +729,10 @@ components:
         - DUPLICATE_SELECTION
         - ALREADY_CANCELLED
         - UNKNOWN_PLAYER
+        - MARKET_SUSPENDED
+        - ODDS_CHANGED
+        - EVENT_CLOSED
+        - SAME_EVENT_LEGS
     SignalCode:
       type: string
       enum: [STAKE_SPIKE, SHARP_PROFIT, LIVE_HEAVY, BURST_CADENCE, LIMIT_PROBING, LONGSHOT_ACCA, HIGH_REJECT_RATIO]
@@ -729,6 +762,7 @@ components:
         market: { type: string, minLength: 1, maxLength: 120 }
         odds: { $ref: '#/components/schemas/Odds' }
         isLive: { type: boolean }
+        selectionId: { type: string, minLength: 1, maxLength: 128, description: 'Id of the chosen selection within the market. Required on demo events (T47a).' }
 
     ReserveRequest:
       type: object
@@ -884,7 +918,7 @@ components:
 
     DecisionSummary:
       type: object
-      required: [decisionId, reserveId, playerId, decision, reasonCodes, riskLevel, stake, potentialPayout, createdAt]
+      required: [decisionId, reserveId, playerId, decision, reasonCodes, riskLevel, currency, stake, potentialPayout, createdAt]
       properties:
         decisionId: { type: string, format: uuid }
         reserveId: { $ref: '#/components/schemas/ReserveId' }
@@ -892,6 +926,7 @@ components:
         decision: { $ref: '#/components/schemas/Decision' }
         reasonCodes: { type: array, items: { $ref: '#/components/schemas/ReasonCode' } }
         riskLevel: { $ref: '#/components/schemas/RiskLevel' }
+        currency: { $ref: '#/components/schemas/Currency' }
         stake: { $ref: '#/components/schemas/Money' }
         potentialPayout: { $ref: '#/components/schemas/Money' }
         betState: { oneOf: [{ $ref: '#/components/schemas/BetState' }, { type: 'null' }] }
@@ -1113,17 +1148,29 @@ components:
       properties:
         matchId: { $ref: '#/components/schemas/EventId' }
         competition: { type: string }
+        countryCode: { type: string, pattern: '^[A-Z]{2}$', description: 'ISO 3166-1 alpha-2 country of the competition, for the flag' }
         homeTeam: { type: string }
         awayTeam: { type: string }
         startsAt: { type: string, format: date-time }
         isLive: { type: boolean }
+        live:
+          type: object
+          description: 'Live matches only: the clock and the score so far (goals before the current minute). Never the final score.'
+          required: [minute, homeScore, awayScore]
+          additionalProperties: false
+          properties:
+            minute: { type: integer, minimum: 1, maximum: 90 }
+            homeScore: { type: integer, minimum: 0 }
+            awayScore: { type: integer, minimum: 0 }
         markets:
           type: array
           items:
             type: object
             required: [market, isLive, selections]
             properties:
-              market: { type: string, description: 'Stable market key, translated by the UI' }
+              market: { type: string, description: 'Unique id of the market inside the match (total_goals_2_5); bets and results use it' }
+              group: { type: string, description: 'Stable key of the market family, translated by the UI (total_goals). Defaults to market' }
+              line: { type: string, description: 'Line of a line market as text (2.5, -1, 15-30), shown in the label' }
               isLive: { type: boolean }
               selections:
                 type: array

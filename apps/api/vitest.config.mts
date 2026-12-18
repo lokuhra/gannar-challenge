@@ -12,6 +12,8 @@ export default defineConfig({
     include: ['test/**/*.test.ts'],
     environment: 'node',
     globalSetup: ['test/db/global-setup.ts'],
+    // The pricing budget protects a server; tests that scan the catalogue must not run into it.
+    setupFiles: ['test/setup-live-budget.ts'],
     // Every file gets its own database and pools (up to 60 connections for the HTTP storms); on a
     // 16-core host, unbounded parallel files exceeded the dev Postgres max_connections (200) and
     // failed with "too many clients" (D109).

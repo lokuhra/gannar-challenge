@@ -1,0 +1,78 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/market-labels.test.ts
+timestamp: 2026-12-18T17:51:30.913Z
+commit:    db0d54c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/market-labels.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 9[2mms[22m[39m
+   [31m❯[39m T47 labels carry the line [2m(4)[22m
+[31m     [31m×[31m writes the line in the over/under labels, in all three languages[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m writes handicap lines on the teams, the opposite sign on the away side[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m writes scores, margins, goals and half time / full time readably[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m translates every market and selection of the catalogue in every locale without raw keys[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 17:51:29
+[2m   Duration [22m 1.50s[2m (transform 49%, environment 34%, setup 9%, import 6%, tests 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/market-labels.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797616288924 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/market-labels.test.ts[2m > [22mT47 labels carry the line[2m > [22mwrites the line in the over/under labels, in all three languages
+[31m[1mTypeError[22m: selectionText is not a function[39m
+[36m [2m❯[22m test/market-labels.test.ts:[2m16:12[22m[39m
+    [90m 14|[39m [34mdescribe[39m([32m'T47 labels carry the line'[39m[33m,[39m () [33m=>[39m {
+    [90m 15|[39m   it('writes the line in the over/under labels, in all three languages…
+    [90m 16|[39m     expect(selectionText(en, 'total_goals_2_5', 'over', names)).toBe('…
+    [90m   |[39m            [31m^[39m
+    [90m 17|[39m     expect(selectionText(en, 'total_goals_2_5', 'under', names)).toBe(…
+    [90m 18|[39m     expect(selectionText(translator('es'), 'total_goals_0_5', 'over', …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/market-labels.test.ts[2m > [22mT47 labels carry the line[2m > [22mwrites handicap lines on the teams, the opposite sign on the away side
+[31m[1mTypeError[22m: selectionText is not a function[39m
+[36m [2m❯[22m test/market-labels.test.ts:[2m27:12[22m[39m
+    [90m 25|[39m
+    [90m 26|[39m   it('writes handicap lines on the teams, the opposite sign on the awa…
+    [90m 27|[39m     expect(selectionText(en, 'handicap_3way_m1', 'home', names)).toBe(…
+    [90m   |[39m            [31m^[39m
+    [90m 28|[39m     expect(selectionText(en, 'handicap_3way_m1', 'away', names)).toBe(…
+    [90m 29|[39m     expect(selectionText(en, 'handicap_3way_m1', 'draw', names)).toBe(…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/market-labels.test.ts[2m > [22mT47 labels carry the line[2m > [22mwrites scores, margins, goals and half time / full time readably
+[31m[1mTypeError[22m: selectionText is not a function[39m
+[36m [2m❯[22m test/market-labels.test.ts:[2m34:12[22m[39m
+    [90m 32|[39m
+    [90m 33|[39m   it('writes scores, margins, goals and half time / full time readably…
+    [90m 34|[39m     expect(selectionText(en, 'correct_score', '2_1', names)).toBe('2:1…
+    [90m   |[39m            [31m^[39m
+    [90m 35|[39m     expect(selectionText(en, 'correct_score', 'other', names)).toBe('A…
+    [90m 36|[39m     expect(selectionText(en, 'exact_goals', '6_plus', names)).toBe('6+…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/market-labels.test.ts[2m > [22mT47 labels carry the line[2m > [22mtranslates every market and selection of the catalogue in every locale without raw keys
+[31m[1mTypeError[22m: marketText is not a function[39m
+[36m [2m❯[22m test/market-labels.test.ts:[2m49:23[22m[39m
+    [90m 47|[39m       [35mconst[39m t [33m=[39m [34mtranslator[39m(locale)[33m;[39m
+    [90m 48|[39m       [35mfor[39m ([35mconst[39m def [35mof[39m [33mMARKET_DEFS[39m) {
+    [90m 49|[39m         [35mconst[39m title [33m=[39m [34mmarketText[39m(t[33m,[39m def[33m.[39mid[33m,[39m names)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 50|[39m         [34mexpect[39m(title[33m,[39m [32m`[39m[36m${[39mlocale[36m}[39m[32m [39m[36m${[39mdef[33m.[39mid[36m}[39m[32m`[39m)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/_|market\./[39m)[33m;[39m
+    [90m 51|[39m         [35mfor[39m ([35mconst[39m label [35mof[39m def[33m.[39mselections) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -11,7 +11,9 @@ import {
 import {
   CreateDemoPlayersRequestSchema,
   DemoBetSchema,
+  DemoMatchListSchema,
   DemoMatchResultsSchema,
+  DemoResultsRequestSchema,
   DemoMatchSchema,
   DemoPlayerSchema,
 } from './demo';
@@ -177,6 +179,8 @@ export const bodyRegistry: Record<string, ZodType> = {
   ...errors('listDeadLetters', ['401']),
 
   'getDemoMatch.200': DemoMatchSchema,
+  'listDemoMatches.200': DemoMatchListSchema,
+  'finishDemoMatch.request': DemoResultsRequestSchema,
   'finishDemoMatch.200': DemoMatchResultsSchema,
   ...errors('finishDemoMatch', ['404']),
   'listDemoPlayers.200': DemoPlayerSchema.array(),

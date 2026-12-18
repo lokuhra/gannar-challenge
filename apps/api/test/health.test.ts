@@ -29,7 +29,25 @@ describe('GET /health', () => {
     isDatabaseUp = false;
     const response = await app.inject({ method: 'GET', url: '/health' });
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: 'ok' });
+    expect(response.json()).toMatchObject({ status: 'ok' });
+  });
+
+  it('shows the commit this build was deployed from (T54), or unknown outside a deploy', async () => {
+    const body = (await app.inject({ method: 'GET', url: '/health' })).json<{ commit: string }>();
+    expect(body.commit).toBe(process.env['GANNAR_COMMIT'] ?? 'unknown');
+    expect(body.commit).not.toBe('');
+  });
+});
+
+describe('GET /health with a deployed commit', () => {
+  it('reports it', async () => {
+    process.env['GANNAR_COMMIT'] = 'abc1234';
+    try {
+      const response = await app.inject({ method: 'GET', url: '/health' });
+      expect(response.json()).toEqual({ status: 'ok', commit: 'abc1234' });
+    } finally {
+      delete process.env['GANNAR_COMMIT'];
+    }
   });
 });
 

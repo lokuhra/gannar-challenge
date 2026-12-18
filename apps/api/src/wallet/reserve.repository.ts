@@ -15,6 +15,8 @@ export interface ReserveCommand {
   readonly ruleSetVersion: number;
   readonly precheckReasons: readonly ReasonCode[];
   readonly precheckLimitChecks: readonly LimitCheck[];
+  /** When the API priced the demo events: a later instance at decision time is ODDS_CHANGED (T47c). */
+  readonly pricedAt?: string;
   readonly timings: { readonly parseMs: number; readonly riskMs: number };
 }
 

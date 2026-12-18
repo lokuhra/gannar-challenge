@@ -22,6 +22,7 @@ x-api: &api
   environment: &api-env
     NODE_ENV: production
     PORT: '3000'
+    GANNAR_COMMIT: ${GANNAR_IMAGE_TAG:-local} # shown by /health
     LOG_LEVEL: ${API_LOG_LEVEL:-info}
     # T40a (D124): the API connects as the limited role `gannar_api` (DML and EXECUTE only); the owner
     # `gannar` is used only by the `migrate` step.

@@ -62,7 +62,7 @@ export function DecisionsTable({
               <TableCell>
                 <LevelBadge level={decision.riskLevel} />
               </TableCell>
-              <TableCell>{money(decision.stake, 'USD')}</TableCell>
+              <TableCell>{money(decision.stake, decision.currency)}</TableCell>
               {renderAction ? <TableCell>{renderAction(decision)}</TableCell> : null}
             </TableRow>
           ))}

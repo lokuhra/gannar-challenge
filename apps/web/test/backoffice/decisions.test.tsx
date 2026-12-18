@@ -50,6 +50,29 @@ describe('DecisionsPage (CA-4, CA-9)', () => {
     expect(rejected.getByText('$80.00')).toBeInTheDocument();
   });
 
+  it('shows each decision in the currency stored in it: an old EUR one stays EUR (D143)', async () => {
+    mockBackoffice({
+      'GET /decisions': () =>
+        ok('listDecisions', {
+          items: [
+            decisionSummary({ playerId: 'P-old', currency: 'EUR', stake: '80.00' }),
+            decisionSummary({
+              decisionId: ACCEPTED_ID,
+              playerId: 'P-new',
+              currency: 'USD',
+              stake: '80.00',
+            }),
+          ],
+          nextCursor: null,
+        }),
+    });
+    renderPage(<DecisionsPage />);
+    const old = within((await screen.findByText('P-old')).closest('tr') as HTMLElement);
+    expect(old.getByText(/€/)).toBeInTheDocument();
+    const fresh = within((await screen.findByText('P-new')).closest('tr') as HTMLElement);
+    expect(fresh.getByText('$80.00')).toBeInTheDocument();
+  });
+
   it('sends the filters to the API', async () => {
     const api = mockBackoffice(routes());
     renderPage(<DecisionsPage />);

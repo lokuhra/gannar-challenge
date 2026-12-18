@@ -7,6 +7,7 @@ import {
   SignalCodeSchema,
 } from './enums';
 import {
+  CurrencySchema,
   DateTimeSchema,
   MoneySchema,
   PlayerIdSchema,
@@ -47,6 +48,7 @@ export const DecisionSummarySchema = z.object({
   decision: DecisionSchema,
   reasonCodes: z.array(ReasonCodeSchema),
   riskLevel: RiskLevelSchema,
+  currency: CurrencySchema,
   stake: MoneySchema,
   potentialPayout: MoneySchema,
   betState: BetStateSchema.nullable().optional(),

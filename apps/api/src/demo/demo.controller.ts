@@ -12,7 +12,11 @@ import {
 } from '@nestjs/common';
 import {
   CreateDemoPlayersRequestSchema,
+  DemoResultsRequestSchema,
+  type DemoResultsRequest,
   EventIdSchema,
+  classifyDemoEvent,
+  instanceOf,
   PlayerIdSchema,
   type Balance,
   type DemoBet,
@@ -23,13 +27,21 @@ import {
 } from 'contracts';
 import { z } from 'zod';
 import { APP_CONFIG, type AppConfig } from '../config/app-config';
+import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
-import { decideResults, generateMatch, newMatchId } from './match-generator';
+import { decideLegacyResults } from './legacy-results';
+import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
 
-const eventIdPipe = new ZodValidationPipe(EventIdSchema);
-const optionalEventIdPipe = new ZodValidationPipe(EventIdSchema.optional());
+/** A demo id must be exactly valid (catalogue or minted), in any case; other ids are not demo ids (T47a H2). */
+const DemoEventIdSchema = EventIdSchema.refine((id) => classifyDemoEvent(id) !== 'invalid', {
+  error: 'not a demo match id',
+});
+const eventIdPipe = new ZodValidationPipe(DemoEventIdSchema);
+const optionalEventIdPipe = new ZodValidationPipe(DemoEventIdSchema.optional());
+const resultsBodyPipe = new ZodValidationPipe(DemoResultsRequestSchema);
+const viewerPipe = new ZodValidationPipe(PlayerIdSchema.optional());
 
 /** Demo data for the player front and the simulator (spec 004). Same provider key as the wallet. */
 @Controller('v1/demo')
@@ -42,15 +54,54 @@ export class DemoController {
 
   /** A new match per call unless `matchId` is given (then the same id gives the same match). */
   @Get('match')
-  getMatch(@Query('matchId', optionalEventIdPipe) matchId?: string): DemoMatch {
-    return generateMatch(matchId ?? newMatchId(), new Date());
+  getMatch(
+    @Query('matchId', optionalEventIdPipe) matchId?: string,
+    @Query('playerId', viewerPipe) playerId?: string,
+  ): DemoMatch {
+    return generateMatch(
+      matchId ?? newMatchId(),
+      new Date(),
+      this.config.demoResultSecret,
+      playerId,
+    );
   }
 
-  /** Outcomes only, one per selection (D904); callers settle through `/v1/wallet/settle`. */
+  /** The seeded catalogue: several leagues, live and upcoming (T47). */
+  @Get('matches')
+  listMatches(@Query('playerId', viewerPipe) playerId?: string): DemoMatch[] {
+    return generateCatalogue(new Date(), this.config.demoResultSecret, playerId);
+  }
+
+  /**
+   * The outcome of the selection a bet took on this match (T47b). It is drawn from the timeline of
+   * that player in the instance stored with the bet: no time comes from the caller (N1), no other
+   * outcome of the match is returned (N4) and another player gets other outcomes (N2).
+   * Callers settle through `/v1/wallet/settle`.
+   */
   @Post('matches/:matchId/results')
   @HttpCode(HttpStatus.OK)
-  finishMatch(@Param('matchId', eventIdPipe) matchId: string): DemoMatchResults {
-    return decideResults(matchId, this.config.demoResultSecret);
+  async finishMatch(
+    @Param('matchId', eventIdPipe) matchId: string,
+    @Body(resultsBodyPipe) body: DemoResultsRequest,
+  ): Promise<DemoMatchResults> {
+    const bet = await this.players.bet(body.playerId, body.reserveId);
+    const leg = bet.selections.find((item) => item.eventId === matchId);
+    if (leg !== undefined && (await this.players.isLegacyBet(body.reserveId))) {
+      // A bet 18de93a left open: decided exactly as that version would have (T47c, D140).
+      return decideLegacyResults(matchId, this.config.demoResultSecret);
+    }
+    if (leg?.selectionId === undefined) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
+    }
+    const instance = instanceOf(matchId, new Date(bet.createdAt));
+    const decided = decideResults(matchId, this.config.demoResultSecret, instance, body.playerId);
+    const outcomes = decided.outcomes.filter(
+      (item) => item.market === leg.market && item.selectionId === leg.selectionId,
+    );
+    if (outcomes.length === 0) {
+      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
+    }
+    return { matchId, outcomes };
   }
 
   @Get('players')
