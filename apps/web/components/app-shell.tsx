@@ -7,7 +7,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Header, MobileNav, Sidebar, type NavItem } from 'ui';
 import { BACKOFFICE_PATH } from '../lib/constants';
 import { LocaleSwitcher } from './locale-switcher';
-import { SignOutButton } from './sign-out-button';
+import { BackofficeAccountMenu } from '../features/account/backoffice-account-menu';
 
 export type ShellSection = 'play' | 'backoffice';
 
@@ -87,7 +87,7 @@ export function AppShell({
         actions={
           <>
             <LocaleSwitcher />
-            {section === 'backoffice' ? <SignOutButton /> : null}
+            {section === 'backoffice' ? <BackofficeAccountMenu /> : null}
           </>
         }
       />

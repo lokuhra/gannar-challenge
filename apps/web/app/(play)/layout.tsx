@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
-import { AppShell } from '../../components/app-shell';
+import { PlayerShell } from '../../components/player-shell';
 
 export default function PlayLayout({ children }: { children: ReactNode }): ReactElement {
-  return <AppShell section="play">{children}</AppShell>;
+  return <PlayerShell>{children}</PlayerShell>;
 }

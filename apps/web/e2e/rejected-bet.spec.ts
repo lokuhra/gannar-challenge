@@ -15,7 +15,7 @@ test('rejects a stake above the maximum with a localized reason and no debit', a
   t,
 }) => {
   const playerId = await openPlayerFront(app);
-  await expect(app.getByText(t('player.playingAs'))).toBeVisible();
+  await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
   await pickFirstSelection(app);
   const before = await balanceOf(app).innerText();
   await placeBet(app, t, '900.00');

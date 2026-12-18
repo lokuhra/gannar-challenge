@@ -25,7 +25,7 @@ async function expectNoViolations(page: Page): Promise<void> {
 // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
 test('the bet slip works with the keyboard only', async ({ app, t }) => {
   const playerId = await openPlayerFront(app);
-  await expect(app.getByText(t('player.playingAs'))).toBeVisible();
+  await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
   const firstSelection = app.getByRole('group').first().getByRole('button').first();
   await tabTo(app, firstSelection);

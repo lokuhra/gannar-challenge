@@ -1,0 +1,123 @@
+'use client';
+
+import { Menu, Trophy } from 'lucide-react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useState, type ReactElement, type ReactNode } from 'react';
+import { Drawer, DrawerContent, DrawerTitle } from 'ui';
+import { BalancePill } from '../features/account/balance-pill';
+import { PlayerAccountMenu } from '../features/account/player-account-menu';
+import { LocaleSwitcher } from './locale-switcher';
+import { SideMenu } from './side-menu';
+import { Wordmark } from './wordmark';
+
+const SQUARE =
+  'size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring';
+
+function PlayerHeader({
+  railOpen,
+  onToggleRail,
+  onOpenDrawer,
+}: {
+  railOpen: boolean;
+  onToggleRail: () => void;
+  onOpenDrawer: () => void;
+}): ReactElement {
+  const t = useTranslations();
+  return (
+    <header className="gnr-header grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          aria-label={t('menu.open')}
+          aria-haspopup="dialog"
+          className={`${SQUARE} grid min-[1101px]:hidden`}
+          onClick={() => {
+            onOpenDrawer();
+          }}
+        >
+          <Menu aria-hidden={true} className="size-5" />
+        </button>
+        <button
+          type="button"
+          aria-label={t('menu.toggleRail')}
+          aria-expanded={railOpen}
+          aria-controls="side-rail"
+          className={`${SQUARE} hidden min-[1101px]:grid`}
+          onClick={() => {
+            onToggleRail();
+          }}
+        >
+          <Menu aria-hidden={true} className="size-5" />
+        </button>
+        <span className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex">
+          <Trophy aria-hidden={true} className="size-4" />
+          {t('menu.sportsTab')}
+        </span>
+        <Link
+          href="/"
+          className="hidden rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"
+        >
+          <Wordmark label={t('common.appName')} className="h-7 w-auto text-foreground" />
+        </Link>
+      </div>
+      <BalancePill />
+      <div className="flex items-center justify-end gap-1.5">
+        <PlayerAccountMenu />
+        <LocaleSwitcher />
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Shell of the player front, laid out like gannar.com: menu button and Sports tab, wordmark, the
+ * balance in the centre, and the account and language boxes on the right. Every control does
+ * something (T41b, D128): no search, bell, chat or cashier, because nothing is behind them.
+ */
+export function PlayerShell({ children }: { children: ReactNode }): ReactElement {
+  const t = useTranslations();
+  const [railOpen, setRailOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  return (
+    <div className="flex min-h-screen flex-col">
+      <p
+        role="note"
+        className="bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"
+      >
+        {t('demoBanner.text')}
+      </p>
+      <PlayerHeader
+        railOpen={railOpen}
+        onToggleRail={() => {
+          setRailOpen((open) => !open);
+        }}
+        onOpenDrawer={() => {
+          setDrawerOpen(true);
+        }}
+      />
+      <div className="flex flex-1">
+        <aside
+          id="side-rail"
+          hidden={!railOpen}
+          className="gnr-sidebar hidden shrink-0 p-3 min-[1101px]:block"
+        >
+          {railOpen ? <SideMenu /> : null}
+        </aside>
+        <main className="min-w-0 flex-1 p-4">{children}</main>
+      </div>
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <DrawerContent closeLabel={t('menu.close')}>
+          <DrawerTitle className="mb-2 flex h-10 items-center pl-1">
+            <Wordmark label={t('common.appName')} className="h-6 w-auto text-foreground" />
+          </DrawerTitle>
+          <SideMenu
+            onNavigate={() => {
+              setDrawerOpen(false);
+            }}
+          />
+        </DrawerContent>
+      </Drawer>
+    </div>
+  );
+}

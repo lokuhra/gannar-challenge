@@ -95,7 +95,7 @@ export async function pickFirstSelection(page: Page): Promise<void> {
 }
 
 export function balanceOf(page: Page): Locator {
-  return page.locator('strong[aria-live="polite"]');
+  return page.locator('header [aria-live="polite"]');
 }
 
 export async function placeBet(

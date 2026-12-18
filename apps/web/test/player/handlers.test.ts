@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { betOutcome } from '../../lib/player/bet-outcome';
 import {
   handleBet,
+  handleBets,
   handleSession,
+  handleSignOut,
   handleSettle,
   handleWallet,
   type PlayerDeps,
@@ -87,6 +89,18 @@ function applied(body: Body, playerId: string, kind: 'DEBIT' | 'SETTLE'): Respon
   });
 }
 
+const BET = {
+  reserveId: 'W-1',
+  state: 'SETTLED',
+  currency: 'EUR',
+  stake: '10.00',
+  potentialPayout: '23.00',
+  payout: '23.00',
+  settleResult: 'WON',
+  selections: [{ eventId: 'E-1', market: 'match_winner', odds: '2.30', isLive: false }],
+  createdAt: '2026-12-17T10:00:00.000Z',
+};
+
 const RESULTS = {
   matchId: 'E-1',
   outcomes: [{ market: 'match_winner', selectionId: 'home', isWinning: true }],
@@ -96,6 +110,7 @@ function answer(pathname: string, body: Body): Response {
   const playerId = typeof body?.['playerId'] === 'string' ? body['playerId'] : 'web-x';
   const wallet = /^\/v1\/demo\/players\/([^/]+)\/wallet$/.exec(pathname);
   if (wallet) return Response.json(balance(wallet[1] ?? ''));
+  if (/^\/v1\/demo\/players\/[^/]+\/bets$/.test(pathname)) return Response.json([BET]);
   switch (pathname) {
     case '/v1/demo/players':
       return createdPlayer(body);
@@ -352,5 +367,39 @@ describe('betOutcome', () => {
       { market: 'total_goals', selectionId: 'over' },
     ];
     expect(betOutcome(parlay, '92.00', results)).toEqual({ result: 'LOST', payout: '0.00' });
+  });
+});
+
+describe('latest bets and sign out (T41b)', () => {
+  it("lists only the session player's latest bets, asking the API for that one player", async () => {
+    const response = await handleBets(request('/api/demo/bets?limit=3', 'web-abc'), deps);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual([BET]);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/bets?limit=3']);
+    expect(sent[0]?.providerKey).toBe(settings.providerApiKey);
+  });
+
+  it('defaults and clamps the limit, and needs a session', async () => {
+    await handleBets(request('/api/demo/bets', 'web-abc'), deps);
+    await handleBets(request('/api/demo/bets?limit=999', 'web-abc'), deps);
+    await handleBets(request('/api/demo/bets?limit=x', 'web-abc'), deps);
+    expect(sent.map((call) => call.path)).toEqual([
+      '/v1/demo/players/web-abc/bets?limit=5',
+      '/v1/demo/players/web-abc/bets?limit=20',
+      '/v1/demo/players/web-abc/bets?limit=5',
+    ]);
+    expect((await handleBets(request('/api/demo/bets', null), deps)).status).toBe(401);
+  });
+
+  it('sign out expires the player cookie server-side and calls nothing upstream', async () => {
+    const response = await handleSignOut();
+    expect(response.status).toBe(204);
+    const cookie = response.headers.get('set-cookie') ?? '';
+    expect(cookie).toContain(`${PLAYER_SESSION_COOKIE}=;`);
+    expect(cookie).toContain('Max-Age=0');
+    expect(cookie).toContain('Path=/');
+    expect(cookie).toContain('Secure');
+    expect(cookie).toContain('HttpOnly');
+    expect(sent).toEqual([]);
   });
 });

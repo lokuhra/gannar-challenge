@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,12 +13,19 @@ vi.mock('next/navigation', () => ({
 function renderShell(locale: 'en' | 'es' | 'pt'): void {
   render(
     <NextIntlClientProvider locale={locale} messages={getMessages(locale)}>
-      <AppShell section="backoffice">
-        <p>content</p>
-      </AppShell>
+      <QueryClientProvider client={new QueryClient()}>
+        <AppShell section="backoffice">
+          <p>content</p>
+        </AppShell>
+      </QueryClientProvider>
     </NextIntlClientProvider>,
   );
 }
+
+vi.stubGlobal(
+  'fetch',
+  vi.fn(() => Promise.resolve(Response.json({ username: 'operator', role: 'operator' }))),
+);
 
 describe('AppShell', () => {
   it('shows the permanent demo banner in the active locale', () => {
@@ -35,6 +43,9 @@ describe('AppShell', () => {
   it('renders the page content and the locale switcher', () => {
     renderShell('pt');
     expect(screen.getByText('content')).toBeInTheDocument();
-    expect(screen.getByLabelText(getMessages('pt').locale.label)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: getMessages('pt').locale.pt })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: getMessages('pt').account.operatorMenu }),
+    ).toBeInTheDocument();
   });
 });
