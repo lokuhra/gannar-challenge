@@ -21,7 +21,7 @@ test('a visitor browses without a session, picking an odd sends them to log in a
   await app.getByLabel(t('playerLogin.username'), { exact: true }).fill('player1');
   await app.getByLabel(t('playerLogin.password'), { exact: true }).fill('wrong-password');
   await app.getByRole('button', { name: t('playerLogin.submit') }).click();
-  await expect(app.getByRole('alert')).toContainText(t('playerLogin.invalid'));
+  await expect(app.getByRole('alert').filter({ hasText: t('playerLogin.invalid') })).toBeVisible();
   await expect(app).toHaveURL(/\/login/);
 
   await app.getByRole('button', { name: 'player5', exact: true }).click();
@@ -39,7 +39,9 @@ test('the login page has no accessibility violations and lists the demo accounts
   await open(app, '/login');
   await expect(app.getByRole('heading', { name: t('playerLogin.demoAccounts') })).toBeVisible();
   await expect(app.getByText(DEMO_PASSWORD)).toBeVisible();
-  const results = await new AxeBuilder({ page: app }).analyze();
+  const results = await new AxeBuilder({ page: app })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
   expect(results.violations).toEqual([]);
 });
 

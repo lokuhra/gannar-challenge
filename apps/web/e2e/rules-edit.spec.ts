@@ -32,8 +32,10 @@ async function publishMaxStake(page: Page, t: T, change: MaxStakeChange): Promis
 }
 
 /** Bets as the context's demo player (the session cookie keeps it across visits, D913); returns its id. */
-async function tryBet(page: Page, t: T, stake: string): Promise<string> {
-  const playerId = await openPlayerFront(page);
+async function tryBet(page: Page, t: T, stake: string, again?: string): Promise<string> {
+  // The first bet logs a fresh account in; the second one keeps the session cookie of that account.
+  const playerId = again ?? (await openPlayerFront(page));
+  if (again !== undefined) await open(page, '/');
   await pickFirstSelection(page);
   await placeBet(page, t, stake);
   return playerId;
@@ -52,7 +54,7 @@ test('a lowered maximum stake rejects the next bet and shows in the history', as
   await expect.poll(() => walletTotal(playerId)).toBe('900.00');
 
   await publishMaxStake(app, t, { base: '50.00', live: '25.00', reason });
-  expect(await tryBet(app, t, '100.00')).toBe(playerId);
+  expect(await tryBet(app, t, '100.00', playerId)).toBe(playerId);
   const alert = app.getByRole('alert').filter({ hasText: t('player.betRejected') });
   await expect(alert).toContainText(t('reason.STAKE_ABOVE_MAX'));
   expect(await walletTotal(playerId)).toBe('900.00');

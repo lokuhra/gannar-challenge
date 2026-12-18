@@ -1,0 +1,56 @@
+command:   scripts\pnpm.cmd --filter web e2e e2e/login.spec.ts e2e/rules-edit.spec.ts e2e/a11y.spec.ts --project=en
+timestamp: 2026-12-18T21:49:05.627Z
+commit:    cb923c9
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test e2e/login.spec.ts e2e/rules-edit.spec.ts e2e/a11y.spec.ts --project\=en
+
+
+Running 12 tests using 1 worker
+
+  ✘   1 [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only (5.9s)
+  ✓   2 [en] › e2e/a11y.spec.ts:45:1 › the rules form works with the keyboard only (3.8s)
+  ✓   3 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the player front (6.2s)
+  ✓   4 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office login (1.4s)
+  ✓   5 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office overview (2.8s)
+  ✓   6 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office players (3.9s)
+  ✓   7 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office decisions (2.9s)
+  ✓   8 [en] › e2e/a11y.spec.ts:69:3 › axe finds no WCAG A/AA violations on the back office rules (4.4s)
+  ✓   9 [en] › e2e/login.spec.ts:6:1 › a visitor browses without a session, picking an odd sends them to log in and back (3.1s)
+  ✓  10 [en] › e2e/login.spec.ts:35:1 › the login page has no accessibility violations and lists the demo accounts (2.2s)
+  ✓  11 [en] › e2e/login.spec.ts:48:1 › a request without a session cannot bet or read a wallet (177ms)
+  ✓  12 [en] › e2e/rules-edit.spec.ts:45:1 › a lowered maximum stake rejects the next bet and shows in the history (6.6s)
+
+
+  1) [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only ──────────────────────
+
+    Error: not reachable with the Tab key
+
+      12 |     if (await target.evaluate((node) => node === document.activeElement)) return;
+      13 |   }
+    > 14 |   throw new Error('not reachable with the Tab key');
+         |         ^
+      15 | }
+      16 |
+      17 | async function expectNoViolations(page: Page): Promise<void> {
+        at tabTo (/work/apps/web/e2e/a11y.spec.ts:14:9)
+        at /work/apps/web/e2e/a11y.spec.ts:31:3
+
+    Error Context: e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/a11y-the-bet-slip-works-with-the-keyboard-only-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/a11y.spec.ts:26:1 › the bet slip works with the keyboard only ───────────────────────
+  11 passed (2.0m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test e2e/login.spec.ts e2e/rules-edit.spec.ts e2e/a11y.spec.ts --project\=en`
+Exit status 1

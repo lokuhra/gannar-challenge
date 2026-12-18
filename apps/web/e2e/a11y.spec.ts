@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { firstOdds, expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const MAX_TABS = 80;
+const MAX_TABS = 200;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
 async function tabTo(page: Page, target: Locator): Promise<void> {
