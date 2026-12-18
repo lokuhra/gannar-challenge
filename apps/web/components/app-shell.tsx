@@ -1,0 +1,101 @@
+'use client';
+
+import { Gauge, LayoutDashboard, ListChecks, Scale, Trophy, Users } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import type { ReactElement, ReactNode } from 'react';
+import { Header, MobileNav, Sidebar, type NavItem } from 'ui';
+import { BACKOFFICE_PATH } from '../lib/constants';
+import { LocaleSwitcher } from './locale-switcher';
+import { SignOutButton } from './sign-out-button';
+
+export type ShellSection = 'play' | 'backoffice';
+
+interface NavEntry {
+  href: string;
+  labelKey: 'play' | 'backoffice' | 'overview' | 'players' | 'decisions' | 'rules';
+  icon: ReactElement;
+}
+
+const ICON_CLASS = 'size-5';
+
+const PLAY_ENTRIES: readonly NavEntry[] = [
+  { href: '/', labelKey: 'play', icon: <Trophy aria-hidden={true} className={ICON_CLASS} /> },
+  {
+    href: BACKOFFICE_PATH,
+    labelKey: 'backoffice',
+    icon: <Gauge aria-hidden={true} className={ICON_CLASS} />,
+  },
+];
+
+const BACKOFFICE_ENTRIES: readonly NavEntry[] = [
+  {
+    href: BACKOFFICE_PATH,
+    labelKey: 'overview',
+    icon: <LayoutDashboard aria-hidden={true} className={ICON_CLASS} />,
+  },
+  {
+    href: `${BACKOFFICE_PATH}/players`,
+    labelKey: 'players',
+    icon: <Users aria-hidden={true} className={ICON_CLASS} />,
+  },
+  {
+    href: `${BACKOFFICE_PATH}/decisions`,
+    labelKey: 'decisions',
+    icon: <ListChecks aria-hidden={true} className={ICON_CLASS} />,
+  },
+  {
+    href: `${BACKOFFICE_PATH}/rules`,
+    labelKey: 'rules',
+    icon: <Scale aria-hidden={true} className={ICON_CLASS} />,
+  },
+  { href: '/', labelKey: 'play', icon: <Trophy aria-hidden={true} className={ICON_CLASS} /> },
+];
+
+/** The nav entry whose path is the longest prefix of the current path is the current page. */
+function currentHref(entries: readonly NavEntry[], pathname: string): string | undefined {
+  const matches = entries.filter(({ href }) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`),
+  );
+  return matches.sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
+/** Header with the demo banner, sidebar on desktop, bottom nav on mobile (conventions/07). */
+export function AppShell({
+  section,
+  children,
+}: {
+  section: ShellSection;
+  children: ReactNode;
+}): ReactElement {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const entries = section === 'play' ? PLAY_ENTRIES : BACKOFFICE_ENTRIES;
+  const current = currentHref(entries, pathname);
+  const items: NavItem[] = entries.map((entry) => ({
+    href: entry.href,
+    label: t(`nav.${entry.labelKey}`),
+    icon: entry.icon,
+    current: entry.href === current,
+  }));
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header
+        brand={t('common.appName')}
+        banner={t('demoBanner.text')}
+        actions={
+          <>
+            <LocaleSwitcher />
+            {section === 'backoffice' ? <SignOutButton /> : null}
+          </>
+        }
+      />
+      <div className="flex flex-1">
+        <Sidebar label={t('nav.mainNavigation')} items={items} />
+        <main className="flex-1 p-4 pb-24 min-[1101px]:pb-4">{children}</main>
+      </div>
+      <MobileNav label={t('nav.mainNavigation')} items={items} />
+    </div>
+  );
+}

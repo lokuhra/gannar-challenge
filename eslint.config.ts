@@ -6,6 +6,7 @@ export default defineConfig(
   {
     ignores: [
       '**/dist/**',
+      '**/.next/**',
       '**/node_modules/**',
       '**/coverage/**',
       '.claude/**',

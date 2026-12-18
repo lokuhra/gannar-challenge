@@ -1,0 +1,223 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/betting-logic.test.ts
+timestamp: 2026-12-18T01:13:46.420Z
+commit:    8e361c5
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+   [31m❯[39m slip math (contract helpers, no float) [2m(3)[22m
+[31m     [31m×[31m multiplies the odds and rounds the payout once, half up[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m returns null for an empty slip or an invalid stake[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m validates the stake as a positive money string[39m[32m 1[2mms[22m[39m
+   [31m❯[39m slip store [2m(2)[22m
+[31m     [31m×[31m adds up to three selections and refuses the fourth[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m replaces the pick of the same market and removes on a second click[39m[32m 1[2mms[22m[39m
+   [31m❯[39m placeBet [2m(3)[22m
+[31m     [31m×[31m reserves with the computed payout, then debits the same reserve[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m does not debit a rejected bet and returns the reasons with the unchanged balance[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m reports an API error code without debiting[39m[32m 1[2mms[22m[39m
+   [31m❯[39m settleOpenBets [2m(1)[22m
+[31m     [31m×[31m asks for the results and settles each bet as WON with its payout or LOST with 0.00[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[90m (9)[39m
+[2m   Start at [22m 01:13:45
+[2m   Duration [22m 972ms[2m (environment 57%, transform 22%, setup 16%, tests 2%, import 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/betting-logic.test.ts
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797556424940 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip math (contract helpers, no float)[2m > [22mmultiplies the odds and rounds the payout once, half up
+[31m[1mAssertionError[22m: expected '' to be '9.20' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 9.20[39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m13:41[22m[39m
+    [90m 11|[39m [34mdescribe[39m([32m'slip math (contract helpers, no float)'[39m[33m,[39m () [33m=>[39m {
+    [90m 12|[39m   [34mit[39m([32m'multiplies the odds and rounds the payout once, half up'[39m[33m,[39m () [33m=>[39m {
+    [90m 13|[39m     [34mexpect[39m([34mtotalOdds[39m([[32m'2.30'[39m[33m,[39m [32m'4.00'[39m]))[33m.[39m[34mtoBe[39m([32m'9.20'[39m)[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m 14|[39m     [34mexpect[39m([34mpotentialPayout[39m([32m'20.00'[39m[33m,[39m [[32m'2.30'[39m[33m,[39m [32m'4.00'[39m]))[33m.[39m[34mtoBe[39m([32m'184.00'[39m)[33m;[39m
+    [90m 15|[39m     [34mexpect[39m([34mpotentialPayout[39m([32m'0.10'[39m[33m,[39m [[32m'1.05'[39m]))[33m.[39m[34mtoBe[39m([32m'0.11'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip math (contract helpers, no float)[2m > [22mreturns null for an empty slip or an invalid stake
+[31m[1mAssertionError[22m: expected '' to be null[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+""
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m20:42[22m[39m
+    [90m 18|[39m
+    [90m 19|[39m   [34mit[39m([32m'returns null for an empty slip or an invalid stake'[39m[33m,[39m () [33m=>[39m {
+    [90m 20|[39m     [34mexpect[39m([34mpotentialPayout[39m([32m'20.00'[39m[33m,[39m []))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 21|[39m     [34mexpect[39m([34mpotentialPayout[39m([32m'abc'[39m[33m,[39m [[32m'2.00'[39m]))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 22|[39m     [34mexpect[39m([34mpotentialPayout[39m([32m'0.00'[39m[33m,[39m [[32m'2.00'[39m]))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip math (contract helpers, no float)[2m > [22mvalidates the stake as a positive money string
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m27:34[22m[39m
+    [90m 25|[39m   [34mit[39m([32m'validates the stake as a positive money string'[39m[33m,[39m () [33m=>[39m {
+    [90m 26|[39m     [34mexpect[39m([34misValidStake[39m([32m'10.00'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 27|[39m     [34mexpect[39m([34misValidStake[39m([32m'0.00'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 28|[39m     [34mexpect[39m([34misValidStake[39m([32m'10'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 29|[39m     [34mexpect[39m([34misValidStake[39m([32m'-1.00'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip store[2m > [22madds up to three selections and refuses the fourth
+[31m[1mAssertionError[22m: expected 'full' to be 'added' // Object.is equality[39m
+
+Expected: [32m"added"[39m
+Received: [31m"full"[39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m40:55[22m[39m
+    [90m 38|[39m   [34mit[39m([32m'adds up to three selections and refuses the fourth'[39m[33m,[39m () [33m=>[39m {
+    [90m 39|[39m     [35mconst[39m { toggle } [33m=[39m useSlipStore[33m.[39m[34mgetState[39m()[33m;[39m
+    [90m 40|[39m     [34mexpect[39m([34mtoggle[39m([34mselection[39m([32m'match_winner'[39m[33m,[39m [32m'home'[39m)))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m   |[39m                                                       [31m^[39m
+    [90m 41|[39m     [34mexpect[39m([34mtoggle[39m([34mselection[39m([32m'total_goals'[39m[33m,[39m [32m'over'[39m)))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m 42|[39m     expect(toggle(selection('both_teams_to_score', 'yes'))).toBe('adde…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip store[2m > [22mreplaces the pick of the same market and removes on a second click
+[31m[1mAssertionError[22m: expected 'full' to be 'added' // Object.is equality[39m
+
+Expected: [32m"added"[39m
+Received: [31m"full"[39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m50:55[22m[39m
+    [90m 48|[39m     [35mconst[39m { toggle } [33m=[39m useSlipStore[33m.[39m[34mgetState[39m()[33m;[39m
+    [90m 49|[39m     [34mtoggle[39m([34mselection[39m([32m'match_winner'[39m[33m,[39m [32m'home'[39m))[33m;[39m
+    [90m 50|[39m     [34mexpect[39m([34mtoggle[39m([34mselection[39m([32m'match_winner'[39m[33m,[39m [32m'away'[39m)))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m   |[39m                                                       [31m^[39m
+    [90m 51|[39m     expect(useSlipStore.getState().selections.map((s) => s.selectionId…
+    [90m 52|[39m     [34mexpect[39m([34mtoggle[39m([34mselection[39m([32m'match_winner'[39m[33m,[39m [32m'away'[39m)))[33m.[39m[34mtoBe[39m([32m'removed'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mplaceBet[2m > [22mreserves with the computed payout, then debits the same reserve
+[31m[1mAssertionError[22m: expected [] to deeply equal [ '/api/wallet/reserve', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "/api/wallet/reserve",[39m
+[32m-   "/api/wallet/debit",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m95:37[22m[39m
+    [90m 93|[39m     })[33m;[39m
+    [90m 94|[39m     [35mconst[39m result [33m=[39m [35mawait[39m [34mplaceBet[39m(input)[33m;[39m
+    [90m 95|[39m     expect(calls.map((c) => c.url)).toEqual(['/api/wallet/reserve', '/…
+    [90m   |[39m                                     [31m^[39m
+    [90m 96|[39m     expect(calls[0]?.body).toMatchObject({ stake: '20.00', potentialPa…
+    [90m 97|[39m     expect(calls[1]?.body).toMatchObject({ amount: '20.00', playerId: …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mplaceBet[2m > [22mdoes not debit a rejected bet and returns the reasons with the unchanged balance
+[31m[1mAssertionError[22m: expected [] to deeply equal [ '/api/wallet/reserve' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "/api/wallet/reserve",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m110:18[22m[39m
+    [90m108|[39m     })[33m;[39m
+    [90m109|[39m     [35mconst[39m result [33m=[39m [35mawait[39m [34mplaceBet[39m(input)[33m;[39m
+    [90m110|[39m     [34mexpect[39m(urls)[33m.[39m[34mtoEqual[39m([[32m'/api/wallet/reserve'[39m])[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m111|[39m     expect(result).toEqual({ kind: 'rejected', reasonCodes: ['STAKE_AB…
+    [90m112|[39m     vi[33m.[39m[34munstubAllGlobals[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mplaceBet[2m > [22mreports an API error code without debiting
+[31m[1mAssertionError[22m: expected { kind: 'error', code: 'INTERNAL' } to deeply equal { kind: 'error', code: 'OVERLOADED' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "OVERLOADED",[39m
+[31m+   "code": "INTERNAL",[39m
+[2m    "kind": "error",[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m119:35[22m[39m
+    [90m117|[39m       Promise.resolve(Response.json({ code: 'OVERLOADED', message: 'bu…
+    [90m118|[39m     )[33m;[39m
+    [90m119|[39m     expect(await placeBet(input)).toEqual({ kind: 'error', code: 'OVER…
+    [90m   |[39m                                   [31m^[39m
+    [90m120|[39m     vi[33m.[39m[34munstubAllGlobals[39m()[33m;[39m
+    [90m121|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22msettleOpenBets[2m > [22masks for the results and settles each bet as WON with its payout or LOST with 0.00
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { reserveId: 'R-W', …(3) }, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "payout": "23.00",[39m
+[32m-     "playerId": "P-1",[39m
+[32m-     "reserveId": "R-W",[39m
+[32m-     "result": "WON",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "payout": "0.00",[39m
+[32m-     "playerId": "P-1",[39m
+[32m-     "reserveId": "R-L",[39m
+[32m-     "result": "LOST",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m146:21[22m[39m
+    [90m144|[39m     })[33m;[39m
+    [90m145|[39m     [35mawait[39m [34msettleOpenBets[39m([32m'E-1'[39m[33m,[39m bets)[33m;[39m
+    [90m146|[39m     [34mexpect[39m(settles)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                     [31m^[39m
+    [90m147|[39m       { reserveId: 'R-W', playerId: 'P-1', result: 'WON', payout: '23.…
+    [90m148|[39m       { reserveId: 'R-L', playerId: 'P-1', result: 'LOST', payout: '0.…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+
