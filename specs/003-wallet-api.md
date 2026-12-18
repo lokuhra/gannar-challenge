@@ -31,9 +31,9 @@ Four idempotent operations that move simulated money correctly under concurrency
 - Concurrent duplicates serialise on the unique key (`INSERT ... ON CONFLICT`), never on application memory.
 
 ## Out of order
-- **Settle before debit:** the bet is charged and settled in one transaction. A later `debit` for it is a no-op replay (`status: already_debited`).
+- **Settle before debit:** the bet is charged and settled in one transaction. A later `debit` for it moves no money and returns `200` with `outcome: ALREADY_APPLIED` (contract `OperationResponse`).
 - **Settle before reserve** (bet unknown): the event is stored in `inbox_events` (durable, committed before `202 PARKED`). When `reserve` for that `reserveId` is accepted, the inbox is drained in the same transaction chain and applied exactly once.
-- **Cancel before reserve:** a tombstone is stored; the late `reserve` is rejected `ALREADY_CANCELLED`.
+- **Cancel before reserve:** a tombstone is stored durably and the cancel answers `202 PARKED` (operation `CANCEL`); the late `reserve` is rejected `ALREADY_CANCELLED` and moves no money.
 - **Debit before reserve:** parked like settle.
 - Inbox events not applicable after 24 h move to `dead_letter` and show in the back office.
 

@@ -14,7 +14,7 @@ Session models: **lane A = opus**, **lane B = sonnet** (each worktree's `.claude
 |---|---|---|---|
 | **opus** | T03, T04, T05, T06, T07, T09, T10, T11, T12, T15, T18 | T29 | A bug here is disqualifying (money, idempotency, concurrency, durability, risk rules, auth) or the reasoning carries the points (tuning, AWS design and cost) |
 | **sonnet** | T01, T02, T08, T13, T14, T16, T17, T19 | T20, T21, T22, T23, T24, T25, T26, T27, T28 | Well-specified implementation with strong tests around it |
-| **haiku** | - | - | Reserved for mechanical follow-ups the supervisor adds |
+| **haiku** | - | T20a | Mechanical follow-ups the supervisor adds |
 
 ## Architecture (decided, see docs/decisions.md)
 
@@ -119,6 +119,11 @@ Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Sec
 **Criteria:** [x] matches specs 003 and 005; [x] renders on GitHub (8 Mermaid blocks, all rendered by mermaid-cli without errors).
 **Verification:** `node scripts/evidence.ts T20 diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg` (`-p` added, see D900)
 **Dep.:** T00 · **Folders:** `docs/diagrams` · **Size:** M
+
+### - [ ] T20a [B]: Diagram 1 follow-up (supervisor review)
+In `docs/diagrams/01-system.md` section 2.1 align with spec 003 / contract: the late debit answers `200 outcome ALREADY_APPLIED` (not "status already_debited"); cancel before reserve answers `202 PARKED` (not 200). Re-render the SVGs.
+**Verification:** `node scripts/evidence.ts T20a diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg`
+**Dep.:** T20 · **Folders:** `docs/diagrams` · **Size:** S · **Model:** haiku
 
 ### - [ ] T21 [B]: `packages/ui` - tokens and shadcn components
 Tailwind v4 importing `design/gannar/tokens.css` mapped to shadcn variables; shadcn init (Radix); components: Button (primary/secondary/success/outline/ghost with hover rim), Card, Badge, Pill, Input, Select, Dialog, Tabs, Table (pill rows), Toast (Sonner), RiskLevelBadge (text + lucide icon + color), Header with the demo banner, Sidebar, MobileNav, LiveDot. Montserrat via `next/font/local`.
