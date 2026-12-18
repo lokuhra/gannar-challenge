@@ -10,9 +10,16 @@ import { marketText, selectionText } from '../sportsbook/labels';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, potentialPayout, totalOdds } from './slip-math';
-import { MAX_SELECTIONS, useSlipStore } from './slip-store';
+import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from './slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
-import { useFinishMatch, usePlaceBet, useSessionPlayer, useWallet } from './use-betting';
+import {
+  useFinishMatch,
+  useMatchById,
+  usePlaceBet,
+  useSessionPlayer,
+  useWallet,
+} from './use-betting';
+import { selectionOdds } from './current-odds';
 
 type Feedback =
   | { kind: 'accepted' }
@@ -70,6 +77,55 @@ function SlipLines({ odds }: { odds: string[] }): ReactElement {
   );
 }
 
+/**
+ * The picks whose price moved since they were added (T67). Placing is blocked until the player accepts, so the
+ * price they see is the price the bet is made at.
+ */
+function OddsChanged({
+  changes,
+}: {
+  changes: { eventId: string; market: string; was: string; now: string }[];
+}): ReactElement | null {
+  const t = useTranslations();
+  const acceptOdds = useSlipStore((state) => state.acceptOdds);
+  if (changes.length === 0) return null;
+  return (
+    <div role="alert" className="gnr-card mt-2 p-3 text-sm">
+      <p className="font-bold">{t('slip.oddsChanged')}</p>
+      <ul className="mt-1">
+        {changes.map((change) => (
+          <li key={`${change.eventId}-${change.market}`}>
+            {marketText(t, change.market)}: {change.was} → <strong>{change.now}</strong>
+          </li>
+        ))}
+      </ul>
+      <Button
+        className="mt-2 w-full"
+        variant="secondary"
+        onClick={() => {
+          for (const change of changes) acceptOdds(change.eventId, change.market, change.now);
+        }}
+      >
+        {t('slip.acceptOdds')}
+      </Button>
+    </div>
+  );
+}
+
+/** The picks of the slip whose price at the match differs from the one they were added at (T67). */
+function useOddsChanges(
+  matchId: string,
+  selections: SlipSelection[],
+): { eventId: string; market: string; was: string; now: string }[] {
+  const live = useMatchById(matchId);
+  return selections.flatMap((selection) => {
+    const now = selectionOdds(live.data, selection);
+    return now === undefined || now === selection.odds
+      ? []
+      : [{ eventId: selection.eventId, market: selection.market, was: selection.odds, now }];
+  });
+}
+
 function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactElement {
   const t = useTranslations();
   const setStake = useSlipStore((state) => state.setStake);
@@ -117,10 +173,11 @@ function BetSlip({
       onResult({ kind: 'rejected', reasonCodes: result.reasonCodes });
     else onResult({ kind: 'error', code: result.code });
   });
+  const changes = useOddsChanges(matchId, selections);
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
-  const canPlace = selections.length > 0 && stakeOk && !placing.isPending;
+  const canPlace = selections.length > 0 && stakeOk && !placing.isPending && changes.length === 0;
 
   return (
     <div>
@@ -134,6 +191,7 @@ function BetSlip({
           {t('slip.maxSelections', { max: MAX_SELECTIONS })}
         </p>
       ) : null}
+      <OddsChanged changes={changes} />
       <StakeField stake={stake} valid={stakeOk} />
       <p className="mt-2">
         {t('slip.potentialPayout')}:{' '}

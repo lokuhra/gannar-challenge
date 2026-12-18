@@ -7,6 +7,7 @@ import { cn } from 'ui';
 import { useSlipStore } from '../betting/slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import { useLabels } from './labels';
+import { useOddsFlash } from './use-odds-flash';
 import type { Market } from './model';
 
 type Selection = Market['selections'][number];
@@ -68,6 +69,7 @@ export function OddsButton({
     ),
   );
   const text = labels.selection(match, market.market, selection.label);
+  const flash = useOddsFlash(selection.odds);
   const pick = (): void => {
     // Browsing is open; picking an odd needs a session (T55)
     if (!requireLogin()) return;
@@ -85,9 +87,10 @@ export function OddsButton({
     <button
       type="button"
       aria-pressed={active}
+      data-flash={flash ?? undefined}
       onClick={pick}
       className={cn(
-        'min-w-0 rounded-md border border-transparent outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
+        'ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
         active
           ? 'bg-primary text-foreground'
           : 'bg-secondary text-foreground-alt hover:bg-secondary-hover',

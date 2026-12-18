@@ -24,6 +24,8 @@ interface SlipState {
   /** Click on an odd: adds, replaces the pick of the same market, removes the same pick, or says it is full. */
   toggle: (selection: SlipSelection) => 'added' | 'removed' | 'full';
   remove: (eventId: string, market: string) => void;
+  /** The player accepted a new price for a pick (T67): the slip holds it from now on. */
+  acceptOdds: (eventId: string, market: string, odds: string) => void;
   setStake: (stake: string) => void;
   clear: () => void;
 }
@@ -66,6 +68,13 @@ export const useSlipStore = create<SlipState>()((set, get) => ({
     set({
       selections: get().selections.filter((item) => !sameMarket(item, { eventId, market })),
       full: false,
+    });
+  },
+  acceptOdds: (eventId, market, odds) => {
+    set({
+      selections: get().selections.map((item) =>
+        sameMarket(item, { eventId, market }) ? { ...item, odds } : item,
+      ),
     });
   },
   setStake: (stake) => {

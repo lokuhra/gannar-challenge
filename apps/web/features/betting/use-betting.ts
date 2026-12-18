@@ -23,23 +23,31 @@ export const bettingKeys = {
   bets: ['bets'] as const,
 };
 
-const NEVER_STALE = { staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false } as const;
+/** Live matches move, so the list and the event page ask again every few seconds (T67). */
+export const LIVE_REFRESH_MS = 5000;
+/** TanStack Query pauses an interval while the tab is hidden when `refetchIntervalInBackground` is false. */
+const LIVE = {
+  staleTime: 0,
+  refetchInterval: LIVE_REFRESH_MS,
+  refetchIntervalInBackground: false,
+  refetchOnWindowFocus: true,
+} as const;
 
-/** The matches of the list page: loaded once per page load, so a reload is the "new match". */
+/** The matches of the list page, refreshed every few seconds while the tab is visible (T67). */
 export function useMatches(): UseQueryResult<DemoMatch[]> {
   return useQuery({
     queryKey: bettingKeys.matches,
     queryFn: bettingApi.getMatches,
-    ...NEVER_STALE,
+    ...LIVE,
   });
 }
 
-/** One match by id (the event page): the id derives the same match, so it survives a reload. */
+/** One match by id (the event page): the id derives the same match; refreshed like the list (T67). */
 export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
   return useQuery({
     queryKey: bettingKeys.match(matchId),
     queryFn: () => bettingApi.getMatch(matchId),
-    ...NEVER_STALE,
+    ...LIVE,
   });
 }
 

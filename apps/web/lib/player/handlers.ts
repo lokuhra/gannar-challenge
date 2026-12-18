@@ -214,7 +214,7 @@ export async function handleLogoutAll(request: Request, deps: PlayerDeps): Promi
 
 /**
  * `POST /api/player/topup`: "Reset demo balance". The API puts the session player's wallet back to 1,000.00 when
- * its available balance is under 500.00 (audited entry, once a minute). Each click is its own key, so a double
+ * its balance plus the stake of its open bets is under 500.00 (audited ledger entry, once a minute). Each click is its own key, so a double
  * click is two harmless asks; a retry of the same request is not a thing the browser does.
  */
 export async function handleTopup(request: Request, deps: PlayerDeps): Promise<Response> {
