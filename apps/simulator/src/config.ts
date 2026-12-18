@@ -61,7 +61,7 @@ export const DEFAULT_CONFIG: SimulationConfig = {
   durationMs: 10_000,
   players: 50,
   mix: { casual: 50, high_roller: 10, sharp: 10, bot: 10, prober: 10, chaser: 10 },
-  currency: 'EUR',
+  currency: 'USD',
   openingBalance: '1000.00',
   stakeCap: '500.00',
   chaos: NO_CHAOS,

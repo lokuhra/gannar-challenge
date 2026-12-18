@@ -6,6 +6,7 @@ const db = useTestDatabase();
 
 const EXPECTED_TABLES = [
   'bets',
+  'currency_conversions',
   'dead_letters',
   'decisions',
   'event_liability',

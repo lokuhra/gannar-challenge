@@ -40,7 +40,7 @@ const match = {
 };
 
 function balance(playerId: string, total = '1000.00'): Record<string, string> {
-  return { playerId, currency: 'EUR', total, held: '0.00', available: total };
+  return { playerId, currency: 'USD', total, held: '0.00', available: total };
 }
 
 interface Sent {
@@ -93,7 +93,7 @@ function applied(body: Body, playerId: string, kind: 'DEBIT' | 'SETTLE'): Respon
 const BET = {
   reserveId: 'W-1',
   state: 'SETTLED',
-  currency: 'EUR',
+  currency: 'USD',
   stake: '10.00',
   potentialPayout: '23.00',
   payout: '23.00',

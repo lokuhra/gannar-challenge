@@ -1,0 +1,43 @@
+command:   scripts\pnpm.cmd --filter simulator test test/currency
+timestamp: 2026-12-18T18:44:53.197Z
+commit:    677b25d
+exit code: 1
+------------------------------------------------------------
+
+> simulator@0.0.0 test /work/apps/simulator
+> vitest run test/currency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+
+ [31m❯[39m [30m[43m simulator [49m[39m test/currency.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 8[2mms[22m[39m
+   [31m❯[39m simulator currency [2m(1)[22m
+[31m     [31m×[31m defaults to USD[39m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 18:44:52
+[2m   Duration [22m 245ms[2m (transform 59%, import 29%, tests 8%, worker 4%)[22m
+
+/work/apps/simulator:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  simulator@0.0.0 test: `vitest run test/currency`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/currency.test.ts[2m > [22msimulator currency[2m > [22mdefaults to USD
+[31m[1mAssertionError[22m: expected 'EUR' to be 'USD' // Object.is equality[39m
+
+Expected: [32m"USD"[39m
+Received: [31m"EUR"[39m
+
+[36m [2m❯[22m test/currency.test.ts:[2m7:37[22m[39m
+    [90m  5|[39m [34mdescribe[39m([32m'simulator currency'[39m[33m,[39m () [33m=>[39m {
+    [90m  6|[39m   [34mit[39m([32m'defaults to USD'[39m[33m,[39m () [33m=>[39m {
+    [90m  7|[39m     [34mexpect[39m([33mDEFAULT_CONFIG[39m[33m.[39mcurrency)[33m.[39m[34mtoBe[39m([32m'USD'[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m  8|[39m   })[33m;[39m
+    [90m  9|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

@@ -16,7 +16,7 @@ const DEFAULTS = {
   selections: 3,
   velocity: 20,
 } as const;
-const CURRENCY = 'EUR';
+const CURRENCY = 'USD';
 
 const LEVELS = [
   { level: 'LOW', icon: ShieldCheck, tone: 'text-risk-low' },

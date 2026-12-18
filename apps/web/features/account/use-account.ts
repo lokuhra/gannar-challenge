@@ -18,7 +18,7 @@ export function useBets(limit: number, enabled = true): UseQueryResult<DemoBet[]
   });
 }
 
-/** Amount formatter for the active locale ("€990,00" in es). */
+/** Amount formatter for the active locale ("990,00 US$" in es). */
 export function useMoney(): (amount: string, currency: string) => string {
   const raw = useLocale();
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;

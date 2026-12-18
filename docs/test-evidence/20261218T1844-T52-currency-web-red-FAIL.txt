@@ -1,0 +1,101 @@
+command:   scripts\pnpm.cmd --filter web test test/demo-currency test/player-shell test/player/handlers test/betting-logic
+timestamp: 2026-12-18T18:44:58.279Z
+commit:    677b25d
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/demo-currency test/player-shell test/player/handlers test/betting-logic
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/demo-currency.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+   [31m❯[39m demo currency [2m(4)[22m
+[31m     [31m×[31m is USD[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m formats a demo amount in en with a dollar sign[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m formats a demo amount in es with a dollar sign[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m formats a demo amount in pt with a dollar sign[39m[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 694[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m35 passed[39m[22m[90m (39)[39m
+[2m   Start at [22m 18:44:55
+[2m   Duration [22m 2.70s[2m (transform 33%, environment 28%, import 14%, tests 14%, setup 11%, worker 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/demo-currency test/player-shell test/player/handlers test/betting-logic`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797619495034 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/demo-currency.test.ts[2m > [22mdemo currency[2m > [22mis USD
+[31m[1mAssertionError[22m: expected 'EUR' to be 'USD' // Object.is equality[39m
+
+Expected: [32m"USD"[39m
+Received: [31m"EUR"[39m
+
+[36m [2m❯[22m test/demo-currency.test.ts:[2m8:27[22m[39m
+    [90m  6|[39m [34mdescribe[39m([32m'demo currency'[39m[33m,[39m () [33m=>[39m {
+    [90m  7|[39m   [34mit[39m([32m'is USD'[39m[33m,[39m () [33m=>[39m {
+    [90m  8|[39m     [34mexpect[39m([33mDEMO_CURRENCY[39m)[33m.[39m[34mtoBe[39m([32m'USD'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m  9|[39m   })[33m;[39m
+    [90m 10|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/demo-currency.test.ts[2m > [22mdemo currency[2m > [22mformats a demo amount in en with a dollar sign
+[31m[1mAssertionError[22m: expected '€1,000.00' to contain '$1,000.00'[39m
+
+Expected: [32m"[7m$[27m1,000.00"[39m
+Received: [31m"[7m€[27m1,000.00"[39m
+
+[36m [2m❯[22m test/demo-currency.test.ts:[2m17:18[22m[39m
+    [90m 15|[39m   ] as const)('formats a demo amount in %s with a dollar sign', (local…
+    [90m 16|[39m     const text = formatMoneyForLocale('1000.00', DEMO_CURRENCY, locale…
+    [90m 17|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m(expected[33m.[39m[34mstartsWith[39m([32m'$'[39m) [33m?[39m expected [33m:[39m [32m'$'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 18|[39m     [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'€'[39m)[33m;[39m
+    [90m 19|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/demo-currency.test.ts[2m > [22mdemo currency[2m > [22mformats a demo amount in es with a dollar sign
+[31m[1mAssertionError[22m: expected '1000,00 €' to contain '$'[39m
+
+Expected: [32m"$"[39m
+Received: [31m"1000,00 €"[39m
+
+[36m [2m❯[22m test/demo-currency.test.ts:[2m17:18[22m[39m
+    [90m 15|[39m   ] as const)('formats a demo amount in %s with a dollar sign', (local…
+    [90m 16|[39m     const text = formatMoneyForLocale('1000.00', DEMO_CURRENCY, locale…
+    [90m 17|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m(expected[33m.[39m[34mstartsWith[39m([32m'$'[39m) [33m?[39m expected [33m:[39m [32m'$'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 18|[39m     [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'€'[39m)[33m;[39m
+    [90m 19|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/demo-currency.test.ts[2m > [22mdemo currency[2m > [22mformats a demo amount in pt with a dollar sign
+[31m[1mAssertionError[22m: expected '€ 1.000,00' to contain '$'[39m
+
+Expected: [32m"$"[39m
+Received: [31m"€ 1.000,00"[39m
+
+[36m [2m❯[22m test/demo-currency.test.ts:[2m17:18[22m[39m
+    [90m 15|[39m   ] as const)('formats a demo amount in %s with a dollar sign', (local…
+    [90m 16|[39m     const text = formatMoneyForLocale('1000.00', DEMO_CURRENCY, locale…
+    [90m 17|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m(expected[33m.[39m[34mstartsWith[39m([32m'$'[39m) [33m?[39m expected [33m:[39m [32m'$'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 18|[39m     [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'€'[39m)[33m;[39m
+    [90m 19|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -1,0 +1,189 @@
+command:   scripts\pnpm.cmd --filter api test test/db/currency-conversion test/db/migrations && scripts\pnpm.cmd --filter simulator test test/currency && scripts\pnpm.cmd --filter web test test/demo-currency test/player-shell test/player/handlers test/betting-logic
+timestamp: 2026-12-18T18:44:42.673Z
+commit:    677b25d
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/db/currency-conversion test/db/migrations
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 535[2mms[22m[39m
+   [31m❯[39m migrations [2m(3)[22m
+[31m     [31m×[31m create every table of the plan[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m are reversible and re-runnable[39m[32m 188[2mms[22m[39m
+[31m     [31m×[31m are a no-op when already applied[39m[32m 51[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/currency-conversion.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 351[2mms[22m[39m
+   [31m❯[39m convert_demo_currency: EUR to USD, amounts untouched [2m(6)[22m
+     [32m✓[39m starts from a reconciled EUR database[32m 7[2mms[22m[39m
+[31m     [31m×[31m converts wallets, bets and decisions in one call; money and ledger are identical[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m is audited: one append-only row per run with counts and the reconciliation verdicts[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m is idempotent: a second run converts nothing, changes nothing and is audited as a no-op[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m refuses to convert a database that does not reconcile (nothing is changed)[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m keeps working afterwards: a USD reserve is accepted, a EUR one is CURRENCY_MISMATCH[39m[32m 19[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 18:44:40
+[2m   Duration [22m 1.34s[2m (tests 51%, transform 32%, import 16%, worker 1%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/db/currency-conversion test/db/migrations`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/currency-conversion.test.ts[2m > [22mconvert_demo_currency: EUR to USD, amounts untouched[2m > [22mconverts wallets, bets and decisions in one call; money and ledger are identical
+[31m[1merror[22m: function convert_demo_currency(unknown, unknown, unknown) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/currency-conversion.test.ts:[2m84:22[22m[39m
+    [90m 82|[39m   it('converts wallets, bets and decisions in one call; money and ledg…
+    [90m 83|[39m     [35mconst[39m before [33m=[39m [35mawait[39m [34mtotals[39m()[33m;[39m
+    [90m 84|[39m     const { rows } = await db.pool.query<{ result: Record<string, unkn…
+    [90m   |[39m                      [31m^[39m
+    [90m 85|[39m     expect(rows[0]?.result).toMatchObject({ wallets: 2, bets: 3, recon…
+    [90m 86|[39m     [34mexpect[39m([35mawait[39m [34mcurrencies[39m([32m'wallets'[39m))[33m.[39m[34mtoEqual[39m([[32m'USD'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/currency-conversion.test.ts[2m > [22mconvert_demo_currency: EUR to USD, amounts untouched[2m > [22mis audited: one append-only row per run with counts and the reconciliation verdicts
+[31m[1merror[22m: relation "currency_conversions" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/currency-conversion.test.ts:[2m97:22[22m[39m
+    [90m 95|[39m
+    [90m 96|[39m   it('is audited: one append-only row per run with counts and the reco…
+    [90m 97|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m[33mRecord[39m[33m<[39mstring[33m,[39m unknown[33m>>[39m(
+    [90m   |[39m                      [31m^[39m
+    [90m 98|[39m       [32m`SELECT * FROM currency_conversions ORDER BY converted_at`[39m[33m,[39m
+    [90m 99|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/currency-conversion.test.ts[2m > [22mconvert_demo_currency: EUR to USD, amounts untouched[2m > [22mis idempotent: a second run converts nothing, changes nothing and is audited as a no-op
+[31m[1merror[22m: function convert_demo_currency(unknown, unknown, unknown) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/db/currency-conversion.test.ts:[2m116:22[22m[39m
+    [90m114|[39m   it('is idempotent: a second run converts nothing, changes nothing an…
+    [90m115|[39m     [35mconst[39m before [33m=[39m [35mawait[39m [34mtotals[39m()[33m;[39m
+    [90m116|[39m     const { rows } = await db.pool.query<{ result: Record<string, unkn…
+    [90m   |[39m                      [31m^[39m
+    [90m117|[39m     expect(rows[0]?.result).toMatchObject({ wallets: 0, bets: 0, decis…
+    [90m118|[39m     [34mexpect[39m([35mawait[39m [34mtotals[39m())[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/currency-conversion.test.ts[2m > [22mconvert_demo_currency: EUR to USD, amounts untouched[2m > [22mrefuses to convert a database that does not reconcile (nothing is changed)
+[31m[1mAssertionError[22m: expected [Function] to throw error matching /reconcil/i but got 'function convert_demo_currency(unknow…'[39m
+
+[32m- Expected:[39m
+/reconcil/i
+
+[31m+ Received:[39m
+"function convert_demo_currency(unknown, unknown, unknown) does not exist"
+
+[36m [2m❯[22m test/db/currency-conversion.test.ts:[2m127:32[22m[39m
+    [90m125|[39m     [35mawait[39m [34mcreatePlayer[39m(db[33m.[39mpool[33m,[39m [32m'eur-broken'[39m[33m,[39m [34m5_000n[39m)[33m;[39m
+    [90m126|[39m     await db.pool.query(`UPDATE wallets SET currency = 'EUR', balance …
+    [90m127|[39m     [35mawait[39m [34mexpect[39m(db[33m.[39mpool[33m.[39m[34mquery[39m([33mCONVERT[39m))[33m.[39mrejects[33m.[39m[34mtoThrow[39m([36m/reconcil/i[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m128|[39m     [34mexpect[39m([35mawait[39m [34mcurrencies[39m([32m'wallets'[39m))[33m.[39m[34mtoEqual[39m([[32m'EUR'[39m[33m,[39m [32m'USD'[39m])[33m;[39m
+    [90m129|[39m     await db.pool.query(`UPDATE wallets SET balance = 5000 WHERE playe…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/currency-conversion.test.ts[2m > [22mconvert_demo_currency: EUR to USD, amounts untouched[2m > [22mkeeps working afterwards: a USD reserve is accepted, a EUR one is CURRENCY_MISMATCH
+[31m[1mAssertionError[22m: expected 'REJECTED' to be 'ACCEPTED' // Object.is equality[39m
+
+Expected: [32m"[7mACCEP[27mTED"[39m
+Received: [31m"[7mREJEC[27mTED"[39m
+
+[36m [2m❯[22m test/db/currency-conversion.test.ts:[2m135:25[22m[39m
+    [90m133|[39m     [35mconst[39m service [33m=[39m [34mreserveServiceFor[39m(db[33m.[39mpool)[33m;[39m
+    [90m134|[39m     const ok = await reserve(service, reserveRequest({ playerId: 'eur-…
+    [90m135|[39m     [34mexpect[39m(ok[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m136|[39m     const bad = await reserve(service, reserveRequest({ playerId: 'eur…
+    [90m137|[39m     [34mexpect[39m(bad[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'CURRENCY_MISMATCH'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mcreate every table of the plan
+[31m[1mAssertionError[22m: expected [ 'bets', 'dead_letters', …(15) ] to deeply equal [ 'bets', …(17) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,7 @@[39m
+[2m  [[22m
+[2m    "bets",[22m
+[32m-   "currency_conversions",[39m
+[2m    "dead_letters",[22m
+[2m    "decisions",[22m
+[2m    "event_liability",[22m
+[2m    "inbox_events",[22m
+[2m    "ledger",[22m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m39:28[22m[39m
+    [90m 37|[39m [34mdescribe[39m([32m'migrations'[39m[33m,[39m () [33m=>[39m {
+    [90m 38|[39m   [34mit[39m([32m'create every table of the plan'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 39|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 40|[39m   })[33m;[39m
+    [90m 41|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mare reversible and re-runnable
+[31m[1mAssertionError[22m: expected [ 'bets', 'dead_letters', …(15) ] to deeply equal [ 'bets', …(17) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,7 @@[39m
+[2m  [[22m
+[2m    "bets",[22m
+[32m-   "currency_conversions",[39m
+[2m    "dead_letters",[22m
+[2m    "decisions",[22m
+[2m    "event_liability",[22m
+[2m    "inbox_events",[22m
+[2m    "ledger",[22m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m46:28[22m[39m
+    [90m 44|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 45|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 46|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 47|[39m   })[33m;[39m
+    [90m 48|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/migrations.test.ts[2m > [22mmigrations[2m > [22mare a no-op when already applied
+[31m[1mAssertionError[22m: expected [ 'bets', 'dead_letters', …(15) ] to deeply equal [ 'bets', …(17) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,7 @@[39m
+[2m  [[22m
+[2m    "bets",[22m
+[32m-   "currency_conversions",[39m
+[2m    "dead_letters",[22m
+[2m    "decisions",[22m
+[2m    "event_liability",[22m
+[2m    "inbox_events",[22m
+[2m    "ledger",[22m
+
+[36m [2m❯[22m test/db/migrations.test.ts:[2m51:28[22m[39m
+    [90m 49|[39m   [34mit[39m([32m'are a no-op when already applied'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 50|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 51|[39m     [34mexpect[39m([35mawait[39m [34mtables[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_TABLES[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 52|[39m   })[33m;[39m
+    [90m 53|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

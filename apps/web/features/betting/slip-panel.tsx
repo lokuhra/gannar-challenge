@@ -270,7 +270,7 @@ export function SlipPanel(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
   const wallet = useWallet(session.isSuccess);
-  const currency = (wallet.data ?? session.data?.balance)?.currency ?? 'EUR';
+  const currency = (wallet.data ?? session.data?.balance)?.currency ?? 'USD';
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   return (
     <div className="space-y-3">

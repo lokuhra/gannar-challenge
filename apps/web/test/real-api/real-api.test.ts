@@ -217,7 +217,7 @@ async function seedVictimWithOpenBet(): Promise<{ selections: Selection[]; reser
         playerId: VICTIM_ID,
         displayName: 'Victim',
         openingBalance: '500.00',
-        currency: 'EUR',
+        currency: 'USD',
         profile: 'casual',
       },
     ],
@@ -234,7 +234,7 @@ async function seedVictimWithOpenBet(): Promise<{ selections: Selection[]; reser
   const reserved = await direct('/v1/wallet/reserve', {
     reserveId,
     playerId: VICTIM_ID,
-    currency: 'EUR',
+    currency: 'USD',
     stake: '10.00',
     potentialPayout: potentialPayout('10.00', [pick.odds]),
     selections,
@@ -255,13 +255,13 @@ async function strangerAttempts(
 ): Promise<[string, Response][]> {
   const minted = {
     players: [
-      { playerId: 'p-minted', displayName: 'Minted', openingBalance: '999999.00', currency: 'EUR' },
+      { playerId: 'p-minted', displayName: 'Minted', openingBalance: '999999.00', currency: 'USD' },
     ],
   };
   const reserve = {
     reserveId: 'V-stranger-1',
     playerId: VICTIM_ID,
-    currency: 'EUR',
+    currency: 'USD',
     stake: '20.00',
     potentialPayout: '40.00',
     selections,
