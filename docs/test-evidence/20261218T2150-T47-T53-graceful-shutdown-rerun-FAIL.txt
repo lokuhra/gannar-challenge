@@ -1,0 +1,37 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/http/graceful-shutdown.test.ts
+timestamp: 2026-12-18T21:50:16.870Z
+commit:    0b5dc67
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 33847[2mms[22m[39m
+   [31m❯[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+[31m     [31m×[31m answers the request in flight, stops taking new ones, then exits 0[39m[33m 30110[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 21:49:41
+[2m   Duration [22m 34.95s[2m (tests 98%, transform 1%, import 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/http/graceful-shutdown.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts[2m > [22mspec 005 CA-6: graceful shutdown[2m > [22manswers the request in flight, stops taking new ones, then exits 0
+[31m[1mError[22m: timed out waiting for the reserve to wait on the wallet lock
+[39m
+[36m [2m❯[22m waitUntil test/http/graceful-shutdown.test.ts:[2m36:38[22m[39m
+    [90m 34|[39m   [35mconst[39m deadline [33m=[39m [33mDate[39m[33m.[39m[34mnow[39m() [33m+[39m [34m30_000[39m[33m;[39m
+    [90m 35|[39m   [35mwhile[39m ([33m![39m([35mawait[39m [34mcondition[39m())) {
+    [90m 36|[39m     if (Date.now() > deadline) throw new Error(`timed out waiting for …
+    [90m   |[39m                                      [31m^[39m
+    [90m 37|[39m     [35mawait[39m [34msleep[39m([34m100[39m)[33m;[39m
+    [90m 38|[39m   }
+[90m [2m❯[22m test/http/graceful-shutdown.test.ts:[2m88:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
