@@ -253,7 +253,7 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 ### - [x] T19 [B]: Production compose for BOSGAME (moved from lane A, D018)
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
 **Criteria:** `docker compose config` valid; smoke script passes against it locally; Caddy routes `/api/simulation*` of a session to one web replica (sticky by cookie), because a simulator run lives in the replica that started it (D907); the web image is `apps/web/Dockerfile` from T27a; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
-**Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
+**Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke-prod.ts --compose infra/prod/docker-compose.yml`
 **Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
 
 ### - [x] T29 [B]: Diagram 2 - AWS production architecture and monthly cost

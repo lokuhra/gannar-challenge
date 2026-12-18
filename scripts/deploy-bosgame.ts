@@ -25,8 +25,12 @@ if (!server && !archiveOnly) {
 }
 
 function run(command: string, commandArgs: string[]): string {
-  const result = spawnSync(command, commandArgs, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  if (result.status !== 0) throw new Error(`${command} ${commandArgs.join(' ')} failed (${result.status})`);
+  const result = spawnSync(command, commandArgs, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  if (result.status !== 0)
+    throw new Error(`${command} ${commandArgs.join(' ')} failed (${String(result.status)})`);
   return result.stdout.trim();
 }
 
@@ -44,7 +48,7 @@ try {
     run('scp', [archive, `${server}:${remote}`]);
     const remoteCommand = `tar -xzOf ${remote} infra/prod/bosgame/deploy.sh | bash -s -- ${remote} ${commit}; status=$?; rm -f ${remote}; exit $status`;
     const deploy = spawnSync('ssh', [server, remoteCommand], { stdio: 'inherit' });
-    if (deploy.status !== 0) throw new Error(`remote deploy failed (${deploy.status})`);
+    if (deploy.status !== 0) throw new Error(`remote deploy failed (${String(deploy.status)})`);
   }
   if (publicUrl) {
     const base = publicUrl.replace(/\/+$/, '');
@@ -57,7 +61,7 @@ try {
     let failed = false;
     for (const [route, ok] of expectations) {
       const { status } = await fetch(`${base}${route}`, { redirect: 'manual' });
-      console.log(`${ok(status) ? 'PASS' : 'FAIL'}  GET ${route} -> ${status}`);
+      console.log(`${ok(status) ? 'PASS' : 'FAIL'}  GET ${route} -> ${String(status)}`);
       failed ||= !ok(status);
     }
     if (failed) throw new Error('public URL checks failed');
