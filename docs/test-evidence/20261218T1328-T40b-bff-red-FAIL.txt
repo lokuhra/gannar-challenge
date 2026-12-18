@@ -1,0 +1,129 @@
+command:   scripts\pnpm.cmd --filter web test
+timestamp: 2026-12-18T13:28:08.915Z
+commit:    f9e494e
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/client-bundle.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2117[2mms[22m[39m
+   [32m✓[39m client bundle [2m(1)[22m
+     [33m[2m✓[22m[39m no "use client" module reaches the simulator, undici or a Node built-in[33m 2112[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/authenticate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1621[2mms[22m[39m
+   [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+     [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 1555[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 253[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 638[2mms[22m[39m
+   [32m✓[39m AppShell [2m(3)[22m
+     [33m[2m✓[22m[39m shows the permanent demo banner in the active locale[33m 358[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 709[2mms[22m[39m
+   [32m✓[39m LoginForm [2m(3)[22m
+     [33m[2m✓[22m[39m shows the localized error on a 401 and stays on the page[33m 326[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1283[2mms[22m[39m
+   [32m✓[39m OverviewPage (spec 004 overview) [2m(2)[22m
+     [33m[2m✓[22m[39m shows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters[33m 552[2mms[22m[39m
+   [32m✓[39m OverviewPage live stream [2m(4)[22m
+     [33m[2m✓[22m[39m updates from the SSE stream without a reload and lists live decisions[33m 403[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1967[2mms[22m[39m
+   [32m✓[39m SimulationPanel [2m(3)[22m
+     [33m[2m✓[22m[39m shows the form with the caps as input limits for the operator[33m 691[2mms[22m[39m
+     [33m[2m✓[22m[39m starts a run with the values of the form[33m 592[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/betting-page.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2114[2mms[22m[39m
+   [32m✓[39m player front [2m(3)[22m
+     [33m[2m✓[22m[39m shows the match with translated markets, selections and odds, and the player balance[33m 685[2mms[22m[39m
+     [33m[2m✓[22m[39m computes the potential payout in the slip and limits it to three selections[33m 356[2mms[22m[39m
+     [33m[2m✓[22m[39m CA-2: places an accepted bet (reserve then debit) and the balance drops by the stake[33m 382[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/ui-store.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2761[2mms[22m[39m
+   [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(3)[22m
+     [33m[2m✓[22m[39m lists decisions with outcome, localized reasons and level[33m 685[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the filters to the API[33m 992[2mms[22m[39m
+   [32m✓[39m Decision explanation drawer (CA-9) [2m(2)[22m
+     [33m[2m✓[22m[39m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[33m 659[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3347[2mms[22m[39m
+   [32m✓[39m PlayersPage (CA-4) [2m(2)[22m
+     [33m[2m✓[22m[39m shows risk, level badge, score, top signals, requests analysed, balance and exposure[33m 614[2mms[22m[39m
+   [32m✓[39m PlayersPage filters and errors [2m(2)[22m
+     [33m[2m✓[22m[39m sends the filters to the API and drops the empty ones[33m 700[2mms[22m[39m
+   [32m✓[39m PlayerDetail (CA-4) [2m(1)[22m
+     [33m[2m✓[22m[39m shows the signal breakdown with value against threshold, effective limits, level history and decisions[33m 330[2mms[22m[39m
+   [32m✓[39m PlayerDetail override (CA-5, CA-6) [2m(3)[22m
+     [33m[2m✓[22m[39m lets the operator override the level with a required reason[33m 885[2mms[22m[39m
+     [33m[2m✓[22m[39m offers to clear an existing override[33m 374[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 5347[2mms[22m[39m
+   [32m✓[39m RulesPage editor (CA-5) [2m(1)[22m
+     [33m[2m✓[22m[39m shows the active rule set in a form built from the schema[33m 1547[2mms[22m[39m
+   [32m✓[39m RulesPage publishing (CA-5) [2m(2)[22m
+     [33m[2m✓[22m[39m requires a reason before it publishes anything[33m 847[2mms[22m[39m
+     [33m[2m✓[22m[39m publishes the edited rules with the base version and the reason, then shows success[33m 735[2mms[22m[39m
+   [32m✓[39m RulesPage validation and stale versions (CA-5) [2m(3)[22m
+     [33m[2m✓[22m[39m flags an invalid field locally and does not call the API[33m 628[2mms[22m[39m
+     [33m[2m✓[22m[39m maps API field errors (400) to the field they name[33m 517[2mms[22m[39m
+     [33m[2m✓[22m[39m handles a stale version (409): explains, and reloads the current rules on demand[33m 896[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 30162[2mms[22m[39m
+   [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+     [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5443[2mms[22m[39m
+   [32m✓[39m player front BFF flow against the real API (T24 + T05 + T08) [2m(1)[22m
+     [32m✓[39m reserve -> debit -> finish match -> settle keeps the wallet reconciled[32m 281[2mms[22m[39m
+   [31m❯[39m the BFF never reaches another player's wallet (T40b H1) [2m(1)[22m
+[31m     [31m×[31m refuses to read, bet, settle, cancel or list for a player that is not the session one[39m[32m 53[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m23 passed[39m[22m[90m (24)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m123 passed[39m[22m[90m (124)[39m
+[2m   Start at [22m 13:27:34
+[2m   Duration [22m 34.44s[2m (tests 31%, environment 27%, transform 19%, import 13%, setup 9%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797600453736 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+[22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/real-api/real-api.test.ts[2m > [22mthe BFF never reaches another player's wallet (T40b H1)[2m > [22mrefuses to read, bet, settle, cancel or list for a player that is not the session one
+[31m[1mAssertionError[22m: expected [ 'read wallet: 200', …(4) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "read wallet: 200",[39m
+[31m+   "list players: 200",[39m
+[31m+   "mint players: 201",[39m
+[31m+   "reserve: 200",[39m
+[31m+   "settle: 200",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/real-api/real-api.test.ts:[2m278:21[22m[39m
+    [90m276|[39m       [33m.[39m[34mfilter[39m(([[33m,[39m response]) [33m=>[39m response[33m.[39mstatus [33m<[39m [34m400[39m)
+    [90m277|[39m       .map(([name, response]) => `${name}: ${String(response.status)}`…
+    [90m278|[39m     [34mexpect[39m(reached)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m279|[39m
+    [90m280|[39m     // Nothing moved: the victim keeps the one debited bet, open, and …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

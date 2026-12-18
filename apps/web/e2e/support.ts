@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
@@ -51,25 +50,25 @@ export async function open(page: Page, url: string): Promise<void> {
 
 const PROVIDER_HEADERS = { 'x-provider-key': PROVIDER_KEY, 'content-type': 'application/json' };
 
-export interface SeededPlayer {
-  playerId: string;
-  displayName: string;
+/**
+ * Opens the player front as a new visitor and returns the id of the demo player its session cookie is
+ * bound to (D913), read from the page's own `POST /api/demo/session` answer. A page that already holds
+ * the cookie (same browser context) gets the same player back.
+ */
+export async function openPlayerFront(page: Page): Promise<string> {
+  const session = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/demo/session') && response.request().method() === 'POST',
+  );
+  await open(page, '/');
+  const response = await session;
+  expect(response.status()).toBe(200);
+  const body = (await response.json()) as { playerId: string };
+  return body.playerId;
 }
 
-/** Creates a demo player straight on the API (the provider key stays in the test process). */
-export async function seedPlayer(label: string, openingBalance = '1000.00'): Promise<SeededPlayer> {
-  const suffix = randomBytes(3).toString('hex');
-  const player = { playerId: `e2e-${label}-${suffix}`, displayName: `E2E ${label} ${suffix}` };
-  const response = await fetch(`${API_URL}/v1/demo/players`, {
-    method: 'POST',
-    headers: PROVIDER_HEADERS,
-    body: JSON.stringify({
-      players: [{ ...player, openingBalance, currency: 'EUR', profile: 'casual' }],
-    }),
-  });
-  expect(response.status).toBe(201);
-  return player;
-}
+/** Every visitor's demo player starts with this balance (lib/player/session.ts). */
+export const OPENING_BALANCE = '1000.00';
 
 export async function walletTotal(playerId: string): Promise<string> {
   const response = await fetch(`${API_URL}/v1/demo/players/${playerId}/wallet`, {
@@ -90,13 +89,8 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
   await page.waitForURL('**/backoffice');
 }
 
-/** Picks the seeded player and the first selection of the first market. */
-export async function pickPlayerAndSelection(
-  page: Page,
-  t: (key: string) => string,
-  player: SeededPlayer,
-): Promise<void> {
-  await page.getByLabel(t('player.picker')).selectOption({ label: player.displayName });
+/** Picks the first selection of the first market. */
+export async function pickFirstSelection(page: Page): Promise<void> {
   await page.getByRole('group').first().getByRole('button').first().click();
 }
 

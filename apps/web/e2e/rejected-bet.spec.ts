@@ -1,10 +1,10 @@
 import {
   balanceOf,
   expect,
-  open,
-  pickPlayerAndSelection,
+  OPENING_BALANCE,
+  openPlayerFront,
+  pickFirstSelection,
   placeBet,
-  seedPlayer,
   test,
   walletTotal,
 } from './support';
@@ -14,10 +14,9 @@ test('rejects a stake above the maximum with a localized reason and no debit', a
   app,
   t,
 }) => {
-  const player = await seedPlayer('rejected', '2000.00');
-  await open(app, '/');
-  await expect(app.getByLabel(t('player.picker'))).toBeVisible();
-  await pickPlayerAndSelection(app, t, player);
+  const playerId = await openPlayerFront(app);
+  await expect(app.getByText(t('player.playingAs'))).toBeVisible();
+  await pickFirstSelection(app);
   const before = await balanceOf(app).innerText();
   await placeBet(app, t, '900.00');
   const alert = app.getByRole('alert').filter({ hasText: t('player.betRejected') });
@@ -25,5 +24,5 @@ test('rejects a stake above the maximum with a localized reason and no debit', a
   await expect(alert).toContainText(t('reason.STAKE_ABOVE_MAX'));
   await expect(alert).toContainText(t('player.balanceUnchanged'));
   await expect(balanceOf(app)).toHaveText(before);
-  expect(await walletTotal(player.playerId)).toBe('2000.00');
+  expect(await walletTotal(playerId)).toBe(OPENING_BALANCE);
 });

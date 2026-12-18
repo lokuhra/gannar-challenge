@@ -1,0 +1,356 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it } from 'vitest';
+import { betOutcome } from '../../lib/player/bet-outcome';
+import {
+  handleBet,
+  handleSession,
+  handleSettle,
+  handleWallet,
+  type PlayerDeps,
+} from '../../lib/player/handlers';
+import { PLAYER_SESSION_COOKIE, playerSessionCookie } from '../../lib/player/session';
+import { issueTicket, readTicket } from '../../lib/player/ticket';
+
+const SECRET = 'k'.repeat(32);
+const settings = { apiBaseUrl: 'http://api.test', providerApiKey: 'provider-key-123456' };
+const match = {
+  matchId: 'E-1',
+  homeTeam: 'Lions',
+  awayTeam: 'Tigers',
+  startsAt: '2026-12-17T20:00:00.000Z',
+  isLive: false,
+  markets: [
+    {
+      market: 'match_winner',
+      isLive: false,
+      selections: [
+        { selectionId: 'home', label: 'home', odds: '2.30' },
+        { selectionId: 'away', label: 'away', odds: '3.00' },
+      ],
+    },
+    {
+      market: 'total_goals',
+      isLive: true,
+      selections: [{ selectionId: 'over', label: 'over', odds: '4.00' }],
+    },
+  ],
+};
+
+function balance(playerId: string, total = '1000.00'): Record<string, string> {
+  return { playerId, currency: 'EUR', total, held: '0.00', available: total };
+}
+
+interface Sent {
+  method: string;
+  path: string;
+  body: Record<string, unknown> | undefined;
+  providerKey: string | null;
+}
+
+let sent: Sent[] = [];
+let reserveDecision = 'ACCEPTED';
+
+type Body = Record<string, unknown> | undefined;
+
+function createdPlayer(body: Body): Response {
+  const [player] = body?.['players'] as Record<string, string>[];
+  const playerId = player?.['playerId'] ?? '';
+  return Response.json(
+    [{ playerId, displayName: 'x', profile: 'casual', balance: balance(playerId) }],
+    { status: 201 },
+  );
+}
+
+function reserved(body: Body, playerId: string): Response {
+  return Response.json({
+    reserveId: body?.['reserveId'],
+    decisionId: '0b0f1e0a-1c3b-4d5e-8f70-123456789abc',
+    decision: reserveDecision,
+    reasonCodes: reserveDecision === 'REJECTED' ? ['STAKE_ABOVE_MAX'] : [],
+    riskLevel: 'LOW',
+    ruleSetVersion: 1,
+    balance: balance(playerId),
+    idempotentReplay: false,
+    decidedAt: '2026-12-17T10:00:00.000Z',
+  });
+}
+
+function applied(body: Body, playerId: string, kind: 'DEBIT' | 'SETTLE'): Response {
+  return Response.json({
+    reserveId: body?.['reserveId'],
+    operation: kind,
+    outcome: 'APPLIED',
+    betState: kind === 'DEBIT' ? 'DEBITED' : 'SETTLED',
+    balance: balance(playerId, '990.00'),
+    idempotentReplay: false,
+    processedAt: '2026-12-17T10:00:01.000Z',
+  });
+}
+
+const RESULTS = {
+  matchId: 'E-1',
+  outcomes: [{ market: 'match_winner', selectionId: 'home', isWinning: true }],
+};
+
+function answer(pathname: string, body: Body): Response {
+  const playerId = typeof body?.['playerId'] === 'string' ? body['playerId'] : 'web-x';
+  const wallet = /^\/v1\/demo\/players\/([^/]+)\/wallet$/.exec(pathname);
+  if (wallet) return Response.json(balance(wallet[1] ?? ''));
+  switch (pathname) {
+    case '/v1/demo/players':
+      return createdPlayer(body);
+    case '/v1/demo/match':
+      return Response.json(match);
+    case '/v1/demo/matches/E-1/results':
+      return Response.json(RESULTS);
+    case '/v1/wallet/reserve':
+      return reserved(body, playerId);
+    case '/v1/wallet/debit':
+      return applied(body, playerId, 'DEBIT');
+    case '/v1/wallet/settle':
+      return applied(body, playerId, 'SETTLE');
+    default:
+      return Response.json({ code: 'NOT_FOUND', message: 'x', requestId: 'r' }, { status: 404 });
+  }
+}
+
+/** A fake API: answers by path and records what the BFF sent. */
+const fakeApi: typeof fetch = (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input);
+  const body: Body =
+    typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined;
+  sent.push({
+    method: init?.method ?? 'GET',
+    path: `${url.pathname}${url.search}`,
+    body,
+    providerKey: new Headers(init?.headers).get('x-provider-key'),
+  });
+  return Promise.resolve(answer(url.pathname, body));
+};
+
+const deps: PlayerDeps = { settings, secret: SECRET, fetchImpl: fakeApi, newSessionWait: () => 0 };
+
+function sessionValue(playerId: string): string {
+  const cookie = playerSessionCookie(playerId, SECRET);
+  return cookie.slice(PLAYER_SESSION_COOKIE.length + 1, cookie.indexOf(';'));
+}
+
+function request(path: string, playerId: string | null, body?: unknown): Request {
+  const headers = new Headers({ 'content-type': 'application/json' });
+  if (playerId !== null)
+    headers.set('cookie', `${PLAYER_SESSION_COOKIE}=${sessionValue(playerId)}`);
+  return new Request(`http://web.test${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+beforeEach(() => {
+  sent = [];
+  reserveDecision = 'ACCEPTED';
+});
+
+describe('session (T40b H1, D913)', () => {
+  it('creates one demo player on the first visit and sets its signed cookie', async () => {
+    const response = await handleSession(request('/api/demo/session', null, {}), deps);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { playerId: string; balance: { total: string } };
+    expect(body.playerId).toMatch(/^web-[0-9a-f]{24}$/);
+    expect(body.balance.total).toBe('1000.00');
+    expect(response.headers.get('set-cookie')).toContain(sessionValue(body.playerId));
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players']);
+  });
+
+  it('reuses the session player and sets no new cookie', async () => {
+    const response = await handleSession(request('/api/demo/session', 'web-abc', {}), deps);
+    expect(((await response.json()) as { playerId: string }).playerId).toBe('web-abc');
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/wallet']);
+  });
+
+  it('answers 429 when this address created too many players', async () => {
+    const response = await handleSession(request('/api/demo/session', null, {}), {
+      ...deps,
+      newSessionWait: () => 120,
+    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('120');
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('wallet', () => {
+  it("reads only the session player's wallet; no session is 401", async () => {
+    const response = await handleWallet(request('/api/demo/wallet', 'web-abc'), deps);
+    expect(((await response.json()) as { playerId: string }).playerId).toBe('web-abc');
+    expect((await handleWallet(request('/api/demo/wallet', null), deps)).status).toBe(401);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/wallet']);
+  });
+});
+
+const slip = {
+  matchId: 'E-1',
+  stake: '10.00',
+  picks: [
+    { market: 'match_winner', selectionId: 'home' },
+    { market: 'total_goals', selectionId: 'over' },
+  ],
+};
+
+describe('bet', () => {
+  it("reserves for the session player with the match's odds and payout, then debits, and signs a ticket", async () => {
+    const response = await handleBet(request('/api/wallet/bet', 'web-abc', slip), deps);
+    const body = (await response.json()) as {
+      decision: string;
+      ticket: string;
+      potentialPayout: string;
+    };
+    expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout: '92.00' });
+    expect(sent.map((call) => call.path)).toEqual([
+      '/v1/demo/match?matchId=E-1',
+      '/v1/wallet/reserve',
+      '/v1/wallet/debit',
+    ]);
+    const reserve = sent[1]?.body;
+    expect(reserve).toMatchObject({
+      playerId: 'web-abc',
+      stake: '10.00',
+      potentialPayout: '92.00',
+      selections: [
+        { eventId: 'E-1', market: 'match_winner', odds: '2.30', isLive: false },
+        { eventId: 'E-1', market: 'total_goals', odds: '4.00', isLive: true },
+      ],
+    });
+    expect(sent[2]?.body).toEqual({
+      reserveId: reserve?.['reserveId'],
+      playerId: 'web-abc',
+      amount: '10.00',
+    });
+    expect(sent.every((call) => call.providerKey === settings.providerApiKey)).toBe(true);
+    expect(readTicket(body.ticket, SECRET)).toMatchObject({
+      playerId: 'web-abc',
+      matchId: 'E-1',
+      potentialPayout: '92.00',
+      reserveId: reserve?.['reserveId'],
+    });
+  });
+});
+
+describe('bet: rejections and refusals', () => {
+  it('never debits a rejected bet', async () => {
+    reserveDecision = 'REJECTED';
+    const response = await handleBet(request('/api/wallet/bet', 'web-abc', slip), deps);
+    expect(await response.json()).toMatchObject({
+      decision: 'REJECTED',
+      reasonCodes: ['STAKE_ABOVE_MAX'],
+    });
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/debit');
+  });
+
+  it('refuses a body that names a player, odds or a payout, an unknown pick, or no session', async () => {
+    for (const body of [
+      { ...slip, playerId: 'web-victim' },
+      { ...slip, odds: '1000.00' },
+      { ...slip, potentialPayout: '999999.00' },
+      { ...slip, picks: [{ market: 'match_winner', selectionId: 'nobody' }] },
+      { ...slip, picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away' }] },
+    ]) {
+      expect((await handleBet(request('/api/wallet/bet', 'web-abc', body), deps)).status).toBe(400);
+    }
+    expect((await handleBet(request('/api/wallet/bet', null, slip), deps)).status).toBe(401);
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/reserve');
+  });
+});
+
+describe('settle', () => {
+  const ticketOf = (playerId: string, matchId = 'E-1', selectionId = 'home'): string =>
+    issueTicket(
+      {
+        reserveId: `W-${selectionId}`,
+        playerId,
+        matchId,
+        stake: '10.00',
+        potentialPayout: '23.00',
+        picks: [{ market: 'match_winner', selectionId }],
+      },
+      SECRET,
+    );
+
+  it('settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00', async () => {
+    const response = await handleSettle(
+      request('/api/wallet/settle', 'web-abc', {
+        matchId: 'E-1',
+        tickets: [ticketOf('web-abc'), ticketOf('web-abc', 'E-1', 'away')],
+      }),
+      deps,
+    );
+    expect(response.status).toBe(200);
+    const settles = sent
+      .filter((call) => call.path === '/v1/wallet/settle')
+      .map((call) => call.body);
+    expect(settles).toEqual([
+      { reserveId: 'W-home', playerId: 'web-abc', result: 'WON', payout: '23.00' },
+      { reserveId: 'W-away', playerId: 'web-abc', result: 'LOST', payout: '0.00' },
+    ]);
+  });
+});
+
+describe('settle: refusals', () => {
+  const ticketOf = (playerId: string, matchId: string): string =>
+    issueTicket(
+      {
+        reserveId: 'W-home',
+        playerId,
+        matchId,
+        stake: '10.00',
+        potentialPayout: '23.00',
+        picks: [{ market: 'match_winner', selectionId: 'home' }],
+      },
+      SECRET,
+    );
+
+  it("refuses another player's ticket, another match's ticket, a forged ticket or no session", async () => {
+    const attempts = [
+      { matchId: 'E-1', tickets: [ticketOf('web-victim', 'E-1')] },
+      { matchId: 'E-1', tickets: [ticketOf('web-abc', 'E-2')] },
+      { matchId: 'E-1', tickets: ['eyJ9.forged'] },
+    ];
+    for (const body of attempts) {
+      expect(
+        (await handleSettle(request('/api/wallet/settle', 'web-abc', body), deps)).status,
+      ).toBe(403);
+    }
+    const noSession = request('/api/wallet/settle', null, attempts[0]);
+    expect((await handleSettle(noSession, deps)).status).toBe(401);
+    const withResult = { matchId: 'E-1', tickets: [ticketOf('web-abc', 'E-1')], result: 'WON' };
+    expect(
+      (await handleSettle(request('/api/wallet/settle', 'web-abc', withResult), deps)).status,
+    ).toBe(400);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe('betOutcome', () => {
+  const results = {
+    matchId: 'E-1',
+    outcomes: [
+      { market: 'match_winner', selectionId: 'home', isWinning: true },
+      { market: 'total_goals', selectionId: 'over', isWinning: false },
+    ],
+  };
+
+  it('wins only when every pick is a winning selection', () => {
+    expect(betOutcome([{ market: 'match_winner', selectionId: 'home' }], '23.00', results)).toEqual(
+      {
+        result: 'WON',
+        payout: '23.00',
+      },
+    );
+    const parlay = [
+      { market: 'match_winner', selectionId: 'home' },
+      { market: 'total_goals', selectionId: 'over' },
+    ];
+    expect(betOutcome(parlay, '92.00', results)).toEqual({ result: 'LOST', payout: '0.00' });
+  });
+});

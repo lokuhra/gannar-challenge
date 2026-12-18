@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, open, seedPlayer, signIn, test, walletTotal } from './support';
+import { expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const MAX_TABS = 80;
@@ -24,10 +24,8 @@ async function expectNoViolations(page: Page): Promise<void> {
 
 // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
 test('the bet slip works with the keyboard only', async ({ app, t }) => {
-  const player = await seedPlayer('keyboard');
-  await open(app, '/');
-  await expect(app.getByLabel(t('player.picker'))).toBeVisible();
-  await app.getByLabel(t('player.picker')).selectOption({ label: player.displayName });
+  const playerId = await openPlayerFront(app);
+  await expect(app.getByText(t('player.playingAs'))).toBeVisible();
 
   const firstSelection = app.getByRole('group').first().getByRole('button').first();
   await tabTo(app, firstSelection);
@@ -41,7 +39,7 @@ test('the bet slip works with the keyboard only', async ({ app, t }) => {
   await tabTo(app, app.getByRole('button', { name: t('slip.place') }));
   await app.keyboard.press('Enter');
   await expect(app.getByRole('status').filter({ hasText: t('player.betAccepted') })).toBeVisible();
-  await expect.poll(() => walletTotal(player.playerId)).toBe('985.00');
+  await expect.poll(() => walletTotal(playerId)).toBe('985.00');
 });
 
 test('the rules form works with the keyboard only', async ({ app, t }) => {

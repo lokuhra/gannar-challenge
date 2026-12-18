@@ -4,15 +4,14 @@ import { CircleCheck, CircleX, Flag, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
 import { MARKET_KEYS, SELECTION_KEYS, formatMoneyForLocale, isLocale, DEFAULT_LOCALE } from 'i18n';
-import type { Balance, DemoMatch, DemoPlayer, ReasonCode } from 'contracts';
+import type { Balance, DemoMatch, ReasonCode } from 'contracts';
 import { Badge, Button, Card, CardBody, Input } from 'ui';
-import { useUiStore } from '../../stores/ui-store';
 import { ApiFailure } from './betting-api';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, potentialPayout, totalOdds } from './slip-math';
 import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from './slip-store';
-import { useFinishMatch, useMatch, usePlaceBet, usePlayers, useWallet } from './use-betting';
+import { useFinishMatch, useMatch, usePlaceBet, useSessionPlayer, useWallet } from './use-betting';
 
 type Feedback =
   | { kind: 'accepted' }
@@ -181,12 +180,12 @@ function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactE
 }
 
 function BetSlip({
-  playerId,
+  hasSession,
   currency,
   matchId,
   onResult,
 }: {
-  playerId: string | null;
+  hasSession: boolean;
   currency: string;
   matchId: string;
   onResult: (feedback: Feedback) => void;
@@ -204,7 +203,7 @@ function BetSlip({
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
-  const canPlace = playerId !== null && selections.length > 0 && stakeOk && !placing.isPending;
+  const canPlace = hasSession && selections.length > 0 && stakeOk && !placing.isPending;
 
   return (
     <Card>
@@ -225,8 +224,7 @@ function BetSlip({
           className="mt-3 w-full"
           disabled={!canPlace}
           onClick={() => {
-            if (playerId === null) return;
-            placing.mutate({ playerId, currency, stake, selections });
+            placing.mutate({ matchId, stake, selections });
           }}
         >
           {placing.isPending ? t('slip.placing') : t('slip.place')}
@@ -326,44 +324,21 @@ function OpenBets({
   );
 }
 
+/** Who is playing: the demo player of this browser's session (D913), and its balance. */
 function PlayerBar({
-  players,
-  playerId,
+  displayName,
   balance,
-  onSelect,
 }: {
-  players: DemoPlayer[];
-  playerId: string | null;
+  displayName: string | undefined;
   balance: Balance | undefined;
-  onSelect: (playerId: string) => void;
 }): ReactElement {
   const t = useTranslations();
   const money = useMoney();
   return (
     <div className="flex flex-wrap items-end gap-4">
-      <div>
-        <label htmlFor="player-picker" className="block text-sm font-semibold">
-          {t('player.picker')}
-        </label>
-        {players.length === 0 ? (
-          <p>{t('player.noPlayers')}</p>
-        ) : (
-          <select
-            id="player-picker"
-            className="gnr-input"
-            value={playerId ?? ''}
-            onChange={(event) => {
-              onSelect(event.target.value);
-            }}
-          >
-            {players.map((player) => (
-              <option key={player.playerId} value={player.playerId}>
-                {player.displayName}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      <p>
+        {t('player.playingAs')}: <strong>{displayName ?? '—'}</strong>
+      </p>
       <p>
         {t('player.balance')}:{' '}
         <strong aria-live="polite">
@@ -377,24 +352,23 @@ function PlayerBar({
 export function BettingPage(): ReactElement {
   const t = useTranslations();
   const match = useMatch();
-  const players = usePlayers();
-  const selectedId = useUiStore((state) => state.selectedPlayerId);
-  const selectPlayer = useUiStore((state) => state.selectPlayer);
+  const session = useSessionPlayer();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const playerId = selectedId ?? players.data?.[0]?.playerId ?? null;
-  const wallet = useWallet(playerId);
-  const currency = wallet.data?.currency ?? players.data?.[0]?.balance.currency ?? 'USD';
+  const wallet = useWallet(session.isSuccess);
+  const balance = wallet.data ?? session.data?.balance;
+  const currency = balance?.currency ?? 'EUR';
 
-  if (match.isError || players.isError) {
-    const code = match.error instanceof ApiFailure ? match.error.code : null;
+  if (match.isError || session.isError) {
+    const failure = match.error ?? session.error;
+    const code = failure instanceof ApiFailure ? failure.code : null;
     return (
       <p role="alert">
         {code === null ? t('player.loadError') : t(`error.${code}` as 'error.INTERNAL')}
       </p>
     );
   }
-  if (!match.data || !players.data) return <p>{t('common.loading')}</p>;
+  if (!match.data || !session.data) return <p>{t('common.loading')}</p>;
 
   return (
     <div className="space-y-4">
@@ -402,21 +376,13 @@ export function BettingPage(): ReactElement {
         <h1 className="text-2xl font-extrabold">{t('player.title')}</h1>
         <p className="text-muted-foreground">{t('player.newMatchHint')}</p>
       </div>
-      <PlayerBar
-        players={players.data}
-        playerId={playerId}
-        balance={wallet.data}
-        onSelect={(id) => {
-          selectPlayer(id);
-          setFeedback(null);
-        }}
-      />
+      <PlayerBar displayName={session.data.displayName} balance={balance} />
       <FeedbackBanner feedback={feedback} />
       <div className="grid gap-4 min-[1101px]:grid-cols-[2fr_1fr]">
         <MatchBoard match={match.data} />
         <div className="space-y-4">
           <BetSlip
-            playerId={playerId}
+            hasSession={session.isSuccess}
             currency={currency}
             matchId={match.data.matchId}
             onResult={setFeedback}

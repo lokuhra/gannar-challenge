@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test';
 import {
   expect,
+  openPlayerFront,
   open,
-  pickPlayerAndSelection,
+  pickFirstSelection,
   placeBet,
-  seedPlayer,
   signIn,
   test,
   walletTotal,
@@ -31,11 +31,12 @@ async function publishMaxStake(page: Page, t: T, change: MaxStakeChange): Promis
   ).toBeVisible();
 }
 
-async function tryBet(page: Page, t: T, playerName: string, stake: string): Promise<void> {
-  await open(page, '/');
-  await expect(page.getByLabel(t('player.picker'))).toBeVisible();
-  await pickPlayerAndSelection(page, t, { playerId: '', displayName: playerName });
+/** Bets as the context's demo player (the session cookie keeps it across visits, D913); returns its id. */
+async function tryBet(page: Page, t: T, stake: string): Promise<string> {
+  const playerId = await openPlayerFront(page);
+  await pickFirstSelection(page);
   await placeBet(page, t, stake);
+  return playerId;
 }
 
 // CA-5: an operator edit changes the next decision and is listed in the history with reason and author.
@@ -43,19 +44,18 @@ test('a lowered maximum stake rejects the next bet and shows in the history', as
   app,
   t,
 }) => {
-  const player = await seedPlayer('rules', '3000.00');
-  const reason = `e2e lower max stake ${player.playerId}`;
   await signIn(app, t, 'operator');
 
-  await tryBet(app, t, player.displayName, '100.00');
+  const playerId = await tryBet(app, t, '100.00');
+  const reason = `e2e lower max stake ${playerId}`;
   await expect(app.getByRole('status').filter({ hasText: t('player.betAccepted') })).toBeVisible();
-  await expect.poll(() => walletTotal(player.playerId)).toBe('2900.00');
+  await expect.poll(() => walletTotal(playerId)).toBe('900.00');
 
   await publishMaxStake(app, t, { base: '50.00', live: '25.00', reason });
-  await tryBet(app, t, player.displayName, '100.00');
+  expect(await tryBet(app, t, '100.00')).toBe(playerId);
   const alert = app.getByRole('alert').filter({ hasText: t('player.betRejected') });
   await expect(alert).toContainText(t('reason.STAKE_ABOVE_MAX'));
-  expect(await walletTotal(player.playerId)).toBe('2900.00');
+  expect(await walletTotal(playerId)).toBe('900.00');
 
   await open(app, '/backoffice/rules');
   const history = app.getByRole('table', { name: t('backoffice.rules.history') });
@@ -65,6 +65,6 @@ test('a lowered maximum stake rejects the next bet and shows in the history', as
   await publishMaxStake(app, t, {
     base: '500.00',
     live: '250.00',
-    reason: `e2e restore ${player.playerId}`,
+    reason: `e2e restore ${playerId}`,
   });
 });

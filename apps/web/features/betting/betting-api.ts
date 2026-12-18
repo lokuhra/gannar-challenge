@@ -1,24 +1,23 @@
 import {
   BalanceSchema,
-  DemoMatchResultsSchema,
   DemoMatchSchema,
-  DemoPlayerSchema,
   ErrorSchema,
-  OperationResponseSchema,
-  ReserveResponseSchema,
-  type DemoMatch,
-  type DemoMatchResults,
-  type DemoPlayer,
-  type OperationResponse,
-  type ReserveRequest,
-  type ReserveResponse,
   type Balance,
-  type DebitRequest,
-  type SettleRequest,
+  type DemoMatch,
 } from 'contracts';
-import { z } from 'zod';
+import type { z } from 'zod';
+import {
+  PlaceBetResponseSchema,
+  SessionPlayerSchema,
+  SettleMatchResponseSchema,
+  type PlaceBetRequest,
+  type PlaceBetResponse,
+  type SessionPlayer,
+  type SettleMatchRequest,
+  type SettleMatchResponse,
+} from './bff-schemas';
 
-/** A non-2xx answer of the API (through the BFF); `code` is the contract error code. */
+/** A non-2xx answer of the BFF; `code` is the contract error code. */
 export class ApiFailure extends Error {
   override readonly name = 'ApiFailure';
   constructor(
@@ -51,17 +50,17 @@ async function call<S extends z.ZodType>(
   return schema.parse(payload);
 }
 
+/**
+ * The player BFF (D913). The browser names a match, a stake and picks; the server knows the player
+ * (session cookie), the odds (the match) and the results. It never sends a player id or a payout.
+ */
 export const bettingApi = {
   getMatch: (): Promise<DemoMatch> => call('/api/demo/match', DemoMatchSchema),
-  listPlayers: (): Promise<DemoPlayer[]> => call('/api/demo/players', z.array(DemoPlayerSchema)),
-  getWallet: (playerId: string): Promise<Balance> =>
-    call(`/api/demo/players/${playerId}/wallet`, BalanceSchema),
-  reserve: (request: ReserveRequest): Promise<ReserveResponse> =>
-    call('/api/wallet/reserve', ReserveResponseSchema, request),
-  debit: (request: DebitRequest): Promise<OperationResponse> =>
-    call('/api/wallet/debit', OperationResponseSchema, request),
-  settle: (request: SettleRequest): Promise<OperationResponse> =>
-    call('/api/wallet/settle', OperationResponseSchema, request),
-  finishMatch: (matchId: string): Promise<DemoMatchResults> =>
-    call(`/api/demo/matches/${matchId}/results`, DemoMatchResultsSchema, {}),
+  /** The demo player of this browser, created with its cookie on the first visit. */
+  startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
+  getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),
+  placeBet: (request: PlaceBetRequest): Promise<PlaceBetResponse> =>
+    call('/api/wallet/bet', PlaceBetResponseSchema, request),
+  settleMatch: (request: SettleMatchRequest): Promise<SettleMatchResponse> =>
+    call('/api/wallet/settle', SettleMatchResponseSchema, request),
 };

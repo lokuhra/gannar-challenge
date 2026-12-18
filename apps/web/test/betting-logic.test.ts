@@ -60,31 +60,16 @@ describe('slip store', () => {
 });
 
 const balance = {
-  playerId: 'P-1',
-  currency: 'USD',
+  playerId: 'web-abc',
+  currency: 'EUR',
   total: '100.00',
   held: '0.00',
   available: '100.00',
 };
 
-function reserveResponse(decision: 'ACCEPTED' | 'REJECTED', reasonCodes: string[] = []): Response {
-  return Response.json({
-    reserveId: 'R-1',
-    decisionId: '0b0f1e0a-1c3b-4d5e-8f70-123456789abc',
-    decision,
-    reasonCodes,
-    riskLevel: 'LOW',
-    ruleSetVersion: 1,
-    balance,
-    idempotentReplay: false,
-    decidedAt: '2026-12-17T10:00:00.000Z',
-  });
-}
-
-describe('placeBet', () => {
+describe('placeBet (through the player BFF, D913)', () => {
   const input = {
-    playerId: 'P-1',
-    currency: 'USD',
+    matchId: 'E-1',
     stake: '20.00',
     selections: [
       selection('match_winner', 'home', '2.30'),
@@ -92,49 +77,64 @@ describe('placeBet', () => {
     ],
   };
 
-  it('reserves with the computed payout, then debits the same reserve', async () => {
+  it('sends the match, the stake and the picks only: no player, odds or payout', async () => {
     const calls: { url: string; body: Record<string, unknown> }[] = [];
     vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
       calls.push({ url, body: JSON.parse(init.body as string) as Record<string, unknown> });
-      if (url.endsWith('/reserve')) return Promise.resolve(reserveResponse('ACCEPTED'));
       return Promise.resolve(
         Response.json({
-          reserveId: 'R-1',
-          operation: 'DEBIT',
-          outcome: 'APPLIED',
-          betState: 'DEBITED',
+          decision: 'ACCEPTED',
+          reserveId: 'W-1',
+          potentialPayout: '184.00',
           balance: { ...balance, total: '80.00', available: '80.00' },
-          idempotentReplay: false,
-          processedAt: '2026-12-17T10:00:01.000Z',
+          ticket: 'signed.ticket',
         }),
       );
     });
     const result = await placeBet(input);
-    expect(calls.map((c) => c.url)).toEqual(['/api/wallet/reserve', '/api/wallet/debit']);
-    expect(calls[0]?.body).toMatchObject({
-      stake: '20.00',
+    expect(calls).toEqual([
+      {
+        url: '/api/wallet/bet',
+        body: {
+          matchId: 'E-1',
+          stake: '20.00',
+          picks: [
+            { market: 'match_winner', selectionId: 'home' },
+            { market: 'total_goals', selectionId: 'over' },
+          ],
+        },
+      },
+    ]);
+    expect(result).toEqual({
+      kind: 'accepted',
+      reserveId: 'W-1',
       potentialPayout: '184.00',
-      currency: 'USD',
+      balance: { ...balance, total: '80.00', available: '80.00' },
+      ticket: 'signed.ticket',
     });
-    expect(calls[1]?.body).toMatchObject({ amount: '20.00', playerId: 'P-1' });
-    expect(calls[0]?.body['reserveId']).toBe(calls[1]?.body['reserveId']);
-    expect(result).toMatchObject({ kind: 'accepted', balance: { available: '80.00' } });
     vi.unstubAllGlobals();
   });
+});
 
-  it('does not debit a rejected bet and returns the reasons with the unchanged balance', async () => {
-    const urls: string[] = [];
-    vi.stubGlobal('fetch', (url: string) => {
-      urls.push(url);
-      return Promise.resolve(reserveResponse('REJECTED', ['STAKE_ABOVE_MAX']));
-    });
+describe('placeBet: rejections and errors', () => {
+  const input = {
+    matchId: 'E-1',
+    stake: '20.00',
+    selections: [selection('match_winner', 'home', '2.30')],
+  };
+
+  it('returns the reasons of a rejected bet with the unchanged balance', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        Response.json({ decision: 'REJECTED', reasonCodes: ['STAKE_ABOVE_MAX'], balance }),
+      ),
+    );
     const result = await placeBet(input);
-    expect(urls).toEqual(['/api/wallet/reserve']);
     expect(result).toEqual({ kind: 'rejected', reasonCodes: ['STAKE_ABOVE_MAX'], balance });
     vi.unstubAllGlobals();
   });
 
-  it('reports an API error code without debiting', async () => {
+  it('reports an API error code', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(
         Response.json({ code: 'OVERLOADED', message: 'busy', requestId: 'x' }, { status: 503 }),
@@ -143,60 +143,63 @@ describe('placeBet', () => {
     expect(await placeBet(input)).toEqual({ kind: 'error', code: 'OVERLOADED' });
     vi.unstubAllGlobals();
   });
+
+  it('refuses an invalid stake or an empty slip before calling the BFF', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    expect(await placeBet({ ...input, stake: '0.00' })).toEqual({
+      kind: 'error',
+      code: 'VALIDATION_FAILED',
+    });
+    expect(await placeBet({ ...input, selections: [] })).toMatchObject({ kind: 'error' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('settleOpenBets', () => {
-  const bets: OpenBet[] = [
-    {
-      reserveId: 'R-W',
-      playerId: 'P-1',
-      matchId: 'E-1',
-      stake: '10.00',
-      potentialPayout: '23.00',
-      selections: [{ market: 'match_winner', selectionId: 'home', label: 'home', odds: '2.30' }],
-    },
-    {
-      reserveId: 'R-L',
-      playerId: 'P-1',
-      matchId: 'E-1',
-      stake: '5.00',
-      potentialPayout: '10.00',
-      selections: [{ market: 'total_goals', selectionId: 'over', label: 'over', odds: '2.00' }],
-    },
-  ];
+  const bet = (reserveId: string, matchId: string): OpenBet => ({
+    reserveId,
+    matchId,
+    stake: '10.00',
+    potentialPayout: '23.00',
+    ticket: `ticket-${reserveId}`,
+    selections: [{ market: 'match_winner', selectionId: 'home', label: 'home', odds: '2.30' }],
+  });
+  const answer = {
+    results: { matchId: 'E-1', outcomes: [] },
+    settled: [],
+    balance,
+  };
 
-  it('asks for the results and settles each bet as WON with its payout or LOST with 0.00', async () => {
-    const settles: Record<string, unknown>[] = [];
+  it("hands back only the match's tickets; the server decides result and payout", async () => {
+    const bodies: unknown[] = [];
     vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
-      if (url === '/api/demo/matches/E-1/results') {
-        return Promise.resolve(
-          Response.json({
-            matchId: 'E-1',
-            outcomes: [
-              { market: 'match_winner', selectionId: 'home', isWinning: true },
-              { market: 'total_goals', selectionId: 'under', isWinning: true },
-            ],
-          }),
-        );
-      }
-      settles.push(JSON.parse(init?.body as string) as Record<string, unknown>);
-      return Promise.resolve(
-        Response.json({
-          reserveId: 'x',
-          operation: 'SETTLE',
-          outcome: 'APPLIED',
-          betState: 'SETTLED',
-          balance,
-          idempotentReplay: false,
-          processedAt: '2026-12-17T10:00:01.000Z',
-        }),
-      );
+      expect(url).toBe('/api/wallet/settle');
+      bodies.push(JSON.parse(init?.body as string));
+      return Promise.resolve(Response.json(answer));
     });
-    await settleOpenBets('E-1', bets);
-    expect(settles).toEqual([
-      { reserveId: 'R-W', playerId: 'P-1', result: 'WON', payout: '23.00' },
-      { reserveId: 'R-L', playerId: 'P-1', result: 'LOST', payout: '0.00' },
+    const settled = await settleOpenBets('E-1', [
+      bet('R-1', 'E-1'),
+      bet('R-2', 'E-2'),
+      bet('R-3', 'E-1'),
     ]);
+    expect(bodies).toEqual([{ matchId: 'E-1', tickets: ['ticket-R-1', 'ticket-R-3'] }]);
+    expect(settled).toEqual({ results: answer.results, balance });
+    vi.unstubAllGlobals();
+  });
+
+  it('splits a long list into calls the BFF accepts, and does nothing without bets', async () => {
+    const sizes: number[] = [];
+    vi.stubGlobal('fetch', (_url: string, init?: RequestInit) => {
+      sizes.push((JSON.parse(init?.body as string) as { tickets: string[] }).tickets.length);
+      return Promise.resolve(Response.json(answer));
+    });
+    const many = Array.from({ length: 51 }, (_, index) => bet(`R-${String(index)}`, 'E-1'));
+    await settleOpenBets('E-1', many);
+    expect(sizes).toEqual([50, 1]);
+    expect(await settleOpenBets('E-9', many)).toBeNull();
+    expect(sizes).toEqual([50, 1]);
     vi.unstubAllGlobals();
   });
 });

@@ -1,0 +1,81 @@
+import {
+  BalanceSchema,
+  DemoMatchResultsSchema,
+  EventIdSchema,
+  MoneySchema,
+  PlayerIdSchema,
+  ReasonCodeSchema,
+  ReserveIdSchema,
+} from 'contracts';
+import { z } from 'zod';
+
+/**
+ * Shapes of the player BFF (`/api/demo/me`, `/api/demo/wallet`, `/api/wallet/bet`, `/api/wallet/settle`).
+ * The browser names picks only; the server takes the odds from the match, the player from the session
+ * and the result from the match results (D913).
+ */
+
+/** Most selections in one bet slip (spec 004). */
+export const MAX_PICKS = 3;
+
+const MAX_KEY_LENGTH = 64;
+
+export const PickSchema = z.strictObject({
+  market: z.string().min(1).max(MAX_KEY_LENGTH),
+  selectionId: z.string().min(1).max(MAX_KEY_LENGTH),
+});
+export type Pick = z.infer<typeof PickSchema>;
+
+export const SessionPlayerSchema = z.object({
+  playerId: PlayerIdSchema,
+  displayName: z.string(),
+  balance: BalanceSchema,
+});
+export type SessionPlayer = z.infer<typeof SessionPlayerSchema>;
+
+export const PlaceBetRequestSchema = z.strictObject({
+  matchId: EventIdSchema,
+  stake: MoneySchema,
+  picks: z.array(PickSchema).min(1).max(MAX_PICKS),
+});
+export type PlaceBetRequest = z.infer<typeof PlaceBetRequestSchema>;
+
+export const PlaceBetResponseSchema = z.discriminatedUnion('decision', [
+  z.object({
+    decision: z.literal('ACCEPTED'),
+    reserveId: ReserveIdSchema,
+    potentialPayout: MoneySchema,
+    balance: BalanceSchema,
+    /** Signed by the server; sent back unchanged to settle. */
+    ticket: z.string(),
+  }),
+  z.object({
+    decision: z.literal('REJECTED'),
+    reasonCodes: z.array(ReasonCodeSchema),
+    balance: BalanceSchema,
+  }),
+]);
+export type PlaceBetResponse = z.infer<typeof PlaceBetResponseSchema>;
+
+/** Most tickets in one settle call; the browser splits a longer list. */
+export const MAX_TICKETS_PER_SETTLE = 50;
+const MAX_TICKET_LENGTH = 4096;
+
+export const SettleMatchRequestSchema = z.strictObject({
+  matchId: EventIdSchema,
+  tickets: z.array(z.string().min(1).max(MAX_TICKET_LENGTH)).min(1).max(MAX_TICKETS_PER_SETTLE),
+});
+export type SettleMatchRequest = z.infer<typeof SettleMatchRequestSchema>;
+
+export const SettleMatchResponseSchema = z.object({
+  results: DemoMatchResultsSchema,
+  settled: z.array(
+    z.object({
+      reserveId: ReserveIdSchema,
+      result: z.enum(['WON', 'LOST']),
+      payout: MoneySchema,
+    }),
+  ),
+  balance: BalanceSchema,
+});
+export type SettleMatchResponse = z.infer<typeof SettleMatchResponseSchema>;

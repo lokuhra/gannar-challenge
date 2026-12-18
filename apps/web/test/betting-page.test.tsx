@@ -7,7 +7,6 @@ import { getMessages } from 'i18n';
 import { BettingPage } from '../features/betting/betting-page';
 import { useSlipStore } from '../features/betting/slip-store';
 import { useOpenBetsStore } from '../features/betting/open-bets-store';
-import { useUiStore } from '../stores/ui-store';
 
 const messages = getMessages('en');
 
@@ -37,21 +36,6 @@ const match = {
     },
   ],
 };
-const players = [
-  {
-    playerId: 'P-1',
-    displayName: 'Ana',
-    profile: 'casual',
-    balance: {
-      playerId: 'P-1',
-      currency: 'USD',
-      total: '100.00',
-      held: '0.00',
-      available: '100.00',
-    },
-  },
-];
-
 let wallet = '100.00';
 let reserveDecision: { decision: 'ACCEPTED' | 'REJECTED'; reasonCodes: string[] } = {
   decision: 'ACCEPTED',
@@ -60,60 +44,41 @@ let reserveDecision: { decision: 'ACCEPTED' | 'REJECTED'; reasonCodes: string[] 
 let calls: { url: string; body?: Record<string, unknown> }[] = [];
 
 function balance(available: string): Record<string, string> {
-  return { playerId: 'P-1', currency: 'USD', total: available, held: '0.00', available };
+  return { playerId: 'web-abc', currency: 'USD', total: available, held: '0.00', available };
 }
 
-function walletFetch(
-  url: string,
-  body: Record<string, unknown> | undefined,
-): Promise<Response> | null {
-  if (url === '/api/wallet/reserve') {
+function betAnswer(): Record<string, unknown> {
+  if (reserveDecision.decision === 'REJECTED') {
+    return { ...reserveDecision, balance: balance(wallet) };
+  }
+  wallet = '90.00';
+  return {
+    decision: 'ACCEPTED',
+    reserveId: 'W-1',
+    potentialPayout: '23.00',
+    balance: balance(wallet),
+    ticket: 'signed-ticket-W-1',
+  };
+}
+
+function bffFetch(url: string): Promise<Response> | null {
+  if (url === '/api/demo/session') {
     return Promise.resolve(
-      Response.json({
-        reserveId: body?.['reserveId'],
-        decisionId: '0b0f1e0a-1c3b-4d5e-8f70-123456789abc',
-        ...reserveDecision,
-        riskLevel: 'LOW',
-        ruleSetVersion: 1,
-        balance: balance(wallet),
-        idempotentReplay: false,
-        decidedAt: '2026-12-17T10:00:00.000Z',
-      }),
+      Response.json({ playerId: 'web-abc', displayName: 'Guest abc123', balance: balance(wallet) }),
     );
   }
-  if (url === '/api/wallet/debit') {
-    wallet = '90.00';
-    return Promise.resolve(
-      Response.json({
-        reserveId: body?.['reserveId'],
-        operation: 'DEBIT',
-        outcome: 'APPLIED',
-        betState: 'DEBITED',
-        balance: balance(wallet),
-        idempotentReplay: false,
-        processedAt: '2026-12-17T10:00:01.000Z',
-      }),
-    );
-  }
-  if (url === '/api/demo/matches/E-1/results') {
-    return Promise.resolve(
-      Response.json({
-        matchId: 'E-1',
-        outcomes: [{ market: 'match_winner', selectionId: 'home', isWinning: true }],
-      }),
-    );
-  }
+  if (url === '/api/demo/wallet') return Promise.resolve(Response.json(balance(wallet)));
+  if (url === '/api/wallet/bet') return Promise.resolve(Response.json(betAnswer()));
   if (url === '/api/wallet/settle') {
     wallet = '113.00';
     return Promise.resolve(
       Response.json({
-        reserveId: body?.['reserveId'],
-        operation: 'SETTLE',
-        outcome: 'APPLIED',
-        betState: 'SETTLED',
+        results: {
+          matchId: 'E-1',
+          outcomes: [{ market: 'match_winner', selectionId: 'home', isWinning: true }],
+        },
+        settled: [{ reserveId: 'W-1', result: 'WON', payout: '23.00' }],
         balance: balance(wallet),
-        idempotentReplay: false,
-        processedAt: '2026-12-17T10:00:02.000Z',
       }),
     );
   }
@@ -126,12 +91,7 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     : undefined;
   calls.push({ url, ...(body ? { body } : {}) });
   if (url === '/api/demo/match') return Promise.resolve(Response.json(match));
-  if (url === '/api/demo/players') return Promise.resolve(Response.json(players));
-  if (url === '/api/demo/players/P-1/wallet')
-    return Promise.resolve(Response.json(balance(wallet)));
-  const wallet_op = walletFetch(url, body);
-  if (wallet_op) return wallet_op;
-  return Promise.resolve(new Response('{}', { status: 404 }));
+  return bffFetch(url) ?? Promise.resolve(new Response('{}', { status: 404 }));
 }
 
 function renderPage(): void {
@@ -151,7 +111,6 @@ beforeEach(() => {
   calls = [];
   useSlipStore.getState().clear();
   useOpenBetsStore.getState().clear();
-  useUiStore.setState({ selectedPlayerId: null });
   vi.stubGlobal('fetch', vi.fn(fakeFetch));
 });
 afterEach(() => {
@@ -163,11 +122,13 @@ async function pickOdds(label: string): Promise<void> {
 }
 
 describe('player front', () => {
-  it('shows the match with translated markets, selections and odds, and the player balance', async () => {
+  it("shows the match with translated markets, selections and odds, and the session player's balance", async () => {
     renderPage();
     expect(await screen.findByText(messages.market.match_winner)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Home.*2\.30/ })).toBeInTheDocument();
     expect(await screen.findByText('$100.00')).toBeInTheDocument();
+    expect(screen.getByText('Guest abc123')).toBeInTheDocument();
+    expect(calls.find((c) => c.url === '/api/demo/session')).toBeDefined();
   });
 
   it('computes the potential payout in the slip and limits it to three selections', async () => {
@@ -179,14 +140,24 @@ describe('player front', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
-  it('CA-2: places an accepted bet (reserve then debit) and the balance drops by the stake', async () => {
+  it('CA-2: places an accepted bet through the BFF and the balance drops by the stake', async () => {
     renderPage();
     await pickOdds('Home');
     await userEvent.click(screen.getByRole('button', { name: messages.slip.place }));
     expect(await screen.findByText('$90.00')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(messages.player.betAccepted);
-    const urls = calls.map((c) => c.url).filter((u) => u.startsWith('/api/wallet'));
-    expect(urls).toEqual(['/api/wallet/reserve', '/api/wallet/debit']);
+    const bets = calls.filter((c) => c.url.startsWith('/api/wallet'));
+    // The browser names the match, stake and picks; never a player id, odds or a payout (D913).
+    expect(bets).toEqual([
+      {
+        url: '/api/wallet/bet',
+        body: {
+          matchId: 'E-1',
+          stake: '10.00',
+          picks: [{ market: 'match_winner', selectionId: 'home' }],
+        },
+      },
+    ]);
     expect(screen.getByRole('region', { name: messages.player.openBets })).toHaveTextContent(
       'Home',
     );
@@ -203,7 +174,6 @@ describe('player front: rejection, validation and settlement', () => {
     expect(alert).toHaveTextContent(messages.player.betRejected);
     expect(alert).toHaveTextContent(messages.reason.STAKE_ABOVE_MAX);
     expect(alert).toHaveTextContent(messages.player.balanceUnchanged);
-    expect(calls.some((c) => c.url === '/api/wallet/debit')).toBe(false);
     expect(screen.getByText('$100.00')).toBeInTheDocument();
   });
 
@@ -214,7 +184,7 @@ describe('player front: rejection, validation and settlement', () => {
     await userEvent.clear(stake);
     await userEvent.type(stake, '0.00');
     expect(screen.getByRole('button', { name: messages.slip.place })).toBeDisabled();
-    expect(calls.some((c) => c.url === '/api/wallet/reserve')).toBe(false);
+    expect(calls.some((c) => c.url === '/api/wallet/bet')).toBe(false);
   });
 
   it('finishes the match, settles the open bets and refreshes the balance', async () => {
@@ -227,7 +197,7 @@ describe('player front: rejection, validation and settlement', () => {
       expect(screen.getByText('$113.00')).toBeInTheDocument();
     });
     const settle = calls.find((c) => c.url === '/api/wallet/settle');
-    expect(settle?.body).toMatchObject({ result: 'WON', payout: '23.00' });
+    expect(settle?.body).toEqual({ matchId: 'E-1', tickets: ['signed-ticket-W-1'] });
     expect(
       within(screen.getByRole('region', { name: messages.player.openBets })).getByText(
         messages.player.noOpenBets,

@@ -90,7 +90,12 @@ async function createDatabase(): Promise<{ name: string; url: string }> {
 /** Starts the real API (own database) and the production build of the web app, like the deployed stack. */
 export default async function globalSetup(): Promise<() => Promise<void>> {
   for (const filter of ['contracts', 'api']) run(API_DIR, ['--filter', filter, 'build']);
-  const webEnv = { API_BASE_URL: API_URL, PROVIDER_API_KEY: PROVIDER_KEY };
+  // `next start` is production: the demo player cookie needs its signing secret (D913).
+  const webEnv = {
+    API_BASE_URL: API_URL,
+    PROVIDER_API_KEY: PROVIDER_KEY,
+    DEMO_SESSION_SECRET: randomBytes(32).toString('hex'),
+  };
   if (process.env['E2E_REUSE_BUILD'] !== '1') run(WEB_DIR, ['exec', 'next', 'build'], webEnv);
   const db = await createDatabase();
   const children: ChildProcess[] = [];

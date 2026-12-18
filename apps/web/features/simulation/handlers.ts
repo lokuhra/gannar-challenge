@@ -1,4 +1,5 @@
 import type { Operator } from 'contracts';
+import { crossSiteResponse, isCrossSiteRequest } from '../../lib/same-origin';
 import { StartSimulationSchema } from './limits';
 import { SimulationBusyError, type SimulationManager, type SimulationStatus } from './manager';
 
@@ -38,12 +39,13 @@ function isTerminal(status: SimulationStatus): boolean {
   return status.state !== 'running' && status.state !== 'stopping';
 }
 
-/** Deny by default: no session is 401, any role but operator is 403 for write actions. */
+/** Deny by default: a cross-site write is 403 (D913), no session is 401, any role but operator is 403 for writes. */
 async function guard(
   deps: SimulationHandlerDeps,
   request: Request,
   needsOperator: boolean,
 ): Promise<Response | null> {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   const user = await deps.authenticate(request);
   if (user === null) return problem(request, HTTP.unauthorized, 'UNAUTHORIZED');
   if (needsOperator && user.role !== 'operator')
