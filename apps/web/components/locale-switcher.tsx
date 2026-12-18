@@ -44,7 +44,10 @@ export function LocaleSwitcher({ row = false }: { row?: boolean }): ReactElement
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={row ? `${menu('language')}: ${t(current)}` : t(current)}
-        className={cn(BOX, row && 'h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5')}
+        className={cn(
+          BOX,
+          row && 'h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5',
+        )}
       >
         {row ? <Globe aria-hidden={true} className="size-5" /> : null}
         {row ? (

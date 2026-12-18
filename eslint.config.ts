@@ -13,7 +13,6 @@ export default defineConfig(
       '.worktrees/**',
       'scrapp/**',
       'design/**',
-      'apps/web/scripts/make-icons.mjs',
     ],
   },
   eslint.configs.recommended,
