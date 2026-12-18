@@ -413,7 +413,7 @@ Pause both agents. Run the whole k6 suite at full rate on main, then reconciliat
 
 ### - [ ] T61 [S]: Load through the public URL
 k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
-**Needs:** the owner's OK for the source machine and the load window.
+**Owner decision 2026-12-18:** approved. The source machine and the time window still have to be agreed when the task starts.
 **Dep.:** T59 · **Size:** S
 
 ### - [ ] T62 [B]: Diagrams up to date
@@ -422,7 +422,7 @@ Diagram 1 gets the player login, the per-player demo outcomes, the closed events
 
 ### - [ ] T63 [A+S]: AWS proof run (optional, owner decision)
 An IaC stack (CDK or Terraform) matching diagram 2: ALB, ECS Fargate, RDS Multi-AZ. Deploy it for a few hours, run the k6 suite from an EC2 instance in the same region at 1,000 req/s, add the chaos test with a task killed, run reconciliation, save everything, then tear it down. The README states the real cost of the run.
-**Needs:** the owner's AWS account and budget OK.
+**Owner decision 2026-12-18:** pending. Not started until the owner decides.
 **Dep.:** T60 · **Size:** L
 
 ### - [ ] T64 [B]: Back office live operations view
