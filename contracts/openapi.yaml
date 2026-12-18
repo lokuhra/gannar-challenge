@@ -445,6 +445,21 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/DemoMatch' }
 
+  /v1/demo/matches:
+    get:
+      tags: [demo]
+      operationId: listDemoMatches
+      summary: The seeded match catalogue (leagues, live and upcoming). Every match derives from its id, like /v1/demo/match.
+      security: [{ providerKey: [] }]
+      responses:
+        '200':
+          description: Matches, soonest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DemoMatch' }
+
   /v1/demo/matches/{matchId}/results:
     post:
       tags: [demo]
@@ -1113,6 +1128,7 @@ components:
       properties:
         matchId: { $ref: '#/components/schemas/EventId' }
         competition: { type: string }
+        countryCode: { type: string, pattern: '^[A-Z]{2}$', description: 'ISO 3166-1 alpha-2 country of the competition, for the flag' }
         homeTeam: { type: string }
         awayTeam: { type: string }
         startsAt: { type: string, format: date-time }
@@ -1123,7 +1139,9 @@ components:
             type: object
             required: [market, isLive, selections]
             properties:
-              market: { type: string, description: 'Stable market key, translated by the UI' }
+              market: { type: string, description: 'Unique id of the market inside the match (total_goals_2_5); bets and results use it' }
+              group: { type: string, description: 'Stable key of the market family, translated by the UI (total_goals). Defaults to market' }
+              line: { type: string, description: 'Line of a line market as text (2.5, -1, 15-30), shown in the label' }
               isLive: { type: boolean }
               selections:
                 type: array
