@@ -48,7 +48,7 @@ zod schemas and inferred types for every schema and request/response of `contrac
 **Verification:** `node scripts/evidence.ts T02 contracts -- scripts\pnpm.cmd --filter contracts test`
 **Dep.:** T01 · **Folders:** `packages/contracts` · **Size:** M
 
-### - [ ] T03 [A]: Database schema, migrations and constraints
+### - [x] T03 [A]: Database schema, migrations and constraints
 `node-pg-migrate` SQL migrations: `players`, `wallets` (balance, held, CHECKs), `ledger` (append-only, trigger blocks UPDATE/DELETE), `bets` (state), `operations` (unique `(operation, reserve_id)`, payload hash, stored response), `decisions`, `inbox_events`, `tombstones`, `dead_letters`, `player_risk`, `player_level_history`, `rule_sets`, `rule_audit`, `event_liability` (event_id, shard), `operators`, `sessions`. Seed rule set v1 (spec 002 defaults) and two operators (viewer, operator) with argon2 hashes from env.
 **Criteria:** constraint tests: negative balance impossible, held > balance impossible, duplicate operation key impossible, ledger immutable.
 **Verification:** `node scripts/evidence.ts T03 schema -- scripts\pnpm.cmd --filter api test test/db`
@@ -284,6 +284,7 @@ Public repository with history, final push, deployment kept up until the review.
 |---|---|---|---|---|
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
+| 2026-12-18 | T03 | (this commit) | `20261218T0045-T03-schema-pass.txt` (red: `20261218T0040-T03-schema-red-FAIL.txt`) | 16 tables via node-pg-migrate SQL, wallet/ledger/operation/bet constraints, append-only triggers, enum parity with contracts, rule set v1 (K = 1), operators from env hashes; 74 DB tests, one database per file (D102). API image now installs prod deps from the lockfile and ships migrations (built and smoke-tested) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
