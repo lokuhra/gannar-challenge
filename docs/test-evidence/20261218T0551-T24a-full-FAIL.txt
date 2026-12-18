@@ -1,0 +1,32 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T05:51:59.278Z
+commit:    098160b
+exit code: 2
+------------------------------------------------------------
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.8s using pnpm v10.6.4
+Scope: all 7 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: test/real-api/real-api-stack.ts(6,37): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+apps/web typecheck: test/real-api/real-api-stack.ts(13,50): error TS2307: Cannot find module 'pg' or its corresponding type declarations.
+apps/web typecheck: test/real-api/real-api-stack.ts(103,33): error TS2345: Argument of type '{ DATABASE_URL: string; PROVIDER_API_KEY: string; PORT: string; HOST: string; LOG_LEVEL: string; DB_POOL_MAX: string; }' is not assignable to parameter of type 'ProcessEnv'.
+apps/web typecheck:   Property 'NODE_ENV' is missing in type '{ DATABASE_URL: string; PROVIDER_API_KEY: string; PORT: string; HOST: string; LOG_LEVEL: string; DB_POOL_MAX: string; }' but required in type 'ProcessEnv'.
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

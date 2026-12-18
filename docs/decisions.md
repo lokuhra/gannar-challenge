@@ -225,3 +225,9 @@ Format:
 - **Players:** `POST /v1/demo/players` inserts with `ON CONFLICT DO NOTHING` in one transaction, in sorted id order (no deadlocks), wallet only for newly inserted players; existing ids are returned unchanged, 201 always. Missing profile reads back as `casual`. `GET /v1/demo/players` is capped at 1000 rows. Unknown wallet: 404 `NOT_FOUND`.
 - All routes use the provider key guard.
 **Alternatives discarded:** storing generated matches in a table (state, migration, cleanup); wall-clock seeds (not repeatable); `ON CONFLICT DO UPDATE` (would overwrite a balance); 404 for unknown ids (needs state).
+
+## D909 - Real-API integration tests run the built API as a process (2026-12-18, T24a, lane B)
+**Context:** T24 and T25 were tested with mocks only; lane B cannot edit `apps/api`, and the API needs decorator metadata (NestJS DI), which tsx/esbuild does not emit (reserve answered 500 under tsx).
+**Decision:** `apps/web/test/real-api` builds `contracts` and `api` with tsc, migrates a throwaway database of the dev PostgreSQL (`infra/dev`, port 5440), starts `node dist/main.js` on a free port, and drives it with the simulator transport and the real BFF route handlers (relative `/api/...` calls routed to them). Reconciliation is the API's own `ReconciliationService` over that database (back-office login is not in the API yet, T12). `pg` is resolved from `apps/api` so web gets no new dependency. The test asserts accepted/replays > 0 and no 5xx/network errors so a failing API cannot pass vacuously.
+**Discarded:** swc in the web package (new dependency and lockfile change); mocking the API (what T24a exists to avoid).
+
