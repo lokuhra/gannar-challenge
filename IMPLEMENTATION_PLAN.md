@@ -40,51 +40,51 @@ Specs 002-005, `contracts/openapi.yaml`, threat model, design tokens and `design
 Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json` (strict flags of conventions/02), `eslint.config.ts` (`--max-warnings 0`), Prettier, Vitest workspace. `apps/api`: NestJS on Fastify, `nestjs-pino`, config module (env validated with zod), `/health`, `/ready`. `infra/dev/docker-compose.yml`: PostgreSQL 17 on host port 5440 (label `gannar=1`). `apps/api/Dockerfile` (multi-stage, Node 24 slim pinned by digest).
 **Criteria:** `install`, `typecheck`, `lint`, `test` green; `/health` and `/ready` tested with `app.inject()`; no `.js` source files.
 **Verification:** `node scripts/evidence.ts T01 scaffold -- "scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r --if-present typecheck && scripts\pnpm.cmd -r --if-present lint && scripts\pnpm.cmd -r --if-present test"` (pnpm treats `lint test` after `typecheck` as arguments of the first script, so the three runs are chained)
-**Dep.:** T00 · **Folders:** root configs, `apps/api`, `infra/dev` · **Size:** L
+**Dep.:** T00 Ã‚Â· **Folders:** root configs, `apps/api`, `infra/dev` Ã‚Â· **Size:** L
 
 ### - [x] T02 [A]: `packages/contracts` (zod schemas of the contract)
 zod schemas and inferred types for every schema and request/response of `contracts/openapi.yaml`, money/odds helpers (decimal string <-> integer minor units, no floats), reason/signal/error code enums. A test checks enum parity and validates every example of the OpenAPI file.
 **Criteria:** parity test green; money helpers property-tested (round trip, no float path).
 **Verification:** `node scripts/evidence.ts T02 contracts -- scripts\pnpm.cmd --filter contracts test`
-**Dep.:** T01 · **Folders:** `packages/contracts` · **Size:** M
+**Dep.:** T01 Ã‚Â· **Folders:** `packages/contracts` Ã‚Â· **Size:** M
 
-### - [ ] T03 [A]: Database schema, migrations and constraints
+### - [x] T03 [A]: Database schema, migrations and constraints
 `node-pg-migrate` SQL migrations: `players`, `wallets` (balance, held, CHECKs), `ledger` (append-only, trigger blocks UPDATE/DELETE), `bets` (state), `operations` (unique `(operation, reserve_id)`, payload hash, stored response), `decisions`, `inbox_events`, `tombstones`, `dead_letters`, `player_risk`, `player_level_history`, `rule_sets`, `rule_audit`, `event_liability` (event_id, shard), `operators`, `sessions`. Seed rule set v1 (spec 002 defaults) and two operators (viewer, operator) with argon2 hashes from env.
 **Criteria:** constraint tests: negative balance impossible, held > balance impossible, duplicate operation key impossible, ledger immutable.
 **Verification:** `node scripts/evidence.ts T03 schema -- scripts\pnpm.cmd --filter api test test/db`
-**Dep.:** T01 · **Folders:** `apps/api/db`, `apps/api/test/db` · **Size:** L
+**Dep.:** T01 Ã‚Â· **Folders:** `apps/api/db`, `apps/api/test/db` Ã‚Â· **Size:** L
 
 ## Phase 1 - Money core (25 points + disqualifying conditions)
 
-### - [ ] T04 [A]: reserve
+### - [x] T04 [A]: reserve
 `wallet_reserve` PL/pgSQL (idempotent insert, wallet `FOR UPDATE`, hard limits against stored level, event-liability shards, HOLD ledger row, bet, decision) + `POST /v1/wallet/reserve` (provider-key guard with constant-time compare, zod pipe, pure checks: payout mismatch, odds range, selection count, duplicates). Decision row with limit checks and stage timings.
 **Criteria:** spec 003 CA-1, CA-12; spec 002 CA-1, CA-7.
 **Verification:** `node scripts/evidence.ts T04 reserve -- scripts\pnpm.cmd --filter api test test/wallet test/risk/hard-limits test/http`
-**Dep.:** T02, T03 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
+**Dep.:** T02, T03 Ã‚Â· **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` Ã‚Â· **Size:** L
 
 ### - [ ] T05 [A]: debit, settle, cancel, state machine, out-of-order, expiry
 PL/pgSQL functions + endpoints. Implicit debit on settle-before-debit; late debit returns `ALREADY_APPLIED`. Unknown bet: park in `inbox_events` (202) and drain when the reserve is accepted. Cancel before reserve: tombstone. `PAYOUT_EXCEEDS_POTENTIAL` 422. Expiry job with `FOR UPDATE SKIP LOCKED`.
 **Criteria:** spec 003 CA-6, CA-7, CA-7b (parked event + rejected reserve never pays), CA-9, CA-10.
 **Verification:** `node scripts/evidence.ts T05 operations -- scripts\pnpm.cmd --filter api test test/wallet test/out-of-order`
-**Dep.:** T04 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
+**Dep.:** T04 Ã‚Â· **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` Ã‚Â· **Size:** L
 
 ### - [ ] T06 [A]: Idempotency and replay
 Canonical payload hash; stored responses returned with `idempotentReplay: true`; `409 IDEMPOTENCY_CONFLICT` on mismatch; 100 concurrent identical reserves; replay of every operation after an API restart (new Nest app on the same DB).
 **Criteria:** spec 003 CA-3, CA-4, CA-5.
 **Verification:** `node scripts/evidence.ts T06 idempotency -- scripts\pnpm.cmd --filter api test test/idempotency`
-**Dep.:** T05 · **Folders:** `apps/api/src/wallet`, `apps/api/test/idempotency` · **Size:** M
+**Dep.:** T05 Ã‚Â· **Folders:** `apps/api/src/wallet`, `apps/api/test/idempotency` Ã‚Â· **Size:** M
 
 ### - [ ] T07 [A]: Reconciliation
 SQL invariant check (`balance = opening + sum(balance_delta)`, `held = sum(held_delta)`, no negatives, no exposure above cap) as a service, a test helper called at the end of every money test, and `GET /v1/backoffice/reconciliation` (auth added in T12).
 **Criteria:** spec 003 CA-11.
 **Verification:** `node scripts/evidence.ts T07 reconciliation -- scripts\pnpm.cmd --filter api test test/wallet/reconciliation`
-**Dep.:** T05 · **Folders:** `apps/api/src/reconciliation`, `apps/api/test` · **Size:** M
+**Dep.:** T05 Ã‚Â· **Folders:** `apps/api/src/reconciliation`, `apps/api/test` Ã‚Â· **Size:** M
 
 ### - [ ] T08 [A]: Demo endpoints
 Seeded match generator (teams, markets, odds with a margin, live markets), `POST /v1/demo/matches/{id}/results`, demo players create/list/wallet (idempotent creation). Unblocks lane B's front and simulator.
 **Criteria:** same seed gives the same match; odds always valid per the contract; player creation idempotent; market and selection keys are exactly the ones fixed in D902 (the front translates them).
 **Verification:** `node scripts/evidence.ts T08 demo -- scripts\pnpm.cmd --filter api test test/demo`
-**Dep.:** T04 · **Folders:** `apps/api/src/demo`, `apps/api/test/demo` · **Size:** M
+**Dep.:** T04 Ã‚Â· **Folders:** `apps/api/src/demo`, `apps/api/test/demo` Ã‚Â· **Size:** M
 
 ## Phase 2 - Risk engine (20 points)
 
@@ -92,19 +92,19 @@ Seeded match generator (teams, markets, odds with a margin, live markets), `POST
 Versioned immutable rule sets, zod validation (ranges, `LOW >= MEDIUM >= HIGH` multipliers, ordered thresholds), publish with `baseVersion` (409 if stale), audit with diff, in-memory cache refreshed by `LISTEN/NOTIFY` + 5 s poll, version stored in each decision.
 **Criteria:** spec 002 CA-6.
 **Verification:** `node scripts/evidence.ts T09 rules -- scripts\pnpm.cmd --filter api test test/rules`
-**Dep.:** T04 · **Folders:** `apps/api/src/rules`, `apps/api/test/rules` · **Size:** M
+**Dep.:** T04 Ã‚Â· **Folders:** `apps/api/src/rules`, `apps/api/test/rules` Ã‚Â· **Size:** M
 
 ### - [ ] T10 [A]: Signals, score, levels, override
 Rolling counters on `player_risk` updated on reserve/settle, the seven signals of spec 002, score, levels, immediate escalation, 15 min de-escalation cool-down, operator override (audited), level history.
 **Criteria:** spec 002 CA-4, CA-5, CA-8.
 **Verification:** `node scripts/evidence.ts T10 risk -- scripts\pnpm.cmd --filter api test test/risk test/rules/override`
-**Dep.:** T09 · **Folders:** `apps/api/src/risk`, `apps/api/test/risk` · **Size:** L
+**Dep.:** T09 Ã‚Â· **Folders:** `apps/api/src/risk`, `apps/api/test/risk` Ã‚Â· **Size:** L
 
 ### - [ ] T11 [A]: Concurrency suite
 200 concurrent reserves of one player; concurrent bets on one event against the liability cap; retry storm (each request 3x, some after the response). Reconciliation after each.
 **Criteria:** spec 002 CA-2, CA-3, CA-3b (cap never exceeded by even 1 cent, no deadlocks); spec 003 CA-2.
 **Verification:** `node scripts/evidence.ts T11 concurrency -- scripts\pnpm.cmd --filter api test test/concurrency`
-**Dep.:** T06, T07, T10 · **Folders:** `apps/api/test/concurrency` · **Size:** M
+**Dep.:** T06, T07, T10 Ã‚Â· **Folders:** `apps/api/test/concurrency` Ã‚Â· **Size:** M
 
 ## Phase 3 - Back office API and apps
 
@@ -112,66 +112,66 @@ Rolling counters on `player_risk` updated on reserve/settle, the seven signals o
 Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Secure, SameSite=Strict), roles viewer/operator (deny by default), players list/detail, decisions list/detail, rules active/publish/history/version, level override, overview, SSE stream, reconciliation, dead letters.
 **Criteria:** every endpoint of the `backoffice` tag tested, including 401/403 paths; spec 004 CA-6 (API side).
 **Verification:** `node scripts/evidence.ts T12 backoffice-api -- scripts\pnpm.cmd --filter api test test/backoffice`
-**Dep.:** T09, T10 · **Folders:** `apps/api/src/backoffice`, `apps/api/test/backoffice` · **Size:** L
+**Dep.:** T09, T10 Ã‚Â· **Folders:** `apps/api/src/backoffice`, `apps/api/test/backoffice` Ã‚Â· **Size:** L
 
 ### - [x] T20 [B]: Diagram 1 - components, bet journey, failures
 `docs/diagrams/01-system.md` with Mermaid: component diagram, sequence of a bet (reserve -> debit -> settle, including retries and settle-before-debit), and a failure table/diagram (instance dies, DB restart, retry storm, crash mid-batch). Rendered PNG/SVG next to it.
 **Criteria:** [x] matches specs 003 and 005; [x] renders on GitHub (8 Mermaid blocks, all rendered by mermaid-cli without errors).
 **Verification:** `node scripts/evidence.ts T20 diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg` (`-p` added, see D900)
-**Dep.:** T00 · **Folders:** `docs/diagrams` · **Size:** M
+**Dep.:** T00 Ã‚Â· **Folders:** `docs/diagrams` Ã‚Â· **Size:** M
 
 ### - [x] T20a [B]: Diagram 1 follow-up (supervisor review)
 In `docs/diagrams/01-system.md` section 2.1 align with spec 003 / contract: the late debit answers `200 outcome ALREADY_APPLIED` (not "status already_debited"); cancel before reserve answers `202 PARKED` (not 200). Re-render the SVGs.
 **Verification:** `node scripts/evidence.ts T20a diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg`
-**Dep.:** T20 · **Folders:** `docs/diagrams` · **Size:** S · **Model:** haiku
+**Dep.:** T20 Ã‚Â· **Folders:** `docs/diagrams` Ã‚Â· **Size:** S Ã‚Â· **Model:** haiku
 
 ### - [x] T21 [B]: `packages/ui` - tokens and shadcn components
 Tailwind v4 importing `design/gannar/tokens.css` mapped to shadcn variables; shadcn init (Radix); components: Button (primary/secondary/success/outline/ghost with hover rim), Card, Badge, Pill, Input, Select, Dialog, Tabs, Table (pill rows), Toast (Sonner), RiskLevelBadge (text + lucide icon + color), Header with the demo banner, Sidebar, MobileNav, LiveDot. Montserrat via `next/font/local`.
 **Criteria:** spec 004 CA-10 (no raw colors outside tokens, tested); components render in a test.
 **Verification:** `node scripts/evidence.ts T21 ui -- scripts\pnpm.cmd --filter ui test`
-**Dep.:** T01 · **Folders:** `packages/ui` · **Size:** L
+**Dep.:** T01 Ã‚Â· **Folders:** `packages/ui` Ã‚Â· **Size:** L
 
 ### - [x] T22 [B]: `packages/i18n` - en, es, pt
 next-intl message files for all UI text, including every reason code, signal code, error code, risk level and market key of the contract; key-parity test across the three locales; ICU plurals; formatting helpers for money/odds/dates with `Intl`.
 **Criteria:** spec 004 CA-1 (keys part).
 **Verification:** `node scripts/evidence.ts T22 i18n -- scripts\pnpm.cmd --filter i18n test`
-**Dep.:** T01, T02 · **Folders:** `packages/i18n` · **Size:** M
+**Dep.:** T01, T02 Ã‚Â· **Folders:** `packages/i18n` Ã‚Â· **Size:** M
 
 ### - [ ] T23 [B]: `apps/web` shell
 Next.js 16 App Router, layout (header, sidebar, mobile nav, demo banner), locale switcher (cookie), TanStack Query provider, Zustand stores folder, server-only API client typed from `packages/contracts`, BFF route handlers (provider key and operator session stay on the server), security headers and CSP without `unsafe-inline` scripts, operator login page, `/backoffice` route guard. A test fails on JSX string literals (spec 004 CA-1).
 **Criteria:** typecheck, lint, unit tests green; no literal UI strings.
 **Verification:** `node scripts/evidence.ts T23 web-shell -- scripts\pnpm.cmd --filter web --filter ui --filter i18n typecheck lint test`
-**Dep.:** T21, T22 · **Folders:** `apps/web` · **Size:** L
+**Dep.:** T21, T22 Ã‚Â· **Folders:** `apps/web` Ã‚Â· **Size:** L
 
 ### - [ ] T24 [B]: Player front
 Match and odds (`/v1/demo/match` via BFF, new match on reload), bet slip in Zustand (up to 3 selections, stake, potential payout computed with the contract money helpers), player picker, place bet = BFF calls reserve then debit, rejection shows the localized reason and the unchanged balance, "Finish match" settles open bets through the BFF, balance via React Query with invalidation after each mutation.
 **Criteria:** spec 004 CA-2, CA-3 (component tests now; e2e in T28).
 **Verification:** `node scripts/evidence.ts T24 player-front -- scripts\pnpm.cmd --filter web test`
-**Dep.:** T23 (real API: T05, T08) · **Folders:** `apps/web/app/(play)`, `apps/web/features/betting` · **Size:** L
+**Dep.:** T23 (real API: T05, T08) Ã‚Â· **Folders:** `apps/web/app/(play)`, `apps/web/features/betting` Ã‚Â· **Size:** L
 
 ### - [ ] T25 [B]: Simulator
 `apps/simulator` (TypeScript, `tsx`, `undici`): seeded RNG, player profiles (casual, high_roller, sharp, bot, prober, chaser), rate and duration, duplicate sends / resend after 2 s / resend after response, settle before debit, match-end mode (20,000 results in 60 s), summary (requests, accepted, rejected by reason, replays, p50/p95/p99) and final reconciliation call. Exposed both as CLI and as a library.
 **Criteria:** spec 004 CA-7, CA-8.
 **Verification:** `node scripts/evidence.ts T25 simulator -- scripts\pnpm.cmd --filter simulator test`
-**Dep.:** T02 (real API: T05, T08) · **Folders:** `apps/simulator` · **Size:** L
+**Dep.:** T02 (real API: T05, T08) Ã‚Â· **Folders:** `apps/simulator` Ã‚Â· **Size:** L
 
 ### - [ ] T26 [B]: Back office UI
 Overview (SSE: rps, accept/reject, p99, players by level, reconciliation, dead letters), players table (risk yes/no, level badge, score, top signals, requests analysed, balance, exposure) and detail (signal breakdown value vs threshold, effective limits, level history, decisions), decisions table with filters and explanation drawer (limit checks, signals, rule-set version, stage timings), rules editor (form from the RuleSet schema, required reason, field errors, stale-version handling) and history with diffs, level override dialog. Viewer role sees no edit controls.
 **Criteria:** spec 004 CA-4, CA-5, CA-6 (component tests now; e2e in T28).
 **Verification:** `node scripts/evidence.ts T26 backoffice-ui -- scripts\pnpm.cmd --filter web test`
-**Dep.:** T23 (real API: T12) · **Folders:** `apps/web/app/backoffice`, `apps/web/features/backoffice` · **Size:** L
+**Dep.:** T23 (real API: T12) Ã‚Â· **Folders:** `apps/web/app/backoffice`, `apps/web/features/backoffice` Ã‚Â· **Size:** L
 
 ### - [ ] T27 [B]: Simulator control in the back office
 Operator starts a bounded simulation (profile mix, rate, duration capped) from the overview page; runs server-side through the simulator library; progress over SSE; stop button.
 **Criteria:** cannot exceed the caps; only the operator role can start it.
 **Verification:** `node scripts/evidence.ts T27 sim-control -- scripts\pnpm.cmd --filter web test`
-**Dep.:** T25, T26 · **Folders:** `apps/web/features/simulation` · **Size:** M
+**Dep.:** T25, T26 Ã‚Â· **Folders:** `apps/web/features/simulation` Ã‚Â· **Size:** M
 
 ### - [ ] T28 [B]: Playwright end-to-end
 Against the full local stack: place bet, rejected bet with unchanged balance, back office shows a risky simulated player with signals and requests analysed, rules edit changes the next decision and shows in history, viewer cannot edit, keyboard-only and axe checks. Fixed locale per test, waits for hydration; one run per locale for the smoke path.
 **Criteria:** spec 004 CA-2 to CA-6, CA-9.
 **Verification:** `node scripts/evidence.ts T28 e2e -- scripts\pnpm.cmd --filter web e2e`
-**Dep.:** T24, T26, T27 and lane A T12 merged into `loop-b` · **Folders:** `apps/web/e2e` · **Size:** M
+**Dep.:** T24, T26, T27 and lane A T12 merged into `loop-b` Ã‚Â· **Folders:** `apps/web/e2e` Ã‚Â· **Size:** M
 
 ## Phase 4 - Performance and resilience (15 points)
 
@@ -179,37 +179,37 @@ Against the full local stack: place bet, rejected bet with unchanged balance, ba
 `/metrics` (prom-client: counters per operation/outcome, histograms per stage, pool gauges, in-flight, rule-set version), one structured decision log line (conventions/06), `X-Request-Id`, load shedding (503 + Retry-After when the pool queue passes a threshold), body size limit, graceful shutdown on SIGTERM.
 **Criteria:** spec 005 CA-4, CA-5, CA-6.
 **Verification:** `node scripts/evidence.ts T13 observability -- scripts\pnpm.cmd --filter api test test/observability test/http/graceful-shutdown`
-**Dep.:** T05 · **Folders:** `apps/api/src/observability` · **Size:** M
+**Dep.:** T05 Ã‚Â· **Folders:** `apps/api/src/observability` Ã‚Â· **Size:** M
 
 ### - [ ] T14 [A]: Local multi-replica stack
 `infra/dev/docker-compose.stack.yml`: Postgres 17 (tuned), 3 API replicas, Caddy load balancer with health checks and retries of idempotent calls, the web app when present. `scripts/smoke.ts` checks every replica and a reserve/debit/settle round trip.
 **Criteria:** spec 005 CA-1.
 **Verification:** `node scripts/evidence.ts T14 smoke -- node scripts/smoke.ts`
-**Dep.:** T13 · **Folders:** `infra/dev`, `scripts/smoke.ts` · **Size:** M
+**Dep.:** T13 Ã‚Â· **Folders:** `infra/dev`, `scripts/smoke.ts` Ã‚Â· **Size:** M
 
 ### - [ ] T15 [A]: Crash durability (20,000 results)
 Start the stack, place N bets, fire 20,000 settles in 60 s (30% before debit), kill API containers mid-batch, restart, let the "provider" retry everything unanswered; assert reconciliation and exactly-once payouts.
 **Criteria:** spec 003 CA-8.
 **Verification:** `node scripts/evidence.ts T15 crash-mid-batch -- node loadtest/chaos/crash-mid-batch.ts`
-**Dep.:** T14 · **Folders:** `loadtest/chaos` · **Size:** M
+**Dep.:** T14 Ã‚Â· **Folders:** `loadtest/chaos` Ã‚Â· **Size:** M
 
 ### - [ ] T16 [A]: k6 load suite
 k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, constant arrival rate, mixed reserve/debit), `same-player-burst`, `retry-storm`, `settle-storm` (20,000/min). Thresholds encode the guarantees (p99 < 300 ms, error rate). Summary JSON + a short `.md` per run in `docs/test-evidence/`, with reconciliation after each run.
 **Criteria:** spec 003 CA-13 measured and saved.
 **Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all`
-**Dep.:** T14 · **Folders:** `loadtest/k6`, `loadtest/run.ts` · **Size:** M
+**Dep.:** T14 Ã‚Â· **Folders:** `loadtest/k6`, `loadtest/run.ts` Ã‚Â· **Size:** M
 
 ### - [ ] T17 [A]: Chaos under load
 `kill-replica` (kill one API replica at 30 s, restart at 60 s, during `reserve-1000rps`) and `restart-stack` (restart everything mid-run). Success rate, latency during the event, reconciliation.
 **Criteria:** spec 005 CA-2, CA-3.
 **Verification:** `node scripts/evidence.ts T17 chaos -- node loadtest/run.ts chaos`
-**Dep.:** T15, T16 · **Folders:** `loadtest/chaos` · **Size:** M
+**Dep.:** T15, T16 Ã‚Â· **Folders:** `loadtest/chaos` Ã‚Â· **Size:** M
 
 ### - [ ] T18 [A]: Tuning from measurements
 Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 1 unless the hot-event lock shows up in the histograms; if raised, re-run T11 CA-3 with the new K), indexes, PostgreSQL settings, Node settings; each change with before/after k6 evidence and a decision (D1xx).
 **Criteria:** p99 < 300 ms at 1,000 req/s with margin; no money anomaly.
 **Verification:** `node scripts/evidence.ts T18 tuned -- node loadtest/run.ts reserve-1000rps`
-**Dep.:** T17 · **Folders:** `apps/api`, `infra` · **Size:** M
+**Dep.:** T17 Ã‚Â· **Folders:** `apps/api`, `infra` Ã‚Â· **Size:** M
 
 ## Phase 5 - Deployment and deliverables (15 points + the rest)
 
@@ -217,13 +217,13 @@ Read the stage histograms of T16/T17; tune pool size, liability shards (K stays 
 `infra/prod/docker-compose.yml` (3 API, 2 web, Caddy, 2 cloudflared, Postgres 17 with a volume and nightly `pg_dump`), `Caddyfile`, env example, `scripts/deploy-bosgame.ts` (archive by commit, scp, remote deploy script, health check). Reuse patterns from `another-project\infra\prod` (read only). No secrets in the repo.
 **Criteria:** `docker compose config` valid; smoke script passes against it locally; compose project name `gannar-challenge`, own networks/volumes/tunnel, nothing shared with the other stacks on BOSGAME (spec 005).
 **Verification:** `node scripts/evidence.ts T19 prod-compose -- node scripts/smoke.ts --compose infra/prod/docker-compose.yml`
-**Dep.:** T14 · **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` · **Size:** M
+**Dep.:** T14 Ã‚Â· **Folders:** `infra/prod`, `scripts/deploy-bosgame.ts` Ã‚Â· **Size:** M
 
 ### - [x] T29 [B]: Diagram 2 - AWS production architecture and monthly cost
 Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): CloudFront + WAF, ALB, ECS Fargate (API and web, multi-AZ, autoscaling), RDS PostgreSQL Multi-AZ (+ RDS Proxy), ElastiCache only if justified, SQS for the inbox if justified, CloudWatch/X-Ray, Secrets Manager, ECR, Route 53. Justification per service and alternatives. `docs/aws-cost.md`: monthly cost at 1,000 req/s peak with assumptions (hours at peak, instance sizes, data transfer) from the public AWS price list.
 **Criteria:** exported PNG/SVG committed; every service justified; cost table with assumptions.
 **Verification:** `node scripts/evidence.ts T29 diagram2 -- node scripts/check-diagram-exports.ts docs/diagrams/02-aws-production` (a small TypeScript check, written in this task, that fails unless the `.drawio` source and its exported `.png` and `.svg` exist, are non-empty and the SVG has no error marker; red run `diagram2-red` first)
-**Dep.:** T20 · **Folders:** `docs/diagrams`, `docs/aws-cost.md` · **Size:** M
+**Dep.:** T20 Ã‚Â· **Folders:** `docs/diagrams`, `docs/aws-cost.md` Ã‚Â· **Size:** M
 
 ### - [ ] T40 [S]: Phase reviews
 After phases 1, 2, 3 and 4: fresh-context `code-review` (standards + spec) and `security-review` on money/auth code; real findings become tasks for the owning lane.
@@ -271,7 +271,7 @@ Public repository with history, final push, deployment kept up until the review.
 | CA-18 i18n en/es/pt, English repo | T22, T23 |
 
 ## Final deliverables checklist
-- [ ] Public HTTPS URL (front + back office) · [ ] Public repo with history · [ ] Two diagrams · [ ] README (en + es) · [ ] Load test + results · [ ] AI.md · [ ] Video <= 5 min · [ ] Review traffic cannot break it: no duplicate charge, no negative balance, no broken rule
+- [ ] Public HTTPS URL (front + back office) Ã‚Â· [ ] Public repo with history Ã‚Â· [ ] Two diagrams Ã‚Â· [ ] README (en + es) Ã‚Â· [ ] Load test + results Ã‚Â· [ ] AI.md Ã‚Â· [ ] Video <= 5 min Ã‚Â· [ ] Review traffic cannot break it: no duplicate charge, no negative balance, no broken rule
 
 ## Loop log - supervisor
 | Date | Task | Commit | Evidence | Note |
@@ -284,6 +284,8 @@ Public repository with history, final push, deployment kept up until the review.
 |---|---|---|---|---|
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
+| 2026-12-18 | T03 | (this commit) | `20261218T0045-T03-schema-pass.txt` (red: `20261218T0040-T03-schema-red-FAIL.txt`) | 16 tables via node-pg-migrate SQL, wallet/ledger/operation/bet constraints, append-only triggers, enum parity with contracts, rule set v1 (K = 1), operators from env hashes; 74 DB tests, one database per file (D102). API image now installs prod deps from the lockfile and ships migrations (built and smoke-tested) |
+| 2026-12-18 | T04 | (this commit) | `*-T04-reserve-pass.txt`, `*-T04-reserve-red-FAIL.txt`, `*-T04-reserve-naive-red-FAIL.txt`, `*-T04-full-pass.txt` | wallet_reserve + POST /v1/wallet/reserve, 55 tests, D103. Opus subagent. Open: compiled API cannot load `contracts` at runtime (needs build output + dependency + Dockerfile) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

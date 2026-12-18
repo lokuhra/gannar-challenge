@@ -8,16 +8,31 @@ RUN npm install -g pnpm@10.6.4
 WORKDIR /work
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
 COPY apps/api/package.json apps/api/
+COPY packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile --filter api...
+COPY packages/contracts packages/contracts
 COPY apps/api apps/api
-RUN pnpm --filter api build \
- && pnpm --filter api deploy --legacy --prod /out \
- && cp -r apps/api/dist /out/dist
+RUN pnpm --filter api build
+
+# Production dependencies only, installed from the lockfile (reproducible; `pnpm deploy --legacy`
+# re-resolved versions without the lockfile).
+FROM ${NODE_IMAGE} AS prod-deps
+RUN npm install -g pnpm@10.6.4
+WORKDIR /work
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+COPY apps/api/package.json apps/api/
+COPY packages/contracts/package.json packages/contracts/
+RUN pnpm install --frozen-lockfile --prod --filter api
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build --chown=node:node /out ./
+COPY --from=prod-deps --chown=node:node /work/node_modules ./node_modules
+COPY --from=prod-deps --chown=node:node /work/apps/api/node_modules ./apps/api/node_modules
+COPY --from=build --chown=node:node /work/apps/api/dist ./apps/api/dist
+COPY --chown=node:node apps/api/package.json ./apps/api/
+COPY --chown=node:node apps/api/db/migrations ./apps/api/db/migrations
+WORKDIR /app/apps/api
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=3s --retries=3 \

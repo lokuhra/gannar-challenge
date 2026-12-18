@@ -71,7 +71,7 @@ Escalation is immediate; **de-escalation only after a 15 minute cool-down below 
 - **CA-4:** Each signal contributes exactly its points at its thresholds; score maps to the right level; multipliers scale limits - `apps/api/test/risk/signals.test.ts`
 - **CA-5:** De-escalation obeys the 15 minute cool-down; escalation is immediate - `apps/api/test/risk/levels.test.ts`
 - **CA-6:** Publishing a rule set changes decisions of the next request without restart, on every instance; version and reason are audited; invalid sets rejected - `apps/api/test/rules/runtime-rules.test.ts`
-- **CA-7:** A rejected reserve writes a decision with reason codes, signal values and limits compared, and no ledger row - `apps/api/test/risk/explanations.test.ts`
+- **CA-7:** A rejected reserve writes a decision with reason codes, signal values and limits compared, and no ledger row - `apps/api/test/wallet/decision-explanation.test.ts` (path changed: autonomous decision, see D103)
 - **CA-8:** Operator override level takes effect on the next bet and is audited - `apps/api/test/rules/override.test.ts`
 
 ## Threats

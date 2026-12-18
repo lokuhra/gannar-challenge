@@ -37,6 +37,12 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Discarded:** runtime codegen from OpenAPI (less control over money formats); query-parameter schemas and SSE/metrics bodies (not JSON bodies, left to the endpoints); split red runs per CA (one combined red run, 22/25 failing on stub exports).
 - **Verified:** red `docs/test-evidence/20261218T0024-T02-contracts-red-FAIL.txt`, green `docs/test-evidence/20261218T0028-T02-contracts-pass.txt` (re-run by the lane session); `-r typecheck` and `-r lint` green, including `scripts/`.
 
+### T03 - database schema, migrations and constraints (lane A, Opus, done in the lane session)
+- **Asked:** node-pg-migrate SQL migrations for the 16 tables of the plan, constraint tests (negative balance, held > balance, duplicate operation key, immutable ledger), rule set v1 seed, operators from env hashes.
+- **Kept:** constraints as the last line of defence: money domain, named wallet CHECKs, per-kind ledger delta CHECK, append-only triggers (ledger, decisions, rule_audit, level history, rule_sets), write-once operation response, generated `net_liability` plus recorded shard for exact releases, DB enums checked against the `contracts` package, active rule set = highest version (D102). Tests create one migrated database per file on the dev Postgres and also check that the migrations reverse and re-apply.
+- **Discarded:** an `is_active` flag on rule sets (mutable row); seeding operators in SQL (hashes would end up in git); `pnpm deploy --legacy` in the API image (re-resolved without the lockfile, broke with a workspace dependency).
+- **Verified:** red `docs/test-evidence/20261218T0040-T03-schema-red-FAIL.txt` (tables missing), green `docs/test-evidence/20261218T0045-T03-schema-pass.txt` (74 tests); `-r typecheck`, `-r lint`, `-r test` green; API image built, `/ready` 200 against dev Postgres, container and image removed.
+
 
 ### T29 - diagram 2, AWS production and cost (lane B)
 - **Asked:** draw.io AWS diagram, per-service justification and discarded alternatives, guarantee-to-AWS mapping, monthly cost in us-east-1 and sa-east-1.
@@ -56,3 +62,8 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Used:** next-intl `createTranslator` in the plural test; contract enums imported from `packages/contracts` so a new code without a message fails.
 - **Discarded:** hand-written number/date formatting; translating raw demo API labels (D902).
 - **Verified:** red `20261218T0048-T22-i18n-red-FAIL.txt` (28 assertion failures on stub exports), green `20261218T0049-T22-i18n-pass.txt`. Not verified: translation quality by a native speaker; es/pt wording is mine.
+### T04 - reserve (lane A, Opus subagent driven by the lane session)
+- **Asked:** `wallet_reserve` PL/pgSQL (idempotent insert, wallet `FOR UPDATE`, hard limits against the stored level, event-liability shards, HOLD ledger row, bet, decision) and `POST /v1/wallet/reserve` (constant-time provider key, zod pipe with the `contracts` schemas, pure checks in TypeScript).
+- **Kept:** one PL/pgSQL round trip; pure checks in TS passed into the function, which writes the decision for accepted and rejected bets alike; event liability locked in ascending `event_id` and touched only when every other check passed; level multiplier on money caps and velocity only; canonical-JSON SHA-256 for idempotency; contract Error body for every failure, including Fastify's own parse errors (D103).
+- **Discarded:** a Fastify `setErrorHandler` (Nest already routes framework errors through its filters; overriding it triggered FSTWRN004); savepoints per event; scaling min stake by level.
+- **Verified:** red `docs/test-evidence/20261218T0055-T04-reserve-red-FAIL.txt` (44 of 47 failing on assertions against stubs); naive-implementation red `docs/test-evidence/20261218T0058-T04-reserve-naive-red-FAIL.txt` (no wallet `FOR UPDATE`, no event row lock, no conditional update: 13 bets accepted under a cap that fits 4, shards summing 65.00 over a 50.00 cap); green `docs/test-evidence/20261218T0101-T04-reserve-pass.txt` (55 tests); full workspace check `docs/test-evidence/20261218T0101-T04-full-pass.txt`. Not verified: the production image build (see the open issue in the T04 report about `contracts` at runtime).

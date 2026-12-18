@@ -1,0 +1,78 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/reserve-concurrency
+timestamp: 2026-12-18T00:58:39.903Z
+commit:    4acff1e
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/reserve-concurrency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 1346[2mms[22m[39m
+   [31m❯[39m concurrent reserves of one player [2m(2)[22m
+[31m     [31m×[31m never hold more than the balance: exactly balance / stake are accepted[39m[32m 166[2mms[22m[39m
+     [32m✓[39m the same reserveId sent concurrently holds once and every reply is the same decision[32m 94[2mms[22m[39m
+   [31m❯[39m event liability under concurrent bets of many players (D016, strict) [2m(3)[22m
+[31m     [31m×[31m K = 1: never exceeds the cap by even one cent[39m[32m 119[2mms[22m[39m
+[31m     [31m×[31m K = 4: the sum of the shards never exceeds the cap[39m[32m 71[2mms[22m[39m
+     [32m✓[39m multi-event bets of different players touching the same events in opposite orders do not deadlock[32m 139[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 00:58:37
+[2m   Duration [22m 1.84s[2m (tests 79%, transform 14%, import 7%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/reserve-concurrency`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mconcurrent reserves of one player[2m > [22mnever hold more than the balance: exactly balance / stake are accepted
+[31m[1merror[22m: new row for relation "wallets" violates check constraint "wallets_held_within_balance"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m ReserveRepository.reserve src/wallet/reserve.repository.ts:[2m31:22[22m[39m
+    [90m 29|[39m
+    [90m 30|[39m   [35masync[39m [34mreserve[39m(command[33m:[39m [33mReserveCommand[39m)[33m:[39m [33mPromise[39m[33m<[39m[33mReserveResult[39m[33m>[39m {
+    [90m 31|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m [35mthis[39m[33m.[39mpool[33m.[39mquery[33m<[39m{ result[33m:[39m [33mReserveResult[39m }[33m>[39m(
+    [90m   |[39m                      [31m^[39m
+    [90m 32|[39m       [32m'SELECT wallet_reserve($1::jsonb) AS result'[39m[33m,[39m
+    [90m 33|[39m       [[33mJSON[39m[33m.[39m[34mstringify[39m(command)][33m,[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m109:18[22m[39m
+[90m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m71:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mevent liability under concurrent bets of many players (D016, strict)[2m > [22mK = 1: never exceeds the cap by even one cent
+[31m[1mAssertionError[22m: expected 13 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 13[39m
+
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m110:51[22m[39m
+    [90m108|[39m     const responses = await Promise.all(requests.map((request) => rese…
+    [90m109|[39m
+    [90m110|[39m     [34mexpect[39m([34mcountDecisions[39m(responses[33m,[39m [32m'ACCEPTED'[39m))[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m111|[39m     for (const response of responses.filter((item) => item.decision ==…
+    [90m112|[39m       [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'EVENT_LIABILITY_LIMIT'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mevent liability under concurrent bets of many players (D016, strict)[2m > [22mK = 4: the sum of the shards never exceeds the cap
+[31m[1mAssertionError[22m: expected 6500 to be less than or equal to 5000[39m
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m126:18[22m[39m
+    [90m124|[39m
+    [90m125|[39m     [35mconst[39m used [33m=[39m [35mawait[39m [34meventLiabilityUsed[39m(db[33m.[39mpool[33m,[39m [32m'SHARD-EV'[39m)[33m;[39m
+    [90m126|[39m     [34mexpect[39m(used)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m5_000n[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m127|[39m     expect(used).toBe(BigInt(countDecisions(responses, 'ACCEPTED')) * …
+    [90m128|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ used[33m:[39m string }[33m>[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

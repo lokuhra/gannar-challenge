@@ -1,0 +1,994 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet test/risk/hard-limits test/http
+timestamp: 2026-12-18T00:55:14.822Z
+commit:    4acff1e
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet test/risk/hard-limits test/http
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 699[2mms[22m[39m
+   [31m❯[39m spec 002 CA-7: decision explanation [2m(2)[22m
+[31m     [31m×[31m a rejection stores reason codes, failed and passed limit checks, signals, timings and no ledger row[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m an acceptance stores every evaluated limit as passed, including event liability[39m[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 751[2mms[22m[39m
+   [31m❯[39m spec 003 CA-1: rejected reserve keeps balance and ledger [2m(5)[22m
+[31m     [31m×[31m insufficient funds[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m payout mismatch (pure check)[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m blocked player[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m cancel received before the reserve (tombstone)[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m unknown player gets a decision and no wallet is created[39m[32m 8[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 754[2mms[22m[39m
+   [31m❯[39m reserve accepted [2m(2)[22m
+[31m     [31m×[31m holds the stake, writes one HOLD ledger row, the bet, the decision and the event liability[39m[32m 24[2mms[22m[39m
+[31m     [31m×[31m charges the event liability once per distinct event of the bet[39m[32m 3[2mms[22m[39m
+   [31m❯[39m reserve idempotency [2m(2)[22m
+[31m     [31m×[31m returns the stored response on a replay and moves no money[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m reports a conflict for the same reserveId with a different payload and changes nothing[39m[32m 3[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m20 tests[22m[2m | [22m[31m19 failed[39m[2m)[22m[33m 755[2mms[22m[39m
+   [31m❯[39m spec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW) [2m(14)[22m
+[31m     [31m×[31m STAKE_BELOW_MIN: 0.10 passes, 0.09 rejects[39m[32m 25[2mms[22m[39m
+[31m     [31m×[31m STAKE_ABOVE_MAX: 500.00 passes, 500.01 rejects; live bets cap at 250.00[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m PAYOUT_ABOVE_MAX: 50,000.00 passes, 50,000.01 rejects[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m INSUFFICIENT_FUNDS: stake equal to available passes, one cent more rejects[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m PLAYER_EXPOSURE_LIMIT: open net liability exactly at 100,000.00 passes, one cent more rejects[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m EVENT_LIABILITY_LIMIT: event net liability exactly at 2,000,000.00 passes, one cent more rejects[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m VELOCITY_LIMIT: the 20th bet in 10 s passes, the 21st rejects[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m TOO_MANY_SELECTIONS: 10 selections pass, 11 reject[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m ODDS_OUT_OF_RANGE: 1.01 and 1000.00 pass, 1.00 and 1000.01 reject[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m PAYOUT_MISMATCH: one cent off passes, two cents off rejects (both directions)[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m CURRENCY_MISMATCH: a currency other than the wallet one rejects[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m DUPLICATE_SELECTION: same event and market twice rejects; same event, other market passes[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m PLAYER_BLOCKED: a stored BLOCKED level or a BLOCKED override rejects[39m[32m 8[2mms[22m[39m
+     [32m✓[39m an override below the stored level wins (effective level = override)[32m 9[2mms[22m[39m
+   [31m❯[39m spec 002 CA-1: the stored level scales the money limits [2m(3)[22m
+[31m     [31m×[31m MEDIUM (x0.5): max stake 250.00 passes, 250.01 rejects[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m HIGH (x0.2): max stake 100.00 passes, 100.01 rejects; the decision reports the level[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m HIGH (x0.2): player exposure cap is 20,000.00[39m[32m 8[2mms[22m[39m
+   [31m❯[39m pure checks (no database) [2m(3)[22m
+[31m     [31m×[31m passes a well-formed bet and reports every pure check as passed[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m rejects a declared payout below the stake even inside the one-cent tolerance[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m reports each reason once even when several selections break it[39m[32m 0[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[33m 435[2mms[22m[39m
+   [31m❯[39m spec 003 CA-12: provider authentication [2m(3)[22m
+[31m     [31m×[31m returns 401 UNAUTHORIZED without X-Provider-Key[39m[32m 25[2mms[22m[39m
+[31m     [31m×[31m returns 401 for a wrong key of the same length and of another length[39m[32m 5[2mms[22m[39m
+     [32m✓[39m rejected requests never reach the wallet (no decision written)[32m 4[2mms[22m[39m
+   [31m❯[39m spec 003 CA-12: request validation [2m(4)[22m
+[31m     [31m×[31m returns 400 VALIDATION_FAILED for malformed JSON[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m returns 400 VALIDATION_FAILED with the failing paths for a float stake and an unknown field[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m returns 400 for a money string with three decimals and for an empty selection list[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m echoes X-Request-Id in the header and in the error body[39m[32m 2[2mms[22m[39m
+   [31m❯[39m POST /v1/wallet/reserve [2m(3)[22m
+[31m     [31m×[31m returns 200 with a contract ReserveResponse for a valid request[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m returns 200 REJECTED (not an HTTP error) for a business rejection[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m returns 409 IDEMPOTENCY_CONFLICT for the same reserveId with another payload[39m[32m 3[2mms[22m[39m
+   [31m❯[39m configuration [2m(1)[22m
+[31m     [31m×[31m requires PROVIDER_API_KEY in production[39m[32m 3[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 915[2mms[22m[39m
+   [31m❯[39m concurrent reserves of one player [2m(2)[22m
+[31m     [31m×[31m never hold more than the balance: exactly balance / stake are accepted[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m the same reserveId sent concurrently holds once and every reply is the same decision[39m[32m 3[2mms[22m[39m
+   [31m❯[39m event liability under concurrent bets of many players (D016, strict) [2m(3)[22m
+[31m     [31m×[31m K = 1: never exceeds the cap by even one cent[39m[32m 1[2mms[22m[39m
+     [32m✓[39m K = 4: the sum of the shards never exceeds the cap[32m 4[2mms[22m[39m
+[31m     [31m×[31m multi-event bets of different players touching the same events in opposite orders do not deadlock[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m6 failed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m44 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (47)[39m
+[2m   Start at [22m 00:55:12
+[2m   Duration [22m 1.77s[2m (tests 49%, transform 37%, import 14%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet test/risk/hard-limits test/http`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 44 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mSTAKE_BELOW_MIN: 0.10 passes, 0.09 rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'STAKE_BELOW_MIN' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "STAKE_BELOW_MIN",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m44:49[22m[39m
+    [90m 42|[39m   [34mit[39m([32m'STAKE_BELOW_MIN: 0.10 passes, 0.09 rejects'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 43|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ stake[33m:[39m [32m'0.10'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 44|[39m     expect(await reasonsFor({ stake: '0.09' })).toEqual(['STAKE_BELOW_…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 45|[39m   })[33m;[39m
+    [90m 46|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mSTAKE_ABOVE_MAX: 500.00 passes, 500.01 rejects; live bets cap at 250.00
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'STAKE_ABOVE_MAX' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "STAKE_ABOVE_MAX",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m49:51[22m[39m
+    [90m 47|[39m   it('STAKE_ABOVE_MAX: 500.00 passes, 500.01 rejects; live bets cap at…
+    [90m 48|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ stake[33m:[39m [32m'500.00'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 49|[39m     expect(await reasonsFor({ stake: '500.01' })).toEqual(['STAKE_ABOV…
+    [90m   |[39m                                                   [31m^[39m
+    [90m 50|[39m     [35mconst[39m live [33m=[39m [[34mselection[39m([32m'HL-LIVE'[39m[33m,[39m [32m'2.00'[39m[33m,[39m { isLive[33m:[39m [35mtrue[39m })][33m;[39m
+    [90m 51|[39m     expect(await reasonsFor({ stake: '250.00', selections: live })).to…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mPAYOUT_ABOVE_MAX: 50,000.00 passes, 50,000.01 rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PAYOUT_ABOVE_MAX' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PAYOUT_ABOVE_MAX",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m61:7[22m[39m
+    [90m 59|[39m     [34mexpect[39m(
+    [90m 60|[39m       await reasonsFor({ stake: '500.00', selections: odds100, potenti…
+    [90m 61|[39m     )[33m.[39m[34mtoEqual[39m([[32m'PAYOUT_ABOVE_MAX'[39m])[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m 62|[39m   })[33m;[39m
+    [90m 63|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mINSUFFICIENT_FUNDS: stake equal to available passes, one cent more rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'INSUFFICIENT_FUNDS' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "INSUFFICIENT_FUNDS",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m67:60[22m[39m
+    [90m 65|[39m     [35mconst[39m playerId [33m=[39m [35mawait[39m [34mfreshPlayer[39m([34m10_000n[39m)[33m;[39m
+    [90m 66|[39m     await db.pool.query('UPDATE wallets SET held = 2000 WHERE player_i…
+    [90m 67|[39m     expect(await reasonsFor({ playerId, stake: '80.01' })).toEqual(['I…
+    [90m   |[39m                                                            [31m^[39m
+    [90m 68|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ playerId[33m,[39m stake[33m:[39m [32m'80.00'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 69|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mPLAYER_EXPOSURE_LIMIT: open net liability exactly at 100,000.00 passes, one cent more rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PLAYER_EXPOSURE_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PLAYER_EXPOSURE_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m78:51[22m[39m
+    [90m 76|[39m     [35mconst[39m other [33m=[39m [35mawait[39m [34mfreshPlayer[39m()[33m;[39m
+    [90m 77|[39m     await db.pool.query('UPDATE wallets SET exposure = 9999001 WHERE p…
+    [90m 78|[39m     expect(await reasonsFor({ playerId: other })).toEqual(['PLAYER_EXP…
+    [90m   |[39m                                                   [31m^[39m
+    [90m 79|[39m   })[33m;[39m
+    [90m 80|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mEVENT_LIABILITY_LIMIT: event net liability exactly at 2,000,000.00 passes, one cent more rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'EVENT_LIABILITY_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "EVENT_LIABILITY_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m86:68[22m[39m
+    [90m 84|[39m     )[33m;[39m
+    [90m 85|[39m     expect(await reasonsFor({ selections: [selection('HL-E1')] })).toE…
+    [90m 86|[39m     expect(await reasonsFor({ selections: [selection('HL-E2')] })).toE…
+    [90m   |[39m                                                                    [31m^[39m
+    [90m 87|[39m   })[33m;[39m
+    [90m 88|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mVELOCITY_LIMIT: the 20th bet in 10 s passes, the 21st rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'VELOCITY_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "VELOCITY_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m94:59[22m[39m
+    [90m 92|[39m       expect(await reasonsFor({ playerId, stake: '0.10' }), `bet ${Str…
+    [90m 93|[39m     }
+    [90m 94|[39m     expect(await reasonsFor({ playerId, stake: '0.10' })).toEqual(['VE…
+    [90m   |[39m                                                           [31m^[39m
+    [90m 95|[39m   })[33m;[39m
+    [90m 96|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mTOO_MANY_SELECTIONS: 10 selections pass, 11 reject
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'TOO_MANY_SELECTIONS' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "TOO_MANY_SELECTIONS",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m101:56[22m[39m
+    [90m 99|[39m       Array.from({ length: count }, (_, index) => selection(`HL-ACC-${…
+    [90m100|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ selections[33m:[39m [34mlegs[39m([34m10[39m) }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m101|[39m     expect(await reasonsFor({ selections: legs(11) })).toEqual(['TOO_M…
+    [90m   |[39m                                                        [31m^[39m
+    [90m102|[39m   })[33m;[39m
+    [90m103|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mODDS_OUT_OF_RANGE: 1.01 and 1000.00 pass, 1.00 and 1000.01 reject
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'ODDS_OUT_OF_RANGE' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "ODDS_OUT_OF_RANGE",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m107:75[22m[39m
+    [90m105|[39m     expect(await reasonsFor({ selections: [selection('HL-O', '1.01')] …
+    [90m106|[39m     expect(await reasonsFor({ stake: '0.10', selections: [selection('H…
+    [90m107|[39m     expect(await reasonsFor({ selections: [selection('HL-O', '1.00')] …
+    [90m   |[39m                                                                           [31m^[39m
+    [90m108|[39m     expect(await reasonsFor({ stake: '0.10', selections: [selection('H…
+    [90m109|[39m       [32m'ODDS_OUT_OF_RANGE'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mPAYOUT_MISMATCH: one cent off passes, two cents off rejects (both directions)
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PAYOUT_MISMATCH' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PAYOUT_MISMATCH",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m117:60[22m[39m
+    [90m115|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ potentialPayout[33m:[39m [32m'20.01'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m116|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ potentialPayout[33m:[39m [32m'19.99'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m117|[39m     expect(await reasonsFor({ potentialPayout: '20.02' })).toEqual(['P…
+    [90m   |[39m                                                            [31m^[39m
+    [90m118|[39m     expect(await reasonsFor({ potentialPayout: '19.98' })).toEqual(['P…
+    [90m119|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mCURRENCY_MISMATCH: a currency other than the wallet one rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'CURRENCY_MISMATCH' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "CURRENCY_MISMATCH",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m123:51[22m[39m
+    [90m121|[39m   it('CURRENCY_MISMATCH: a currency other than the wallet one rejects'…
+    [90m122|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ currency[33m:[39m [32m'USD'[39m }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m123|[39m     expect(await reasonsFor({ currency: 'EUR' })).toEqual(['CURRENCY_M…
+    [90m   |[39m                                                   [31m^[39m
+    [90m124|[39m   })[33m;[39m
+    [90m125|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mDUPLICATE_SELECTION: same event and market twice rejects; same event, other market passes
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'DUPLICATE_SELECTION' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "DUPLICATE_SELECTION",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m128:53[22m[39m
+    [90m126|[39m   it('DUPLICATE_SELECTION: same event and market twice rejects; same e…
+    [90m127|[39m     [35mconst[39m twice [33m=[39m [[34mselection[39m([32m'HL-D'[39m)[33m,[39m [34mselection[39m([32m'HL-D'[39m)][33m;[39m
+    [90m128|[39m     expect(await reasonsFor({ selections: twice })).toEqual(['DUPLICAT…
+    [90m   |[39m                                                     [31m^[39m
+    [90m129|[39m     const otherMarket = [selection('HL-D'), selection('HL-D', '2.00', …
+    [90m130|[39m     [34mexpect[39m([35mawait[39m [34mreasonsFor[39m({ selections[33m:[39m otherMarket }))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: hard limits at their boundaries (rule set v1, level LOW)[2m > [22mPLAYER_BLOCKED: a stored BLOCKED level or a BLOCKED override rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PLAYER_BLOCKED' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PLAYER_BLOCKED",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m136:52[22m[39m
+    [90m134|[39m     [35mconst[39m stored [33m=[39m [35mawait[39m [34mfreshPlayer[39m()[33m;[39m
+    [90m135|[39m     [35mawait[39m [34msetPlayerLevel[39m(db[33m.[39mpool[33m,[39m stored[33m,[39m [32m'BLOCKED'[39m)[33m;[39m
+    [90m136|[39m     expect(await reasonsFor({ playerId: stored })).toEqual(['PLAYER_BL…
+    [90m   |[39m                                                    [31m^[39m
+    [90m137|[39m     [35mconst[39m overridden [33m=[39m [35mawait[39m [34mfreshPlayer[39m()[33m;[39m
+    [90m138|[39m     [35mawait[39m [34msetPlayerLevel[39m(db[33m.[39mpool[33m,[39m overridden[33m,[39m [32m'BLOCKED'[39m[33m,[39m [35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: the stored level scales the money limits[2m > [22mMEDIUM (x0.5): max stake 250.00 passes, 250.01 rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'STAKE_ABOVE_MAX' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "STAKE_ABOVE_MAX",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m155:61[22m[39m
+    [90m153|[39m     [35mawait[39m [34msetPlayerLevel[39m(db[33m.[39mpool[33m,[39m playerId[33m,[39m [32m'MEDIUM'[39m)[33m;[39m
+    [90m154|[39m     expect(await reasonsFor({ playerId, stake: '250.00' })).toEqual([]…
+    [90m155|[39m     expect(await reasonsFor({ playerId, stake: '250.01' })).toEqual(['…
+    [90m   |[39m                                                             [31m^[39m
+    [90m156|[39m   })[33m;[39m
+    [90m157|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: the stored level scales the money limits[2m > [22mHIGH (x0.2): max stake 100.00 passes, 100.01 rejects; the decision reports the level
+[31m[1mAssertionError[22m: expected { …(9) } to match object { riskLevel: 'HIGH', …(1) }
+(12 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "reasonCodes": [[39m
+[32m-     "STAKE_ABOVE_MAX",[39m
+[32m-   ],[39m
+[32m-   "riskLevel": "HIGH",[39m
+[31m+   "reasonCodes": [],[39m
+[31m+   "riskLevel": "LOW",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m163:22[22m[39m
+    [90m161|[39m     expect(await reasonsFor({ playerId, stake: '100.00' })).toEqual([]…
+    [90m162|[39m     const response = await reserve(reserveServiceFor(db.pool), reserve…
+    [90m163|[39m     expect(response).toMatchObject({ riskLevel: 'HIGH', reasonCodes: […
+    [90m   |[39m                      [31m^[39m
+    [90m164|[39m   })[33m;[39m
+    [90m165|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: the stored level scales the money limits[2m > [22mHIGH (x0.2): player exposure cap is 20,000.00
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PLAYER_EXPOSURE_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PLAYER_EXPOSURE_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m170:44[22m[39m
+    [90m168|[39m     [35mawait[39m [34msetPlayerLevel[39m(db[33m.[39mpool[33m,[39m playerId[33m,[39m [32m'HIGH'[39m)[33m;[39m
+    [90m169|[39m     await db.pool.query('UPDATE wallets SET exposure = 1999001 WHERE p…
+    [90m170|[39m     expect(await reasonsFor({ playerId })).toEqual(['PLAYER_EXPOSURE_L…
+    [90m   |[39m                                            [31m^[39m
+    [90m171|[39m   })[33m;[39m
+    [90m172|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mpure checks (no database)[2m > [22mpasses a well-formed bet and reports every pure check as passed
+[31m[1mAssertionError[22m: expected [] to deeply equal ArrayContaining{…}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "TOO_MANY_SELECTIONS",[39m
+[32m-   "ODDS_OUT_OF_RANGE",[39m
+[32m-   "PAYOUT_MISMATCH",[39m
+[32m-   "DUPLICATE_SELECTION",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m183:59[22m[39m
+    [90m181|[39m     [35mconst[39m result [33m=[39m [34mevaluatePureChecks[39m([34mbase[39m()[33m,[39m rulesV1)[33m;[39m
+    [90m182|[39m     [34mexpect[39m(result[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m183|[39m     [34mexpect[39m(result[33m.[39mlimitChecks[33m.[39m[34mmap[39m((check) [33m=>[39m check[33m.[39mcode))[33m.[39m[34mtoEqual[39m(
+    [90m   |[39m                                                           [31m^[39m
+    [90m184|[39m       expect.arrayContaining(['TOO_MANY_SELECTIONS', 'ODDS_OUT_OF_RANG…
+    [90m185|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mpure checks (no database)[2m > [22mrejects a declared payout below the stake even inside the one-cent tolerance
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PAYOUT_MISMATCH' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PAYOUT_MISMATCH",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m196:60[22m[39m
+    [90m194|[39m       selections[33m:[39m [[34mselection[39m([32m'P'[39m[33m,[39m [32m'1.00'[39m)][33m,[39m
+    [90m195|[39m     })[33m;[39m
+    [90m196|[39m     expect(evaluatePureChecks(request, rules).reasonCodes).toEqual(['P…
+    [90m   |[39m                                                            [31m^[39m
+    [90m197|[39m   })[33m;[39m
+    [90m198|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mpure checks (no database)[2m > [22mreports each reason once even when several selections break it
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'ODDS_OUT_OF_RANGE', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "ODDS_OUT_OF_RANGE",[39m
+[32m-   "DUPLICATE_SELECTION",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m205:62[22m[39m
+    [90m203|[39m       potentialPayout[33m:[39m [32m'1.00'[39m[33m,[39m
+    [90m204|[39m     })[33m;[39m
+    [90m205|[39m     expect(evaluatePureChecks(request, rulesV1).reasonCodes).toEqual([…
+    [90m   |[39m                                                              [31m^[39m
+    [90m206|[39m   })[33m;[39m
+    [90m207|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: provider authentication[2m > [22mreturns 401 UNAUTHORIZED without X-Provider-Key
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m66:29[22m[39m
+    [90m 64|[39m   [34mit[39m([32m'returns 401 UNAUTHORIZED without X-Provider-Key'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 65|[39m     const response = await post({ body: reserveRequest({ playerId: 'ht…
+    [90m 66|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 67|[39m     expect(ErrorSchema.parse(response.body)).toMatchObject({ code: 'UN…
+    [90m 68|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: provider authentication[2m > [22mreturns 401 for a wrong key of the same length and of another length
+[31m[1mAssertionError[22m: test-provider-key-0123456789abcdex: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m74:36[22m[39m
+    [90m 72|[39m     for (const key of [sameLength, 'short', `${PROVIDER_KEY}-longer`, …
+    [90m 73|[39m       const response = await post({ body: reserveRequest({ playerId: '…
+    [90m 74|[39m       [34mexpect[39m(response[33m.[39mstatus[33m,[39m key)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m 75|[39m       expect(ErrorSchema.parse(response.body).code).toBe('UNAUTHORIZED…
+    [90m 76|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: request validation[2m > [22mreturns 400 VALIDATION_FAILED for malformed JSON
+[31m[1mZodError[22m: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "VALIDATION_FAILED",
+      "UNAUTHORIZED",
+      "FORBIDDEN",
+      "NOT_FOUND",
+      "IDEMPOTENCY_CONFLICT",
+      "INVALID_STATE",
+      "RESERVE_EXPIRED",
+      "PAYOUT_EXCEEDS_POTENTIAL",
+      "RULESET_STALE",
+      "RULESET_INVALID",
+      "RATE_LIMITED",
+      "OVERLOADED",
+      "INTERNAL"
+    ],
+    "path": [
+      "code"
+    ],
+    "message": "Invalid option: expected one of \"VALIDATION_FAILED\"|\"UNAUTHORIZED\"|\"FORBIDDEN\"|\"NOT_FOUND\"|\"IDEMPOTENCY_CONFLICT\"|\"INVALID_STATE\"|\"RESERVE_EXPIRED\"|\"PAYOUT_EXCEEDS_POTENTIAL\"|\"RULESET_STALE\"|\"RULESET_INVALID\"|\"RATE_LIMITED\"|\"OVERLOADED\"|\"INTERNAL\""
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "requestId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+][39m
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m91:24[22m[39m
+    [90m 89|[39m     const response = await post({ body: null, rawBody: '{"reserveId": …
+    [90m 90|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m 91|[39m     expect(ErrorSchema.parse(response.body).code).toBe('VALIDATION_FAI…
+    [90m   |[39m                        [31m^[39m
+    [90m 92|[39m   })[33m;[39m
+    [90m 93|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: request validation[2m > [22mreturns 400 VALIDATION_FAILED with the failing paths for a float stake and an unknown field
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m97:29[22m[39m
+    [90m 95|[39m     const request = { ...reserveRequest({ playerId: 'http-1' }), stake…
+    [90m 96|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mpost[39m({ body[33m:[39m request })[33m;[39m
+    [90m 97|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 98|[39m     [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39mbody)[33m;[39m
+    [90m 99|[39m     [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'VALIDATION_FAILED'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: request validation[2m > [22mreturns 400 for a money string with three decimals and for an empty selection list
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m110:31[22m[39m
+    [90m108|[39m     ]) {
+    [90m109|[39m       [35mconst[39m response [33m=[39m [35mawait[39m [34mpost[39m({ body })[33m;[39m
+    [90m110|[39m       [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m111|[39m       expect(ErrorSchema.parse(response.body).code).toBe('VALIDATION_F…
+    [90m112|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mspec 003 CA-12: request validation[2m > [22mechoes X-Request-Id in the header and in the error body
+[31m[1mAssertionError[22m: expected undefined to be 'req-abc-123' // Object.is equality[39m
+
+[32m- Expected:[39m
+"req-abc-123"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m117:32[22m[39m
+    [90m115|[39m   it('echoes X-Request-Id in the header and in the error body', async …
+    [90m116|[39m     const response = await post({ body: { nope: 1 }, requestId: 'req-a…
+    [90m117|[39m     [34mexpect[39m(response[33m.[39mrequestId)[33m.[39m[34mtoBe[39m([32m'req-abc-123'[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m118|[39m     expect(ErrorSchema.parse(response.body).requestId).toBe('req-abc-1…
+    [90m119|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mPOST /v1/wallet/reserve[2m > [22mreturns 200 with a contract ReserveResponse for a valid request
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m126:29[22m[39m
+    [90m124|[39m     [35mconst[39m request [33m=[39m [34mreserveRequest[39m({ playerId[33m:[39m [32m'http-1'[39m })[33m;[39m
+    [90m125|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mpost[39m({ body[33m:[39m request })[33m;[39m
+    [90m126|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m127|[39m     [34mexpect[39m([33mReserveResponseSchema[39m[33m.[39m[34mparse[39m(response[33m.[39mbody))[33m.[39m[34mtoMatchObject[39m({
+    [90m128|[39m       reserveId[33m:[39m request[33m.[39mreserveId[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mPOST /v1/wallet/reserve[2m > [22mreturns 200 REJECTED (not an HTTP error) for a business rejection
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m138:29[22m[39m
+    [90m136|[39m     const request = reserveRequest({ playerId: 'http-1', potentialPayo…
+    [90m137|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mpost[39m({ body[33m:[39m request })[33m;[39m
+    [90m138|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m139|[39m     [34mexpect[39m([33mReserveResponseSchema[39m[33m.[39m[34mparse[39m(response[33m.[39mbody))[33m.[39m[34mtoMatchObject[39m({
+    [90m140|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mPOST /v1/wallet/reserve[2m > [22mreturns 409 IDEMPOTENCY_CONFLICT for the same reserveId with another payload
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m147:52[22m[39m
+    [90m145|[39m   it('returns 409 IDEMPOTENCY_CONFLICT for the same reserveId with ano…
+    [90m146|[39m     const request = reserveRequest({ playerId: 'http-1', stake: '1.00'…
+    [90m147|[39m     [34mexpect[39m(([35mawait[39m [34mpost[39m({ body[33m:[39m request }))[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                                                    [31m^[39m
+    [90m148|[39m     const response = await post({ body: { ...request, stake: '2.00', p…
+    [90m149|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/validation-auth.test.ts[2m > [22mconfiguration[2m > [22mrequires PROVIDER_API_KEY in production
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/http/validation-auth.test.ts:[2m156:91[22m[39m
+    [90m154|[39m [34mdescribe[39m([32m'configuration'[39m[33m,[39m () [33m=>[39m {
+    [90m155|[39m   [34mit[39m([32m'requires PROVIDER_API_KEY in production'[39m[33m,[39m () [33m=>[39m {
+    [90m156|[39m     expect(() => loadAppConfig({ DATABASE_URL: 'postgres://x', NODE_EN…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m157|[39m       [36m/PROVIDER_API_KEY/[39m[33m,[39m
+    [90m158|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts[2m > [22mspec 002 CA-7: decision explanation[2m > [22ma rejection stores reason codes, failed and passed limit checks, signals, timings and no ledger row
+[31m[1mError[22m: decision not written[39m
+[36m [2m❯[22m decisionRow test/wallet/decision-explanation.test.ts:[2m39:19[22m[39m
+    [90m 37|[39m   )[33m;[39m
+    [90m 38|[39m   [35mconst[39m row [33m=[39m rows[[34m0[39m][33m;[39m
+    [90m 39|[39m   [35mif[39m ([33m![39mrow) [35mthrow[39m [35mnew[39m [33mError[39m([32m'decision not written'[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 40|[39m   [35mreturn[39m row[33m;[39m
+    [90m 41|[39m }
+[90m [2m❯[22m test/wallet/decision-explanation.test.ts:[2m62:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts[2m > [22mspec 002 CA-7: decision explanation[2m > [22man acceptance stores every evaluated limit as passed, including event liability
+[31m[1mError[22m: decision not written[39m
+[36m [2m❯[22m decisionRow test/wallet/decision-explanation.test.ts:[2m39:19[22m[39m
+    [90m 37|[39m   )[33m;[39m
+    [90m 38|[39m   [35mconst[39m row [33m=[39m rows[[34m0[39m][33m;[39m
+    [90m 39|[39m   [35mif[39m ([33m![39mrow) [35mthrow[39m [35mnew[39m [33mError[39m([32m'decision not written'[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 40|[39m   [35mreturn[39m row[33m;[39m
+    [90m 41|[39m }
+[90m [2m❯[22m test/wallet/decision-explanation.test.ts:[2m87:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts[2m > [22mspec 003 CA-1: rejected reserve keeps balance and ledger[2m > [22minsufficient funds
+[31m[1mAssertionError[22m: expected [] to include 'INSUFFICIENT_FUNDS'[39m
+[36m [2m❯[22m expectRejectedWithoutMoney test/wallet/rejected-keeps-balance.test.ts:[2m38:32[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m 38|[39m   [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoContain[39m(expectedReason)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 39|[39m   [34mexpect[39m(response[33m.[39mholdExpiresAt [33m??[39m [35mnull[39m)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 40|[39m   [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m request[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+[90m [2m❯[22m test/wallet/rejected-keeps-balance.test.ts:[2m54:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts[2m > [22mspec 003 CA-1: rejected reserve keeps balance and ledger[2m > [22mpayout mismatch (pure check)
+[31m[1mAssertionError[22m: expected [] to include 'PAYOUT_MISMATCH'[39m
+[36m [2m❯[22m expectRejectedWithoutMoney test/wallet/rejected-keeps-balance.test.ts:[2m38:32[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m 38|[39m   [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoContain[39m(expectedReason)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 39|[39m   [34mexpect[39m(response[33m.[39mholdExpiresAt [33m??[39m [35mnull[39m)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 40|[39m   [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m request[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+[90m [2m❯[22m test/wallet/rejected-keeps-balance.test.ts:[2m61:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts[2m > [22mspec 003 CA-1: rejected reserve keeps balance and ledger[2m > [22mblocked player
+[31m[1mAssertionError[22m: expected [] to include 'PLAYER_BLOCKED'[39m
+[36m [2m❯[22m expectRejectedWithoutMoney test/wallet/rejected-keeps-balance.test.ts:[2m38:32[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m 38|[39m   [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoContain[39m(expectedReason)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 39|[39m   [34mexpect[39m(response[33m.[39mholdExpiresAt [33m??[39m [35mnull[39m)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 40|[39m   [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m request[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+[90m [2m❯[22m test/wallet/rejected-keeps-balance.test.ts:[2m68:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts[2m > [22mspec 003 CA-1: rejected reserve keeps balance and ledger[2m > [22mcancel received before the reserve (tombstone)
+[31m[1mAssertionError[22m: expected [] to include 'ALREADY_CANCELLED'[39m
+[36m [2m❯[22m expectRejectedWithoutMoney test/wallet/rejected-keeps-balance.test.ts:[2m38:32[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m 38|[39m   [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoContain[39m(expectedReason)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m 39|[39m   [34mexpect[39m(response[33m.[39mholdExpiresAt [33m??[39m [35mnull[39m)[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m 40|[39m   [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m request[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+[90m [2m❯[22m test/wallet/rejected-keeps-balance.test.ts:[2m80:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts[2m > [22mspec 003 CA-1: rejected reserve keeps balance and ledger[2m > [22munknown player gets a decision and no wallet is created
+[31m[1mAssertionError[22m: expected { Object (reserveId, decisionId, ...) } to match object { decision: 'REJECTED', …(2) }
+(6 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,9 +5,7 @@[39m
+[2m      "held": "0.00",[22m
+[2m      "playerId": "nobody",[22m
+[2m      "total": "0.00",[22m
+[2m    },[22m
+[2m    "decision": "REJECTED",[22m
+[32m-   "reasonCodes": [[39m
+[32m-     "UNKNOWN_PLAYER",[39m
+[32m-   ],[39m
+[31m+   "reasonCodes": [],[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/rejected-keeps-balance.test.ts:[2m89:22[22m[39m
+    [90m 87|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mreserve[39m(service[33m,[39m request)[33m;[39m
+    [90m 88|[39m
+    [90m 89|[39m     [34mexpect[39m(response)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                      [31m^[39m
+    [90m 90|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+    [90m 91|[39m       reasonCodes[33m:[39m [[32m'UNKNOWN_PLAYER'[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts[2m > [22mreserve accepted[2m > [22mholds the stake, writes one HOLD ledger row, the bet, the decision and the event liability
+[31m[1mAssertionError[22m: expected { Object (reserveId, decisionId, ...) } to match object { Object (reserveId, decision, ...) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,14 +1,14 @@[39m
+[2m  {[22m
+[2m    "balance": {[22m
+[32m-     "available": "90.00",[39m
+[31m+     "available": "0.00",[39m
+[2m      "currency": "USD",[22m
+[32m-     "held": "10.00",[39m
+[31m+     "held": "0.00",[39m
+[2m      "playerId": "acc-1",[22m
+[32m-     "total": "100.00",[39m
+[31m+     "total": "0.00",[39m
+[2m    },[22m
+[32m-   "decision": "ACCEPTED",[39m
+[31m+   "decision": "REJECTED",[39m
+[2m    "idempotentReplay": false,[22m
+[2m    "reasonCodes": [],[22m
+[2m    "reserveId": "R-1-1797555313406",[22m
+[2m    "riskLevel": "LOW",[22m
+[2m    "ruleSetVersion": 1,[22m
+
+[36m [2m❯[22m test/wallet/reserve-accept.test.ts:[2m38:22[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m     [34mexpect[39m([33mReserveResponseSchema[39m[33m.[39m[34mparse[39m(response))[33m.[39m[34mtoEqual[39m(response)[33m;[39m
+    [90m 38|[39m     [34mexpect[39m(response)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                      [31m^[39m
+    [90m 39|[39m       reserveId[33m:[39m request[33m.[39mreserveId[33m,[39m
+    [90m 40|[39m       decision[33m:[39m [32m'ACCEPTED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts[2m > [22mreserve accepted[2m > [22mcharges the event liability once per distinct event of the bet
+[31m[1mAssertionError[22m: expected 'REJECTED' to be 'ACCEPTED' // Object.is equality[39m
+
+Expected: [32m"[7mACCEP[27mTED"[39m
+Received: [31m"[7mREJEC[27mTED"[39m
+
+[36m [2m❯[22m test/wallet/reserve-accept.test.ts:[2m88:31[22m[39m
+    [90m 86|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mreserve[39m(service[33m,[39m request)[33m;[39m
+    [90m 87|[39m
+    [90m 88|[39m     [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m 89|[39m     [34mexpect[39m([35mawait[39m [34meventLiabilityUsed[39m(db[33m.[39mpool[33m,[39m [32m'EV-SAME'[39m))[33m.[39m[34mtoBe[39m([34m500n[39m)[33m;[39m
+    [90m 90|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts[2m > [22mreserve idempotency[2m > [22mreturns the stored response on a replay and moves no money
+[31m[1mAssertionError[22m: expected { Object (reserveId, decisionId, ...) } to deeply equal { Object (reserveId, decisionId, ...) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -7,11 +7,11 @@[39m
+[2m      "total": "0.00",[22m
+[2m    },[22m
+[2m    "decidedAt": "2026-12-18T00:55:13.432Z",[22m
+[2m    "decision": "REJECTED",[22m
+[2m    "decisionId": "00000000-0000-4000-8000-000000000000",[22m
+[32m-   "idempotentReplay": true,[39m
+[31m+   "idempotentReplay": false,[39m
+[2m    "reasonCodes": [],[22m
+[2m    "reserveId": "R-3-1797555313432",[22m
+[2m    "riskLevel": "LOW",[22m
+[2m    "ruleSetVersion": 1,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/reserve-accept.test.ts:[2m101:20[22m[39m
+    [90m 99|[39m     [35mconst[39m replay [33m=[39m [35mawait[39m [34mreserve[39m(service[33m,[39m request)[33m;[39m
+    [90m100|[39m
+    [90m101|[39m     [34mexpect[39m(replay)[33m.[39m[34mtoEqual[39m({ [33m...[39mfirst[33m,[39m idempotentReplay[33m:[39m [35mtrue[39m })[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m102|[39m     expect(await walletState(db.pool, 'acc-2')).toMatchObject({ held: …
+    [90m103|[39m     [34mexpect[39m([35mawait[39m [34mcountRows[39m(db[33m.[39mpool[33m,[39m [32m'ledger'[39m[33m,[39m [32m'acc-2'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts[2m > [22mreserve idempotency[2m > [22mreports a conflict for the same reserveId with a different payload and changes nothing
+[31m[1mAssertionError[22m: expected 'DECIDED' to be 'CONFLICT' // Object.is equality[39m
+
+Expected: [32m"CONFLICT"[39m
+Received: [31m"DECIDED"[39m
+
+[36m [2m❯[22m test/wallet/reserve-accept.test.ts:[2m115:26[22m[39m
+    [90m113|[39m     const outcome = await service.reserve({ ...request, stake: '2.00',…
+    [90m114|[39m
+    [90m115|[39m     [34mexpect[39m(outcome[33m.[39mkind)[33m.[39m[34mtoBe[39m([32m'CONFLICT'[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m116|[39m     [34mexpect[39m([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m [32m'acc-2'[39m))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+    [90m117|[39m     [34mexpect[39m([35mawait[39m [34mcountRows[39m(db[33m.[39mpool[33m,[39m [32m'ledger'[39m[33m,[39m [32m'acc-2'[39m))[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mconcurrent reserves of one player[2m > [22mnever hold more than the balance: exactly balance / stake are accepted
+[31m[1mAssertionError[22m: expected +0 to be 10 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m73:51[22m[39m
+    [90m 71|[39m     const responses = await Promise.all(requests.map((request) => rese…
+    [90m 72|[39m
+    [90m 73|[39m     [34mexpect[39m([34mcountDecisions[39m(responses[33m,[39m [32m'ACCEPTED'[39m))[33m.[39m[34mtoBe[39m([34m10[39m)[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m 74|[39m     expect(countDecisions(responses, 'REJECTED')).toBe(CONCURRENCY - 1…
+    [90m 75|[39m     for (const response of responses.filter((item) => item.decision ==…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mconcurrent reserves of one player[2m > [22mthe same reserveId sent concurrently holds once and every reply is the same decision
+[31m[1mAssertionError[22m: expected [ { …(9) }, { …(9) }, { …(9) }, …(37) ] to have a length of 1 but got 40[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 40[39m
+
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m92:72[22m[39m
+    [90m 90|[39m
+    [90m 91|[39m     expect(new Set(responses.map((response) => response.decisionId)).s…
+    [90m 92|[39m     expect(responses.filter((response) => !response.idempotentReplay))…
+    [90m   |[39m                                                                        [31m^[39m
+    [90m 93|[39m     [34mexpect[39m([34mcountDecisions[39m(responses[33m,[39m [32m'ACCEPTED'[39m))[33m.[39m[34mtoBe[39m([33mCONCURRENCY[39m)[33m;[39m
+    [90m 94|[39m     expect(await walletState(db.pool, 'storm')).toMatchObject({ held: …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mevent liability under concurrent bets of many players (D016, strict)[2m > [22mK = 1: never exceeds the cap by even one cent
+[31m[1mAssertionError[22m: expected +0 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m110:51[22m[39m
+    [90m108|[39m     const responses = await Promise.all(requests.map((request) => rese…
+    [90m109|[39m
+    [90m110|[39m     [34mexpect[39m([34mcountDecisions[39m(responses[33m,[39m [32m'ACCEPTED'[39m))[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m111|[39m     for (const response of responses.filter((item) => item.decision ==…
+    [90m112|[39m       [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'EVENT_LIABILITY_LIMIT'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/44]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts[2m > [22mevent liability under concurrent bets of many players (D016, strict)[2m > [22mmulti-event bets of different players touching the same events in opposite orders do not deadlock
+[31m[1mAssertionError[22m: expected +0 to be 40 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 40[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/reserve-concurrency.test.ts:[2m149:51[22m[39m
+    [90m147|[39m     const responses = await Promise.all(requests.map((request) => rese…
+    [90m148|[39m
+    [90m149|[39m     [34mexpect[39m([34mcountDecisions[39m(responses[33m,[39m [32m'ACCEPTED'[39m))[33m.[39m[34mtoBe[39m([33mCONCURRENCY[39m)[33m;[39m
+    [90m   |[39m                                                   [31m^[39m
+    [90m150|[39m     expect(await eventLiabilityUsed(db.pool, 'LOCK-A')).toBe(BigInt(CO…
+    [90m151|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/44]⎯[22m[39m
+
