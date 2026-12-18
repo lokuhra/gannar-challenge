@@ -156,7 +156,7 @@ sequenceDiagram
     P->>A: debit R (late)
     A->>D: wallet_debit
     D-->>A: no-op replay
-    A-->>P: 200 status already_debited, no money moves
+    A-->>P: 200 outcome ALREADY_APPLIED, no money moves
     end
 
     rect rgb(255, 248, 230)
@@ -178,7 +178,7 @@ sequenceDiagram
     Note over P,D: Cancel before reserve
     P->>A: cancel R (bet unknown)
     A->>D: store tombstone
-    A-->>P: 200
+    A-->>P: 202 PARKED (operation CANCEL)
     P->>A: reserve R (late)
     A->>D: wallet_reserve
     D-->>A: tombstone found

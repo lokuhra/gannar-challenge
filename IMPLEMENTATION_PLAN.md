@@ -120,7 +120,7 @@ Operator login (argon2, rate limited), `__Host-bo_session` cookie (HttpOnly, Sec
 **Verification:** `node scripts/evidence.ts T20 diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg` (`-p` added, see D900)
 **Dep.:** T00 · **Folders:** `docs/diagrams` · **Size:** M
 
-### - [ ] T20a [B]: Diagram 1 follow-up (supervisor review)
+### - [x] T20a [B]: Diagram 1 follow-up (supervisor review)
 In `docs/diagrams/01-system.md` section 2.1 align with spec 003 / contract: the late debit answers `200 outcome ALREADY_APPLIED` (not "status already_debited"); cancel before reserve answers `202 PARKED` (not 200). Re-render the SVGs.
 **Verification:** `node scripts/evidence.ts T20a diagram1 -- scripts\pnpm.cmd dlx @mermaid-js/mermaid-cli -p docs/diagrams/puppeteer-config.json -i docs/diagrams/01-system.md -o docs/diagrams/01-system.svg`
 **Dep.:** T20 · **Folders:** `docs/diagrams` · **Size:** S · **Model:** haiku
@@ -287,3 +287,4 @@ Public repository with history, final push, deployment kept up until the review.
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
 | 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |
+| 2026-12-18 | T20a | (this commit) | `*-T20a-diagram1-pass.txt` | Late debit `200 ALREADY_APPLIED`, cancel-before-reserve `202 PARKED`; SVGs re-rendered. TDD exception (conventions/13): diagram/docs task, no red step. Done by me (Sonnet) directly, no haiku subagent: a 2-line edit |
