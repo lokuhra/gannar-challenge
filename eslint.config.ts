@@ -12,7 +12,6 @@ export default defineConfig(
       '.worktrees/**',
       'scrapp/**',
       'design/**',
-      'scripts/**',
     ],
   },
   eslint.configs.recommended,

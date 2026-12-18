@@ -42,7 +42,7 @@ Root `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json` (strict flags o
 **Verification:** `node scripts/evidence.ts T01 scaffold -- "scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r --if-present typecheck && scripts\pnpm.cmd -r --if-present lint && scripts\pnpm.cmd -r --if-present test"` (pnpm treats `lint test` after `typecheck` as arguments of the first script, so the three runs are chained)
 **Dep.:** T00 · **Folders:** root configs, `apps/api`, `infra/dev` · **Size:** L
 
-### - [ ] T02 [A]: `packages/contracts` (zod schemas of the contract)
+### - [x] T02 [A]: `packages/contracts` (zod schemas of the contract)
 zod schemas and inferred types for every schema and request/response of `contracts/openapi.yaml`, money/odds helpers (decimal string <-> integer minor units, no floats), reason/signal/error code enums. A test checks enum parity and validates every example of the OpenAPI file.
 **Criteria:** parity test green; money helpers property-tested (round trip, no float path).
 **Verification:** `node scripts/evidence.ts T02 contracts -- scripts\pnpm.cmd --filter contracts test`
@@ -283,6 +283,7 @@ Public repository with history, final push, deployment kept up until the review.
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
+| 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
