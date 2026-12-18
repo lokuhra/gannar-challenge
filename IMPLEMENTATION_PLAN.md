@@ -358,6 +358,24 @@ Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, 
 Measure before changing: a k6 scenario where all bets go to one event and one market at 1,000 rps, with event liability on 1 counter and on K sharded counters (K = 8), and save both runs. If 1 counter degrades p99, shard it, with the cap check still exact (a fast path on one shard, and when it is near the cap a slow path that locks every shard in order), and keep the experiment as the evidence for the decision. Tests, each red first: (1) cancel arrives before its reserve: the late reserve is rejected and no funds stay held; (2) settle arrives while the reserve transaction has not committed yet: the result is never lost, so the bet ends settled exactly once, through the inbox or the implicit debit; (3) reusing a reserve key with any other field changed (payout, selections, odds) gives IDEMPOTENCY_CONFLICT. Also: `/health` shows the deployed commit; a reconciliation check of the invariants is saved after every k6 and chaos run.
 **Dep.:** T47b · **Size:** M
 
+### - [ ] T55 [A then B]: Player login, no sign-up (owner decision 2026-12-18)
+Owner choices: there are fixed demo player accounts and no registration. Their credentials are public on purpose (simulated money): they are shown on the login page and in the README. Anyone can browse matches and odds without a session, like gannar.com. Picking an odd or placing a bet asks the player to log in.
+- **Lane A** (`apps/api`, `apps/web/lib/player/*`):
+  - Seed 5 demo players `player1`..`player5`, each with the demo password and its own wallet, through a migration.
+  - Store the passwords hashed with scrypt or argon2, compared in constant time. Return the same error and timing for an unknown user and for a wrong password.
+  - Rate limits: per IP, plus a per-account backoff (no hard lockout, so one person cannot lock reviewers out).
+  - BFF routes `POST /api/player/login {username, password}` (sets an httpOnly, Secure, SameSite=Lax session cookie and rotates the session id), `POST /api/player/logout`, `GET /api/player/me` (`{username, balance}` or 401).
+  - Betting, wallet, bets and settle require that session. Remove anonymous session creation.
+  - Each player's per-player demo outcomes (T47b) are keyed by the account.
+  - The simulator and k6 use the provider API and are unaffected; check this.
+- **Lane B** (`apps/web` UI):
+  - `/login` page in GANNAR style with i18n en/es/pt. It has no sign-up link and shows a "Demo accounts" box with the usernames and the password.
+  - The header shows "Log in" instead of the balance and account menu when there is no session.
+  - Clicking an odd or "Place bet" without a session opens the login page and returns to the same page afterwards.
+  - Logout lives in the account menu. axe and e2e cover the login, a wrong password, logout and the redirect back.
+- The back office operator login stays separate and unchanged.
+**Dep.:** T47b (A), T53 (B) · **Size:** M
+
 ---
 
 ## Spec coverage (specs/001 CA -> tasks)
