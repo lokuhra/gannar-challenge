@@ -1,0 +1,35 @@
+command:   scripts\pnpm.cmd --filter web typecheck && scripts\pnpm.cmd --filter web lint && scripts\pnpm.cmd --filter web test
+timestamp: 2026-12-18T00:58:45.812Z
+commit:    a6a1cf8
+exit code: 0
+------------------------------------------------------------
+
+> web@0.0.0 typecheck /work/apps/web
+> tsc --noEmit -p tsconfig.json
+
+
+> web@0.0.0 lint /work/apps/web
+> eslint . --max-warnings 0
+
+
+> web@0.0.0 test /work/apps/web
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/ui-store.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 205[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m32 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 00:58:42
+[2m   Duration [22m 2.89s[2m (environment 45%, transform 29%, setup 13%, import 9%, tests 4%, worker 1%)[22m
+

@@ -137,7 +137,7 @@ next-intl message files for all UI text, including every reason code, signal cod
 **Verification:** `node scripts/evidence.ts T22 i18n -- scripts\pnpm.cmd --filter i18n test`
 **Dep.:** T01, T02 · **Folders:** `packages/i18n` · **Size:** M
 
-### - [ ] T23 [B]: `apps/web` shell
+### - [x] T23 [B]: `apps/web` shell
 Next.js 16 App Router, layout (header, sidebar, mobile nav, demo banner), locale switcher (cookie), TanStack Query provider, Zustand stores folder, server-only API client typed from `packages/contracts`, BFF route handlers (provider key and operator session stay on the server), security headers and CSP without `unsafe-inline` scripts, operator login page, `/backoffice` route guard. A test fails on JSX string literals (spec 004 CA-1).
 **Criteria:** typecheck, lint, unit tests green; no literal UI strings.
 **Verification:** `node scripts/evidence.ts T23 web-shell -- scripts\pnpm.cmd --filter web --filter ui --filter i18n typecheck lint test`
@@ -293,3 +293,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
 | 2026-12-18 | T21 | (this commit) | `*-T21-ui-pass.txt`, `*-T21-ui-red-FAIL.txt` | `packages/ui`: Button, Card, Badge, Pill, Input, Select, Dialog, Tabs, Table, Toaster (Sonner), RiskLevelBadge, Header+demo banner, Sidebar, MobileNav, LiveDot; `styles.css` maps tokens to Tailwind theme colors; CA-10 token test. Montserrat via next/font/local is wired in apps/web (T23). Sonnet, direct |
 | 2026-12-18 | T22 | (this commit) | `*-T22-i18n-pass.txt`, `*-T22-i18n-red-FAIL.txt` | `packages/i18n`: en/es/pt messages for every contract code, key-parity and contract-coverage tests, ICU plurals, Intl money/odds/date helpers; market/selection keys fixed in D902 (lane A demo API must emit them). Sonnet, direct |
+| 2026-12-18 | T23 | (this commit) | `*-T23-web-green-pass.txt`, `*-T23-web-red-FAIL.txt`, `*-T23-build-pass.txt` | `apps/web` shell: layout with demo banner, sidebar, mobile nav, locale switcher (cookie), QueryProvider, Zustand store, server-side typed API client, BFF route handlers (provider key and operator cookie stay server-side), `proxy.ts` with nonce CSP and `/backoffice` guard, operator login with demo accounts, no-literals test (CA-1); `next build` passes. D903. Sonnet, direct |

@@ -56,3 +56,9 @@ Required deliverable (CA-15). Appended after every task: tools used, prompts tha
 - **Used:** next-intl `createTranslator` in the plural test; contract enums imported from `packages/contracts` so a new code without a message fails.
 - **Discarded:** hand-written number/date formatting; translating raw demo API labels (D902).
 - **Verified:** red `20261218T0048-T22-i18n-red-FAIL.txt` (28 assertion failures on stub exports), green `20261218T0049-T22-i18n-pass.txt`. Not verified: translation quality by a native speaker; es/pt wording is mine.
+
+### T23 - apps/web shell (lane B)
+- **Asked:** Next.js 16 shell with layout, locale switcher, TanStack Query, Zustand folder, typed server API client, BFF handlers, CSP without `unsafe-inline` scripts, operator login, `/backoffice` guard, no-literal-strings test.
+- **Used:** Next 16 `proxy.ts` (renamed middleware) for nonce CSP and the guard; next-intl plugin with a cookie/Accept-Language resolver; TypeScript compiler API in the no-literals test; `postcss.config.ts` (Next 16 reads it).
+- **Discarded:** a generic forward-anything proxy (wallet writes need an allowlist); a `/me` call in the proxy on every page view; a `.mjs` PostCSS config (breaks the no-JS rule); `server-only` package (throws under Vitest).
+- **Verified:** red `20261218T0056-T23-web-red-FAIL.txt` (26 assertion failures on stubs), green `20261218T0058-T23-web-green-pass.txt`, `next build` `20261218T0059-T23-build-pass.txt`, full workspace `20261218T0104-T23-full-pass.txt`. Not verified: pages in a real browser, CSP nonce end to end with a live API (needs T08/T12 and T28 e2e); demo credentials must match what T12 seeds (D903).

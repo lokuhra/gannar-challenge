@@ -1,0 +1,35 @@
+import type { Metadata } from 'next';
+import localFont from 'next/font/local';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import type { ReactElement, ReactNode } from 'react';
+import { QueryProvider } from '../components/query-provider';
+import './globals.css';
+
+const montserrat = localFont({
+  src: '../../../design/gannar/fonts/montserrat-latin-variable.woff2',
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('common');
+  return { title: t('appName') };
+}
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}): Promise<ReactElement> {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  return (
+    <html lang={locale} className={montserrat.variable}>
+      <body>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <QueryProvider>{children}</QueryProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
