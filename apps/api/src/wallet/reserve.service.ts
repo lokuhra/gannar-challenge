@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { parseMoney, type ReserveRequest } from 'contracts';
-import { payloadHash } from './payload-hash';
+import { reserveFingerprint } from './payload-hash';
 import { evaluatePureChecks, isLiveBet } from './reserve-checks';
 import type { ReserveRepository, ReserveResult } from './reserve.repository';
 import type { RuleSetSource } from './rule-set.source';
@@ -32,7 +32,7 @@ export class ReserveService {
       isLive: isLiveBet(request),
       eventIds: request.selections.map((selection) => selection.eventId),
       selections: request.selections,
-      payloadHash: payloadHash(request),
+      payloadHash: reserveFingerprint(request),
       ruleSetVersion: version,
       precheckReasons: checks.reasonCodes,
       precheckLimitChecks: checks.limitChecks,

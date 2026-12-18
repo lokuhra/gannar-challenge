@@ -1,0 +1,23 @@
+command:   scripts\pnpm.cmd --filter api test test/idempotency
+timestamp: 2026-12-18T02:15:09.777Z
+commit:    d27fc41
+exit code: 0
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/idempotency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1275[2mms[22m[39m
+   [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+     [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 382[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1286[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1629[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 02:15:06
+[2m   Duration [22m 2.95s[2m (tests 54%, transform 27%, import 19%)[22m
+

@@ -1,0 +1,60 @@
+command:   scripts\pnpm.cmd --filter api test test/idempotency
+timestamp: 2026-12-18T02:13:58.913Z
+commit:    d27fc41
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/idempotency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1165[2mms[22m[39m
+   [32m✓[39m CA-5: same key, different payload -> 409 and nothing changes [2m(6)[22m
+     [32m✓[39m reserve: other stake, other player or other selections[32m 137[2mms[22m[39m
+     [32m✓[39m debit: other amount[32m 54[2mms[22m[39m
+     [32m✓[39m settle: other result or other payout[32m 50[2mms[22m[39m
+     [32m✓[39m cancel: a reason added, changed or dropped is a different payload[32m 68[2mms[22m[39m
+     [32m✓[39m a parked settle: another payout is a conflict, nothing else is parked[32m 18[2mms[22m[39m
+     [32m✓[39m concurrent mixed payloads: one wins, its twins replay, the others get 409[32m 154[2mms[22m[39m
+   [31m❯[39m CA-5: canonical payload, no false conflicts (D106) [2m(3)[22m
+     [32m✓[39m key order and whitespace of the JSON body do not change the fingerprint[32m 24[2mms[22m[39m
+[31m     [31m×[31m odds 2.5, 2.50 are the same odds: replay, not conflict[39m[32m 20[2mms[22m[39m
+     [32m✓[39m money must be written with two decimals: 10 or 10.0 is a 400, not a replay[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1177[2mms[22m[39m
+   [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+     [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 363[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1410[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m18 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 02:13:56
+[2m   Duration [22m 2.40s[2m (tests 60%, transform 23%, import 17%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/idempotency`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: canonical payload, no false conflicts (D106)[2m > [22modds 2.5, 2.50 are the same odds: replay, not conflict
+[31m[1mAssertionError[22m: expected 409 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+[36m [2m❯[22m expectReplay test/idempotency/conflict.test.ts:[2m54:25[22m[39m
+    [90m 52|[39m
+    [90m 53|[39m [35mfunction[39m [34mexpectReplay[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 54|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 55|[39m   [34mexpect[39m(answer[33m.[39mbody[33m.[39midempotentReplay)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 56|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m181:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
