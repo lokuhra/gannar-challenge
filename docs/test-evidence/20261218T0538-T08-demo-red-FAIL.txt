@@ -1,0 +1,498 @@
+command:   scripts\pnpm.cmd --filter api test test/demo
+timestamp: 2026-12-18T05:38:22.288Z
+commit:    91bf0ad
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/demo
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[32m 33[2mms[22m[39m
+   [31m❯[39m T08 seeded match generator [2m(6)[22m
+[31m     [31m×[31m gives the same match for the same seed and different matches for different seeds[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m is a valid contract DemoMatch with distinct teams, for every seed[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m emits exactly the D902 market and selection keys, in every match[39m[32m 3[2mms[22m[39m
+     [32m✓[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[32m 1[2mms[22m[39m
+[31m     [31m×[31m marks live matches with live markets and upcoming ones without[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m newMatchId gives valid, distinct ids[39m[32m 1[2mms[22m[39m
+   [31m❯[39m T08 match results (D904: one outcome per selection) [2m(5)[22m
+     [32m✓[39m is deterministic per match[32m 0[2mms[22m[39m
+     [32m✓[39m returns one outcome per selection of every market, with market, selectionId and isWinning[32m 6[2mms[22m[39m
+[31m     [31m×[31m has exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two (draw no bet at most one)[39m[32m 1[2mms[22m[39m
+     [32m✓[39m is consistent across markets (same score drives them all)[32m 9[2mms[22m[39m
+[31m     [31m×[31m produces every kind of result across seeds[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[33m 410[2mms[22m[39m
+   [31m❯[39m T08 GET /v1/demo/match [2m(4)[22m
+[31m     [31m×[31m requires the provider key[39m[32m 38[2mms[22m[39m
+[31m     [31m×[31m returns a new valid match per call[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m returns the same markets for the same matchId[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m rejects a malformed matchId with 400[39m[32m 4[2mms[22m[39m
+   [31m❯[39m T08 POST /v1/demo/matches/{id}/results [2m(2)[22m
+[31m     [31m×[31m returns one outcome per selection, matching the match of that id[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m requires the provider key and a valid id[39m[32m 4[2mms[22m[39m
+   [31m❯[39m T08 demo players [2m(5)[22m
+[31m     [31m×[31m creates players with wallets, idempotently[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m survives concurrent creation of the same player[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m lists players with their wallets and reads one wallet[39m[32m 4[2mms[22m[39m
+     [32m✓[39m returns 404 NOT_FOUND for an unknown wallet[32m 4[2mms[22m[39m
+[31m     [31m×[31m rejects invalid bodies with 400 and requires the provider key[39m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 05:38:20
+[2m   Duration [22m 1.38s[2m (transform 45%, import 28%, tests 27%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/demo`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 17 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 GET /v1/demo/match[2m > [22mrequires the provider key
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m68:29[22m[39m
+    [90m 66|[39m   [34mit[39m([32m'requires the provider key'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 67|[39m     const response = await call('GET', '/v1/demo/match', undefined, nu…
+    [90m 68|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 69|[39m     [34mexpect[39m([33mErrorSchema[39m[33m.[39m[34mparse[39m(response[33m.[39mbody)[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'UNAUTHORIZED'[39m)[33m;[39m
+    [90m 70|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 GET /v1/demo/match[2m > [22mreturns a new valid match per call
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "matchId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "homeTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "awayTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "startsAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "isLive"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "markets"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+][39m
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m73:35[22m[39m
+    [90m 71|[39m
+    [90m 72|[39m   [34mit[39m([32m'returns a new valid match per call'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 73|[39m     const first = DemoMatchSchema.parse((await call('GET', '/v1/demo/m…
+    [90m   |[39m                                   [31m^[39m
+    [90m 74|[39m     const second = DemoMatchSchema.parse((await call('GET', '/v1/demo/…
+    [90m 75|[39m     [34mexpect[39m(first[33m.[39mmatchId)[33m.[39mnot[33m.[39m[34mtoBe[39m(second[33m.[39mmatchId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 GET /v1/demo/match[2m > [22mreturns the same markets for the same matchId
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "matchId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "homeTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "awayTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "startsAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "isLive"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "markets"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+][39m
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m80:35[22m[39m
+    [90m 78|[39m
+    [90m 79|[39m   [34mit[39m([32m'returns the same markets for the same matchId'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 80|[39m     const first = DemoMatchSchema.parse((await call('GET', '/v1/demo/m…
+    [90m   |[39m                                   [31m^[39m
+    [90m 81|[39m     const second = DemoMatchSchema.parse((await call('GET', '/v1/demo/…
+    [90m 82|[39m     [34mexpect[39m(first[33m.[39mmatchId)[33m.[39m[34mtoBe[39m([32m'E-55'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 GET /v1/demo/match[2m > [22mrejects a malformed matchId with 400
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m89:29[22m[39m
+    [90m 87|[39m   [34mit[39m([32m'rejects a malformed matchId with 400'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 88|[39m     const response = await call('GET', '/v1/demo/match?matchId=bad%20i…
+    [90m 89|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 90|[39m     expect(ErrorSchema.parse(response.body).code).toBe('VALIDATION_FAI…
+    [90m 91|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 POST /v1/demo/matches/{id}/results[2m > [22mreturns one outcome per selection, matching the match of that id
+[31m[1mZodError[22m: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "matchId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "homeTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "awayTeam"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "startsAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "boolean",
+    "code": "invalid_type",
+    "path": [
+      "isLive"
+    ],
+    "message": "Invalid input: expected boolean, received undefined"
+  },
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "markets"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+][39m
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m96:35[22m[39m
+    [90m 94|[39m [34mdescribe[39m([32m'T08 POST /v1/demo/matches/{id}/results'[39m[33m,[39m () [33m=>[39m {
+    [90m 95|[39m   it('returns one outcome per selection, matching the match of that id…
+    [90m 96|[39m     const match = DemoMatchSchema.parse((await call('GET', '/v1/demo/m…
+    [90m   |[39m                                   [31m^[39m
+    [90m 97|[39m     const response = await call('POST', '/v1/demo/matches/E-77/results…
+    [90m 98|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 POST /v1/demo/matches/{id}/results[2m > [22mrequires the provider key and a valid id
+[31m[1mAssertionError[22m: expected 400 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m108:91[22m[39m
+    [90m106|[39m
+    [90m107|[39m   [34mit[39m([32m'requires the provider key and a valid id'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m108|[39m     expect((await call('POST', '/v1/demo/matches/E-77/results', undefi…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m109|[39m     expect((await call('POST', '/v1/demo/matches/bad!id/results')).sta…
+    [90m110|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 demo players[2m > [22mcreates players with wallets, idempotently
+[31m[1mAssertionError[22m: expected 404 to be 201 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m117:26[22m[39m
+    [90m115|[39m     const body = { players: [player('dp-1', '250.50', { profile: 'shar…
+    [90m116|[39m     [35mconst[39m first [33m=[39m [35mawait[39m [34mcall[39m([32m'POST'[39m[33m,[39m [32m'/v1/demo/players'[39m[33m,[39m body)[33m;[39m
+    [90m117|[39m     [34mexpect[39m(first[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m201[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m118|[39m     [35mconst[39m created [33m=[39m [33mDemoPlayerSchema[39m[33m.[39m[34marray[39m()[33m.[39m[34mparse[39m(first[33m.[39mbody)[33m;[39m
+    [90m119|[39m     [34mexpect[39m(created[33m.[39m[34mmap[39m((p) [33m=>[39m p[33m.[39mplayerId))[33m.[39m[34mtoEqual[39m([[32m'dp-1'[39m[33m,[39m [32m'dp-2'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 demo players[2m > [22msurvives concurrent creation of the same player
+[31m[1mAssertionError[22m: expected 404 to be 201 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m141:63[22m[39m
+    [90m139|[39m       Array.from({ length: 20 }, () => call('POST', '/v1/demo/players'…
+    [90m140|[39m     )[33m;[39m
+    [90m141|[39m     for (const response of responses) expect(response.status).toBe(201…
+    [90m   |[39m                                                               [31m^[39m
+    [90m142|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m143|[39m       [32m"SELECT balance::text FROM wallets WHERE player_id = 'dp-race'"[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 demo players[2m > [22mlists players with their wallets and reads one wallet
+[31m[1mZodError[22m: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [],
+    "message": "Invalid input: expected array, received object"
+  }
+][39m
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m150:43[22m[39m
+    [90m148|[39m   it('lists players with their wallets and reads one wallet', async ()…
+    [90m149|[39m     await call('POST', '/v1/demo/players', { players: [player('dp-list…
+    [90m150|[39m     const list = DemoPlayerSchema.array().parse((await call('GET', '/v…
+    [90m   |[39m                                           [31m^[39m
+    [90m151|[39m     expect(list.find((p) => p.playerId === 'dp-list')?.balance.total).…
+    [90m152|[39m     const wallet = await call('GET', '/v1/demo/players/dp-list/wallet'…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT08 demo players[2m > [22mrejects invalid bodies with 400 and requires the provider key
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/demo.http.test.ts:[2m171:31[22m[39m
+    [90m169|[39m     ]) {
+    [90m170|[39m       [35mconst[39m response [33m=[39m [35mawait[39m [34mcall[39m([32m'POST'[39m[33m,[39m [32m'/v1/demo/players'[39m[33m,[39m body)[33m;[39m
+    [90m171|[39m       [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m172|[39m       expect(ErrorSchema.parse(response.body).code).toBe('VALIDATION_F…
+    [90m173|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22mgives the same match for the same seed and different matches for different seeds
+[31m[1mAssertionError[22m: expected 1 to be greater than 5[39m
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m20:24[22m[39m
+    [90m 18|[39m     expect(generateMatch('M-1', NOW)).toEqual(generateMatch('M-1', NOW…
+    [90m 19|[39m     const teams = new Set(SEEDS.map((seed) => generateMatch(seed, NOW)…
+    [90m 20|[39m     [34mexpect[39m(teams[33m.[39msize)[33m.[39m[34mtoBeGreaterThan[39m([34m5[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 21|[39m   })[33m;[39m
+    [90m 22|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22mis a valid contract DemoMatch with distinct teams, for every seed
+[31m[1mAssertionError[22m: expected '' not to be '' // Object.is equality[39m
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m27:34[22m[39m
+    [90m 25|[39m       [35mconst[39m match [33m=[39m [33mDemoMatchSchema[39m[33m.[39m[34mparse[39m([34mgenerateMatch[39m(seed[33m,[39m [33mNOW[39m))[33m;[39m
+    [90m 26|[39m       [34mexpect[39m(match[33m.[39mmatchId)[33m.[39m[34mtoBe[39m(seed)[33m;[39m
+    [90m 27|[39m       [34mexpect[39m(match[33m.[39mhomeTeam)[33m.[39mnot[33m.[39m[34mtoBe[39m([32m''[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 28|[39m       [34mexpect[39m(match[33m.[39mhomeTeam)[33m.[39mnot[33m.[39m[34mtoBe[39m(match[33m.[39mawayTeam)[33m;[39m
+    [90m 29|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22memits exactly the D902 market and selection keys, in every match
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'match_winner', …(4) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "match_winner",[39m
+[32m-   "double_chance",[39m
+[32m-   "draw_no_bet",[39m
+[32m-   "total_goals",[39m
+[32m-   "both_teams_to_score",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m35:44[22m[39m
+    [90m 33|[39m     [35mfor[39m ([35mconst[39m seed [35mof[39m [33mSEEDS[39m) {
+    [90m 34|[39m       [35mconst[39m { markets } [33m=[39m [34mgenerateMatch[39m(seed[33m,[39m [33mNOW[39m)[33m;[39m
+    [90m 35|[39m       expect(markets.map((m) => m.market)).toEqual(Object.keys(MARKET_…
+    [90m   |[39m                                            [31m^[39m
+    [90m 36|[39m       [35mfor[39m ([35mconst[39m market [35mof[39m markets) {
+    [90m 37|[39m         expect(market.selections.map((s) => s.label)).toEqual(MARKET_S…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22mmarks live matches with live markets and upcoming ones without
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m60:43[22m[39m
+    [90m 58|[39m   it('marks live matches with live markets and upcoming ones without',…
+    [90m 59|[39m     [35mconst[39m matches [33m=[39m [33mSEEDS[39m[33m.[39m[34mmap[39m((seed) [33m=>[39m [34mgenerateMatch[39m(seed[33m,[39m [33mNOW[39m))[33m;[39m
+    [90m 60|[39m     [34mexpect[39m(matches[33m.[39m[34msome[39m((m) [33m=>[39m m[33m.[39misLive))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                                           [31m^[39m
+    [90m 61|[39m     [34mexpect[39m(matches[33m.[39m[34msome[39m((m) [33m=>[39m [33m![39mm[33m.[39misLive))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 62|[39m     [35mfor[39m ([35mconst[39m match [35mof[39m matches) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22mnewMatchId gives valid, distinct ids
+[31m[1mAssertionError[22m: expected 1 to be 50 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 50[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m71:22[22m[39m
+    [90m 69|[39m   [34mit[39m([32m'newMatchId gives valid, distinct ids'[39m[33m,[39m () [33m=>[39m {
+    [90m 70|[39m     const ids = new Set(Array.from({ length: 50 }, () => newMatchId())…
+    [90m 71|[39m     [34mexpect[39m(ids[33m.[39msize)[33m.[39m[34mtoBe[39m([34m50[39m)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m 72|[39m     [35mfor[39m ([35mconst[39m id [35mof[39m ids) [34mexpect[39m(id)[33m.[39m[34mtoMatch[39m([36m/^[A-Za-z0-9_-]{1,64}$/[39m)[33m;[39m
+    [90m 73|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 match results (D904: one outcome per selection)[2m > [22mhas exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two (draw no bet at most one)
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m98:39[22m[39m
+    [90m 96|[39m       [35mconst[39m winners [33m=[39m (market[33m:[39m string)[33m:[39m number [33m=>[39m
+    [90m 97|[39m         results.outcomes.filter((o) => o.market === market && o.isWinn…
+    [90m 98|[39m       [34mexpect[39m([34mwinners[39m([32m'match_winner'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 99|[39m       [34mexpect[39m([34mwinners[39m([32m'total_goals'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m100|[39m       [34mexpect[39m([34mwinners[39m([32m'both_teams_to_score'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 match results (D904: one outcome per selection)[2m > [22mproduces every kind of result across seeds
+[31m[1mAssertionError[22m: expected Set{ undefined } to deeply equal Set{ 'home', 'draw', 'away' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  Set {[22m
+[32m-   "away",[39m
+[32m-   "draw",[39m
+[32m-   "home",[39m
+[31m+   undefined,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m128:19[22m[39m
+    [90m126|[39m         [33m?.[39mselectionId[33m;[39m
+    [90m127|[39m     const kinds = new Set(SEEDS.map((seed) => winnerOf(seed)?.split('.…
+    [90m128|[39m     [34mexpect[39m(kinds)[33m.[39m[34mtoEqual[39m([35mnew[39m [33mSet[39m([[32m'home'[39m[33m,[39m [32m'draw'[39m[33m,[39m [32m'away'[39m]))[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m129|[39m   })[33m;[39m
+    [90m130|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯[22m[39m
+

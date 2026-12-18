@@ -1,0 +1,106 @@
+import type { DemoPlayer } from 'contracts';
+import { DemoProfileSchema } from 'contracts';
+import type { Pool } from 'pg';
+import type { Balance, CreateDemoPlayersRequest } from 'contracts';
+import { formatMoney } from 'contracts';
+
+type NewPlayer = CreateDemoPlayersRequest['players'][number];
+
+interface PlayerRow {
+  player_id: string;
+  display_name: string;
+  profile: string | null;
+  currency: string;
+  balance: string;
+  held: string;
+}
+
+const DEFAULT_PROFILE = 'casual';
+const LIST_LIMIT = 1000;
+
+const SELECT_PLAYERS = `
+  SELECT p.player_id, p.display_name, p.profile, w.currency, w.balance::text AS balance,
+         w.held::text AS held
+  FROM players p JOIN wallets w USING (player_id)`;
+
+function balanceOf(row: PlayerRow): Balance {
+  const total = BigInt(row.balance);
+  const held = BigInt(row.held);
+  return {
+    playerId: row.player_id,
+    currency: row.currency,
+    total: formatMoney(total),
+    held: formatMoney(held),
+    available: formatMoney(total - held),
+  };
+}
+
+function toDemoPlayer(row: PlayerRow): DemoPlayer {
+  return {
+    playerId: row.player_id,
+    displayName: row.display_name,
+    profile: DemoProfileSchema.parse(row.profile ?? DEFAULT_PROFILE),
+    balance: balanceOf(row),
+  };
+}
+
+/** Demo players and their wallets. Plain SQL, no money logic: opening balances only (D108). */
+export class DemoRepository {
+  constructor(private readonly pool: Pool) {}
+
+  /**
+   * Creates the missing players with their wallet in one transaction. Existing ids are left
+   * unchanged (`ON CONFLICT DO NOTHING`), so a retry or a race never duplicates or overwrites.
+   * Returns every requested player in request order.
+   */
+  async createPlayers(players: readonly NewPlayer[]): Promise<DemoPlayer[]> {
+    const unique = [...new Map(players.map((player) => [player.playerId, player])).values()];
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      // Sorted ids give every concurrent creator the same lock order (no deadlocks).
+      for (const player of [...unique].sort((a, b) => (a.playerId < b.playerId ? -1 : 1))) {
+        const inserted = await client.query(
+          `INSERT INTO players (player_id, display_name, profile) VALUES ($1, $2, $3)
+           ON CONFLICT (player_id) DO NOTHING`,
+          [player.playerId, player.displayName, player.profile ?? null],
+        );
+        if ((inserted.rowCount ?? 0) === 1) {
+          const minor = BigInt(player.openingBalance.replace('.', '')).toString();
+          await client.query(
+            `INSERT INTO wallets (player_id, currency, opening_balance, balance)
+             VALUES ($1, $2, $3::bigint, $3::bigint)`,
+            [player.playerId, player.currency, minor],
+          );
+        }
+      }
+      const { rows } = await client.query<PlayerRow>(
+        `${SELECT_PLAYERS} WHERE p.player_id = ANY($1::text[])`,
+        [unique.map((player) => player.playerId)],
+      );
+      await client.query('COMMIT');
+      const byId = new Map(rows.map((row) => [row.player_id, toDemoPlayer(row)]));
+      return unique.flatMap((player) => byId.get(player.playerId) ?? []);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async listPlayers(): Promise<DemoPlayer[]> {
+    const { rows } = await this.pool.query<PlayerRow>(
+      `${SELECT_PLAYERS} ORDER BY p.created_at, p.player_id LIMIT ${String(LIST_LIMIT)}`,
+    );
+    return rows.map(toDemoPlayer);
+  }
+
+  async findWallet(playerId: string): Promise<Balance | null> {
+    const { rows } = await this.pool.query<PlayerRow>(`${SELECT_PLAYERS} WHERE p.player_id = $1`, [
+      playerId,
+    ]);
+    const row = rows[0];
+    return row === undefined ? null : balanceOf(row);
+  }
+}
