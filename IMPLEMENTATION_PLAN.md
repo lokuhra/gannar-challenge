@@ -389,9 +389,9 @@ Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, 
 Measure before changing: a k6 scenario where all bets go to one event and one market at 1,000 rps, with event liability on 1 counter and on K sharded counters (K = 8), and save both runs. If 1 counter degrades p99, shard it, with the cap check still exact (a fast path on one shard, and when it is near the cap a slow path that locks every shard in order), and keep the experiment as the evidence for the decision. Tests, each red first: (1) cancel arrives before its reserve: the late reserve is rejected and no funds stay held; (2) settle arrives while the reserve transaction has not committed yet: the result is never lost, so the bet ends settled exactly once, through the inbox or the implicit debit; (3) reusing a reserve key with any other field changed (payout, selections, odds) gives IDEMPOTENCY_CONFLICT. Also: `/health` shows the deployed commit; a reconciliation check of the invariants is saved after every k6 and chaos run.
 **Dep.:** T47b · **Size:** M
 
-### - [ ] T55 [A then B]: Player login, no sign-up (owner decision 2026-12-18)
+### - [ ] T55 [B, whole task]: Player login, no sign-up (owner decision 2026-12-18; moved entirely to lane B by the owner to shorten the lane A critical path. Lane B gets an exception for this task only: the players auth migration, the apps/api auth endpoints and apps/web/lib/player/*)
 Owner choices: there are fixed demo player accounts and no registration. Their credentials are public on purpose (simulated money): they are shown on the login page and in the README. Anyone can browse matches and odds without a session, like gannar.com. Picking an odd or placing a bet asks the player to log in.
-- **Lane A** (`apps/api`, `apps/web/lib/player/*`):
+- **Server part** (`apps/api`, `apps/web/lib/player/*`, done by lane B under the exception):
   - Seed 5 demo players `player1`..`player5`, each with the demo password and its own wallet, through a migration.
   - Store the passwords hashed with scrypt or argon2, compared in constant time. Return the same error and timing for an unknown user and for a wrong password.
   - Rate limits: per IP, plus a per-account backoff (no hard lockout, so one person cannot lock reviewers out).
@@ -412,7 +412,7 @@ Owner choices: there are fixed demo player accounts and no registration. Their c
   - Clicking an odd or "Place bet" without a session opens the login page and returns to the same page afterwards.
   - Logout lives in the account menu. axe and e2e cover the login, a wrong password, logout and the redirect back.
 - The back office operator login stays separate and unchanged.
-**Dep.:** T47b (A), T53 (B) · **Size:** M
+**Dep.:** T47c, T53 · **Size:** M. Lane A stays out of the login and session files (session.ts, signing.ts, the auth migration) until T55 is merged.
 
 The tasks below come from [docs/plan-to-100.md](docs/plan-to-100.md) (owner goal 2026-12-18: 100/100). New rule: every change to money or demo results gets an independent adversarial review before it is merged.
 
