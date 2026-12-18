@@ -56,7 +56,7 @@ async function runAdmin(sql: string): Promise<void> {
  * dropped in `afterAll`), so files never share state and can run in parallel.
  */
 export function useTestDatabase(): TestDatabase {
-  const name = `${TEST_DB_PREFIX}${Math.floor(Date.now() / 1000)}_${randomBytes(6).toString('hex')}`;
+  const name = `${TEST_DB_PREFIX}${String(Math.floor(Date.now() / 1000))}_${randomBytes(6).toString('hex')}`;
   const url = databaseUrl(name);
   let pool: Pool | undefined;
 
