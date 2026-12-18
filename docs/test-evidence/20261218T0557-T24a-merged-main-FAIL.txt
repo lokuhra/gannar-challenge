@@ -1,0 +1,185 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T05:57:26.880Z
+commit:    e840797
+exit code: 1
+------------------------------------------------------------
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.7s using pnpm v10.6.4
+Scope: all 7 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 7 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 7 workspace projects
+. test$ vitest run --project repo
+packages/ui test$ vitest run
+packages/contracts test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+packages/contracts test: [2m   Start at [22m 05:57:16
+packages/contracts test: [2m   Duration [22m 549ms[2m (import 61%, transform 26%, tests 11%, worker 1%)[22m
+packages/contracts test: Done
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797573437413 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 239[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 193[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+packages/ui test: [2m      Tests [22m [1m[32m28 passed[39m[22m[90m (28)[39m
+packages/ui test: [2m   Start at [22m 05:57:16
+packages/ui test: [2m   Duration [22m 1.76s[2m (environment 43%, import 24%, setup 13%, tests 10%, transform 9%, worker 1%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1218[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 1216[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+. test: [2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+. test: [2m   Start at [22m 05:57:17
+. test: [2m   Duration [22m 1.48s[2m (tests 92%, transform 4%, import 3%, worker 1%)[22m
+. test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m34 passed[39m[22m[90m (34)[39m
+packages/i18n test: [2m   Start at [22m 05:57:19
+packages/i18n test: [2m   Duration [22m 622ms[2m (transform 46%, import 40%, tests 11%, worker 3%)[22m
+packages/i18n test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 230[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2980[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 3090[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3101[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-9: expired holds [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m EXPIRED rejects debit, settle and cancel with RESERVE_EXPIRED[33m 324[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3096[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-7b: settle racing with a reserve that is rejected [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: never a charge or a payout, nothing left pending[33m 674[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 2428[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3101[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent operations on one bet [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m debit, settle WON and cancel at the same instant: one outcome, money moved once[33m 691[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 854[2mms[22m[39m
+apps/api test:    [32m✓[39m multi-event bets: closing and opening liability concurrently [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m settles, cancels and reserves on the same events never deadlock and add up[33m 430[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 2402[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 3105[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3108[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-1: velocity and selections [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m VELOCITY_LIMIT: the 20th bet in 10 s passes, the 21st rejects[33m 440[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 2405[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 3108[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 1257[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m jobs racing with debits of the same wallets: no deadlock, no lost or double release[33m 460[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3147[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-6: debit and settle racing on one bet [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: the stake is charged exactly once whichever wins[33m 891[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3116[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 863[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2736[2mms[22m[39m
+apps/api test:    [32m✓[39m CA-4: operation replays move money once [2m(7)[22m
+apps/api test:      [33m[2m✓[22m[39m debit: concurrent duplicates, later replays and replays after restart[33m 372[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m debit then settle WON: concurrent duplicates, later replays and replays after restart[33m 314[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m settle WON before debit, then the late debit (ALREADY_APPLIED): concurrent duplicates, later replays and replays after restart[33m 308[2mms[22m[39m
+apps/api test: (node:510) DeprecationWarning: Client.activeQuery is deprecated and will be removed in pg@9.0
+apps/api test: (Use `node --trace-deprecation ...` to show where the warning was created)
+apps/api test: (node:510) DeprecationWarning: Client.queryQueue is deprecated and will be removed in pg@9.0.
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 391[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 4836[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 670[2mms[22m[39m
+apps/api test:    [32m✓[39m event liability under concurrent bets of many players (D016, strict) [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m multi-event bets of different players touching the same events in opposite orders do not deadlock[33m 330[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 213[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1599[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1508[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1998[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1621[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1605[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1742[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1730[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1796[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1754[2mms[22m[39m
+apps/api test:    [32m✓[39m migrations [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m are reversible and re-runnable[33m 395[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1825[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1034[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 961[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1071[2mms[22m[39m
+apps/api test:    [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 347[2mms[22m[39m
+apps/api test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+apps/api test: [31m[1m
+apps/api test: Vitest caught 1 unhandled error during the test run.
+apps/api test: This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+apps/api test: [31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+apps/api test: [31m[1merror[22m: terminating connection due to administrator command[39m
+apps/api test: [90m [2m❯[22m parseErrorMessage ../../node_modules/.pnpm/pg-protocol@1.16.1/node_modules/pg-protocol/dist/parser.js:[2m306:11[22m[39m
+apps/api test: [90m [2m❯[22m Parser.handlePacket ../../node_modules/.pnpm/pg-protocol@1.16.1/node_modules/pg-protocol/dist/parser.js:[2m143:27[22m[39m
+apps/api test: [90m [2m❯[22m Parser.parse ../../node_modules/.pnpm/pg-protocol@1.16.1/node_modules/pg-protocol/dist/parser.js:[2m37:38[22m[39m
+apps/api test: [90m [2m❯[22m Socket.<anonymous> ../../node_modules/.pnpm/pg-protocol@1.16.1/node_modules/pg-protocol/dist/index.js:[2m12:42[22m[39m
+apps/api test: [90m [2m❯[22m Socket.emit node:events:[2m514:28[22m[39m
+apps/api test: [90m [2m❯[22m addChunk node:internal/streams/readable:[2m575:12[22m[39m
+apps/api test: [90m [2m❯[22m readableAddChunkPushByteMode node:internal/streams/readable:[2m526:3[22m[39m
+apps/api test: [90m [2m❯[22m Readable.push node:internal/streams/readable:[2m406:5[22m[39m
+apps/api test: [90m [2m❯[22m TCP.onStreamRead node:internal/stream_base_commons:[2m194:23[22m[39m
+apps/api test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+apps/api test: [31m[1mSerialized Error:[22m[39m [90m{ length: 116, severity: 'FATAL', code: '57P01', detail: undefined, hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'postgres.c', routine: 'ProcessInterrupts', client: { _events: [Object], _eventsCount: 1, _maxListeners: undefined, connectionParameters: [Object], user: 'gannar', database: 'gannar_t_7acb9aa899d1', port: 5440, host: 'host.docker.internal', password: 'gannar_dev', replication: undefined, _Promise: 'Function<Promise>', _types: [Object], _ending: true, _ended: false, _connecting: false, _connected: true, _connectionError: false, _queryable: false, _activeQuery: null, _txStatus: 'I', enableChannelBinding: false, scramMaxIterations: 100000, connection: [Object], _queryQueue: [Array], _sentQueryQueue: [Array], pipeline: false, binary: false, processID: 46298, secretKey: 1364094339, ssl: false, sslNegotiation: 'postgres', _connectionTimeoutMillis: 0, _connectionCallback: null, saslSession: null, release: 'Function<anonymous>', readyForQuery: true, hasExecuted: true, _poolUseCount: 10, constructor: 'Function<Client>', activeQuery: null, _getActiveQuery: 'Function<_getActiveQuery>', _errorAllQueries: 'Function<_errorAllQueries>', _connect: 'Function<_connect>', connect: 'Function<connect>', _attachListeners: 'Function<_attachListeners>', _getPassword: 'Function<_getPassword>', _handleAuthCleartextPassword: 'Function<_handleAuthCleartextPassword>', _handleAuthMD5Password: 'Function<_handleAuthMD5Password>', _handleAuthSASL: 'Function<_handleAuthSASL>', _handleAuthSASLContinue: 'Function<_handleAuthSASLContinue>', _handleAuthSASLFinal: 'Function<_handleAuthSASLFinal>', _handleBackendKeyData: 'Function<_handleBackendKeyData>', _handleReadyForQuery: 'Function<_handleReadyForQuery>', _handleErrorWhileConnecting: 'Function<_handleErrorWhileConnecting>', _handleErrorEvent: 'Function<_handleErrorEvent>', _handleErrorMessage: 'Function<_handleErrorMessage>', _handleRowDescription: 'Function<_handleRowDescription>', _handleDataRow: 'Function<_handleDataRow>', _handlePortalSuspended: 'Function<_handlePortalSuspended>', _handleEmptyQuery: 'Function<_handleEmptyQuery>', _handleCommandComplete: 'Function<_handleCommandComplete>', _handleParseComplete: 'Function<_handleParseComplete>', _handleCopyInResponse: 'Function<_handleCopyInResponse>', _handleCopyData: 'Function<_handleCopyData>', _handleNotification: 'Function<_handleNotification>', _handleNotice: 'Function<_handleNotice>', getStartupConf: 'Function<getStartupConf>', cancel: 'Function<cancel>', setTypeParser: 'Function<setTypeParser>', getTypeParser: 'Function<getTypeParser>', escapeIdentifier: 'Function<escapeIdentifier>', escapeLiteral: 'Function<escapeLiteral>', _pulseQueryQueue: 'Function<_pulseQueryQueue>', _pulsePipelinedQueryQueue: 'Function<_pulsePipelinedQueryQueue>', query: 'Function<query>', ref: 'Function<ref>', unref: 'Function<unref>', getTransactionStatus: 'Function<getTransactionStatus>', end: 'Function<end>', queryQueue: [Array], setMaxListeners: 'Function<setMaxListeners>', getMaxListeners: 'Function<getMaxListeners>', emit: 'Function<emit>', addListener: 'Function<addListener>', on: 'Function<addListener>', prependListener: 'Function<prependListener>', once: 'Function<once>', prependOnceListener: 'Function<prependOnceListener>', removeListener: 'Function<removeListener>', off: 'Function<removeListener>', removeAllListeners: 'Function<removeAllListeners>', listeners: 'Function<listeners>', rawListeners: 'Function<rawListeners>', listenerCount: 'Function<listenerCount>', eventNames: 'Function<eventNames>' } }[39m
+apps/api test: [31mThis error originated in "[1mtest/wallet/reserve-concurrency.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+apps/api test: [31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+apps/api test: [2m Test Files [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+apps/api test: [2m      Tests [22m [1m[32m241 passed[39m[22m[90m (241)[39m
+apps/api test: [2m     Errors [22m [1m[31m1 error[39m[22m
+apps/api test: [2m   Start at [22m 05:57:19
+apps/api test: [2m   Duration [22m 7.03s[2m (tests 71%, transform 18%, import 11%)[22m
+apps/api test: Failed
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run`
+Exit status 1
