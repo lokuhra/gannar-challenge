@@ -77,7 +77,7 @@ describe('T08 GET /v1/demo/match', () => {
     const first = DemoMatchSchema.parse((await call('GET', '/v1/demo/match')).body);
     const second = DemoMatchSchema.parse((await call('GET', '/v1/demo/match')).body);
     expect(first.matchId).not.toBe(second.matchId);
-    expect(first.markets.length).toBe(5);
+    expect(first.markets.length).toBe(4);
   });
 
   it('returns the same markets for the same matchId', async () => {

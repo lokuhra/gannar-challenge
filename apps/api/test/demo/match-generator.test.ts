@@ -6,7 +6,6 @@ import { decideResults, generateMatch, newMatchId } from '../../src/demo/match-g
 const MARKET_SELECTIONS: Record<string, readonly string[]> = {
   match_winner: ['home', 'draw', 'away'],
   double_chance: ['home_or_draw', 'home_or_away', 'draw_or_away'],
-  draw_no_bet: ['home', 'away'],
   total_goals: ['over', 'under'],
   both_teams_to_score: ['yes', 'no'],
 };
@@ -90,7 +89,7 @@ describe('T08 match results (D904: one outcome per selection)', () => {
     }
   });
 
-  it('has exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two (draw no bet at most one)', () => {
+  it('has exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two', () => {
     for (const seed of SEEDS) {
       const results = decideResults(seed);
       const winners = (market: string): number =>
@@ -99,7 +98,6 @@ describe('T08 match results (D904: one outcome per selection)', () => {
       expect(winners('total_goals')).toBe(1);
       expect(winners('both_teams_to_score')).toBe(1);
       expect(winners('double_chance')).toBe(2);
-      expect(winners('draw_no_bet')).toBeLessThanOrEqual(1);
     }
   });
 
@@ -115,8 +113,6 @@ describe('T08 match results (D904: one outcome per selection)', () => {
       expect(win('double_chance', 'home_or_draw')).toBe(home || draw);
       expect(win('double_chance', 'home_or_away')).toBe(home || away);
       expect(win('double_chance', 'draw_or_away')).toBe(draw || away);
-      expect(win('draw_no_bet', 'home')).toBe(home);
-      expect(win('draw_no_bet', 'away')).toBe(away);
     }
   });
 

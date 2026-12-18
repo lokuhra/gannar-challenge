@@ -135,13 +135,6 @@ function marketSpecs(p: Probabilities): MarketSpec[] {
       ],
     },
     {
-      market: 'draw_no_bet',
-      selections: [
-        { label: 'home', probability: p.home / (p.home + p.away) },
-        { label: 'away', probability: p.away / (p.home + p.away) },
-      ],
-    },
-    {
       market: 'total_goals',
       selections: [
         { label: 'over', probability: p.over },
@@ -236,7 +229,6 @@ export function decideResults(matchId: string): DemoMatchResults {
           ? ['home_or_draw', 'draw_or_away']
           : ['home_or_away', 'draw_or_away'],
     ),
-    draw_no_bet: new Set(home > away ? ['home'] : home < away ? ['away'] : []),
     total_goals: new Set([home + away > TOTAL_GOALS_LINE ? 'over' : 'under']),
     both_teams_to_score: new Set([home > 0 && away > 0 ? 'yes' : 'no']),
   };
