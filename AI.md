@@ -318,3 +318,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** one claim per row with its evidence file; failed and red runs cited next to the green ones; limitations stated plainly (public and AWS numbers pending).
 - **Discarded:** rounded or remembered numbers (each was checked against the evidence file); a README claim about the T40 reviews' exact wording (the reviews are summarised from decisions D913 and D120-D127).
 - **Verified:** by reading the cited evidence files (final k6 run, T15, T17, T18, T40 files) against the text. A small script checked that every relative link and every evidence file name in both files exists. **Not verified:** external claims about AWS prices beyond `docs/aws-cost.md`; the supervisor reviews both files before they are ticked.
+
+### T41a - two hostnames (lane B, Sonnet)
+- **Asked:** split the player front and the back office onto two hostnames of one deployment, enforced in the app and in Caddy.
+- **Kept:** a pure `decideHost` with exact allowlists (unit-tested, red run saved first); Caddy `handle @play / @backoffice / @local`; smoke-prod sending real Host headers through Caddy.
+- **Discarded:** redirects from the wrong host (leak); trusting `X-Forwarded-Host`; `fetch` for the Host-header checks (it ignores `Host`, `node:http` is used).
+- **Verified:** `*-T41a-host-routing-red-FAIL.txt` then `*-T41a-host-routing-pass.txt`, `*-T41a-smoke-prod-pass.txt` (the first smoke run failed on my own over-strict check, kept), `*-T41a-full-pass.txt`. Also fixed pre-existing strict-typing errors in `scripts/smoke-public.ts` and `scripts/latency-public.ts`.
