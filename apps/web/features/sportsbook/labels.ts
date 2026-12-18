@@ -3,6 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { MARKET_KEYS, SELECTION_KEYS } from 'i18n';
 import type { DemoMatch } from 'contracts';
+import { lineOf } from './model';
+
+/** What the names need of a market: its id, family and line. */
+interface Named {
+  market: string;
+  group?: string | undefined;
+  line?: string | undefined;
+}
 
 type Translate = ReturnType<typeof useTranslations>;
 
@@ -26,8 +34,16 @@ const COMBINED: Record<string, readonly ['home' | 'draw' | 'away', 'home' | 'dra
 
 export interface Labels {
   market: (key: string) => string;
+  /** Market name with its line (`Total goals 2.5`), the title the list columns and cards use. */
+  title: (market: Named) => string;
+  /** The short name where room is tight (`1X2`), else the same as `title`. */
+  short: (market: Named) => string;
   /** Selection text with the team names in place of home / away, like the GANNAR buttons. */
-  selection: (match: Pick<DemoMatch, 'homeTeam' | 'awayTeam'>, label: string) => string;
+  selection: (
+    match: Pick<DemoMatch, 'homeTeam' | 'awayTeam'>,
+    label: string,
+    line?: string,
+  ) => string;
 }
 
 export function useLabels(): Labels {
@@ -38,10 +54,21 @@ export function useLabels(): Labels {
       : key === 'away'
         ? match.awayTeam
         : keyLabel(t, 'selection', key);
+  const title = (market: Named): string => {
+    const name = keyLabel(t, 'market', market.group ?? market.market);
+    const line = lineOf(market);
+    return line === undefined ? name : `${name} ${line}`;
+  };
   return {
     market: (key) => keyLabel(t, 'market', key),
-    selection: (match, label) => {
+    title,
+    short: (market) =>
+      market.market === 'match_winner' ? t('sportsbook.shortMarket.match_winner') : title(market),
+    selection: (match, label, line) => {
       const pair = COMBINED[label];
+      if (line !== undefined && (label === 'over' || label === 'under')) {
+        return `${side(match, label)} ${line}`;
+      }
       return pair
         ? t('sportsbook.or', { a: side(match, pair[0]), b: side(match, pair[1]) })
         : side(match, label);

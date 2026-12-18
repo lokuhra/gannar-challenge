@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { DemoMatch } from 'contracts';
 import {
   cardMarkets,
+  columnOptions,
+  defaultColumns,
+  featuredMatches,
+  lineOf,
+  marketOf,
+  sortFavorites,
   cycleIndex,
   formatDay,
   formatKickoff,
@@ -124,5 +130,75 @@ describe('kickoff formatting follows the reference card: 18/12 · 14:30', () => 
   });
   it('formats a day key for the by-time headers', () => {
     expect(formatDay('2026-12-08', 'en')).toMatch(/8/);
+  });
+});
+
+const winner = market('match_winner', 3);
+const goals = market('total_goals', 2);
+const goals25: DemoMatch['markets'][number] = {
+  ...market('total_goals_2_5', 2),
+  group: 'total_goals',
+  line: '2.5',
+};
+const score = market('correct_score', 6);
+
+describe('list page model: featured and columns (T48b)', () => {
+  it('featuredMatches: upcoming first by kickoff, then live, at most ten', () => {
+    const list = [
+      match('late', new Date(2026, 11, 19, 20)),
+      match('live', new Date(2026, 11, 18, 11), { isLive: true }),
+      match('early', new Date(2026, 11, 18, 18)),
+      ...Array.from({ length: 12 }, (_, i) => match(`x${String(i)}`, new Date(2026, 11, 25 + i))),
+    ];
+    const featured = featuredMatches(list);
+    expect(featured).toHaveLength(10);
+    expect(featured.slice(0, 2).map((m) => m.matchId)).toEqual(['early', 'late']);
+    expect(featured.map((m) => m.matchId)).not.toContain('live');
+    expect(featuredMatches([list[1] as DemoMatch]).map((m) => m.matchId)).toEqual(['live']);
+  });
+
+  it('columnOptions: the markets that fit a row (2 or 3 buttons), once each, in catalogue order', () => {
+    const a = match('a', NOW, { markets: [winner, goals, score] });
+    const b = match('b', NOW, { markets: [goals, winner, goals25] });
+    expect(columnOptions([a, b]).map((o) => o.market)).toEqual([
+      'match_winner',
+      'total_goals',
+      'total_goals_2_5',
+    ]);
+  });
+
+  it('defaultColumns: 1x2 and total goals 2.5, falling back to the plain total and then to what exists', () => {
+    const options = (...markets: DemoMatch['markets']): ReturnType<typeof columnOptions> =>
+      columnOptions([match('a', NOW, { markets })]);
+    expect(defaultColumns(options(winner, goals25, goals))).toEqual([
+      'match_winner',
+      'total_goals_2_5',
+    ]);
+    expect(defaultColumns(options(winner, goals))).toEqual(['match_winner', 'total_goals']);
+    expect(defaultColumns(options(goals))).toEqual(['total_goals', 'total_goals']);
+    expect(defaultColumns([])).toEqual(['', '']);
+  });
+});
+
+describe('list page model: lookups and favorites (T48b)', () => {
+  it('marketOf finds a market by id or returns undefined', () => {
+    const m = match('a', NOW, { markets: [winner] });
+    expect(marketOf(m, 'match_winner')).toBe(winner);
+    expect(marketOf(m, 'nope')).toBeUndefined();
+  });
+
+  it('lineOf: the market line, or 2.5 for the plain total goals market the API prices at 2.5', () => {
+    expect(lineOf(goals25)).toBe('2.5');
+    expect(lineOf(goals)).toBe('2.5');
+    expect(lineOf(winner)).toBeUndefined();
+  });
+
+  it('sortFavorites puts starred items first and keeps the rest in order', () => {
+    expect(sortFavorites(['a', 'b', 'c', 'd'], new Set(['c', 'b']), (x) => x)).toEqual([
+      'b',
+      'c',
+      'a',
+      'd',
+    ]);
   });
 });

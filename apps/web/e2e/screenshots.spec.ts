@@ -2,9 +2,9 @@ import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, firstOdds, openPlayerFront, test } from './support';
 
-// T48 evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
+// T48 / T48b evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
 // design/gannar/reference/screens. Saved next to the other test evidence.
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48-screens');
+const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48b-screens');
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },

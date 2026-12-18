@@ -6,7 +6,7 @@ import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
 import { useSlipStore } from '../betting/slip-store';
 import { useLabels } from './labels';
-import type { Market } from './model';
+import { lineOf, type Market } from './model';
 
 type Selection = Market['selections'][number];
 
@@ -65,7 +65,7 @@ export function OddsButton({
         item.selectionId === selection.selectionId,
     ),
   );
-  const text = labels.selection(match, selection.label);
+  const text = labels.selection(match, selection.label, lineOf(market));
   const pick = (): void => {
     toggle({
       eventId: match.matchId,

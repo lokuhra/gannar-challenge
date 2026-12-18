@@ -24,17 +24,14 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
     >
       <span className="flex items-center gap-2 text-sm font-bold">
         <BallIcon className="size-4 shrink-0" />
-        <time dateTime={match.startsAt}>{formatKickoff(match.startsAt)}</time>
-        {match.isLive ? (
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-bold uppercase text-success">
-            <LiveDot label={t('liveBadge')} />
-            {t('liveBadge')}
-          </span>
-        ) : null}
+        <time dateTime={match.startsAt} className="whitespace-nowrap">
+          {formatKickoff(match.startsAt)}
+        </time>
+        {match.isLive ? <LiveDot label={t('liveBadge')} className="ml-auto" /> : null}
       </span>
       {match.competition === undefined ? null : (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CountryFlag />
+          <CountryFlag code={match.countryCode} />
           <span className="truncate">{match.competition}</span>
         </span>
       )}
@@ -89,7 +86,8 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
   const market = markets[index];
   const name = t('vs', { home: match.homeTeam, away: match.awayTeam });
   return (
-    <article
+    <div
+      role="group"
       aria-label={name}
       className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-3"
     >
@@ -98,7 +96,7 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
         <>
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs font-bold text-muted-foreground">
-              {labels.market(market.market)}
+              {labels.short(market)}
             </span>
             {markets.length > 1 ? (
               <Arrows count={markets.length} index={index} onChange={setIndex} />
@@ -123,6 +121,6 @@ export function MatchCard({ match }: { match: DemoMatch }): ReactElement {
           </div>
         </>
       )}
-    </article>
+    </div>
   );
 }

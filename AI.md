@@ -349,3 +349,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the Caddyfile, `docker-compose.yml`, `apps/web/proxy.ts`, `host-routing.ts`, the player handlers and the API controllers as the source for every arrow; the aws-architecture-diagram skill's layout rules for the `.drawio` edit; mermaid-cli in the container for the SVG/PNG; `docs/diagrams/02-aws-cost.ts` against the public price list.
 - **Discarded:** regenerating the drawio from scratch (the hand edit keeps the reviewed layout); two ALBs; costing Cognito (free tier).
 - **Verified:** `*-T48a-diagram1-render-pass.txt`, `*-T48a-diagram2-svg-pass.txt`, `*-T48a-diagram2-png-pass.txt`, `*-T48a-diagram2-check-pass.txt`, `*-T48a-aws-cost-pass.txt` (+$9 per region, rest identical), the PNG read by eye. Found and fixed 6 diagram/code disagreements (listed in `01-system.md` section 5).
+
+## T48b - football list page as rows (lane B)
+- **Used:** list-page-spec.md and the three owner/live reference screenshots read before coding; the lane A contract (`live`, `countryCode`, market `group`/`line`) merged from loop-a/phase-0; a throw-away list page seeded with a realistic catalogue (removed before the commit) to screenshot live rows and several leagues, because the API still serves one match.
+- **Discarded:** stat icons and the boosted odds carousel (no function, T51); a custom listbox for the dropdowns; persisted stars; wiring `GET /v1/demo/matches` (needs a BFF route and the lane A endpoint, separate task).
+- **Verified:** `*-T48b-list-red-FAIL.txt` then `*-T48b-list-pass.txt`, `*-T48b-full-pass.txt`, `*-T48b-e2e-pass.txt` (axe included), `*-T48b-quality-pass.txt` (react-doctor no issues), `*-T48b-smoke-prod-pass.txt`, screens in `docs/test-evidence/T48b-screens`.

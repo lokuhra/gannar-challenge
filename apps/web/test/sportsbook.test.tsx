@@ -9,6 +9,8 @@ import { SportsbookFrame } from '../components/sportsbook-frame';
 import { BalancePill } from '../features/account/balance-pill';
 import { useOpenBetsStore } from '../features/betting/open-bets-store';
 import { useSlipStore } from '../features/betting/slip-store';
+import { bettingApi } from '../features/betting/betting-api';
+import type { DemoMatch } from 'contracts';
 import { EventPage } from '../features/sportsbook/event-page';
 import { MatchListPage } from '../features/sportsbook/match-list-page';
 
@@ -156,76 +158,64 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
-const card = (): HTMLElement => screen.getByRole('article', { name: /Lions vs Tigers/ });
-const odds = (name: RegExp): HTMLElement => within(card()).getByRole('button', { name });
+const group = (): HTMLElement => screen.getByRole('group', { name: /Lions vs Tigers/ });
+const row = (): HTMLElement => screen.getByRole('article', { name: /Lions vs Tigers/ });
+const liveRow = (): HTMLElement => screen.getByRole('article', { name: /Pumas vs Jaguars/ });
 
-describe('match list (T48)', () => {
+const goals25 = {
+  market: 'total_goals_2_5',
+  group: 'total_goals',
+  line: '2.5',
+  isLive: true,
+  selections: [
+    { selectionId: 'over', label: 'over', odds: '1.63' },
+    { selectionId: 'under', label: 'under', odds: '2.23' },
+  ],
+};
+const liveMatch = {
+  matchId: 'L-1',
+  competition: 'Copa Libertadores',
+  homeTeam: 'Pumas',
+  awayTeam: 'Jaguars',
+  startsAt: new Date(Date.now() - 36e5).toISOString(),
+  isLive: true,
+  live: { minute: 23, homeScore: 1, awayScore: 0 },
+  markets: [
+    {
+      market: 'match_winner',
+      isLive: true,
+      selections: [
+        { selectionId: 'home', label: 'home', odds: '2.81' },
+        { selectionId: 'draw', label: 'draw', odds: '3.64' },
+        { selectionId: 'away', label: 'away', odds: '2.37' },
+      ],
+    },
+    goals25,
+  ],
+};
+const italian = { ...match, countryCode: 'IT' };
+
+function withCatalogue(list: unknown[]): void {
+  vi.spyOn(bettingApi, 'getMatches').mockResolvedValue(list as DemoMatch[]);
+}
+
+async function openUpcoming(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+  const tabs = screen.getAllByRole('tab');
+  const tab = tabs.find((item) => /^(Today|Tomorrow|Upcoming)\s*[1-9]/.test(item.textContent));
+  if (tab === undefined) throw new Error('no upcoming tab with matches');
+  await user.click(tab);
+}
+
+describe('match list: the GANNAR list page (T48b)', () => {
   it('shows the circular spinner while the matches load', () => {
     renderPage(<MatchListPage scope="all" />);
     expect(screen.getAllByRole('status', { name: messages.common.loading })[0]).toBeInTheDocument();
   });
 
-  it('renders a card like the GANNAR one: kickoff, league, two team rows, market label, three odds', async () => {
-    renderPage(<MatchListPage scope="all" />);
-    const article = await screen.findByRole('article', { name: /Lions vs Tigers/ });
-    expect(within(article).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
-    expect(within(article).getByText('Serie A')).toBeInTheDocument();
-    expect(within(article).getAllByText('Lions')).toHaveLength(2); // team row + odds label
-    expect(within(article).getAllByText('Tigers')).toHaveLength(2);
-    expect(within(article).getByText(messages.market.match_winner)).toBeInTheDocument();
-    // Odds of the three outcomes with the team names as labels
-    expect(within(article).getByRole('button', { name: /Lions.*2\.30/ })).toBeInTheDocument();
-    expect(within(article).getByRole('button', { name: /Draw.*3\.10/ })).toBeInTheDocument();
-    expect(within(article).getByRole('button', { name: /Tigers.*3\.00/ })).toBeInTheDocument();
-  });
-
-  it('cycles the card markets with the arrows and skips markets that do not fit three buttons', async () => {
-    const user = userEvent.setup();
-    renderPage(<MatchListPage scope="all" />);
-    await screen.findByRole('article', { name: /Lions vs Tigers/ });
-    await user.click(within(card()).getByRole('button', { name: messages.sportsbook.nextMarket }));
-    expect(within(card()).getByText(messages.market.total_goals)).toBeInTheDocument();
-    expect(within(card()).getAllByRole('button', { name: /\d\.\d\d$/ })).toHaveLength(2);
-    // correct_score has 6 selections: not a card market, so the next arrow wraps to the first one
-    await user.click(within(card()).getByRole('button', { name: messages.sportsbook.nextMarket }));
-    expect(within(card()).getByText(messages.market.match_winner)).toBeInTheDocument();
-    await user.click(
-      within(card()).getByRole('button', { name: messages.sportsbook.previousMarket }),
-    );
-    expect(within(card()).getByText(messages.market.total_goals)).toBeInTheDocument();
-  });
-});
-
-describe('match list: sections, grouping and chrome (T48)', () => {
-  it('shows Live / Today / Tomorrow / Upcoming with counts and the by league / by time toggle', async () => {
-    const user = userEvent.setup();
-    renderPage(<MatchListPage scope="all" />);
-    await screen.findByRole('article', { name: /Lions vs Tigers/ });
-    const sections = screen.getByRole('tablist', { name: messages.sportsbook.sections });
-    expect(within(sections).getAllByRole('tab')).toHaveLength(4);
-    expect(within(sections).getByRole('tab', { name: /Live\s*0/ })).toBeInTheDocument();
-    // kickoff in 30 hours: tomorrow or the day after depending on the clock, never live
-    const counted = within(sections)
-      .getAllByRole('tab')
-      .filter((tab) => /[1-9]/.test(tab.textContent));
-    expect(counted).toHaveLength(1);
-    const byLeague = screen.getByRole('tab', { name: messages.sportsbook.byLeague });
-    expect(byLeague).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: 'Serie A' })).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: messages.sportsbook.byTime }));
-    expect(screen.queryByRole('heading', { name: 'Serie A' })).not.toBeInTheDocument();
-    expect(screen.getByRole('article', { name: /Lions vs Tigers/ })).toBeInTheDocument();
-  });
-
-  it('opens the event page from the match link', async () => {
-    renderPage(<MatchListPage scope="all" />);
-    const link = await screen.findByRole('link', { name: /Lions.*Tigers/ });
-    expect(link).toHaveAttribute('href', '/match/E-1');
-  });
-
-  it('has the sport tabs row with only real sports and the breadcrumb chips', async () => {
+  it('has the breadcrumb chips with the current page in blue', async () => {
     renderPage(<MatchListPage scope="all" />);
     await screen.findByRole('article', { name: /Lions vs Tigers/ });
     const trail = screen.getByRole('navigation', { name: messages.sportsbook.breadcrumb });
@@ -237,6 +227,171 @@ describe('match list: sections, grouping and chrome (T48)', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('featured carousel: a card with kickoff, league, two team lines, market label and three odds', async () => {
+    withCatalogue([italian]);
+    renderPage(<MatchListPage scope="all" />);
+    const carousel = await screen.findByRole('region', { name: messages.sportsbook.featured });
+    const card = within(carousel).getByRole('group', { name: /Lions vs Tigers/ });
+    expect(within(card).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
+    expect(within(card).getByText('Serie A')).toBeInTheDocument();
+    expect(within(card).getAllByText('Lions')).toHaveLength(2); // team line + odds label
+    expect(within(card).getAllByText('Tigers')).toHaveLength(2);
+    expect(
+      within(card).getByText(messages.sportsbook.shortMarket.match_winner),
+    ).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /Lions.*2\.30/ })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /Draw.*3\.10/ })).toBeInTheDocument();
+    expect(within(card).getByRole('button', { name: /Tigers.*3\.00/ })).toBeInTheDocument();
+  });
+});
+
+describe('match list: featured carousel (T48b)', () => {
+  it('featured carousel: the arrow buttons scroll the row', async () => {
+    const scrollBy = vi.fn<(options: ScrollToOptions) => void>();
+    Element.prototype.scrollBy = scrollBy as unknown as Element['scrollBy'];
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    const carousel = await screen.findByRole('region', { name: messages.sportsbook.featured });
+    await user.click(
+      within(carousel).getByRole('button', { name: messages.sportsbook.nextMatches }),
+    );
+    await user.click(
+      within(carousel).getByRole('button', { name: messages.sportsbook.previousMatches }),
+    );
+    expect(scrollBy).toHaveBeenCalledTimes(2);
+    const [next, previous] = scrollBy.mock.calls.map(([options]) => options.left ?? 0);
+    expect(next).toBeGreaterThan(0);
+    expect(previous).toBeLessThan(0);
+  });
+
+  it('featured card: the arrows cycle its market and skip markets that do not fit three buttons', async () => {
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('region', { name: messages.sportsbook.featured });
+    await user.click(within(group()).getByRole('button', { name: messages.sportsbook.nextMarket }));
+    expect(within(group()).getByText(`${messages.market.total_goals} 2.5`)).toBeInTheDocument();
+    expect(within(group()).getAllByRole('button', { name: /\d\.\d\d$/ })).toHaveLength(2);
+    await user.click(within(group()).getByRole('button', { name: messages.sportsbook.nextMarket }));
+    expect(
+      within(group()).getByText(messages.sportsbook.shortMarket.match_winner),
+    ).toBeInTheDocument();
+    await user.click(
+      within(group()).getByRole('button', { name: messages.sportsbook.previousMarket }),
+    );
+    expect(within(group()).getByText(`${messages.market.total_goals} 2.5`)).toBeInTheDocument();
+  });
+});
+
+describe('match list: tabs, columns and groups (T48b)', () => {
+  it('time tabs with counts and the by league / by time toggle', async () => {
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('article', { name: /Lions vs Tigers/ });
+    const sections = screen.getByRole('tablist', { name: messages.sportsbook.sections });
+    expect(within(sections).getAllByRole('tab')).toHaveLength(4);
+    expect(within(sections).getByRole('tab', { name: /Live\s*0/ })).toBeInTheDocument();
+    const counted = within(sections)
+      .getAllByRole('tab')
+      .filter((tab) => /[1-9]/.test(tab.textContent));
+    expect(counted).toHaveLength(1);
+    expect(counted[0]).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: messages.sportsbook.byLeague })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('heading', { name: 'Serie A' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: messages.sportsbook.byTime }));
+    expect(screen.queryByRole('heading', { name: 'Serie A' })).not.toBeInTheDocument();
+    expect(row()).toBeInTheDocument();
+  });
+
+  it('market columns bar: two dropdowns, 1x2 and total goals by default, and the rows follow them', async () => {
+    withCatalogue([italian, liveMatch]);
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    const first = await screen.findByRole('combobox', { name: messages.sportsbook.marketColumn1 });
+    const second = screen.getByRole('combobox', { name: messages.sportsbook.marketColumn2 });
+    expect(first).toHaveValue('match_winner');
+    expect(second).toHaveValue('total_goals_2_5');
+    expect(within(liveRow()).getByRole('button', { name: /Over 2\.5.*1\.63/ })).toBeInTheDocument();
+    expect(
+      within(liveRow()).getByRole('button', { name: /Under 2\.5.*2\.23/ }),
+    ).toBeInTheDocument();
+    await user.selectOptions(second, 'total_goals');
+    // the live match has no plain total: its second column is empty, the odds are gone
+    expect(within(liveRow()).queryByRole('button', { name: /Over/ })).not.toBeInTheDocument();
+  });
+
+  it('league group header: star, flag, name and a collapse button; the star floats the league up', async () => {
+    withCatalogue([
+      italian,
+      liveMatch,
+      { ...liveMatch, matchId: 'L-2', competition: 'Other', homeTeam: 'A', awayTeam: 'B' },
+    ]);
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="live" />);
+    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    const headings = (): string[] =>
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings()).toEqual(['Copa Libertadores', 'Other']);
+    const star = screen.getByRole('button', { name: 'Favorite Other' });
+    expect(star).toHaveAttribute('aria-pressed', 'false');
+    await user.click(star);
+    expect(star).toHaveAttribute('aria-pressed', 'true');
+    expect(headings()).toEqual(['Other', 'Copa Libertadores']);
+    const toggle = screen.getAllByRole('button', { name: /Show or hide Other/ })[0] as HTMLElement;
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggle);
+    expect(screen.getByRole('article', { name: /A vs B/, hidden: true })).not.toBeVisible();
+  });
+});
+
+describe('match list: rows (T48b)', () => {
+  it('a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match', async () => {
+    withCatalogue([italian, liveMatch]);
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    const live = liveRow();
+    expect(within(live).getByText(messages.sportsbook.liveBadge)).toBeInTheDocument();
+    expect(within(live).getByText("23'")).toBeInTheDocument();
+    expect(within(live).getByText('Copa Libertadores')).toBeInTheDocument();
+    expect(within(live).getByLabelText('Pumas 1, Jaguars 0')).toBeInTheDocument();
+    const first = within(live).getByRole('group', { name: messages.market.match_winner });
+    expect(within(first).getAllByRole('button')).toHaveLength(3);
+    expect(within(first).getByRole('button', { name: /Pumas.*2\.81/ })).toBeInTheDocument();
+    expect(within(first).getByRole('button', { name: /Draw.*3\.64/ })).toBeInTheDocument();
+    expect(within(live).getAllByRole('group')).toHaveLength(2);
+    expect(within(live).getByRole('link', { name: /Pumas vs Jaguars/ })).toHaveAttribute(
+      'href',
+      '/match/L-1',
+    );
+  });
+
+  it('an upcoming row shows date and time instead of the badge, no score, and the league with its flag', async () => {
+    withCatalogue([italian, liveMatch]);
+    const user = userEvent.setup();
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    await openUpcoming(user);
+    const upcoming = row();
+    expect(within(upcoming).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
+    expect(within(upcoming).queryByText(messages.sportsbook.liveBadge)).not.toBeInTheDocument();
+    expect(within(upcoming).queryByLabelText(/Lions \d/)).not.toBeInTheDocument();
+    expect(within(upcoming).getByText('Serie A')).toBeInTheDocument();
+    expect(within(upcoming).getByRole('link', { name: /Lions vs Tigers/ })).toHaveAttribute(
+      'href',
+      '/match/E-1',
+    );
+  });
+
+  it('a live match from an older contract (no clock) still shows the badge and no score', async () => {
+    withCatalogue([{ ...liveMatch, live: undefined }]);
+    renderPage(<MatchListPage scope="all" />);
+    const live = await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    expect(within(live).getByText(messages.sportsbook.liveBadge)).toBeInTheDocument();
+    expect(within(live).queryByLabelText(/Pumas \d/)).not.toBeInTheDocument();
   });
 });
 
@@ -306,7 +461,7 @@ describe('event page (T48)', () => {
 async function pickOnCard(label: RegExp): Promise<void> {
   const user = userEvent.setup();
   await screen.findByRole('article', { name: /Lions vs Tigers/ });
-  await user.click(odds(label));
+  await user.click(within(row()).getByRole('button', { name: label }));
 }
 
 describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T48)', () => {
@@ -336,7 +491,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
   it('CA-2: places an accepted bet through the BFF and the balance drops by the stake', async () => {
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await pickOnCard(/Lions/);
+    await pickOnCard(/Lions.*2\.30/);
     await user.click(screen.getByRole('button', { name: messages.slip.place }));
     expect(await screen.findByText('$90.00')).toBeInTheDocument();
     expect(await screen.findByText(messages.player.betAccepted)).toBeInTheDocument();
@@ -362,7 +517,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
     reserveDecision = { decision: 'REJECTED', reasonCodes: ['STAKE_ABOVE_MAX'] };
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await pickOnCard(/Lions/);
+    await pickOnCard(/Lions.*2\.30/);
     await user.click(screen.getByRole('button', { name: messages.slip.place }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(messages.player.betRejected);
@@ -376,7 +531,7 @@ describe('bet slip panel: refusals and settle (T48)', () => {
   it('refuses an invalid stake before calling the API', async () => {
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await pickOnCard(/Lions/);
+    await pickOnCard(/Lions.*2\.30/);
     const stake = screen.getByLabelText(messages.slip.stakeLabel);
     await user.clear(stake);
     await user.type(stake, '0.00');
@@ -387,7 +542,7 @@ describe('bet slip panel: refusals and settle (T48)', () => {
   it('finishes the match from My bets, settles the open bets and refreshes the balance', async () => {
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await pickOnCard(/Lions/);
+    await pickOnCard(/Lions.*2\.30/);
     await user.click(screen.getByRole('button', { name: messages.slip.place }));
     await screen.findByText('$90.00');
     await user.click(screen.getByRole('tab', { name: messages.slip.tabMyBets }));
@@ -410,7 +565,7 @@ describe('bet slip on mobile: a bottom sheet (T48)', () => {
     desktop = false;
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await pickOnCard(/Lions/);
+    await pickOnCard(/Lions.*2\.30/);
     expect(
       screen.queryByRole('complementary', { name: messages.slip.panel }),
     ).not.toBeInTheDocument();
