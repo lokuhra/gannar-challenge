@@ -16,20 +16,30 @@ import { settleOpenBets } from './settle-match';
 import { useSlipStore } from './slip-store';
 
 export const bettingKeys = {
-  match: ['match'] as const,
+  matches: ['matches'] as const,
+  match: (matchId: string) => ['match', matchId] as const,
   session: ['session'] as const,
   wallet: ['wallet'] as const,
   bets: ['bets'] as const,
 };
 
-/** One match per page load: it is never refetched, so a reload is the "new match". */
-export function useMatch(): UseQueryResult<DemoMatch> {
+const NEVER_STALE = { staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false } as const;
+
+/** The matches of the list page: loaded once per page load, so a reload is the "new match". */
+export function useMatches(): UseQueryResult<DemoMatch[]> {
   return useQuery({
-    queryKey: bettingKeys.match,
-    queryFn: bettingApi.getMatch,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    refetchOnWindowFocus: false,
+    queryKey: bettingKeys.matches,
+    queryFn: bettingApi.getMatches,
+    ...NEVER_STALE,
+  });
+}
+
+/** One match by id (the event page): the id derives the same match, so it survives a reload. */
+export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
+  return useQuery({
+    queryKey: bettingKeys.match(matchId),
+    queryFn: () => bettingApi.getMatch(matchId),
+    ...NEVER_STALE,
   });
 }
 
@@ -66,6 +76,9 @@ export function usePlaceBet(
         useOpenBetsStore.getState().add({
           reserveId: result.reserveId,
           matchId,
+          ...(input.selections[0]?.eventName === undefined
+            ? {}
+            : { matchName: input.selections[0].eventName }),
           stake: input.stake,
           potentialPayout: result.potentialPayout,
           ticket: result.ticket,

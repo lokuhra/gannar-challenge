@@ -152,7 +152,15 @@ async function checkEdge(): Promise<void> {
 /** The player pages and the site icons: served on the play host, pages refused on the back office (T41f). */
 async function checkPlayerRoutes(): Promise<void> {
   const bo = { host: BACKOFFICE_HOST };
-  for (const route of ['/bets', '/responsible-gaming', '/icon.svg', '/apple-icon.png']) {
+  for (const route of [
+    '/bets',
+    '/live',
+    '/upcoming',
+    '/match/M-smoke',
+    '/responsible-gaming',
+    '/icon.svg',
+    '/apple-icon.png',
+  ]) {
     const onPlay = await get(route);
     check(`play host: ${route} is 200`, onPlay.status === 200, String(onPlay.status));
     const onBackoffice = await get(route, bo);

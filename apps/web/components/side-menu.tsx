@@ -1,11 +1,12 @@
 'use client';
 
-import { ChevronDown, House, Goal, ShieldCheck, Ticket, Trophy } from 'lucide-react';
+import { ChevronDown, Clock, History, Radio, ShieldCheck, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { cn } from 'ui';
+import { BallIcon } from './ball-icon';
 import { LocaleSwitcher } from './locale-switcher';
 
 const ROW =
@@ -35,6 +36,52 @@ function Row({
       {icon}
       {children}
     </Link>
+  );
+}
+
+function SportsRows({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: (() => void) | undefined;
+}): ReactElement {
+  const t = useTranslations('menu');
+  return (
+    <>
+      <Row
+        href="/"
+        current={pathname === '/' || pathname.startsWith('/match/')}
+        icon={<BallIcon className={ICON} />}
+        onNavigate={onNavigate}
+      >
+        {t('football')}
+      </Row>
+      <Row
+        href="/live"
+        current={pathname === '/live'}
+        icon={<Radio aria-hidden={true} className={ICON} />}
+        onNavigate={onNavigate}
+      >
+        {t('live')}
+      </Row>
+      <Row
+        href="/upcoming"
+        current={pathname === '/upcoming'}
+        icon={<Clock aria-hidden={true} className={ICON} />}
+        onNavigate={onNavigate}
+      >
+        {t('upcoming')}
+      </Row>
+      <Row
+        href="/bets"
+        current={pathname === '/bets'}
+        icon={<History aria-hidden={true} className={ICON} />}
+        onNavigate={onNavigate}
+      >
+        {t('history')}
+      </Row>
+    </>
   );
 }
 
@@ -69,30 +116,15 @@ function SportsGroup({
         </button>
       </div>
       <div id="side-menu-sports" hidden={!sportsOpen} className="flex flex-col gap-1">
-        <Row
-          href="/#match"
-          current={false}
-          icon={<Goal aria-hidden={true} className={ICON} />}
-          onNavigate={onNavigate}
-        >
-          {t('demoMatch')}
-        </Row>
-        <Row
-          href="/bets"
-          current={pathname === '/bets'}
-          icon={<Ticket aria-hidden={true} className={ICON} />}
-          onNavigate={onNavigate}
-        >
-          {t('myBets')}
-        </Row>
+        <SportsRows pathname={pathname} onNavigate={onNavigate} />
       </div>
     </div>
   );
 }
 
 /**
- * Side menu of the player front (rail on desktop, drawer on mobile). Only real destinations: home,
- * the demo match, the player's bets, the responsible gaming page and the language.
+ * Side menu of the player front (rail on desktop, drawer on mobile). Only real destinations: the sports group
+ * (Football, Live, Upcoming, History = my bets), the responsible gaming page and the language.
  */
 export function SideMenu({ onNavigate }: { onNavigate?: (() => void) | undefined }): ReactElement {
   const t = useTranslations('menu');
@@ -101,14 +133,6 @@ export function SideMenu({ onNavigate }: { onNavigate?: (() => void) | undefined
   return (
     <div className="flex h-full flex-col gap-2">
       <nav aria-label={nav('mainNavigation')} className="flex flex-1 flex-col gap-1">
-        <Row
-          href="/"
-          current={pathname === '/'}
-          icon={<House aria-hidden={true} className={ICON} />}
-          onNavigate={onNavigate}
-        >
-          {t('home')}
-        </Row>
         <SportsGroup pathname={pathname} onNavigate={onNavigate} />
         <hr className="my-1 border-border" />
         <Row

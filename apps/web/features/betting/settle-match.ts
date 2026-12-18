@@ -6,6 +6,8 @@ import { bettingApi } from './betting-api';
 export interface OpenBet {
   reserveId: string;
   matchId: string;
+  /** Display only, e.g. "Home vs Away". */
+  matchName?: string;
   stake: string;
   potentialPayout: string;
   ticket: string;

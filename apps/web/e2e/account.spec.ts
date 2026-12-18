@@ -24,7 +24,7 @@ test('the side menu opens as a drawer on a phone and shows only real destination
   await app.getByRole('button', { name: t('menu.open') }).click();
   const drawer = app.getByRole('dialog');
   await expect(drawer.getByRole('link', { name: t('menu.responsibleGaming') })).toBeVisible();
-  await drawer.getByRole('link', { name: t('menu.myBets') }).click();
+  await drawer.getByRole('link', { name: t('menu.history') }).click();
   await expect(app).toHaveURL(/\/bets$/);
   await expect(app.getByRole('heading', { name: t('myBets.title') })).toBeVisible();
 });

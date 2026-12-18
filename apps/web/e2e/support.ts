@@ -89,9 +89,18 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
   await page.waitForURL('**/backoffice');
 }
 
-/** Picks the first selection of the first market. */
+/** The first odds button of the first match card (its name ends in the odds, in every language). */
+export function firstOdds(page: Page): Locator {
+  return page
+    .getByRole('article')
+    .first()
+    .getByRole('button', { name: /\d\.\d\d$/ })
+    .first();
+}
+
+/** Picks the first selection of the first match card of the list. */
 export async function pickFirstSelection(page: Page): Promise<void> {
-  await page.getByRole('group').first().getByRole('button').first().click();
+  await firstOdds(page).click();
 }
 
 export function balanceOf(page: Page): Locator {
