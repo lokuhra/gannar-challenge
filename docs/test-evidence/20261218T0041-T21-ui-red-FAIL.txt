@@ -1,0 +1,122 @@
+command:   scripts\pnpm.cmd --filter ui test
+timestamp: 2026-12-18T00:41:38.340Z
+commit:    dd1f1ee
+exit code: 1
+------------------------------------------------------------
+
+> ui@0.0.0 test /work/packages/ui
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+
+ [31m❯[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[2m Test Files [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 00:41:36
+[2m   Duration [22m 1.08s[2m (environment 72%, setup 21%, transform 6%, worker 1%)[22m
+
+/work/packages/ui:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  ui@0.0.0 test: `vitest run`
+Exit status 1
+[33mBoth esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored.[39m The following esbuild options were set: `{ jsx: 'automatic' }`
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/components.test.tsx[2m [ test/components.test.tsx ][22m
+[31m[1mError[22m: Failed to resolve import "../src" from "test/components.test.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/work/packages/ui/test/components.test.tsx[39m:5:68
+[33m  3  |  import userEvent from "@testing-library/user-event";
+  4  |  import { describe, expect, it, vi } from "vitest";
+  5  |  import { Badge, Button, Card, CardBody, Input, LiveDot, Pill } from "../src";
+     |                                                                       ^
+  6  |  var _jsxFileName = "/work/packages/ui/test/components.test.tsx";
+  7  |  import { jsxDEV as _jsxDEV, Fragment as _Fragment } from "react/jsx-dev-runtime";[39m
+[90m [2m❯[22m TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8859:39[22m[39m
+[90m [2m❯[22m TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8856:14[22m[39m
+[90m [2m❯[22m resolveId ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28062:18[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28161:23[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28134:4[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8625:14[22m[39m
+[90m [2m❯[22m loadAndTransform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m19367:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/layout.test.tsx[2m [ test/layout.test.tsx ][22m
+[31m[1mError[22m: Failed to resolve import "../src" from "test/layout.test.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/work/packages/ui/test/layout.test.tsx[39m:3:43
+[33m  1  |  import { render, screen } from "@testing-library/react";
+  2  |  import { describe, expect, it } from "vitest";
+  3  |  import { Header, MobileNav, Sidebar } from "../src";
+     |                                              ^
+  4  |  var _jsxFileName = "/work/packages/ui/test/layout.test.tsx";
+  5  |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";[39m
+[90m [2m❯[22m TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8859:39[22m[39m
+[90m [2m❯[22m TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8856:14[22m[39m
+[90m [2m❯[22m resolveId ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28062:18[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28161:23[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28134:4[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8625:14[22m[39m
+[90m [2m❯[22m loadAndTransform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m19367:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx[2m [ test/overlays-and-data.test.tsx ][22m
+[31m[1mError[22m: Failed to resolve import "../src" from "test/overlays-and-data.test.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/work/packages/ui/test/overlays-and-data.test.tsx[39m:27:7
+[33m  2  |  import userEvent from "@testing-library/user-event";
+  3  |  import { describe, expect, it } from "vitest";
+  4  |  ..., Tabs, TabsContent, TabsList, TabsTrigger, Toaster } from "../src";
+     |                                                                 ^
+  5  |  var _jsxFileName = "/work/packages/ui/test/overlays-and-data.test.tsx";
+  6  |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";[39m
+[90m [2m❯[22m TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8859:39[22m[39m
+[90m [2m❯[22m TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8856:14[22m[39m
+[90m [2m❯[22m resolveId ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28062:18[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28161:23[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28134:4[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8625:14[22m[39m
+[90m [2m❯[22m loadAndTransform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m19367:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx[2m [ test/risk-level-badge.test.tsx ][22m
+[31m[1mError[22m: Failed to resolve import "../src" from "test/risk-level-badge.test.tsx". Does the file exist?[39m
+  Plugin: [35mvite:import-analysis[39m
+  File: [36m/work/packages/ui/test/risk-level-badge.test.tsx[39m:4:31
+[33m  2  |  import { render, screen } from "@testing-library/react";
+  3  |  import { describe, expect, it } from "vitest";
+  4  |  import { RiskLevelBadge } from "../src";
+     |                                  ^
+  5  |  var _jsxFileName = "/work/packages/ui/test/risk-level-badge.test.tsx";
+  6  |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";[39m
+[90m [2m❯[22m TransformPluginContext._formatLog ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8859:39[22m[39m
+[90m [2m❯[22m TransformPluginContext.error ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8856:14[22m[39m
+[90m [2m❯[22m resolveId ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28062:18[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28161:23[22m[39m
+[90m [2m❯[22m TransformPluginContext.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m28134:4[22m[39m
+[90m [2m❯[22m EnvironmentPluginContainer.transform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m8625:14[22m[39m
+[90m [2m❯[22m loadAndTransform ../../node_modules/.pnpm/vite@8.4.4_@types+node@26.6.12_esbuild@0.28.2_jiti@2.7.0_tsx@4.23.16_yaml@2.9.1/node_modules/vite/dist/node/chunks/node.js:[2m19367:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/tokens.test.ts[2m [ test/tokens.test.ts ][22m
+[31m[1mError[22m: ENOENT: no such file or directory, open '/work/packages/ui/src/styles.css'[39m
+[36m [2m❯[22m test/tokens.test.ts:[2m8:19[22m[39m
+    [90m  6|[39m [35mconst[39m srcDir [33m=[39m path[33m.[39m[34mjoin[39m([35mimport[39m[33m.[39mmeta[33m.[39mdirname[33m,[39m [32m'..'[39m[33m,[39m [32m'src'[39m)[33m;[39m
+    [90m  7|[39m const tokensCss = readFileSync(path.join(import.meta.dirname, '..', '.…
+    [90m  8|[39m const stylesCss = readFileSync(path.join(srcDir, 'styles.css'), 'utf8'…
+    [90m   |[39m                   [31m^[39m
+    [90m  9|[39m
+    [90m 10|[39m [35mfunction[39m [34mcomponentFiles[39m()[33m:[39m string[] {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

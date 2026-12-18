@@ -1,0 +1,601 @@
+command:   scripts\pnpm.cmd --filter i18n test
+timestamp: 2026-12-18T00:48:11.275Z
+commit:    e8d2067
+exit code: 1
+------------------------------------------------------------
+
+> i18n@0.0.0 test /work/packages/i18n
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+
+ [31m❯[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 10[2mms[22m[39m
+   [31m❯[39m formatters use Intl per locale [2m(5)[22m
+[31m     [31m×[31m formats money with the locale separators and the currency[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m keeps full precision for amounts above 2^53 (no float path)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m formats odds with two decimals and the locale decimal separator[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m formats dates per locale in an explicit time zone[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m recognises supported locales[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m29 tests[22m[2m | [22m[31m23 failed[39m[2m)[22m[32m 25[2mms[22m[39m
+   [31m❯[39m locales [2m(9)[22m
+     [32m✓[39m are en, es, pt with en as default[32m 2[2mms[22m[39m
+[31m     [31m×[31m en has only string leaves and is not empty[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m es has only string leaves and is not empty[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m pt has only string leaves and is not empty[39m[32m 0[2mms[22m[39m
+     [32m✓[39m es has exactly the keys of en[32m 0[2mms[22m[39m
+     [32m✓[39m pt has exactly the keys of en[32m 0[2mms[22m[39m
+     [32m✓[39m en has no empty strings[32m 0[2mms[22m[39m
+     [32m✓[39m es has no empty strings[32m 0[2mms[22m[39m
+     [32m✓[39m pt has no empty strings[32m 0[2mms[22m[39m
+   [31m❯[39m contract coverage [2m(13)[22m
+[31m     [31m×[31m every reason code has a message in every locale[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m every signal code has a message in every locale[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m every error code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every riskLevel code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every market code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every selection code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every betState code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every decision code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every settleResult code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every profile code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m every role code has a message in every locale[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m every ruleChange code has a message in every locale[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m has no message for a code the contract does not know (no stale keys)[39m[32m 2[2mms[22m[39m
+   [31m❯[39m ICU plurals [2m(7)[22m
+[31m     [31m×[31m slip.selectionCount in en for 0[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in en for 1[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in en for 3[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in es for 1[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in es for 3[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in pt for 1[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m slip.selectionCount in pt for 3[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m28 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 00:48:10
+[2m   Duration [22m 857ms[2m (transform 79%, import 16%, tests 4%, worker 1%)[22m
+
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  i18n@0.0.0 test: `vitest run`
+Exit status 1
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in en for 0
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `en`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `en`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in en for 1
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `en`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `en`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in en for 3
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `en`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `en`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in es for 1
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `es`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `es`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in es for 3
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `es`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `es`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in pt for 1
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `pt`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `pt`.'[39m
+}
+
+[90mstderr[2m | test/keys.test.ts[2m > [22m[2mICU plurals[2m > [22m[2mslip.selectionCount in pt for 3
+[22m[39mIntlError: MISSING_MESSAGE: Could not resolve `slip.selectionCount` in messages for locale `pt`.
+    at getFallbackFromErrorAndNotify (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:64:17)
+    at translateBaseFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:91:17)
+    at translateFn (file:///work/node_modules/[4m.pnpm[24m/use-intl@4.16.2_@types+react@19.3.4_react@19.3.1/node_modules/[4muse-intl[24m/dist/esm/development/core-CcNV3XAK.js:117:18)
+    at [90m/work/packages/i18n/[39mtest/keys.test.ts:97:12
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2948:79
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:26
+    at file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///work/node_modules/[4m.pnpm[24m/vitest@5.1.2_@types+node@26.6.12_jsdom@31.3.0_vite@8.4.4_@types+node@26.6.12_esbuild@0._166aab184347693a97e2da4d0ae5564f/node_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3397:10) {
+  code: [32m'MISSING_MESSAGE'[39m,
+  originalMessage: [32m'Could not resolve `slip.selectionCount` in messages for locale `pt`.'[39m
+}
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 28 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/format.test.ts[2m > [22mformatters use Intl per locale[2m > [22mformats money with the locale separators and the currency
+[31m[1mAssertionError[22m: expected '' to be '$1,234.50' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- $1,234.50[39m
+
+[36m [2m❯[22m test/format.test.ts:[2m13:58[22m[39m
+    [90m 11|[39m [34mdescribe[39m([32m'formatters use Intl per locale'[39m[33m,[39m () [33m=>[39m {
+    [90m 12|[39m   it('formats money with the locale separators and the currency', () =…
+    [90m 13|[39m     expect(formatMoneyForLocale('1234.50', 'USD', 'en')).toBe('$1,234.…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 14|[39m     expect(formatMoneyForLocale('1234.50', 'USD', 'es')).toBe(`1234,50…
+    [90m 15|[39m     expect(formatMoneyForLocale('1234.50', 'BRL', 'pt')).toBe(`R$${nbs…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/format.test.ts[2m > [22mformatters use Intl per locale[2m > [22mkeeps full precision for amounts above 2^53 (no float path)
+[31m[1mAssertionError[22m: expected '' to be '$999,999,999,999.99' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- $999,999,999,999.99[39m
+
+[36m [2m❯[22m test/format.test.ts:[2m19:66[22m[39m
+    [90m 17|[39m
+    [90m 18|[39m   it('keeps full precision for amounts above 2^53 (no float path)', ()…
+    [90m 19|[39m     expect(formatMoneyForLocale('999999999999.99', 'USD', 'en')).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m 20|[39m   })[33m;[39m
+    [90m 21|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/format.test.ts[2m > [22mformatters use Intl per locale[2m > [22mformats odds with two decimals and the locale decimal separator
+[31m[1mAssertionError[22m: expected '' to be '2.30' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2.30[39m
+
+[36m [2m❯[22m test/format.test.ts:[2m23:46[22m[39m
+    [90m 21|[39m
+    [90m 22|[39m   it('formats odds with two decimals and the locale decimal separator'…
+    [90m 23|[39m     [34mexpect[39m([34mformatOddsForLocale[39m([32m'2.3'[39m[33m,[39m [32m'en'[39m))[33m.[39m[34mtoBe[39m([32m'2.30'[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 24|[39m     [34mexpect[39m([34mformatOddsForLocale[39m([32m'2.3'[39m[33m,[39m [32m'es'[39m))[33m.[39m[34mtoBe[39m([32m'2,30'[39m)[33m;[39m
+    [90m 25|[39m     [34mexpect[39m([34mformatOddsForLocale[39m([32m'1250.5'[39m[33m,[39m [32m'pt'[39m))[33m.[39m[34mtoBe[39m([32m'1.250,50'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/format.test.ts[2m > [22mformatters use Intl per locale[2m > [22mformats dates per locale in an explicit time zone
+[31m[1mAssertionError[22m: expected '' to be 'Dec 17, 2026, 3:04 PM' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Dec 17, 2026, 3:04 PM[39m
+
+[36m [2m❯[22m test/format.test.ts:[2m30:46[22m[39m
+    [90m 28|[39m   [34mit[39m([32m'formats dates per locale in an explicit time zone'[39m[33m,[39m () [33m=>[39m {
+    [90m 29|[39m     [35mconst[39m iso [33m=[39m [32m'2026-12-17T15:04:00Z'[39m[33m;[39m
+    [90m 30|[39m     expect(formatDateTime(iso, 'en', 'UTC')).toBe('Dec 17, 2026, 3:04 …
+    [90m   |[39m                                              [31m^[39m
+    [90m 31|[39m     [34mexpect[39m([34mformatDateTime[39m(iso[33m,[39m [32m'es'[39m[33m,[39m [32m'UTC'[39m))[33m.[39m[34mtoContain[39m([32m'17 dic 2026'[39m)[33m;[39m
+    [90m 32|[39m     expect(formatDateTime(iso, 'pt', 'UTC')).toContain('17 de dez. de …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/format.test.ts[2m > [22mformatters use Intl per locale[2m > [22mrecognises supported locales
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/format.test.ts:[2m36:28[22m[39m
+    [90m 34|[39m
+    [90m 35|[39m   [34mit[39m([32m'recognises supported locales'[39m[33m,[39m () [33m=>[39m {
+    [90m 36|[39m     [34mexpect[39m([34misLocale[39m([32m'pt'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 37|[39m     [34mexpect[39m([34misLocale[39m([32m'fr'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m 38|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mlocales[2m > [22men has only string leaves and is not empty
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mlocales[2m > [22mes has only string leaves and is not empty
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mlocales[2m > [22mpt has only string leaves and is not empty
+[31m[1mAssertionError[22m: expected 0 to be greater than 50[39m
+[36m [2m❯[22m test/keys.test.ts:[2m36:25[22m[39m
+    [90m 34|[39m   it.each(LOCALES)('%s has only string leaves and is not empty', (loca…
+    [90m 35|[39m     [35mconst[39m keys [33m=[39m [34mleafKeys[39m([34mgetMessages[39m(locale))[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(keys[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m50[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 37|[39m     [34mexpect[39m(keys[33m.[39m[34mfilter[39m((key) [33m=>[39m key[33m.[39m[34mendsWith[39m([32m'!invalid'[39m)))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 38|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery reason code has a message in every locale
+[31m[1mAssertionError[22m: en.reason.INSUFFICIENT_FUNDS: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery signal code has a message in every locale
+[31m[1mAssertionError[22m: en.signal.STAKE_SPIKE: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery error code has a message in every locale
+[31m[1mAssertionError[22m: en.error.VALIDATION_FAILED: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery riskLevel code has a message in every locale
+[31m[1mAssertionError[22m: en.riskLevel.LOW: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery market code has a message in every locale
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery selection code has a message in every locale
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/keys.test.ts:[2m69:26[22m[39m
+    [90m 67|[39m
+    [90m 68|[39m   it.each(Object.entries(groups))('every %s code has a message in ever…
+    [90m 69|[39m     [34mexpect[39m(codes[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 70|[39m     [35mfor[39m ([35mconst[39m locale [35mof[39m [33mLOCALES[39m) {
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery betState code has a message in every locale
+[31m[1mAssertionError[22m: en.betState.RESERVED: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery decision code has a message in every locale
+[31m[1mAssertionError[22m: en.decision.ACCEPTED: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery settleResult code has a message in every locale
+[31m[1mAssertionError[22m: en.settleResult.WON: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery profile code has a message in every locale
+[31m[1mAssertionError[22m: en.profile.casual: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery role code has a message in every locale
+[31m[1mAssertionError[22m: en.role.viewer: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mevery ruleChange code has a message in every locale
+[31m[1mAssertionError[22m: en.ruleChange.RULESET_PUBLISHED: expected 'undefined' to be 'string' // Object.is equality[39m
+
+Expected: [32m"string"[39m
+Received: [31m"undefined"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m73:78[22m[39m
+    [90m 71|[39m       const messages = getMessages(locale) as Record<string, Record<st…
+    [90m 72|[39m       [35mfor[39m ([35mconst[39m code [35mof[39m codes) {
+    [90m 73|[39m         expect(typeof messages[group]?.[code], `${locale}.${group}.${c…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mcontract coverage[2m > [22mhas no message for a code the contract does not know (no stale keys)
+[31m[1mAssertionError[22m: reason: expected [] to deeply equal [ 'ALREADY_CANCELLED', …(14) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "ALREADY_CANCELLED",[39m
+[32m-   "CURRENCY_MISMATCH",[39m
+[32m-   "DUPLICATE_SELECTION",[39m
+[32m-   "EVENT_LIABILITY_LIMIT",[39m
+[32m-   "INSUFFICIENT_FUNDS",[39m
+[32m-   "ODDS_OUT_OF_RANGE",[39m
+[32m-   "PAYOUT_ABOVE_MAX",[39m
+[32m-   "PAYOUT_MISMATCH",[39m
+[32m-   "PLAYER_BLOCKED",[39m
+[32m-   "PLAYER_EXPOSURE_LIMIT",[39m
+[32m-   "STAKE_ABOVE_MAX",[39m
+[32m-   "STAKE_BELOW_MIN",[39m
+[32m-   "TOO_MANY_SELECTIONS",[39m
+[32m-   "UNKNOWN_PLAYER",[39m
+[32m-   "VELOCITY_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m81:64[22m[39m
+    [90m 79|[39m     [35mfor[39m ([35mconst[39m [group[33m,[39m codes] [35mof[39m [33mObject[39m[33m.[39m[34mentries[39m(groups)) {
+    [90m 80|[39m       [35mconst[39m messages [33m=[39m en [35mas[39m [33mRecord[39m[33m<[39mstring[33m,[39m [33mRecord[39m[33m<[39mstring[33m,[39m unknown[33m>>[39m[33m;[39m
+    [90m 81|[39m       expect(Object.keys(messages[group] ?? {}).sort(), group).toEqual…
+    [90m   |[39m                                                                [31m^[39m
+    [90m 82|[39m     }
+    [90m 83|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in en for 0
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '0 selections' // Object.is equality[39m
+
+Expected: [32m"[7m0 [27mselection[7ms[27m"[39m
+Received: [31m"[7mslip.[27mselection[7mCount[27m"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in en for 1
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '1 selection' // Object.is equality[39m
+
+Expected: [32m"[7m1 [27mselection"[39m
+Received: [31m"[7mslip.[27mselection[7mCount[27m"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in en for 3
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '3 selections' // Object.is equality[39m
+
+Expected: [32m"[7m3 [27mselection[7ms[27m"[39m
+Received: [31m"[7mslip.[27mselection[7mCount[27m"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in es for 1
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '1 selección' // Object.is equality[39m
+
+Expected: [32m"1 selección"[39m
+Received: [31m"slip.selectionCount"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in es for 3
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '3 selecciones' // Object.is equality[39m
+
+Expected: [32m"[7m3 [27mselec[7mc[27mion[7mes[27m"[39m
+Received: [31m"[7mslip.[27mselec[7mt[27mion[7mCount[27m"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in pt for 1
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '1 seleção' // Object.is equality[39m
+
+Expected: [32m"1 seleção"[39m
+Received: [31m"slip.selectionCount"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/keys.test.ts[2m > [22mICU plurals[2m > [22mslip.selectionCount in pt for 3
+[31m[1mAssertionError[22m: expected 'slip.selectionCount' to be '3 seleções' // Object.is equality[39m
+
+Expected: [32m"3 seleções"[39m
+Received: [31m"slip.selectionCount"[39m
+
+[36m [2m❯[22m test/keys.test.ts:[2m97:58[22m[39m
+    [90m 95|[39m   ] as const)('slip.selectionCount in %s for %i', (locale, count, expe…
+    [90m 96|[39m     const t = createTranslator({ locale, messages: getMessages(locale)…
+    [90m 97|[39m     expect(t('slip.selectionCount' as never, { count })).toBe(expected…
+    [90m   |[39m                                                          [31m^[39m
+    [90m 98|[39m   })[33m;[39m
+    [90m 99|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
+
