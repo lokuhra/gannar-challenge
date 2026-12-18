@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
+import { firstOdds, expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const MAX_TABS = 80;
@@ -27,7 +27,7 @@ test('the bet slip works with the keyboard only', async ({ app, t }) => {
   const playerId = await openPlayerFront(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
-  const firstSelection = app.getByRole('group').first().getByRole('button').first();
+  const firstSelection = firstOdds(app);
   await tabTo(app, firstSelection);
   await app.keyboard.press('Enter');
   await expect(firstSelection).toHaveAttribute('aria-pressed', 'true');

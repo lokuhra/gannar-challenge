@@ -4,6 +4,7 @@ import { betOutcome } from '../../lib/player/bet-outcome';
 import {
   handleBet,
   handleBets,
+  handleMatch,
   handleSession,
   handleSignOut,
   handleSettle,
@@ -201,6 +202,23 @@ describe('wallet', () => {
     expect(((await response.json()) as { playerId: string }).playerId).toBe('web-abc');
     expect((await handleWallet(request('/api/demo/wallet', null), deps)).status).toBe(401);
     expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/wallet']);
+  });
+});
+
+describe('match by id (T48): the event page reloads the same match', () => {
+  it('forwards a valid matchId, so the id derives the same match', async () => {
+    const response = await handleMatch(request('/api/demo/match?matchId=E-1', null), deps);
+    expect(response.status).toBe(200);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/match?matchId=E-1']);
+  });
+
+  it('without an id it asks for a new match, and an invalid id is refused', async () => {
+    await handleMatch(request('/api/demo/match', null), deps);
+    expect(sent.map((call) => call.path)).toEqual(['/v1/demo/match']);
+    sent = [];
+    const bad = await handleMatch(request('/api/demo/match?matchId=../x', null), deps);
+    expect(bad.status).toBe(400);
+    expect(sent).toEqual([]);
   });
 });
 

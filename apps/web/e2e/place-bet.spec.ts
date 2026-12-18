@@ -17,6 +17,7 @@ test('places an accepted bet and the balance drops by the stake', async ({ app, 
   await expect(app.getByRole('status').filter({ hasText: t('player.betAccepted') })).toBeVisible();
   await expect.poll(() => walletTotal(playerId)).toBe('975.00');
   await expect(balanceOf(app)).toContainText('975');
+  await app.getByRole('tab', { name: t('slip.tabMyBets') }).click();
   await expect(app.getByRole('heading', { name: t('player.openBets') })).toBeVisible();
   await expect(app.getByText(t('player.noOpenBets'))).toHaveCount(0);
 });

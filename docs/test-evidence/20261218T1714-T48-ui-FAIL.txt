@@ -1,0 +1,1051 @@
+command:   scripts\pnpm.cmd --filter web test sportsbook.test
+timestamp: 2026-12-18T17:14:59.850Z
+commit:    64fc2e4
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run sportsbook.test
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m16 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 1009[2mms[22m[39m
+   [32m✓[39m match list (T48) [2m(6)[22m
+     [32m✓[39m shows the circular spinner while the matches load[32m 98[2mms[22m[39m
+     [32m✓[39m renders a card like the GANNAR one: kickoff, league, two team rows, market label, three odds[32m 85[2mms[22m[39m
+     [32m✓[39m cycles the card markets with the arrows and skips markets that do not fit three buttons[32m 105[2mms[22m[39m
+     [32m✓[39m shows Live / Today / Tomorrow / Upcoming with counts and the by league / by time toggle[32m 62[2mms[22m[39m
+     [32m✓[39m opens the event page from the match link[32m 28[2mms[22m[39m
+     [32m✓[39m has the sport tabs row with only real sports and the breadcrumb chips[32m 28[2mms[22m[39m
+   [31m❯[39m event page (T48) [2m(4)[22m
+[31m     [31m×[31m shows the teams header, the breadcrumb and one collapsible card per market[39m[32m 40[2mms[22m[39m
+     [32m✓[39m lays selections in columns by count and collapses a market with the minus button[32m 46[2mms[22m[39m
+[31m     [31m×[31m marks the selected odds and puts the pick in the slip; picking it again removes it[39m[32m 50[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 23[2mms[22m[39m
+   [31m❯[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(5)[22m
+[31m     [31m×[31m computes the potential payout and limits it to three selections[39m[32m 67[2mms[22m[39m
+     [32m✓[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[32m 78[2mms[22m[39m
+     [32m✓[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[32m 59[2mms[22m[39m
+     [32m✓[39m refuses an invalid stake before calling the API[32m 78[2mms[22m[39m
+     [32m✓[39m finishes the match from My bets, settles the open bets and refreshes the balance[32m 76[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 82[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 17:14:55
+[2m   Duration [22m 4.01s[2m (transform 44%, tests 26%, import 13%, environment 12%, setup 4%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run sportsbook.test`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797614095368 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mevent page (T48)[2m > [22mshows the teams header, the breadcrumb and one collapsible card per market
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "heading"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<h2[39m
+  [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+  [33mid[39m=[32m"_r_1f_-title"[39m
+[36m>[39m
+  [0mMatch winner[0m
+[36m</h2>[39m
+
+Ignored nodes: comments, script, style
+[36m<h2[39m
+  [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+  [33mid[39m=[32m"_r_1g_-title"[39m
+[36m>[39m
+  [0mTotal goals[0m
+[36m</h2>[39m
+
+Ignored nodes: comments, script, style
+[36m<h2[39m
+  [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+  [33mid[39m=[32m"_r_1h_-title"[39m
+[36m>[39m
+  [0mCorrect score[0m
+[36m</h2>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"$100.00. Balance details"[39m
+      [33mclass[39m=[32m"inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-box px-3 text-sm font-bold text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_1a_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-live[39m=[32m"polite"[39m
+      [36m>[39m
+        [0m$100.00[0m
+      [36m</span>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-3"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Sports"[39m
+            [33mclass[39m=[32m"rounded-xl bg-card p-1.5"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33maria-current[39m=[32m"page"[39m
+              [33mclass[39m=[32m"flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-6"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"9.5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2V2.6M15.4 10.7l5.3-1.7M14.1 14.7l3.3 4.5M9.9 14.7l-3.3 4.5M8.6 10.7L3.3 9"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mFootball[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"You are here"[39m
+          [36m>[39m
+            [36m<ol[39m
+              [33mclass[39m=[32m"flex flex-wrap items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mHome[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mFootball[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground-alt"[39m
+                [36m>[39m
+                  [0mSerie A[0m
+                [36m</span>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground"[39m
+                [36m>[39m
+                  [0mLions vs Tigers[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ol>[39m
+          [36m</nav>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mLions vs Tigers[0m
+          [36m</h1>[39m
+          [36m<header[39m
+            [33mclass[39m=[32m"rounded-xl bg-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col items-center gap-1 px-3 pt-2 text-xs font-bold uppercase text-foreground-alt"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex items-center gap-1.5"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"size-3.5"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mfocusable[39m=[32m"false"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.6"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [36m>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"12"[39m
+                    [33mcy...
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m248:16[22m[39m
+    [90m246|[39m     for (const key of ['match_winner', 'total_goals', 'correct_score']…
+    [90m247|[39m       [34mexpect[39m(
+    [90m248|[39m         screen.getByRole('heading', { name: messages.market[key], leve…
+    [90m   |[39m                [31m^[39m
+    [90m249|[39m       )[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m250|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mevent page (T48)[2m > [22mmarks the selected odds and puts the pick in the slip; picking it again removes it
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text: /2\.30/
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<strong[39m
+  [33mclass[39m=[32m"text-success"[39m
+[36m>[39m
+  [0m2.30[0m
+[36m</strong>[39m
+
+Ignored nodes: comments, script, style
+[36m<strong>[39m
+  [0m2.30[0m
+[36m</strong>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<aside[39m
+  [33maria-label[39m=[32m"Bet slip panel"[39m
+  [33mclass[39m=[32m"h-fit rounded-xl bg-card p-3 min-[1101px]:sticky min-[1101px]:top-20"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"space-y-3"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mdata-orientation[39m=[32m"horizontal"[39m
+      [33mdir[39m=[32m"ltr"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33maria-orientation[39m=[32m"horizontal"[39m
+        [33mclass[39m=[32m"inline-flex gap-1 rounded-md bg-secondary p-1 w-full"[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mrole[39m=[32m"tablist"[39m
+        [33mstyle[39m=[32m"outline: medium;"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-controls[39m=[32m"radix-_r_1s_-content-slip"[39m
+          [33maria-selected[39m=[32m"true"[39m
+          [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring data-[state=active]:bg-primary data-[state=active]:text-foreground flex-1"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-radix-collection-item[39m=[32m""[39m
+          [33mdata-state[39m=[32m"active"[39m
+          [33mid[39m=[32m"radix-_r_1s_-trigger-slip"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSlip[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33maria-controls[39m=[32m"radix-_r_1s_-content-bets"[39m
+          [33maria-selected[39m=[32m"false"[39m
+          [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring data-[state=active]:bg-primary data-[state=active]:text-foreground flex-1"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-radix-collection-item[39m=[32m""[39m
+          [33mdata-state[39m=[32m"inactive"[39m
+          [33mid[39m=[32m"radix-_r_1s_-trigger-bets"[39m
+          [33mrole[39m=[32m"tab"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mMy bets[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-labelledby[39m=[32m"radix-_r_1s_-trigger-slip"[39m
+        [33mclass[39m=[32m"mt-4 outline-none"[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mdata-state[39m=[32m"active"[39m
+        [33mid[39m=[32m"radix-_r_1s_-content-slip"[39m
+        [33mrole[39m=[32m"tabpanel"[39m
+        [33mstyle[39m=[32m""[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+          [36m>[39m
+            [0m1 selection[0m
+          [36m</p>[39m
+          [36m<ul[39m
+            [33maria-label[39m=[32m"Bet slip"[39m
+            [33mclass[39m=[32m"my-2 space-y-2"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"min-w-0"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"block truncate text-xs text-muted-foreground"[39m
+                [36m>[39m
+                  [0mLions vs Tigers[0m
+                [36m</span>[39m
+                [0mMatch winner[0m
+                [0m ·[0m
+                [0m [0m
+                [0mHome[0m
+                [0m [0m
+                [36m<strong[39m
+                  [33mclass[39m=[32m"text-success"[39m
+                [36m>[39m
+                  [0m2.30[0m
+                [36m</strong>[39m
+              [36m</span>[39m
+              [36m<button[39m
+                [33maria-label[39m=[32m"Remove selection"[39m
+                [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-ghost"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-trash lucide-trash-2 size-4"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 11v6"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M14 11v6"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M3 6h18"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</button>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+          [36m<p>[39m
+            [0mTotal odds[0m
+            [0m: [0m
+            [36m<strong>[39m
+              [0m2.30[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+          [36m<label[39m
+            [33mclass[39m=[32m"mt-3 block text-sm font-semibold"[39m
+            [33mfor[39m=[32m"stake"[39m
+          [36m>[39m
+            [0mStake[0m
+          [36m</label>[39m
+          [36m<input[39m
+            [33maria-invalid[39m=[32m"false"[39m
+            [33mclass[39m=[32m"gnr-input"[39m
+            [33mid[39m=[32m"stake"[39m
+            [33minputmode[39m=[32m"decimal"[39m
+            [33mvalue[39m=[32m"10.00"[39m
+          [36m/>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"mt-2"[39m
+          [36m>[39m
+            [0mPotential payout[0m
+            [0m:[0m
+            [0m [0m
+            [36m<strong>[39m
+              [0m$23.00[0m
+            [36m</strong>[39m
+          [36m</p>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-primary gnr-btn-lg mt-3 w-full"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mPlace bet[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-labelledby[39m=[32m"radix-_r_1s_-trigger-bets"[39m
+        [33mclass[39m=[32m"mt-4 outline-none"[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mdata-state[39m=[32m"inactive"[39m
+        [33mhidden[39m=[32m""[39m
+        [33mid[39m=[32m"radix-_r_1s_-content-bets"[39m
+        [33mrole[39m=[32m"tabpanel"[39m
+        [33mtabindex[39m=[32m"0"[39m
+      [36m/>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</aside>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m282:25[22m[39m
+    [90m280|[39m     [34mexpect[39m(home)[33m.[39m[34mtoHaveAttribute[39m([32m'aria-pressed'[39m[33m,[39m [32m'true'[39m)[33m;[39m
+    [90m281|[39m     const slip = screen.getByRole('complementary', { name: messages.sl…
+    [90m282|[39m     [34mexpect[39m([34mwithin[39m(slip)[33m.[39m[34mgetByText[39m([36m/2\.30/[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m283|[39m     [35mawait[39m user[33m.[39m[34mclick[39m(home)[33m;[39m
+    [90m284|[39m     [34mexpect[39m(home)[33m.[39m[34mtoHaveAttribute[39m([32m'aria-pressed'[39m[33m,[39m [32m'false'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mbet slip panel: the reserve -> debit flow and settle are unchanged (T48)[2m > [22mcomputes the potential payout and limits it to three selections
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the role "region"
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"_r_2c_-title"[39m
+  [33mclass[39m=[32m"rounded-xl bg-card p-3"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"mb-2 flex items-center gap-2"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-star size-4 shrink-0 text-foreground-alt"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+      [33mid[39m=[32m"_r_2c_-title"[39m
+    [36m>[39m
+      [0mMatch winner[0m
+    [36m</h2>[39m
+    [36m<button[39m
+      [33maria-controls[39m=[32m"_r_2c_-body"[39m
+      [33maria-expanded[39m=[32m"true"[39m
+      [33maria-label[39m=[32m"Collapse market"[39m
+      [33mclass[39m=[32m"grid size-7 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-minus size-4"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M5 12h14"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<ul[39m
+    [33mclass[39m=[32m"grid gap-2 grid-cols-1 sm:grid-cols-3"[39m
+    [33mdata-columns[39m=[32m"3"[39m
+    [33mid[39m=[32m"_r_2c_-body"[39m
+  [36m>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Lions at 2.30"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mLions[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m2.30[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Draw at 3.10"[39m
+        [33maria-pressed[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mDraw[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-foreground"[39m
+        [36m>[39m
+          [0m3.10[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Tigers at 3.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mTigers[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m3.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+  [36m</ul>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"_r_2d_-title"[39m
+  [33mclass[39m=[32m"rounded-xl bg-card p-3"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"mb-2 flex items-center gap-2"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-star size-4 shrink-0 text-foreground-alt"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+      [33mid[39m=[32m"_r_2d_-title"[39m
+    [36m>[39m
+      [0mTotal goals[0m
+    [36m</h2>[39m
+    [36m<button[39m
+      [33maria-controls[39m=[32m"_r_2d_-body"[39m
+      [33maria-expanded[39m=[32m"true"[39m
+      [33maria-label[39m=[32m"Collapse market"[39m
+      [33mclass[39m=[32m"grid size-7 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-minus size-4"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M5 12h14"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<ul[39m
+    [33mclass[39m=[32m"grid gap-2 grid-cols-2"[39m
+    [33mdata-columns[39m=[32m"2"[39m
+    [33mid[39m=[32m"_r_2d_-body"[39m
+  [36m>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Over at 4.00"[39m
+        [33maria-pressed[39m=[32m"true"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mOver[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-foreground"[39m
+        [36m>[39m
+          [0m4.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Under at 1.20"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0mUnder[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m1.20[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+  [36m</ul>[39m
+[36m</section>[39m
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-labelledby[39m=[32m"_r_2e_-title"[39m
+  [33mclass[39m=[32m"rounded-xl bg-card p-3"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"mb-2 flex items-center gap-2"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"lucide lucide-star size-4 shrink-0 text-foreground-alt"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mheight[39m=[32m"24"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"2"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [33mwidth[39m=[32m"24"[39m
+      [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<h2[39m
+      [33mclass[39m=[32m"flex-1 truncate text-sm font-bold"[39m
+      [33mid[39m=[32m"_r_2e_-title"[39m
+    [36m>[39m
+      [0mCorrect score[0m
+    [36m</h2>[39m
+    [36m<button[39m
+      [33maria-controls[39m=[32m"_r_2e_-body"[39m
+      [33maria-expanded[39m=[32m"true"[39m
+      [33maria-label[39m=[32m"Collapse market"[39m
+      [33mclass[39m=[32m"grid size-7 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-minus size-4"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M5 12h14"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<ul[39m
+    [33mclass[39m=[32m"grid gap-2 grid-cols-1 sm:grid-cols-3"[39m
+    [33mdata-columns[39m=[32m"3"[39m
+    [33mid[39m=[32m"_r_2e_-body"[39m
+  [36m>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"1-0 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m1-0[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"2-0 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m2-0[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"2-1 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m2-1[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"0-0 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m0-0[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"1-1 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m1-1[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+    [36m<li[39m
+      [33mclass[39m=[32m"contents"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"0-1 at 9.00"[39m
+        [33maria-pressed[39m=[32m"false"[39m
+        [33mclass[39m=[32m"min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary-hover text-foreground-alt hover:bg-secondary-active flex h-10 items-center justify-between gap-3 px-3 text-left text-sm"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"truncate"[39m
+        [36m>[39m
+          [0m0-1[0m
+        [36m</span>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"font-bold text-success"[39m
+        [36m>[39m
+          [0m9.00[0m
+        [36m</span>[39m
+      [36m</button>[39m
+    [36m</li>[39m
+  [36m</ul>[39m
+[36m</section>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"$100.00. Balance details"[39m
+      [33mclass[39m=[32m"inline-flex h-10 min-w-28 items-center justify-center gap-2 rounded-lg bg-box px-3 text-sm font-bold text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_27_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33maria-live[39m=[32m"polite"[39m
+      [36m>[39m
+        [0m$100.00[0m
+      [36m</span>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-3"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Sports"[39m
+            [33mclass[39m=[32m"rounded-xl bg-card p-1.5"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33maria-current[39m=[32m"page"[39m
+              [33mclass[39m=[32m"flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-6"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"9.5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2V2.6M15.4 10.7l5.3-1.7M14.1 14.7l3.3 4.5M9.9 14.7l-3.3 4.5M8.6 10.7L3.3 9"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mFootball[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"You are here"[39m
+          [36m>[39m
+            [36m<ol[39m
+              [33mclass[39m=[32m"flex flex-wrap items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mHome[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mFootball[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground-alt"[39m
+                [36m>[39m
+                  [0mSerie A[0m
+                [36m</span>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-primary text-foreground"[39m
+                [36m>[39m
+                  [0mLions vs Tigers[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ol>[39m
+          [36m</nav>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mLions vs Tigers[0m
+          [36m</h1>[39m
+          [36m<header[39m
+            [33mclass[39m=[32m"rounded-xl bg-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex flex-col items-center gap-1 px-3 pt-2 text-xs font-bold uppercase text-foreground-alt"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"flex items-center gap-1.5"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"size-3.5"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mfocusable[39m=[32m"false"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.6"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [36m>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"12"[39m
+                    [33mcy...
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m click test/sportsbook.test.tsx:[2m311:23[22m[39m
+    [90m309|[39m     const click = async (market: string, name: RegExp): Promise<void> …
+    [90m310|[39m       [35mawait[39m user[33m.[39m[34mclick[39m(
+    [90m311|[39m         within(screen.getByRole('region', { name: market })).getByRole…
+    [90m   |[39m                       [31m^[39m
+    [90m312|[39m       )[33m;[39m
+    [90m313|[39m     }[33m;[39m
+[90m [2m❯[22m test/sportsbook.test.tsx:[2m319:11[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

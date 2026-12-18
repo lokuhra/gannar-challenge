@@ -1,0 +1,61 @@
+import path from 'node:path';
+import type { Page } from '@playwright/test';
+import { expect, firstOdds, openPlayerFront, test } from './support';
+
+// T48 evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
+// design/gannar/reference/screens. Saved next to the other test evidence.
+const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48-screens');
+const SIZES = [
+  { name: '1440', width: 1440, height: 900 },
+  { name: '390', width: 390, height: 844 },
+] as const;
+
+async function shot(page: Page, name: string, fullPage = false): Promise<void> {
+  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage });
+}
+
+for (const size of SIZES) {
+  test(`sportsbook screens at ${size.name}`, async ({ app, t }) => {
+    await app.setViewportSize({ width: size.width, height: size.height });
+
+    // Loading state: hold the match request so the spinner stays on screen
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await app.route('**/api/demo/match', async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await app.goto('/');
+    await expect(app.getByRole('status', { name: t('common.loading') }).first()).toBeVisible();
+    await shot(app, `${size.name}-01-spinner`);
+    release();
+
+    await openPlayerFront(app);
+    await expect(app.getByRole('article').first()).toBeVisible();
+    await shot(app, `${size.name}-02-list`, true);
+
+    if (size.width < 1101) {
+      // On desktop the menu is the side rail, already in every shot; on a phone it is the drawer
+      await app.getByRole('button', { name: t('menu.open') }).click();
+      await expect(app.getByRole('dialog')).toBeVisible();
+      await shot(app, `${size.name}-03-drawer`);
+      await app.keyboard.press('Escape');
+    }
+
+    await firstOdds(app).click();
+    await shot(app, `${size.name}-04-list-with-pick`);
+
+    await app.getByRole('article').first().getByRole('link').click();
+    await app.waitForURL('**/match/*');
+    await expect(app.getByRole('region').first()).toBeVisible();
+    await shot(app, `${size.name}-05-event`, true);
+
+    if (size.width < 1101) {
+      await app.getByRole('button', { name: /^(Bet slip|Boleto|Bilhete)/ }).click();
+      await expect(app.getByRole('dialog')).toBeVisible();
+      await shot(app, `${size.name}-06-sheet`);
+    }
+  });
+}

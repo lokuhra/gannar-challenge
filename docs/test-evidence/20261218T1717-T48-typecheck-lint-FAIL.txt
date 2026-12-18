@@ -1,0 +1,46 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T17:17:12.407Z
+commit:    64fc2e4
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/web/components/side-menu.tsx
+. lint:   42:1  error  Function 'SportsGroup' has too many lines (67). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/features/sportsbook/match-card.tsx
+. lint:   19:8  error  Function 'MatchCard' has too many lines (85). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/features/sportsbook/match-list-page.tsx
+. lint:   109:8  error  Function 'MatchListPage' has too many lines (88). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/features/sportsbook/odds-button.tsx
+. lint:   15:8  error  Function 'OddsButton' has too many lines (65). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/test/sportsbook.test.tsx
+. lint:   164:33  error  Arrow function has too many lines (68). Maximum allowed is 60                                       max-lines-per-function
+. lint:   210:37  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined  @typescript-eslint/no-unnecessary-condition
+. lint:   306:89  error  Arrow function has too many lines (84). Maximum allowed is 60                                       max-lines-per-function
+. lint: ✖ 7 problems (7 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

@@ -339,3 +339,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** a parse-and-compare test between `HOST_ROUTES` and the Caddyfile; a walk of `apps/web/app` for pages, route handlers and Next metadata files.
 - **Discarded:** extending the play allowlist by four entries (same bug next page); generating the Caddyfile from TypeScript.
 - **Verified:** `*-T41f-host-routes-red-FAIL.txt`, `*-T41f-host-routes-green-pass.txt`, `*-T41f-full-pass.txt`, `*-T41f-e2e-pass.txt`, `*-T41f-quality-pass.txt`, `*-T41f-smoke-prod-pass.txt` (D916).
+
+## T48 - sportsbook UI like gannar.com (lane B)
+- **Used:** the 13 owner captures and the two live captures of gannar.com as the visual reference; TDD per rule (pure model, BFF match by id, slip single-match, spinner, then component tests of list, card, event page and slip); axe in the e2e found two real problems (green odds contrast on the light button, accessible name not containing the visible text) that unit tests could not see; fixed by a darker button surface and by letting the content be the name (label first in the DOM, odds above it with `flex-col-reverse`).
+- **Discarded:** keeping the old single-match page; a slip with picks of several matches (needs a contract change); hiding one of two mounted slips with CSS (duplicate ids and labels); emoji flags (Windows).
+- **Verified:** `*-T48-model-red-FAIL.txt` then `*-T48-model-pass.txt`, `*-T48-ui-red-FAIL.txt` then `*-T48-ui-pass.txt`, `*-T48-full-pass.txt`, `*-T48-e2e-axe-FAIL.txt` (axe caught it) then `*-T48-e2e-pass.txt` (23 passed), `*-T48-quality-pass.txt`, `*-T48-smoke-prod-pass.txt`, screenshots in `docs/test-evidence/T48-screens/` compared with `design/gannar/reference/screens/`.

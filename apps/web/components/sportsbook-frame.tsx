@@ -1,0 +1,72 @@
+'use client';
+
+import { Ticket } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
+import { Drawer, DrawerContent, DrawerTitle } from 'ui';
+import { SlipPanel } from '../features/betting/slip-panel';
+import { useSlipStore } from '../features/betting/slip-store';
+
+const DESKTOP = '(min-width: 1101px)';
+
+function subscribe(onChange: () => void): () => void {
+  const query = window.matchMedia(DESKTOP);
+  query.addEventListener('change', onChange);
+  return () => {
+    query.removeEventListener('change', onChange);
+  };
+}
+
+/** True on the desktop layout; false on the server and where there is no `matchMedia`. */
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(DESKTOP).matches,
+    () => false,
+  );
+}
+
+/**
+ * Page area of the sportsbook: content plus the bet slip. On desktop the slip is a panel on the right;
+ * on mobile a bar with the pick count opens it as a bottom sheet. Only one of the two is mounted, so the
+ * stake field and the labels exist once.
+ */
+export function SportsbookFrame({ children }: { children: ReactNode }): ReactElement {
+  const t = useTranslations('slip');
+  const desktop = useIsDesktop();
+  const count = useSlipStore((state) => state.selections.length);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  return (
+    <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_340px] min-[1101px]:pb-0">
+      <div className="min-w-0">{children}</div>
+      {desktop ? (
+        <aside
+          aria-label={t('panel')}
+          className="h-fit rounded-xl bg-card p-3 min-[1101px]:sticky min-[1101px]:top-20"
+        >
+          <SlipPanel />
+        </aside>
+      ) : (
+        <>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-center gap-2 bg-primary text-sm font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={() => {
+              setSheetOpen(true);
+            }}
+          >
+            <Ticket aria-hidden={true} className="size-5" />
+            {t('openSheet', { count })}
+          </button>
+          <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
+            <DrawerContent side="bottom" closeLabel={t('closeSheet')}>
+              <DrawerTitle className="pr-12 text-base font-bold">{t('title')}</DrawerTitle>
+              <SlipPanel />
+            </DrawerContent>
+          </Drawer>
+        </>
+      )}
+    </div>
+  );
+}

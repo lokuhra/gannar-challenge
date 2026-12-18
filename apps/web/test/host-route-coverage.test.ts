@@ -54,7 +54,15 @@ const metadata = files.filter((file) => METADATA.test(file)).map((file) => `/${f
 describe('every page and metadata file is reachable on the host it belongs to (T41f, D916)', () => {
   it('finds the pages and icons it is meant to check', () => {
     expect(pages).toEqual(
-      expect.arrayContaining(['/', '/bets', '/responsible-gaming', '/backoffice']),
+      expect.arrayContaining([
+        '/',
+        '/live',
+        '/upcoming',
+        '/match/sample',
+        '/bets',
+        '/responsible-gaming',
+        '/backoffice',
+      ]),
     );
     expect(metadata).toEqual(
       expect.arrayContaining(['/icon.svg', '/apple-icon.png', '/favicon.ico']),
