@@ -1,0 +1,19 @@
+command:   node loadtest/run.ts reserve-1000rps --rate 20 --duration 10s
+timestamp: 2026-12-18T09:53:00.816Z
+commit:    622d5dd
+exit code: 1
+------------------------------------------------------------
+
+== reserve-1000rps: rate 20 req/s, 10s; reconciliation before: MISMATCH
+k6 summary: reserve-1000rps
+  FAIL  server_errors  count==0
+  FAIL  http_req_failed  rate==0
+  PASS  dropped_iterations  count<=1
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_reqs  rate>=18
+  http_reqs: 205 (19.50613706209082/s)
+reconciliation after: MISMATCH (clean: false); saved 20261218T0952-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+time="2026-12-18T09:53:00Z" level=error msg="thresholds on metrics 'http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"

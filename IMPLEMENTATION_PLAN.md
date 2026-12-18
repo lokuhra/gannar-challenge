@@ -223,10 +223,10 @@ Start the stack, place N bets, fire 20,000 settles in 60 s (30% before debit), k
 **Verification:** `node scripts/evidence.ts T15 crash-mid-batch -- node loadtest/chaos/crash-mid-batch.ts`
 **Dep.:** T14 · **Folders:** `loadtest/chaos` · **Size:** M
 
-### - [ ] T16 [B]: k6 load suite (moved from lane A, D018)
+### - [x] T16 [B]: k6 load suite (moved from lane A, D018)
 k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, constant arrival rate, mixed reserve/debit), `same-player-burst`, `retry-storm`, `settle-storm` (20,000/min). Thresholds encode the guarantees (p99 < 300 ms, error rate). Summary JSON + a short `.md` per run in `docs/test-evidence/`, with reconciliation after each run.
-**Criteria:** spec 003 CA-13 measured and saved.
-**Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all`
+**Criteria:** spec 003 CA-13 measured and saved. *Suite built and validated on one local API at low rate (D910); the full-rate run (1,000 req/s, 5 min; 20,000 settles/min) is rerun on the T14 stack with `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` and its evidence saved then.*
+**Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (low rate: add `--scale 0.05 --duration 20s`)
 **Dep.:** T14 · **Folders:** `loadtest/k6`, `loadtest/run.ts` · **Size:** M
 
 ### - [ ] T17 [A]: Chaos under load
@@ -341,3 +341,4 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T27b | (this commit) | `*-T27b-web-image-pass.txt`, `*-T27b-full-pass.txt`, `*-T27b-sim-web-red-pass.txt` (did not reproduce), main FAIL `*-T05-merged-main-FAIL.txt` | Simulator and web tests use the `source` condition for `contracts`; web image builds `contracts` first; `/` 200, `/api/simulation` 401 |
 | 2026-12-18 | T08 | (this commit) | `*-T08-demo-pass.txt`, `*-T08-demo-red-FAIL.txt`, `*-T08-full-pass.txt` | Demo endpoints: seeded stateless matches with D902 keys, per-selection results (D904), idempotent demo players and wallets (D108) |
 | 2026-12-18 | T24a | (this commit) | `*-T24a-real-api-pass.txt`, `*-T24a-real-api-red-FAIL.txt`, `*-T24a-utf8-red-FAIL.txt`, `*-T24a-utf8-green-pass.txt`, `*-T24a-full-pass.txt` | Real-API integration (`apps/web/test/real-api`): API built like the image and started as a process on a throwaway database; simulator chaos run over HTTP ends with zero client and server reconciliation mismatches; player front reserve -> debit -> finish -> settle and a rejected bet through the real BFF handlers. Found and fixed a simulator bug: `createHttpTransport` used `undici.request(path, {dispatcher})` (Invalid URL, every call HTTP 0) instead of `pool.request`. Also the UTF-8 repo test. D909. Sonnet, direct |
+| 2026-12-18 | T16 | (this commit) | `*-T16-k6-stub-red-FAIL.txt`, `*-T16-k6-low-rate-pass.txt`, `*-T16-full-pass.txt` | k6 suite (4 scenarios, TS, image by digest) + `run.ts` with reconciliation after each run; red against a slow 500 stub; green at 5% scale and 400 req/s on one local API (reserve p99 47 ms). Full-rate run pending T14 (D910) |

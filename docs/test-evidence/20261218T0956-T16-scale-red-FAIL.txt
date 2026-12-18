@@ -1,0 +1,50 @@
+command:   scripts\pnpm.cmd --filter loadtest-k6 test
+timestamp: 2026-12-18T09:56:35.740Z
+commit:    622d5dd
+exit code: 1
+------------------------------------------------------------
+
+> loadtest-k6@0.0.0 test /work/loadtest/k6
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [31m❯[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 10[2mms[22m[39m
+   [31m❯[39m parseArgs [2m(4)[22m
+     [32m✓[39m expands "all" into every scenario in order[32m 2[2mms[22m[39m
+     [32m✓[39m accepts one scenario with a rate and a duration override[32m 0[2mms[22m[39m
+[31m     [31m×[31m scales every default rate with --scale, whatever its unit[39m[32m 3[2mms[22m[39m
+     [32m✓[39m rejects an unknown scenario and a bad duration[32m 1[2mms[22m[39m
+   [32m✓[39m containerUrl [2m(1)[22m
+     [32m✓[39m points loopback addresses at the Docker host[32m 0[2mms[22m[39m
+   [32m✓[39m failedThresholds [2m(1)[22m
+     [32m✓[39m lists every crossed threshold with its metric[32m 0[2mms[22m[39m
+   [32m✓[39m renderMarkdown [2m(2)[22m
+     [32m✓[39m states the verdict, the failed threshold and the reconciliation result[32m 1[2mms[22m[39m
+     [32m✓[39m says what the run does not prove[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 09:56:35
+[2m   Duration [22m 256ms[2m (transform 55%, import 33%, tests 8%, worker 3%)[22m
+
+/work/loadtest/k6:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  loadtest-k6@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m loadtest-k6 [49m[39m test/report.test.ts[2m > [22mparseArgs[2m > [22mscales every default rate with --scale, whatever its unit
+[31m[1mError[22m: bad option --scale 0.1 (--rate N, --duration 30s|5m|1h)[39m
+[36m [2m❯[22m parseArgs src/report.ts:[2m38:16[22m[39m
+    [90m 36|[39m       args[33m.[39mrate [33m=[39m [33mNumber[39m(value)[33m;[39m
+    [90m 37|[39m     else if (flag === '--duration' && /^\d+(s|m|h)$/.test(value)) args…
+    [90m 38|[39m     else throw new Error(`bad option ${String(flag)} ${value} (--rate …
+    [90m   |[39m                [31m^[39m
+    [90m 39|[39m   }
+    [90m 40|[39m   [35mreturn[39m args[33m;[39m
+[90m [2m❯[22m test/report.test.ts:[2m37:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

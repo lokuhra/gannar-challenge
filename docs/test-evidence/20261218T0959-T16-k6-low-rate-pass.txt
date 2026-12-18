@@ -1,0 +1,50 @@
+command:   node loadtest/run.ts all --scale 0.05 --duration 20s
+timestamp: 2026-12-18T09:59:49.062Z
+commit:    622d5dd
+exit code: 0
+------------------------------------------------------------
+
+== reserve-1000rps: rate 50 req/s, 20s; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  iterations  count>=851
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  dropped_iterations  count<=1
+  http_reqs: 1043 (41.31979792196993/s)
+reconciliation after: OK (clean: true); saved 20261218T0958-T16-reserve-1000rps.md
+
+== same-player-burst: rate 20 iterations, 20s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  bets_accepted  count<=10
+  PASS  overdrafts_seen  count==0
+  PASS  http_req_failed  rate==0
+  http_reqs: 22 (106.6645514762883/s)
+reconciliation after: OK (clean: true); saved 20261218T0958-T16-same-player-burst.md
+
+== retry-storm: rate 3 groups/s, 20s; reconciliation before: OK
+k6 summary: retry-storm
+  PASS  double_applied  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  retry_consistent  rate==1
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  http_reqs: 1164 (54.63377526589453/s)
+reconciliation after: OK (clean: true); saved 20261218T0958-T16-retry-storm.md
+
+== settle-storm: rate 1000 settles/min, 20s; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  prepare_rejected  count==0
+  PASS  http_req_failed  rate==0
+  PASS  http_reqs{endpoint:settle}  count>=329
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  dropped_iterations{scenario:settle}  count<=1
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  http_reqs: 1223 (33.87762722375139/s)
+reconciliation after: OK (clean: true); saved 20261218T0959-T16-settle-storm.md
+
+ALL SCENARIOS PASSED
