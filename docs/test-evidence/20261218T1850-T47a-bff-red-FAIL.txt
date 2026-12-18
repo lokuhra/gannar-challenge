@@ -1,0 +1,136 @@
+command:   scripts\pnpm.cmd --filter web test test/player/handlers
+timestamp: 2026-12-18T18:50:29.010Z
+commit:    20676e2
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/player/handlers
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m17 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 78[2mms[22m[39m
+   [32m✓[39m session (T40b H1, D913) [2m(3)[22m
+     [32m✓[39m creates one demo player on the first visit and sets its signed cookie[32m 32[2mms[22m[39m
+     [32m✓[39m reuses the session player and sets no new cookie[32m 2[2mms[22m[39m
+     [32m✓[39m answers 429 when this address created too many players[32m 1[2mms[22m[39m
+   [32m✓[39m wallet [2m(1)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 2[2mms[22m[39m
+   [32m✓[39m match by id (T48): the event page reloads the same match [2m(2)[22m
+     [32m✓[39m forwards a valid matchId, so the id derives the same match[32m 4[2mms[22m[39m
+     [32m✓[39m without an id it asks for a new match, and an invalid id is refused[32m 1[2mms[22m[39m
+   [31m❯[39m bet [2m(1)[22m
+[31m     [31m×[31m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[39m[32m 15[2mms[22m[39m
+   [31m❯[39m bet: rejections and refusals [2m(2)[22m
+     [32m✓[39m never debits a rejected bet[32m 2[2mms[22m[39m
+[31m     [31m×[31m refuses a body that names a player, odds or a payout, an unknown pick, or no session[39m[32m 5[2mms[22m[39m
+   [32m✓[39m settle [2m(1)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 3[2mms[22m[39m
+   [31m❯[39m settle: the answer holds only the bettor own outcomes (T47a C1) [2m(1)[22m
+[31m     [31m×[31m never returns the outcomes of selections the player did not bet on, and asks the instance of the bet[39m[32m 1[2mms[22m[39m
+   [31m❯[39m match ids: only the catalogue (T47a M4) [2m(1)[22m
+[31m     [31m×[31m refuses made-up ids on the match route, and accepts the catalogue ones[39m[32m 1[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 2[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [32m✓[39m latest bets and sign out (T41b) [2m(3)[22m
+     [32m✓[39m lists only the session player's latest bets, asking the API for that one player[32m 2[2mms[22m[39m
+     [32m✓[39m defaults and clamps the limit, and needs a session[32m 2[2mms[22m[39m
+     [32m✓[39m sign out expires the player cookie server-side and calls nothing upstream[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m13 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 18:50:27
+[2m   Duration [22m 936ms[2m (transform 54%, setup 21%, import 14%, tests 10%, worker 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/player/handlers`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797619827490 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet[2m > [22mreserves for the session player with the match's odds and payout, then debits, and signs a ticket
+[31m[1mAssertionError[22m: expected { …(6) } to match object { playerId: 'web-abc', …(3) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -5,10 +5,9 @@[39m
+[2m      {[22m
+[2m        "eventId": "LM-01",[22m
+[2m        "isLive": false,[22m
+[2m        "market": "match_winner",[22m
+[2m        "odds": "2.30",[22m
+[32m-       "selectionId": "home",[39m
+[2m      },[22m
+[2m    ],[22m
+[2m    "stake": "10.00",[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m250:21[22m[39m
+    [90m248|[39m     ])[33m;[39m
+    [90m249|[39m     [35mconst[39m reserve [33m=[39m sent[[34m1[39m][33m?.[39mbody[33m;[39m
+    [90m250|[39m     [34mexpect[39m(reserve)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                     [31m^[39m
+    [90m251|[39m       playerId[33m:[39m [32m'web-abc'[39m[33m,[39m
+    [90m252|[39m       stake[33m:[39m [32m'10.00'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: rejections and refusals[2m > [22mrefuses a body that names a player, odds or a payout, an unknown pick, or no session
+[31m[1mAssertionError[22m: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m296:91[22m[39m
+    [90m294|[39m       { [33m...[39mslip[33m,[39m matchId[33m:[39m [32m'lm-01'[39m }[33m,[39m
+    [90m295|[39m     ]) {
+    [90m296|[39m       expect((await handleBet(request('/api/wallet/bet', 'web-abc', bo…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m297|[39m     }
+    [90m298|[39m     expect((await handleBet(request('/api/wallet/bet', null, slip), de…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22msettle: the answer holds only the bettor own outcomes (T47a C1)[2m > [22mnever returns the outcomes of selections the player did not bet on, and asks the instance of the bet
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'outcomes')[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m355:25[22m[39m
+    [90m353|[39m     )[33m;[39m
+    [90m354|[39m     const body = (await response.json()) as { results: { outcomes: unk…
+    [90m355|[39m     [34mexpect[39m(body[33m.[39mresults[33m.[39moutcomes)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                         [31m^[39m
+    [90m356|[39m       { market[33m:[39m [32m'match_winner'[39m[33m,[39m selectionId[33m:[39m [32m'home'[39m[33m,[39m isWinning[33m:[39m [35mtrue[39m }[33m,[39m
+    [90m357|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mmatch ids: only the catalogue (T47a M4)[2m > [22mrefuses made-up ids on the match route, and accepts the catalogue ones
+[31m[1mAssertionError[22m: M-0123456789ab: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m367:35[22m[39m
+    [90m365|[39m     [35mfor[39m ([35mconst[39m id [35mof[39m [[32m'M-0123456789ab'[39m[33m,[39m [32m'LM-25'[39m[33m,[39m [32m'lm-01'[39m[33m,[39m [32m'E-1'[39m]) {
+    [90m366|[39m       const response = await handleMatch(request(`/api/demo/match?matc…
+    [90m367|[39m       [34mexpect[39m(response[33m.[39mstatus[33m,[39m id)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                                   [31m^[39m
+    [90m368|[39m     }
+    [90m369|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -1,0 +1,79 @@
+command:   scripts\pnpm.cmd --filter api test test/demo/t47a-review test/wallet/event-closing test/wallet/same-event-legs
+timestamp: 2026-12-18T18:49:57.962Z
+commit:    20676e2
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/demo/t47a-review test/wallet/event-closing test/wallet/same-event-legs
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/same-event-legs.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 282[2mms[22m[39m
+   [31m❯[39m at most one leg per event [2m(2)[22m
+[31m     [31m×[31m rejects two markets of one event with SAME_EVENT_LEGS[39m[32m 8[2mms[22m[39m
+     [32m✓[39m keeps DUPLICATE_SELECTION for the same market twice, and accepts different events[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 18:49:56
+[2m   Duration [22m 1.37s[2m (transform 50%, tests 27%, import 22%, worker 1%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/demo/t47a-review test/wallet/event-closing test/wallet/same-event-legs`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/t47a-review.test.ts[2m [ test/demo/t47a-review.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'find')[39m
+[36m [2m❯[22m test/demo/t47a-review.test.ts:[2m66:32[22m[39m
+    [90m 64|[39m
+    [90m 65|[39m [34mdescribe[39m([32m'M1: the live minute follows the wall clock'[39m[33m,[39m () [33m=>[39m {
+    [90m 66|[39m   const liveId = CATALOGUE_IDS.find((id) => generateMatch(id, T0, SECR…
+    [90m   |[39m                                [31m^[39m
+    [90m 67|[39m
+    [90m 68|[39m   it('advances with the clock, restarts with a new instance, and a sta…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/event-closing.test.ts[2m [ test/wallet/event-closing.test.ts ][22m
+[31m[1mError[22m: test database not ready[39m
+[36m [2m❯[22m Object.pool test/db/test-database.ts:[2m77:24[22m[39m
+    [90m 75|[39m     url[33m,[39m
+    [90m 76|[39m     [35mget[39m [34mpool[39m()[33m:[39m [33mPool[39m {
+    [90m 77|[39m       [35mif[39m ([33m![39mpool) [35mthrow[39m [35mnew[39m [33mError[39m([32m'test database not ready'[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 78|[39m       [35mreturn[39m pool[33m;[39m
+    [90m 79|[39m     }[33m,[39m
+[90m [2m❯[22m test/wallet/event-closing.test.ts:[2m12:38[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/same-event-legs.test.ts[2m > [22mat most one leg per event[2m > [22mrejects two markets of one event with SAME_EVENT_LEGS
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'SAME_EVENT_LEGS' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "SAME_EVENT_LEGS",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/wallet/same-event-legs.test.ts:[2m19:107[22m[39m
+    [90m 17|[39m [34mdescribe[39m([32m'at most one leg per event'[39m[33m,[39m () [33m=>[39m {
+    [90m 18|[39m   [34mit[39m([32m'rejects two markets of one event with SAME_EVENT_LEGS'[39m[33m,[39m () [33m=>[39m {
+    [90m 19|[39m     expect(codes([selection('E-1', '2.00', { market: 'a' }), selection…
+    [90m   |[39m                                                                                                           [31m^[39m
+    [90m 20|[39m       [32m'SAME_EVENT_LEGS'[39m[33m,[39m
+    [90m 21|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

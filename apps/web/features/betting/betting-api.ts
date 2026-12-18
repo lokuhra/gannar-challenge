@@ -1,5 +1,6 @@
 import {
   BalanceSchema,
+  DemoMatchListSchema,
   DemoMatchSchema,
   ErrorSchema,
   type Balance,
@@ -64,19 +65,9 @@ export const bettingApi = {
         : `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
       DemoMatchSchema,
     ),
-  /**
-   * The catalogue of the list page: the BFF list route when it exists. A 404 means the BFF does not
-   * serve the list yet (T47), and the page shows the one demo match; any other failure is real.
-   */
-  getMatches: async (): Promise<DemoMatch[]> => {
-    try {
-      return await call('/api/demo/matches', z.array(DemoMatchSchema));
-    } catch (error) {
-      if (error instanceof ApiFailure && error.status === 404) return [await bettingApi.getMatch()];
-      throw error;
-    }
-  },
-  /** The legacy anonymous demo player (removed with lane A's T55; only the transitional fallback uses it). */
+  /** The seeded catalogue of the list page (`GET /v1/demo/matches`, T47). */
+  getMatches: (): Promise<DemoMatch[]> => call('/api/demo/matches', DemoMatchListSchema),
+  /** The demo player of this browser, created with its cookie on the first visit. */
   startSession: (): Promise<SessionPlayer> => call('/api/demo/session', SessionPlayerSchema, {}),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),
   placeBet: (request: PlaceBetRequest): Promise<PlaceBetResponse> =>

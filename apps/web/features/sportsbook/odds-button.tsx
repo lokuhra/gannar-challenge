@@ -7,7 +7,7 @@ import { cn } from 'ui';
 import { useSlipStore } from '../betting/slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import { useLabels } from './labels';
-import { lineOf, type Market } from './model';
+import type { Market } from './model';
 
 type Selection = Market['selections'][number];
 
@@ -67,7 +67,7 @@ export function OddsButton({
         item.selectionId === selection.selectionId,
     ),
   );
-  const text = labels.selection(match, selection.label, lineOf(market));
+  const text = labels.selection(match, market.market, selection.label);
   const pick = (): void => {
     // Browsing is open; picking an odd needs a session (T55)
     if (!requireLogin()) return;

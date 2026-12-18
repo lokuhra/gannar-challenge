@@ -1,0 +1,16 @@
+command:   node loadtest/run.ts hot-event --rate 300
+timestamp: 2026-12-18T20:23:14.561Z
+commit:    dcdd3f4
+exit code: 0
+------------------------------------------------------------
+
+== hot-event: rate 300 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  dropped_iterations  count<=18
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  http_reqs: 18011 (293.60058631420577/s)
+reconciliation after: OK (clean: true); saved 20261218T2022-T16-hot-event.md
+
+ALL SCENARIOS PASSED

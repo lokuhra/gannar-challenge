@@ -1,0 +1,35 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-18T18:03:08.437Z
+commit:    132633b
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/api/src/demo/market-pricing.ts
+. lint:   97:1  error  Function 'priceOne' has too many lines (104). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/api/src/demo/match-generator.ts
+. lint:   183:88  error  Missing return type on function                         @typescript-eslint/explicit-function-return-type
+. lint:   196:9   error  Blocks are nested too deeply (4). Maximum allowed is 3  max-depth
+. lint: /work/apps/api/src/wallet/reserve.service.ts
+. lint:   17:3  error  Constructor has too many parameters (5). Maximum allowed is 4  max-params
+. lint: /work/apps/api/src/wallet/wallet.module.ts
+. lint:   33:7  error  Method 'useFactory' has too many parameters (5). Maximum allowed is 4  max-params
+. lint: /work/apps/api/test/demo/markets-model.test.ts
+. lint:   49:55  error  Arrow function has too many lines (63). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/api/test/demo/match-generator.test.ts
+. lint:   49:11  error  Blocks are nested too deeply (4). Maximum allowed is 3  max-depth
+. lint: /work/apps/api/test/wallet/demo-price-guard.test.ts
+. lint:   47:52  error  Missing return type on function                                @typescript-eslint/explicit-function-return-type
+. lint:   50:55  error  Arrow function has too many lines (90). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/test/market-labels.test.ts
+. lint:   8:49  error  Missing return type on function  @typescript-eslint/explicit-function-return-type
+. lint: ✖ 10 problems (10 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

@@ -24,6 +24,8 @@ export const SelectionSchema = z.strictObject({
   market: z.string().min(1).max(120),
   odds: OddsSchema,
   isLive: z.boolean(),
+  /** Id of the chosen selection within the market (`market.label`); required on demo events (T47a, H1). */
+  selectionId: z.string().min(1).max(128).optional(),
 });
 export type Selection = z.infer<typeof SelectionSchema>;
 

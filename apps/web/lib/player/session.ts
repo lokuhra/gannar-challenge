@@ -7,7 +7,7 @@ export const PLAYER_SESSION_COOKIE = '__Host-demo_player';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 /** Every visitor's player starts with the same simulated balance. */
 export const DEMO_OPENING_BALANCE = '1000.00';
-export const DEMO_CURRENCY = 'EUR';
+export const DEMO_CURRENCY = 'USD';
 const PLAYER_ID_PREFIX = 'web-';
 
 export function newPlayerId(): string {

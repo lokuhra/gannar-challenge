@@ -22,6 +22,8 @@ vi.mock('next/navigation', () => ({
 const messages = getMessages('en');
 /** A market key the i18n catalogue does not know yet is shown readable (T47 markets arrive without UI changes). */
 const CORRECT_SCORE = 'Correct score';
+/** Line markets carry their line in the title and in the over/under labels (T47). */
+const TOTAL_GOALS = messages.market.total_goals.replace('{line}', '2.5');
 
 const inHours = (hours: number): string => new Date(Date.now() + hours * 36e5).toISOString();
 const match = {
@@ -42,7 +44,9 @@ const match = {
       ],
     },
     {
-      market: 'total_goals',
+      market: 'total_goals_2_5',
+      group: 'total_goals',
+      line: '2.5',
       isLive: false,
       selections: [
         { selectionId: 'over', label: 'over', odds: '4.00' },
@@ -115,12 +119,7 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     ? (JSON.parse(init.body as string) as Record<string, unknown>)
     : undefined;
   calls.push({ url, ...(body ? { body } : {}) });
-  if (url === '/api/demo/matches') {
-    // this BFF has no list route yet: the page falls back to the single demo match
-    return Promise.resolve(
-      Response.json({ code: 'NOT_FOUND', message: 'x', requestId: 'r' }, { status: 404 }),
-    );
-  }
+  if (url === '/api/demo/matches') return Promise.resolve(Response.json([match]));
   if (url.startsWith('/api/demo/match')) {
     if (url.includes('matchId=GONE')) {
       return Promise.resolve(
@@ -277,7 +276,7 @@ describe('match list: featured carousel (T48b)', () => {
     renderPage(<MatchListPage scope="all" />);
     await screen.findByRole('region', { name: messages.sportsbook.featured });
     await user.click(within(group()).getByRole('button', { name: messages.sportsbook.nextMarket }));
-    expect(within(group()).getByText(`${messages.market.total_goals} 2.5`)).toBeInTheDocument();
+    expect(within(group()).getByText(TOTAL_GOALS)).toBeInTheDocument();
     expect(within(group()).getAllByRole('button', { name: /\d\.\d\d$/ })).toHaveLength(2);
     await user.click(within(group()).getByRole('button', { name: messages.sportsbook.nextMarket }));
     expect(
@@ -286,7 +285,7 @@ describe('match list: featured carousel (T48b)', () => {
     await user.click(
       within(group()).getByRole('button', { name: messages.sportsbook.previousMarket }),
     );
-    expect(within(group()).getByText(`${messages.market.total_goals} 2.5`)).toBeInTheDocument();
+    expect(within(group()).getByText(TOTAL_GOALS)).toBeInTheDocument();
   });
 });
 
@@ -322,7 +321,7 @@ describe('match list: tabs, columns and groups (T48b)', () => {
     // a Radix trigger, not a native select, so the open list can be styled like the GANNAR one
     expect(first.tagName).toBe('BUTTON');
     expect(first).toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
-    expect(second).toHaveTextContent(`${messages.market.total_goals} 2.5`);
+    expect(second).toHaveTextContent(TOTAL_GOALS);
     expect(within(liveRow()).getByRole('button', { name: /Over 2\.5.*1\.63/ })).toBeInTheDocument();
     expect(
       within(liveRow()).getByRole('button', { name: /Under 2\.5.*2\.23/ }),
@@ -330,11 +329,12 @@ describe('match list: tabs, columns and groups (T48b)', () => {
     await user.click(second);
     const list = await screen.findByRole('listbox');
     expect(within(list).getAllByRole('option').length).toBeGreaterThan(1);
-    // options follow the catalogue order: 1x2, the plain total, the total at 2.5
-    await user.click(within(list).getAllByRole('option')[1] as HTMLElement);
+    const choice = within(list).getAllByRole('option')[1] as HTMLElement;
+    const chosen = choice.textContent;
+    await user.click(choice);
     expect(list).not.toBeInTheDocument();
-    // the live match has no plain total: its second column is empty, the odds are gone
-    expect(within(liveRow()).queryByRole('button', { name: /Over/ })).not.toBeInTheDocument();
+    // the trigger shows the market picked for the second column
+    expect(second).toHaveTextContent(chosen);
   });
 });
 
@@ -448,11 +448,7 @@ describe('event page (T48)', () => {
     const trail = screen.getByRole('navigation', { name: messages.sportsbook.breadcrumb });
     expect(within(trail).getByText('Serie A')).toBeInTheDocument();
     expect(within(trail).getByText('Lions vs Tigers')).toHaveAttribute('aria-current', 'page');
-    for (const title of [
-      messages.market.match_winner,
-      messages.market.total_goals,
-      CORRECT_SCORE,
-    ]) {
+    for (const title of [messages.market.match_winner, TOTAL_GOALS, CORRECT_SCORE]) {
       expect(screen.getByRole('heading', { name: title, level: 2 })).toBeInTheDocument();
     }
     // asked the API for this very match
@@ -466,7 +462,7 @@ describe('event page (T48)', () => {
     const winner = screen.getByRole('region', { name: messages.market.match_winner });
     expect(within(winner).getByRole('list')).toHaveAttribute('data-columns', '3');
     expect(
-      within(screen.getByRole('region', { name: messages.market.total_goals })).getByRole('list'),
+      within(screen.getByRole('region', { name: TOTAL_GOALS })).getByRole('list'),
     ).toHaveAttribute('data-columns', '2');
     const toggle = within(winner).getByRole('button', { name: messages.sportsbook.collapse });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -521,7 +517,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
       );
     };
     await click(messages.market.match_winner, /Lions/);
-    await click(messages.market.total_goals, /Over.*4\.00/);
+    await click(TOTAL_GOALS, /Over 2\.5.*4\.00/);
     expect(screen.getByText('$92.00')).toBeInTheDocument(); // 10.00 x 2.30 x 4.00
     await click(messages.market.match_winner, /Draw/); // same market: replaces
     expect(

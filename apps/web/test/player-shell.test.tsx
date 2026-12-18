@@ -18,7 +18,7 @@ vi.mock('next/navigation', () => ({
 const en = getMessages('en');
 const wallet = {
   playerId: 'web-abc',
-  currency: 'EUR',
+  currency: 'USD',
   total: '1000.00',
   held: '10.00',
   available: '990.00',
@@ -27,7 +27,7 @@ const bets = [
   {
     reserveId: 'W-2',
     state: 'DEBITED',
-    currency: 'EUR',
+    currency: 'USD',
     stake: '10.00',
     potentialPayout: '23.00',
     payout: null,
@@ -38,7 +38,7 @@ const bets = [
   {
     reserveId: 'W-1',
     state: 'SETTLED',
-    currency: 'EUR',
+    currency: 'USD',
     stake: '5.00',
     potentialPayout: '10.00',
     payout: '10.00',
@@ -90,14 +90,14 @@ describe('player header (T41b)', () => {
     renderShell();
     const pill = await screen.findByRole('button', { name: new RegExp(en.account.balanceMenu) });
     await waitFor(() => {
-      expect(pill).toHaveTextContent('€990.00');
+      expect(pill).toHaveTextContent('$990.00');
     });
     await user.click(pill);
     const details = await screen.findByRole('menu');
-    expect(within(details).getByText(en.account.total).nextSibling).toHaveTextContent('€1,000.00');
-    expect(within(details).getByText(en.account.held).nextSibling).toHaveTextContent('€10.00');
+    expect(within(details).getByText(en.account.total).nextSibling).toHaveTextContent('$1,000.00');
+    expect(within(details).getByText(en.account.held).nextSibling).toHaveTextContent('$10.00');
     expect(within(details).getByText(en.account.available).nextSibling).toHaveTextContent(
-      '€990.00',
+      '$990.00',
     );
   });
 

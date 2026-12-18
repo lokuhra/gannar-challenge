@@ -6,11 +6,14 @@ const db = useTestDatabase();
 
 const EXPECTED_TABLES = [
   'bets',
+  'closed_events',
+  'currency_conversions',
   'dead_letters',
   'decisions',
   'event_liability',
   'inbox_events',
   'ledger',
+  'legacy_bets',
   'login_rate_windows',
   'operations',
   'operators',

@@ -1,0 +1,144 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/match-generator.test.ts test/demo/markets-model.test.ts
+timestamp: 2026-12-18T17:48:10.607Z
+commit:    db0d54c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 146[2mms[22m[39m
+   [31m❯[39m T08 seeded match generator [2m(6)[22m
+     [32m✓[39m gives the same match for the same seed and different matches for different seeds[32m 13[2mms[22m[39m
+     [32m✓[39m is a valid contract DemoMatch with distinct teams, for every seed[32m 34[2mms[22m[39m
+[31m     [31m×[31m emits exactly the catalogue market and selection keys, in every match[39m[32m 8[2mms[22m[39m
+     [32m✓[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[32m 28[2mms[22m[39m
+     [32m✓[39m marks live matches with live markets and upcoming ones without[32m 7[2mms[22m[39m
+     [32m✓[39m newMatchId gives valid, distinct ids[32m 1[2mms[22m[39m
+   [31m❯[39m T08 match results (D904: one outcome per selection) [2m(5)[22m
+     [32m✓[39m is deterministic per match[32m 1[2mms[22m[39m
+     [32m✓[39m returns one outcome per selection of every market, with market, selectionId and isWinning[32m 17[2mms[22m[39m
+[31m     [31m×[31m has exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two[39m[32m 1[2mms[22m[39m
+     [32m✓[39m is consistent across markets (same score drives them all)[32m 29[2mms[22m[39m
+     [32m✓[39m produces every kind of result across seeds[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 17:48:08
+[2m   Duration [22m 1.46s[2m (transform 72%, tests 13%, import 13%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/match-generator.test.ts test/demo/markets-model.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/markets-model.test.ts[2m [ test/demo/markets-model.test.ts ][22m
+[31m[1mTypeError[22m: generateCatalogue is not a function[39m
+[36m [2m❯[22m test/demo/markets-model.test.ts:[2m15:21[22m[39m
+    [90m 13|[39m
+    [90m 14|[39m [34mdescribe[39m([32m'T47 match catalogue'[39m[33m,[39m () [33m=>[39m {
+    [90m 15|[39m   [35mconst[39m catalogue [33m=[39m [34mgenerateCatalogue[39m([33mNOW[39m)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 16|[39m
+    [90m 17|[39m   it('lists several valid matches across leagues, live and upcoming, e…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 seeded match generator[2m > [22memits exactly the catalogue market and selection keys, in every match
+[31m[1mAssertionError[22m: expected [ 'match_winner', …(3) ] to deeply equal [ 'match_winner', …(54) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "match_winner",[22m
+[2m    "double_chance",[22m
+[31m+   "total_goals",[39m
+[2m    "both_teams_to_score",[22m
+[32m-   "total_goals_0_5",[39m
+[32m-   "total_goals_1_5",[39m
+[32m-   "total_goals_2_5",[39m
+[32m-   "total_goals_3_5",[39m
+[32m-   "total_goals_4_5",[39m
+[32m-   "total_goals_5_5",[39m
+[32m-   "home_total_goals_0_5",[39m
+[32m-   "away_total_goals_0_5",[39m
+[32m-   "home_total_goals_1_5",[39m
+[32m-   "away_total_goals_1_5",[39m
+[32m-   "home_total_goals_2_5",[39m
+[32m-   "away_total_goals_2_5",[39m
+[32m-   "home_total_goals_3_5",[39m
+[32m-   "away_total_goals_3_5",[39m
+[32m-   "exact_goals",[39m
+[32m-   "correct_score",[39m
+[32m-   "winning_margin",[39m
+[32m-   "handicap_3way_m2",[39m
+[32m-   "handicap_3way_m1",[39m
+[32m-   "handicap_3way_p1",[39m
+[32m-   "handicap_3way_p2",[39m
+[32m-   "first_half_winner",[39m
+[32m-   "second_half_winner",[39m
+[32m-   "half_time_full_time",[39m
+[32m-   "first_half_total_goals_0_5",[39m
+[32m-   "second_half_total_goals_0_5",[39m
+[32m-   "first_half_total_goals_1_5",[39m
+[32m-   "second_half_total_goals_1_5",[39m
+[32m-   "first_half_total_goals_2_5",[39m
+[32m-   "second_half_total_goals_2_5",[39m
+[32m-   "both_halves_over_0_5",[39m
+[32m-   "interval_result_0_15",[39m
+[32m-   "interval_result_15_30",[39m
+[32m-   "interval_result_30_45",[39m
+[32m-   "interval_result_45_60",[39m
+[32m-   "interval_result_60_75",[39m
+[32m-   "interval_result_75_90",[39m
+[32m-   "result_at_minute_30",[39m
+[32m-   "result_at_minute_70",[39m
+[32m-   "first_goal",[39m
+[32m-   "last_goal",[39m
+[32m-   "corners_1x2",[39m
+[32m-   "corners_handicap_3way_m3",[39m
+[32m-   "corners_handicap_3way_m2",[39m
+[32m-   "corners_handicap_3way_m1",[39m
+[32m-   "corners_handicap_3way_p1",[39m
+[32m-   "corners_handicap_3way_p2",[39m
+[32m-   "corners_handicap_3way_p3",[39m
+[32m-   "first_corner",[39m
+[32m-   "last_corner",[39m
+[32m-   "cards_1x2",[39m
+[32m-   "first_card",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m27:44[22m[39m
+    [90m 25|[39m     [35mfor[39m ([35mconst[39m seed [35mof[39m [33mSEEDS[39m) {
+    [90m 26|[39m       [35mconst[39m { markets } [33m=[39m [34mgenerateMatch[39m(seed[33m,[39m [33mNOW[39m)[33m;[39m
+    [90m 27|[39m       expect(markets.map((m) => m.market)).toEqual(MARKET_DEFS.map((d)…
+    [90m   |[39m                                            [31m^[39m
+    [90m 28|[39m       [35mfor[39m ([35mconst[39m market [35mof[39m markets) {
+    [90m 29|[39m         [35mconst[39m def [33m=[39m [33mMARKET_DEFS[39m[33m.[39m[34mfind[39m((d) [33m=>[39m d[33m.[39mid [33m===[39m market[33m.[39mmarket)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/match-generator.test.ts[2m > [22mT08 match results (D904: one outcome per selection)[2m > [22mhas exactly one winner in match_winner, total_goals, both_teams_to_score and double_chance has two
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/demo/match-generator.test.ts:[2m93:42[22m[39m
+    [90m 91|[39m         results.outcomes.filter((o) => o.market === market && o.isWinn…
+    [90m 92|[39m       [34mexpect[39m([34mwinners[39m([32m'match_winner'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m 93|[39m       [34mexpect[39m([34mwinners[39m([32m'total_goals_2_5'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 94|[39m       [34mexpect[39m([34mwinners[39m([32m'both_teams_to_score'[39m))[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m 95|[39m       [34mexpect[39m([34mwinners[39m([32m'double_chance'[39m))[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

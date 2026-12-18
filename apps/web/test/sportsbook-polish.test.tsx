@@ -85,19 +85,7 @@ describe('the match list request (T48c)', () => {
     expect(fetcher.mock.calls[0]?.[0]).toBe('/api/demo/matches');
   });
 
-  it('falls back to the single demo match while the BFF has no list route yet (404)', async () => {
-    const fetcher = vi.fn((url: string) =>
-      Promise.resolve(
-        url === '/api/demo/matches'
-          ? Response.json({ code: 'NOT_FOUND', message: 'x', requestId: 'r' }, { status: 404 })
-          : Response.json(one),
-      ),
-    );
-    vi.stubGlobal('fetch', fetcher);
-    expect((await bettingApi.getMatches()).map((m) => m.matchId)).toEqual(['E-1']);
-  });
-
-  it('does not hide a real failure behind the fallback', async () => {
+  it('a failure of the list request is not hidden', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>

@@ -61,6 +61,12 @@ Every operation commits to PostgreSQL (`synchronous_commit = on`) before returni
 4. Locks are held for microseconds; different players never contend; same-player requests queue on the wallet row.
 5. Pool sized per replica; load shedding returns `503 OVERLOADED` with `Retry-After` rather than queueing unboundedly.
 
+## Demo price control (T47, D132)
+
+`reserve` refuses a selection of a match this API generates (`M-`/`LM-` event ids) when its market is not on offer now (`MARKET_SUSPENDED`) or its odds / `isLive` differ from what the server offers (`ODDS_CHANGED`). Evaluated with the other pure checks, so the decision is persisted and the hold atomic like any rejection (CA-7). Provider-priced events are not touched.
+
+T47a (D134): the odds must be those of the **selection** named by `Selection.selectionId` (required on demo events); a demo-looking id that is not exactly `LM-01..LM-24` or `M-` + 12 hex digits (any case) is `MARKET_SUSPENDED` and never priced. A demo match is played in **instances** of 90 minutes (the live minute follows the clock; each instance draws a fresh timeline). The outcome of a demo match is drawn from the timeline of **one player** (the seed includes the player id), and a live match is shown from the viewing player's timeline (`playerId` query of `GET /v1/demo/match[es]`). A settle closes the demo events of the bet for that player and the instance stored with the bet (`closed_events (player_id, event_id, instance)`, written by `apply_settle` in the settle transaction); `reserve` then rejects that player's legs on a closed event with `EVENT_CLOSED`, decided in its own transaction after taking the player's closing lock, which `settle` takes first too. `POST /v1/demo/matches/{id}/results` takes `{playerId, reserveId}` and returns only the outcome of the selection of that bet, for the instance of `bet.created_at`; no moment comes from the caller (T47b, D137, D138).
+
 ## Authentication
 Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back office uses operator sessions (spec 004).
 

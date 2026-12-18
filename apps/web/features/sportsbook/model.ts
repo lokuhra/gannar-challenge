@@ -19,18 +19,65 @@ export function cycleIndex(index: number, step: number, length: number): number 
   return (((index + step) % length) + length) % length;
 }
 
-/** The markets a card can show: it has three odds buttons, so 2 or 3 selections. */
-export function cardMarkets(match: DemoMatch): Market[] {
-  return match.markets.filter((m) => m.selections.length >= 2 && m.selections.length <= 3);
-}
+/** Families a card cycles through; the rest of the catalogue lives on the event page. */
+const CARD_GROUPS: ReadonlySet<string> = new Set([
+  'match_winner',
+  'double_chance',
+  'both_teams_to_score',
+  'total_goals',
+  'first_half_winner',
+  'corners_1x2',
+]);
+const CARD_LINE = '2.5';
 
-function dayNumber(date: Date): number {
-  return Math.floor(
-    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() / 864e5,
+/** The markets a card can show: main ones that fit three odds buttons (2 or 3 selections). */
+export function cardMarkets(match: DemoMatch): Market[] {
+  return match.markets.filter(
+    (m) =>
+      m.selections.length >= 2 &&
+      m.selections.length <= 3 &&
+      CARD_GROUPS.has(m.group ?? m.market) &&
+      (m.line === undefined || m.line === CARD_LINE),
   );
 }
 
-/** Local calendar day, so "today" and "tomorrow" follow the player's clock. */
+/** Kickoffs and day sections are shown in the Colombian time zone by default (owner, T47). */
+export const DISPLAY_TIME_ZONE = 'America/Bogota';
+
+const ZONED = new Intl.DateTimeFormat('en-GB', {
+  timeZone: DISPLAY_TIME_ZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** Calendar fields of an instant in the display zone. */
+function zoned(date: Date): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+} {
+  const parts = Object.fromEntries(ZONED.formatToParts(date).map((p) => [p.type, Number(p.value)]));
+  return {
+    year: parts['year'] ?? 0,
+    month: parts['month'] ?? 1,
+    day: parts['day'] ?? 1,
+    hour: parts['hour'] ?? 0,
+    minute: parts['minute'] ?? 0,
+  };
+}
+
+function dayNumber(date: Date): number {
+  const { year, month, day } = zoned(date);
+  return Math.floor(Date.UTC(year, month - 1, day) / 864e5);
+}
+
+/** Calendar day in the display zone, so "today" and "tomorrow" are Colombian days. */
 export function sectionOf(match: DemoMatch, now: Date): Section {
   if (match.isLive) return 'live';
   const diff = Math.round(dayNumber(new Date(match.startsAt)) - dayNumber(now));
@@ -67,11 +114,11 @@ export function groupByLeague(
 }
 
 function dayKey(iso: string): string {
-  const date = new Date(iso);
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const { year, month, day } = zoned(new Date(iso));
+  return `${String(year)}-${pad(month)}-${pad(day)}`;
 }
 
-/** One group per local day, earliest first. */
+/** One group per Bogota day, earliest first. */
 export function groupByTime(
   matches: readonly DemoMatch[],
 ): { day: string; matches: DemoMatch[] }[] {
@@ -83,10 +130,10 @@ export function groupByTime(
   return [...groups].map(([day, list]) => ({ day, matches: list }));
 }
 
-/** "18/12 · 14:30" in the player's local time, the format of the GANNAR card. */
+/** "18/12 · 14:30" in Bogota time, the format of the GANNAR card. */
 export function formatKickoff(iso: string): string {
-  const date = new Date(iso);
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)} · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const { day, month, hour, minute } = zoned(new Date(iso));
+  return `${pad(day)}/${pad(month)} · ${pad(hour)}:${pad(minute)}`;
 }
 
 /** Period and `mm:ss` clock of a live match from its minute (the contract carries minutes, so seconds are 00). */

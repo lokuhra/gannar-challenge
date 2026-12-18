@@ -3,6 +3,7 @@ import {
   BET_STATES,
   DECISIONS,
   DEMO_PROFILES,
+  MARKET_DEFS,
   ERROR_CODES,
   OPERATOR_ROLES,
   REASON_CODES,
@@ -101,5 +102,20 @@ describe('ICU plurals', () => {
       values: Record<string, number>,
     ) => string;
     expect(t('slip.selectionCount', { count })).toBe(expected);
+  });
+});
+
+describe('T47 markets', () => {
+  it('translates every market family and every selection label of the contract catalogue', () => {
+    for (const def of MARKET_DEFS) {
+      expect(MARKET_KEYS, def.group).toContain(def.group);
+    }
+    const numeric =
+      /^(\d+|\d+_\d+|home_by_\d(_plus)?|away_by_\d(_plus)?|(home|draw|away)_(home|draw|away))$/;
+    for (const def of MARKET_DEFS) {
+      for (const label of def.selections) {
+        if (!numeric.test(label)) expect(SELECTION_KEYS, `${def.id} ${label}`).toContain(label);
+      }
+    }
   });
 });

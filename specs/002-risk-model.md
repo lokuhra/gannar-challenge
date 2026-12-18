@@ -19,7 +19,7 @@ All limits are `base value x level multiplier`; live selections use the lower `l
 | `STAKE_ABOVE_MAX` | stake > max stake | 500.00 (live 250.00) | Caps single-bet loss; live prices move faster so half |
 | `PAYOUT_ABOVE_MAX` | potentialPayout > max payout per bet | 50,000.00 | Caps single-bet liability |
 | `PLAYER_EXPOSURE_LIMIT` | open (reserved+debited, unsettled) net liability of the player + this bet > cap | 100,000.00 | Limits what one account can win at once |
-| `EVENT_LIABILITY_LIMIT` | house net liability on any event/market in the bet + this bet > cap | 2,000,000.00 | Limits correlated loss on a single match |
+| `EVENT_LIABILITY_LIMIT` | house net liability on any event in the bet (all its markets together, D130) + this bet > cap | 2,000,000.00 | Limits correlated loss on a single match |
 | `VELOCITY_LIMIT` | accepted+attempted bets in the last 10 s > cap | 20 | Bot / burst protection |
 | `TOO_MANY_SELECTIONS` | selections > 10 | 10 | Accumulator blow-up |
 | `ODDS_OUT_OF_RANGE` | any odds < 1.01 or > 1000.00 | n/a | Bad price data |
@@ -27,6 +27,10 @@ All limits are `base value x level multiplier`; live selections use the lower `l
 | `CURRENCY_MISMATCH` | currency differs from the wallet's | n/a | Single currency per wallet |
 | `PLAYER_BLOCKED` | level = BLOCKED | n/a | Operator or score block |
 | `DUPLICATE_SELECTION` | same event+market twice | n/a | Correlated legs |
+| `MARKET_SUSPENDED` | on a match this API generates (`M-`/`LM-` ids): the market is not on offer now (closed by the live play, or unknown) | n/a | A visible outcome cannot be bet on (T47, D132) |
+| `ODDS_CHANGED` | on such a match: the odds are not an odds of that market now, or `isLive` is wrong | n/a | The server owns the price; no stale prices, no live bet passed as pre-match (T47, D132) |
+| `EVENT_CLOSED` | a leg on a demo event (`LM-`/`M-`) whose current instance this player already settled: they know its outcome (per player, T47b) | n/a | Nothing is bet on a result already known (D134, D137); read in the reserve transaction, serialised with the player's settle (D138) |
+| `SAME_EVENT_LEGS` | two markets of one event in one bet | n/a | Correlated legs must not be multiplied as independent: one leg per event (T47a, D134). The same market twice stays `DUPLICATE_SELECTION` |
 
 Net liability of a bet = `potentialPayout - stake`. Event liability charges **the full net liability to every event in the bet** (conservative for accumulators; documented over-estimate).
 

@@ -20,7 +20,7 @@ export function MarketCard({ match, market }: { match: DemoMatch; market: Market
   const labels = useLabels();
   const [open, setOpen] = useState(true);
   const id = useId();
-  const title = labels.market(market.market);
+  const title = labels.market(market.market, match);
   const columns = selectionColumns(market.selections.length);
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl bg-card p-3">

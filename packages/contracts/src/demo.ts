@@ -84,6 +84,16 @@ export const CreateDemoPlayersRequestSchema = z.strictObject({
 });
 export type CreateDemoPlayersRequest = z.infer<typeof CreateDemoPlayersRequestSchema>;
 
+/**
+ * Body of the results call (T47b): the bet whose outcome is asked. The instance of the match is the
+ * one stored with the bet, never a moment chosen by the caller.
+ */
+export const DemoResultsRequestSchema = z.strictObject({
+  playerId: PlayerIdSchema,
+  reserveId: ReserveIdSchema,
+});
+export type DemoResultsRequest = z.infer<typeof DemoResultsRequestSchema>;
+
 export const DemoMatchResultsSchema = z.object({
   matchId: EventIdSchema,
   outcomes: z.array(

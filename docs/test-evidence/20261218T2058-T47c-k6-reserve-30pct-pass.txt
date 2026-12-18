@@ -1,0 +1,18 @@
+command:   node loadtest/run.ts reserve-1000rps --rate 300
+timestamp: 2026-12-18T20:58:51.696Z
+commit:    0c38402
+exit code: 0
+------------------------------------------------------------
+
+== reserve-1000rps: rate 300 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  server_errors  count==0
+  PASS  iterations  count>=75735
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  dropped_iterations  count<=90
+  http_reqs: 89985 (298.47160538214274/s)
+reconciliation after: OK (clean: true); saved 20261218T2053-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED

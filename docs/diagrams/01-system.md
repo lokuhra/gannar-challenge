@@ -246,7 +246,7 @@ sequenceDiagram
     C->>W: web pool (round robin)
     W->>I: POST /v1/demo/players (provider key)
     I->>A: api pool
-    A->>D: create demo player, 1,000.00 EUR
+    A->>D: create demo player, 1,000.00 USD
     A-->>W: player web-<24 hex>
     W-->>B: 200 + Set-Cookie __Host-demo_player=id.HMAC (HttpOnly, Secure, SameSite=Strict)
 

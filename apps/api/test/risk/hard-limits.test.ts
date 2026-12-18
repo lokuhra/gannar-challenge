@@ -141,14 +141,14 @@ describe('spec 002 CA-1: bet structure and player state', () => {
     expect(await reasonsFor({ currency: 'EUR' })).toEqual(['CURRENCY_MISMATCH']);
   });
 
-  it('DUPLICATE_SELECTION: same event and market twice rejects; same event, other market passes', async () => {
+  it('DUPLICATE_SELECTION: same event and market twice rejects; same event, other market is SAME_EVENT_LEGS (T47a)', async () => {
     const twice = [selection('HL-D'), selection('HL-D')];
     expect(await reasonsFor({ selections: twice })).toEqual(['DUPLICATE_SELECTION']);
     const otherMarket = [
       selection('HL-D'),
       selection('HL-D', '2.00', { market: 'Both teams score' }),
     ];
-    expect(await reasonsFor({ selections: otherMarket })).toEqual([]);
+    expect(await reasonsFor({ selections: otherMarket })).toEqual(['SAME_EVENT_LEGS']);
   });
 
   it('PLAYER_BLOCKED: a stored BLOCKED level or a BLOCKED override rejects', async () => {
