@@ -5,6 +5,7 @@ import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer, HASH_A } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   acceptedBet,
   answered,
@@ -27,6 +28,8 @@ import {
 
 // spec 003 CA-10: expiry releases the hold once, safe with concurrent jobs (FOR UPDATE SKIP LOCKED).
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 /** Rule set 2: v1 without the velocity cap, so one player can hold many bets at once. */
 const NO_VELOCITY_VERSION = 2;
 const JOBS = 8;

@@ -1,0 +1,212 @@
+command:   scripts\pnpm.cmd --filter api test test/wallet/reconciliation -t detects corrupted data
+timestamp: 2026-12-18T02:25:10.951Z
+commit:    245076c
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/wallet/reconciliation -t detects corrupted data
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m9 failed[39m[2m | [22m[33m3 skipped[39m[2m)[22m[33m 400[2mms[22m[39m
+   [2m[90m↓[39m[22m spec 003 CA-11: reconciliation of consistent data [2m(2)[22m
+     [2m[90m↓[39m[22m reports OK with every wallet checked after every bet state of spec 003
+     [2m[90m↓[39m[22m assertReconciled passes on consistent data
+   [31m❯[39m spec 003 CA-11: reconciliation detects corrupted data [2m(10)[22m
+[31m     [31m×[31m a balance changed without a ledger row is a BALANCE_MISMATCH of that player[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m a held amount changed without a ledger row is a HELD_MISMATCH and an OPEN_HOLDS_MISMATCH[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m a ledger row without the wallet change is a BALANCE_MISMATCH of that player[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m an exposure counter that drifted from the open bets is an EXPOSURE_MISMATCH[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m a negative balance (constraints dropped) is reported as NEGATIVE_BALANCE[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m a hold above the balance is reported as NEGATIVE_AVAILABLE[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m player exposure above the cap is a PLAYER_EXPOSURE_ABOVE_CAP with the cap and the value[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m event liability above the cap is an EVENT_LIABILITY_ABOVE_CAP of that event[39m[32m 4[2mms[22m[39m
+     [32m✓[39m after every rollback the data reconciles again[32m 1[2mms[22m[39m
+[31m     [31m×[31m assertReconciled throws with the violation list on corrupted data[39m[32m 6[2mms[22m[39m
+   [2m[90m↓[39m[22m spec 003 CA-11: GET /v1/backoffice/reconciliation [2m(1)[22m
+     [2m[90m↓[39m[22m answers 200 with exactly the contract Reconciliation shape
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (13)[39m
+[2m   Start at [22m 02:25:09
+[2m   Duration [22m 1.39s[2m (transform 41%, tests 32%, import 27%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/wallet/reconciliation -t detects corrupted data`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22ma balance changed without a ledger row is a BALANCE_MISMATCH of that player
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m159:27[22m[39m
+    [90m157|[39m     })[33m;[39m
+    [90m158|[39m
+    [90m159|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m160|[39m     [34mexpect[39m(report[33m.[39mmismatches)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m161|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m([
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22ma held amount changed without a ledger row is a HELD_MISMATCH and an OPEN_HOLDS_MISMATCH
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m179:27[22m[39m
+    [90m177|[39m     })[33m;[39m
+    [90m178|[39m
+    [90m179|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m180|[39m     [34mexpect[39m(report[33m.[39mmismatches)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m181|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22ma ledger row without the wallet change is a BALANCE_MISMATCH of that player
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m200:27[22m[39m
+    [90m198|[39m     })[33m;[39m
+    [90m199|[39m
+    [90m200|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m201|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m([
+    [90m202|[39m       [34mviolation[39m({
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22man exposure counter that drifted from the open bets is an EXPOSURE_MISMATCH
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { kind: 'EXPOSURE_MISMATCH', …(5) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "actual": "999",[39m
+[32m-     "eventId": null,[39m
+[32m-     "expected": "1000",[39m
+[32m-     "kind": "EXPOSURE_MISMATCH",[39m
+[32m-     "playerId": "rc-debited",[39m
+[32m-     "shard": null,[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m218:31[22m[39m
+    [90m216|[39m     })[33m;[39m
+    [90m217|[39m
+    [90m218|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                               [31m^[39m
+    [90m219|[39m       [34mviolation[39m({
+    [90m220|[39m         kind[33m:[39m [32m'EXPOSURE_MISMATCH'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22ma negative balance (constraints dropped) is reported as NEGATIVE_BALANCE
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m236:27[22m[39m
+    [90m234|[39m
+    [90m235|[39m     // rc-void holds nothing, so its available amount (balance - held)…
+    [90m236|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m237|[39m     [34mexpect[39m(report[33m.[39mnegativeBalances)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m238|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22ma hold above the balance is reported as NEGATIVE_AVAILABLE
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m253:37[22m[39m
+    [90m251|[39m
+    [90m252|[39m     [35mconst[39m held [33m=[39m ([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m [32m'rc-open'[39m))[33m.[39mheld[33m;[39m
+    [90m253|[39m     [34mexpect[39m(report[33m.[39mnegativeBalances)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m254|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+    [90m255|[39m       expect[33m.[39m[34marrayContaining[39m([
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22mplayer exposure above the cap is a PLAYER_EXPOSURE_ABOVE_CAP with the cap and the value
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m269:27[22m[39m
+    [90m267|[39m     })[33m;[39m
+    [90m268|[39m
+    [90m269|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m270|[39m     [34mexpect[39m(report[33m.[39mexposureBreaches)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m271|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22mevent liability above the cap is an EVENT_LIABILITY_ABOVE_CAP of that event
+[31m[1mAssertionError[22m: expected 'OK' to be 'MISMATCH' // Object.is equality[39m
+
+Expected: [32m"MISMATCH"[39m
+Received: [31m"OK"[39m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m291:27[22m[39m
+    [90m289|[39m     })[33m;[39m
+    [90m290|[39m
+    [90m291|[39m     [34mexpect[39m(report[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'MISMATCH'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m292|[39m     [34mexpect[39m(report[33m.[39mexposureBreaches)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m293|[39m     [34mexpect[39m(report[33m.[39mviolations)[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts[2m > [22mspec 003 CA-11: reconciliation detects corrupted data[2m > [22massertReconciled throws with the violation list on corrupted data
+[31m[1mAssertionError[22m: promise resolved "{ status: 'OK', …(6) }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ {[39m
+[31m+   "checkedAt": "2026-12-18T02:25:10.490Z",[39m
+[31m+   "exposureBreaches": 0,[39m
+[31m+   "mismatches": 0,[39m
+[31m+   "negativeBalances": 0,[39m
+[31m+   "status": "OK",[39m
+[31m+   "violations": [],[39m
+[31m+   "walletsChecked": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/wallet/reconciliation.test.ts:[2m315:37[22m[39m
+    [90m313|[39m       [35mawait[39m client[33m.[39m[34mquery[39m([32m'BEGIN'[39m)[33m;[39m
+    [90m314|[39m       await client.query('UPDATE wallets SET balance = balance + 1 WHE…
+    [90m315|[39m       await expect(assertReconciled(client)).rejects.toThrow(/BALANCE_…
+    [90m   |[39m                                     [31m^[39m
+    [90m316|[39m     } [35mfinally[39m {
+    [90m317|[39m       [35mawait[39m client[33m.[39m[34mquery[39m([32m'ROLLBACK'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+

@@ -5,6 +5,7 @@ import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   acceptedBet,
   betRow,
@@ -29,6 +30,8 @@ import {
 // row, in the shared lock order, so concurrent operations on one bet or one wallet move money
 // once, never deadlock, and leave the ledger reconciled.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const NO_VELOCITY_VERSION = 2;
 const CONCURRENCY = 30;
 let pool: Pool;

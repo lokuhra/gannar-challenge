@@ -4,6 +4,7 @@ import type { OperationsService } from '../../src/wallet/operations.service';
 import type { ReserveService } from '../../src/wallet/reserve.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from '../wallet/reconciliation-helper';
 import {
   cancelRequest,
   debitRequest,
@@ -29,6 +30,8 @@ import {
 // dead_letters (RESERVE_REJECTED) in the same transaction as the rejection and never moves money:
 // balance and ledger unchanged, payout never credited.
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const RACES = 15;
 /** More than the 100.00 opening balance: rejected INSUFFICIENT_FUNDS. */
 const UNAFFORDABLE_STAKE = '100.01';

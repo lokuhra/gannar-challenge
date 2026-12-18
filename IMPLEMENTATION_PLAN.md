@@ -74,15 +74,15 @@ PL/pgSQL functions + endpoints. Implicit debit on settle-before-debit; late debi
 **Verification:** `node scripts/evidence.ts T05 operations -- scripts\pnpm.cmd --filter api test test/wallet test/out-of-order`
 **Dep.:** T04 · **Folders:** `apps/api/src/wallet`, `apps/api/db`, `apps/api/test` · **Size:** L
 
-### - [ ] T06 [A]: Idempotency and replay
+### - [x] T06 [A]: Idempotency and replay
 Canonical payload hash; stored responses returned with `idempotentReplay: true`; `409 IDEMPOTENCY_CONFLICT` on mismatch; 100 concurrent identical reserves; replay of every operation after an API restart (new Nest app on the same DB).
 **Criteria:** spec 003 CA-3, CA-4, CA-5.
 **Verification:** `node scripts/evidence.ts T06 idempotency -- scripts\pnpm.cmd --filter api test test/idempotency`
 **Dep.:** T05 · **Folders:** `apps/api/src/wallet`, `apps/api/test/idempotency` · **Size:** M
 
-### - [ ] T07 [A]: Reconciliation
+### - [x] T07 [A]: Reconciliation
 SQL invariant check (`balance = opening + sum(balance_delta)`, `held = sum(held_delta)`, no negatives, no exposure above cap) as a service, a test helper called at the end of every money test, and `GET /v1/backoffice/reconciliation` (auth added in T12).
-**Criteria:** spec 003 CA-11.
+**Criteria:** spec 003 CA-11. [x]
 **Verification:** `node scripts/evidence.ts T07 reconciliation -- scripts\pnpm.cmd --filter api test test/wallet/reconciliation`
 **Dep.:** T05 · **Folders:** `apps/api/src/reconciliation`, `apps/api/test` · **Size:** M
 
@@ -306,6 +306,8 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T04 | (this commit) | `*-T04-reserve-pass.txt`, `*-T04-reserve-red-FAIL.txt`, `*-T04-reserve-naive-red-FAIL.txt`, `*-T04-full-pass.txt` | wallet_reserve + POST /v1/wallet/reserve, 55 tests, D103. Opus subagent. Open: compiled API cannot load `contracts` at runtime (needs build output + dependency + Dockerfile) |
 | 2026-12-18 | T04a | (this commit) | `*-T04a-image-pass.txt`, `*-T04a-image-red-FAIL.txt` | `contracts` builds to `dist` (D104), dependency of api, Dockerfile builds/copies it; image answers /ready and reserve. Sonnet, direct |
 | 2026-12-18 | T05 | (this commit) | `*-T05-operations-pass.txt`, red/naive-red runs `*-T05-*-red-FAIL.txt` | wallet_debit/settle/cancel, implicit debit, parking + drain, tombstone, expiry SKIP LOCKED; D105. Opus subagent, 77 tests green, naive variants fail |
+| 2026-12-18 | T06 | c3b1a3a | `*-T06-idempotency-pass.txt`, `*-T06-idempotency-red-FAIL.txt`, `*-T06-idempotency-naive-red-FAIL.txt`, `*-T06-conflict-naive-red-FAIL.txt`, `*-T06-full-pass.txt` | CA-3/4/5 proven (100 concurrent reserves, replays after restart, 409 conflicts); odds normalised in reserve fingerprint (D106) |
+| 2026-12-18 | T07 | (this commit) | `*-T07-reconciliation-pass.txt`, `*-T07-reconciliation-red-FAIL.txt`, `*-T07-reconciliation-detects-corruption-red-FAIL.txt`, `*-T07-full-rerun-pass.txt` | Reconciliation service (one SQL snapshot), GET /v1/backoffice/reconciliation, assertReconciled helper wired into money tests; corruption detected (D107) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

@@ -1,4 +1,4 @@
-Deliberately naive versions of T05 functions (conventions/13: concurrency, idempotency and
+Deliberately naive versions of T05 and T06 functions (conventions/13: concurrency, idempotency and
 out-of-order tests must be shown to fail against a naive implementation at least once).
 
 They are NOT migrations and are never applied by the app or the normal test run. To reproduce a

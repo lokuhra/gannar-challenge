@@ -3,6 +3,7 @@ import type { ReserveService } from '../../src/wallet/reserve.service';
 import type { OperationsService } from '../../src/wallet/operations.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import {
   acceptedBet,
   answered,
@@ -22,6 +23,8 @@ import { eventLiabilityUsed, reserveServiceFor, selection, walletState } from '.
 // spec 003 money model: debit, settle and cancel move exactly the amounts of the table, once, and
 // the reconciliation invariants hold after every scenario (conventions/03, CA-11 helper).
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 let reserves: ReserveService;
 let operations: OperationsService;
 let playerSequence = 0;

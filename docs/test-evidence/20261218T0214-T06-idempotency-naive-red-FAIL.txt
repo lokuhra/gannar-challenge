@@ -1,0 +1,270 @@
+command:   scripts\pnpm.cmd --filter api test test/idempotency
+timestamp: 2026-12-18T02:14:42.853Z
+commit:    d27fc41
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/idempotency
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 1560[2mms[22m[39m
+   [31m❯[39m CA-5: same key, different payload -> 409 and nothing changes [2m(6)[22m
+[31m     [31m×[31m reserve: other stake, other player or other selections[39m[32m 102[2mms[22m[39m
+     [32m✓[39m debit: other amount[32m 132[2mms[22m[39m
+     [32m✓[39m settle: other result or other payout[32m 74[2mms[22m[39m
+     [32m✓[39m cancel: a reason added, changed or dropped is a different payload[32m 45[2mms[22m[39m
+     [32m✓[39m a parked settle: another payout is a conflict, nothing else is parked[32m 31[2mms[22m[39m
+[31m     [31m×[31m concurrent mixed payloads: one wins, its twins replay, the others get 409[39m[33m 500[2mms[22m[39m
+   [31m❯[39m CA-5: canonical payload, no false conflicts (D106) [2m(3)[22m
+[31m     [31m×[31m key order and whitespace of the JSON body do not change the fingerprint[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m odds 2.5, 2.50 are the same odds: replay, not conflict[39m[32m 39[2mms[22m[39m
+     [32m✓[39m money must be written with two decimals: 10 or 10.0 is a 400, not a replay[32m 71[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 1598[2mms[22m[39m
+   [31m❯[39m CA-4: operation replays move money once [2m(7)[22m
+     [33m[2m✓[22m[39m debit: concurrent duplicates, later replays and replays after restart[33m 304[2mms[22m[39m
+[31m     [31m×[31m debit then settle WON: concurrent duplicates, later replays and replays after restart[39m[32m 221[2mms[22m[39m
+[31m     [31m×[31m settle WON before debit, then the late debit (ALREADY_APPLIED): concurrent duplicates, later replays and replays after restart[39m[32m 205[2mms[22m[39m
+[31m     [31m×[31m cancel before debit: concurrent duplicates, later replays and replays after restart[39m[32m 87[2mms[22m[39m
+[31m     [31m×[31m debit then cancel (refund): concurrent duplicates, later replays and replays after restart[39m[32m 98[2mms[22m[39m
+[31m     [31m×[31m debit then settle VOID: concurrent duplicates, later replays and replays after restart[39m[32m 68[2mms[22m[39m
+[31m     [31m×[31m a parked settle replays its stored 202 before and after the reserve, applied once[39m[32m 54[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 2222[2mms[22m[39m
+   [31m❯[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+[31m     [31m×[31m accepted: one hold, one decision, one bet; 99 replays of the stored response[39m[33m 1142[2mms[22m[39m
+[31m     [31m×[31m rejected: one decision, no ledger row, 99 replays of the same rejection[39m[33m 646[2mms[22m[39m
+   [31m❯[39m CA-3: replays after the response and after a restart [2m(1)[22m
+[31m     [31m×[31m returns the stored response, not a new decision on the current state[39m[32m 71[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m13 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 02:14:39
+[2m   Duration [22m 3.36s[2m (tests 64%, transform 20%, import 16%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/idempotency`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 13 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22mreserve: other stake, other player or other selections
+[31m[1mAssertionError[22m: expected 500 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectConflict test/idempotency/conflict.test.ts:[2m49:25[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mfunction[39m [34mexpectConflict[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 49|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 50|[39m   expect(ErrorSchema.parse(answer.body).code).toBe('IDEMPOTENCY_CONFLI…
+    [90m 51|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m65:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22mconcurrent mixed payloads: one wins, its twins replay, the others get 409
+[31m[1mAssertionError[22m: expected [] to have a length of 20 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/idempotency/conflict.test.ts:[2m150:63[22m[39m
+    [90m148|[39m     [34mexpect[39m(fresh)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m149|[39m     [34mexpect[39m(fresh[[34m0[39m][33m?.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m150|[39m     expect(answers.filter((answer) => answer.status === 409)).toHaveLe…
+    [90m   |[39m                                                               [31m^[39m
+    [90m151|[39m     expect(answers.filter((answer) => answer.body.idempotentReplay ===…
+    [90m152|[39m     [35mconst[39m { held } [33m=[39m [35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m playerId)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: canonical payload, no false conflicts (D106)[2m > [22mkey order and whitespace of the JSON body do not change the fingerprint
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectReplay test/idempotency/conflict.test.ts:[2m54:25[22m[39m
+    [90m 52|[39m
+    [90m 53|[39m [35mfunction[39m [34mexpectReplay[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 54|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 55|[39m   [34mexpect[39m(answer[33m.[39mbody[33m.[39midempotentReplay)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 56|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m169:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: canonical payload, no false conflicts (D106)[2m > [22modds 2.5, 2.50 are the same odds: replay, not conflict
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectReplay test/idempotency/conflict.test.ts:[2m54:25[22m[39m
+    [90m 52|[39m
+    [90m 53|[39m [35mfunction[39m [34mexpectReplay[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 54|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 55|[39m   [34mexpect[39m(answer[33m.[39mbody[33m.[39midempotentReplay)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 56|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m181:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22mdebit then settle WON: concurrent duplicates, later replays and replays after restart
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22mcancel before debit: concurrent duplicates, later replays and replays after restart
+[31m[1mAssertionError[22m: expected 409 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+[36m [2m❯[22m expectOneApplied test/idempotency/ops-replay.test.ts:[2m120:27[22m[39m
+    [90m118|[39m   [34mexpect[39m(original[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m119|[39m   [35mfor[39m ([35mconst[39m answer [35mof[39m answers) {
+    [90m120|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m121|[39m     expect(withoutReplayFlag(answer.body)).toEqual(withoutReplayFlag(o…
+    [90m122|[39m   }
+[90m [2m❯[22m test/idempotency/ops-replay.test.ts:[2m138:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22msettle WON before debit, then the late debit (ALREADY_APPLIED): concurrent duplicates, later replays and replays after restart
+[31m[1mAssertionError[22m: expected [ …(2) ] to have a length of 1 but got 2[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m expectOneApplied test/idempotency/ops-replay.test.ts:[2m116:17[22m[39m
+    [90m114|[39m [35mfunction[39m [34mexpectOneApplied[39m(answers[33m:[39m readonly [33mHttpAnswer[39m[])[33m:[39m [33mHttpAnswer[39m {
+    [90m115|[39m   const fresh = answers.filter((answer) => answer.body.idempotentRepla…
+    [90m116|[39m   [34mexpect[39m(fresh)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m117|[39m   [35mconst[39m original [33m=[39m fresh[[34m0[39m] [35mas[39m [33mHttpAnswer[39m[33m;[39m
+    [90m118|[39m   [34mexpect[39m(original[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+[90m [2m❯[22m test/idempotency/ops-replay.test.ts:[2m138:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22mdebit then cancel (refund): concurrent duplicates, later replays and replays after restart
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22mdebit then settle VOID: concurrent duplicates, later replays and replays after restart
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectOneApplied test/idempotency/ops-replay.test.ts:[2m120:27[22m[39m
+    [90m118|[39m   [34mexpect[39m(original[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m119|[39m   [35mfor[39m ([35mconst[39m answer [35mof[39m answers) {
+    [90m120|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m121|[39m     expect(withoutReplayFlag(answer.body)).toEqual(withoutReplayFlag(o…
+    [90m122|[39m   }
+[90m [2m❯[22m test/idempotency/ops-replay.test.ts:[2m138:24[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts[2m > [22mCA-4: operation replays move money once[2m > [22ma parked settle replays its stored 202 before and after the reserve, applied once
+[31m[1mAssertionError[22m: expected 500 to be 202 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 202[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/idempotency/ops-replay.test.ts:[2m172:29[22m[39m
+    [90m170|[39m     )[33m;[39m
+    [90m171|[39m     [35mfor[39m ([35mconst[39m answer [35mof[39m parkedAnswers) {
+    [90m172|[39m       [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m202[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m173|[39m       expect(withoutReplayFlag(answer.body)).toEqual(parkedAnswers[0]?…
+    [90m174|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts[2m > [22mCA-3: 100 concurrent identical reserves[2m > [22maccepted: one hold, one decision, one bet; 99 replays of the stored response
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectOneDecision test/idempotency/reserve-replay.test.ts:[2m43:27[22m[39m
+    [90m 41|[39m function expectOneDecision(answers: readonly HttpAnswer[]): Record<str…
+    [90m 42|[39m   [35mfor[39m ([35mconst[39m answer [35mof[39m answers) {
+    [90m 43|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 44|[39m     expect(ReserveResponseSchema.safeParse(answer.body).success).toBe(…
+    [90m 45|[39m   }
+[90m [2m❯[22m test/idempotency/reserve-replay.test.ts:[2m62:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts[2m > [22mCA-3: 100 concurrent identical reserves[2m > [22mrejected: one decision, no ledger row, 99 replays of the same rejection
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectOneDecision test/idempotency/reserve-replay.test.ts:[2m43:27[22m[39m
+    [90m 41|[39m function expectOneDecision(answers: readonly HttpAnswer[]): Record<str…
+    [90m 42|[39m   [35mfor[39m ([35mconst[39m answer [35mof[39m answers) {
+    [90m 43|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 44|[39m     expect(ReserveResponseSchema.safeParse(answer.body).success).toBe(…
+    [90m 45|[39m   }
+[90m [2m❯[22m test/idempotency/reserve-replay.test.ts:[2m80:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts[2m > [22mCA-3: replays after the response and after a restart[2m > [22mreturns the stored response, not a new decision on the current state
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/idempotency/reserve-replay.test.ts:[2m104:29[22m[39m
+    [90m102|[39m
+    [90m103|[39m     [35mfor[39m ([35mconst[39m replay [35mof[39m [later[33m,[39m afterRestart]) {
+    [90m104|[39m       [34mexpect[39m(replay[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m105|[39m       [34mexpect[39m(replay[33m.[39mbody[33m.[39midempotentReplay)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m106|[39m       expect(withoutReplayFlag(replay.body)).toEqual(withoutReplayFlag…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯[22m[39m
+

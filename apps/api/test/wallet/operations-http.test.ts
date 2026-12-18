@@ -7,12 +7,15 @@ import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
+import { useReconciliation } from './reconciliation-helper';
 import { nextReserveId, reserveRequest } from './reserve-helpers';
 
 // spec 003 / contracts/openapi.yaml: HTTP shapes of debit, settle and cancel. 200 OperationResponse,
 // 202 ParkedResponse, 409 INVALID_STATE / IDEMPOTENCY_CONFLICT, 422 PAYOUT_EXCEEDS_POTENTIAL, 400 for
 // contract violations, 401 without the provider key (CA-9, CA-12).
 const db = useTestDatabase();
+// spec 003 CA-11: the whole database reconciles after every test of this file.
+useReconciliation(db);
 const PROVIDER_KEY = 'test-provider-key-0123456789abcdef';
 const PLAYER = 'http-op';
 let app: NestFastifyApplication;

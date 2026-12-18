@@ -1,0 +1,136 @@
+command:   scripts\pnpm.cmd --filter api test test/idempotency/conflict
+timestamp: 2026-12-18T02:14:51.175Z
+commit:    d27fc41
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/idempotency/conflict
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 710[2mms[22m[39m
+   [31m❯[39m CA-5: same key, different payload -> 409 and nothing changes [2m(6)[22m
+     [32m✓[39m reserve: other stake, other player or other selections[32m 101[2mms[22m[39m
+[31m     [31m×[31m debit: other amount[39m[32m 25[2mms[22m[39m
+[31m     [31m×[31m settle: other result or other payout[39m[32m 20[2mms[22m[39m
+[31m     [31m×[31m cancel: a reason added, changed or dropped is a different payload[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m a parked settle: another payout is a conflict, nothing else is parked[39m[32m 11[2mms[22m[39m
+     [32m✓[39m concurrent mixed payloads: one wins, its twins replay, the others get 409[32m 116[2mms[22m[39m
+   [31m❯[39m CA-5: canonical payload, no false conflicts (D106) [2m(3)[22m
+     [32m✓[39m key order and whitespace of the JSON body do not change the fingerprint[32m 28[2mms[22m[39m
+[31m     [31m×[31m odds 2.5, 2.50 are the same odds: replay, not conflict[39m[32m 11[2mms[22m[39m
+     [32m✓[39m money must be written with two decimals: 10 or 10.0 is a 400, not a replay[32m 23[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 02:14:49
+[2m   Duration [22m 1.70s[2m (tests 45%, transform 32%, import 22%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/idempotency/conflict`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22mdebit: other amount
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m expectConflict test/idempotency/conflict.test.ts:[2m49:25[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mfunction[39m [34mexpectConflict[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 49|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 50|[39m   expect(ErrorSchema.parse(answer.body).code).toBe('IDEMPOTENCY_CONFLI…
+    [90m 51|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m91:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22msettle: other result or other payout
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m expectConflict test/idempotency/conflict.test.ts:[2m49:25[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mfunction[39m [34mexpectConflict[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 49|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 50|[39m   expect(ErrorSchema.parse(answer.body).code).toBe('IDEMPOTENCY_CONFLI…
+    [90m 51|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m103:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22mcancel: a reason added, changed or dropped is a different payload
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m expectConflict test/idempotency/conflict.test.ts:[2m49:25[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mfunction[39m [34mexpectConflict[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 49|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 50|[39m   expect(ErrorSchema.parse(answer.body).code).toBe('IDEMPOTENCY_CONFLI…
+    [90m 51|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m117:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: same key, different payload -> 409 and nothing changes[2m > [22ma parked settle: another payout is a conflict, nothing else is parked
+[31m[1mAssertionError[22m: expected 202 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 202[39m
+
+[36m [2m❯[22m expectConflict test/idempotency/conflict.test.ts:[2m49:25[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mfunction[39m [34mexpectConflict[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 49|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 50|[39m   expect(ErrorSchema.parse(answer.body).code).toBe('IDEMPOTENCY_CONFLI…
+    [90m 51|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m131:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/idempotency/conflict.test.ts[2m > [22mCA-5: canonical payload, no false conflicts (D106)[2m > [22modds 2.5, 2.50 are the same odds: replay, not conflict
+[31m[1mAssertionError[22m: expected 409 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 409[39m
+
+[36m [2m❯[22m expectReplay test/idempotency/conflict.test.ts:[2m54:25[22m[39m
+    [90m 52|[39m
+    [90m 53|[39m [35mfunction[39m [34mexpectReplay[39m(answer[33m:[39m [33mHttpAnswer[39m)[33m:[39m [35mvoid[39m {
+    [90m 54|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 55|[39m   [34mexpect[39m(answer[33m.[39mbody[33m.[39midempotentReplay)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 56|[39m }
+[90m [2m❯[22m test/idempotency/conflict.test.ts:[2m181:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
