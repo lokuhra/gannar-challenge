@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
+import { BackofficeModule } from './backoffice/backoffice.module';
 import { APP_CONFIG, type AppConfig } from './config/app-config';
 import { ConfigModule } from './config/config.module';
 import { DemoModule } from './demo/demo.module';
@@ -24,6 +25,7 @@ import { WalletModule } from './wallet/wallet.module';
             'req.headers["x-provider-key"]',
             'req.headers.authorization',
             'req.headers.cookie',
+            'res.headers["set-cookie"]',
           ],
         },
       }),
@@ -33,6 +35,7 @@ import { WalletModule } from './wallet/wallet.module';
     WalletModule,
     DemoModule,
     ReconciliationModule,
+    BackofficeModule,
   ],
 })
 export class AppModule {}

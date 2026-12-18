@@ -22,6 +22,7 @@ Three user-facing pieces in GANNAR style (`docs/design-tokens.md`), all i18n `en
 - **Decisions:** per-bet decision with filters (player, decision, reason code, time); detail shows the explanation (limit checks, signals, rule-set version, per-stage timings).
 - **Rules:** form with the current rule set (limits, multipliers, thresholds), required reason on save, validation errors per field; **history** with diff and author; operator override of a player's level.
 - **Overview:** requests per second, accept/reject split, p99 from `/metrics`, reconciliation status, dead-letter count.
+- **API side (T12, autonomous decision, see D112):** session cookie `__Host-bo_session` (HttpOnly, Secure, SameSite=Strict, 8 h, only its SHA-256 stored), argon2id passwords, login rate limited (5 failures per client and account, 30 attempts per client, per minute), deny by default (a route without allowed roles refuses everybody), viewer gets 403 on publish and override before any validation. The demo accounts `operator`/`operator-demo` and `viewer`/`viewer-demo` are created by a migration. Until `/metrics` exists, p99 is computed from the stored per-decision timings of the last minute.
 
 ## Acceptance criteria
 - **CA-1:** The three locales have identical keys and every UI string comes from i18n - `packages/i18n/test/keys.test.ts`, `apps/web/test/no-literals.test.ts`

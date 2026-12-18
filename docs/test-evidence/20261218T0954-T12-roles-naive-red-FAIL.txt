@@ -1,0 +1,124 @@
+command:   scripts\pnpm.cmd --filter api test test/backoffice/access
+timestamp: 2026-12-18T09:54:31.651Z
+commit:    6134a7b
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/backoffice/access
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/access.test.ts [2m([22m[2m33 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 671[2mms[22m[39m
+   [32m✓[39m 401 without a session [2m(16)[22m
+     [32m✓[39m POST /v1/backoffice/auth/logout[32m 10[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/auth/me[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/overview[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/stream[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/players[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/players/acc-1[32m 2[2mms[22m[39m
+     [32m✓[39m PUT /v1/backoffice/players/acc-1/level-override[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/decisions[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/decisions/00000000-0000-4000-8000-000000000000[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/active[32m 3[2mms[22m[39m
+     [32m✓[39m POST /v1/backoffice/rules[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/history[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/1[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/reconciliation[32m 2[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/dead-letters[32m 2[2mms[22m[39m
+     [32m✓[39m the provider key is not a back-office credential[32m 2[2mms[22m[39m
+   [31m❯[39m 403 for the viewer role on write routes (spec 004 CA-6, API side) [2m(4)[22m
+     [32m✓[39m cannot publish a rule set, and no version is created[32m 5[2mms[22m[39m
+[31m     [31m×[31m is refused before the body is validated (no shape oracle for viewers)[39m[32m 10[2mms[22m[39m
+     [32m✓[39m cannot override a level, and nothing is stored or audited[32m 4[2mms[22m[39m
+     [32m✓[39m the operator role may do both[32m 27[2mms[22m[39m
+   [32m✓[39m the viewer role reads everything [2m(11)[22m
+     [32m✓[39m GET /v1/backoffice/auth/me -> 200[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/overview -> 200[32m 8[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/players -> 200[32m 6[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/players/acc-1 -> 200[32m 5[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/decisions -> 200[32m 4[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/decisions/00000000-0000-4000-8000-000000000000 -> 404[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/active -> 200[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/history -> 200[32m 7[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/rules/1 -> 200[32m 3[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/reconciliation -> 200[32m 7[2mms[22m[39m
+     [32m✓[39m GET /v1/backoffice/dead-letters -> 200[32m 4[2mms[22m[39m
+   [31m❯[39m deny by default [2m(2)[22m
+[31m     [31m×[31m a route that declares no allowed roles is refused even to the operator[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m a route that allows only operators refuses the viewer[39m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m30 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 09:54:28
+[2m   Duration [22m 2.57s[2m (transform 51%, tests 29%, import 19%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/backoffice/access`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/access.test.ts[2m > [22m403 for the viewer role on write routes (spec 004 CA-6, API side)[2m > [22mis refused before the body is validated (no shape oracle for viewers)
+[31m[1mAssertionError[22m: expected 400 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/access.test.ts:[2m120:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/access.test.ts[2m > [22mdeny by default[2m > [22ma route that declares no allowed roles is refused even to the operator
+[31m[1mAssertionError[22m: promise resolved "true" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+true
+
+[36m [2m❯[22m test/backoffice/access.test.ts:[2m170:60[22m[39m
+    [90m168|[39m     [35mconst[39m guard [33m=[39m app[33m.[39m[35mget[39m([33mSessionGuard[39m)[33m;[39m
+    [90m169|[39m     [35mconst[39m unannotated [33m=[39m ()[33m:[39m [35mvoid[39m [33m=>[39m undefined[33m;[39m
+    [90m170|[39m     await expect(guard.canActivate(contextFor(unannotated, operator)))…
+    [90m   |[39m                                                            [31m^[39m
+    [90m171|[39m       code[33m:[39m [32m'FORBIDDEN'[39m[33m,[39m
+    [90m172|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/access.test.ts[2m > [22mdeny by default[2m > [22ma route that allows only operators refuses the viewer
+[31m[1mAssertionError[22m: promise resolved "true" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+true
+
+[36m [2m❯[22m test/backoffice/access.test.ts:[2m184:56[22m[39m
+    [90m182|[39m     }
+    [90m183|[39m     const handler = Object.getOwnPropertyDescriptor(Annotated.prototyp…
+    [90m184|[39m     await expect(guard.canActivate(contextFor(handler, viewer))).rejec…
+    [90m   |[39m                                                        [31m^[39m
+    [90m185|[39m       code[33m:[39m [32m'FORBIDDEN'[39m[33m,[39m
+    [90m186|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
