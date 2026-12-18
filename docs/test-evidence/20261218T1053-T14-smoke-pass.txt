@@ -1,0 +1,31 @@
+command:   node scripts/smoke.ts --no-up
+timestamp: 2026-12-18T10:53:26.366Z
+commit:    d757543
+exit code: 0
+------------------------------------------------------------
+ok   load balancer http://127.0.0.1:8080 answers /ready
+ok   at least 3 API replicas are running
+ok   every API replica is healthy
+ok   replica http://127.0.0.1:3001 answers /ready
+ok   replica http://127.0.0.1:3001 exposes /metrics (loopback only)
+ok   replica http://127.0.0.1:3002 answers /ready
+ok   replica http://127.0.0.1:3002 exposes /metrics (loopback only)
+ok   replica http://127.0.0.1:3003 answers /ready
+ok   replica http://127.0.0.1:3003 exposes /metrics (loopback only)
+ok   /metrics is not routed by the load balancer
+ok   demo player created through the load balancer
+ok   reserve accepted
+ok   stake held
+ok   reserve replay is idempotent
+ok   replay returns the stored decision
+ok   debit applied
+ok   debit moved the hold to a charge
+ok   debit replay does not charge twice
+ok   settle applied
+ok   payout credited exactly once
+ok   settle replay does not pay twice
+ok   wallet read through every path agrees
+ok   demo operator logs in through the load balancer
+ok   reconciliation is clean
+
+SMOKE PASSED (24 checks)
