@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -47,6 +47,11 @@ async function isReady(): Promise<boolean> {
 }
 
 beforeAll(async () => {
+  // The child runs `src/main.ts` against the COMPILED `contracts` (its package `main` is dist/). A
+  // stale, git-ignored dist (built before the contracts changed) makes the API refuse the reserve
+  // at its door, so it never waits on the wallet lock and the test times out far from the cause
+  // (T47c/T52a merge, 2026-12-18). Rebuilding is incremental and takes a few seconds.
+  execFileSync('pnpm', ['--filter', 'contracts', 'build'], { stdio: 'pipe' });
   await createPlayer(db.pool, 'gs-1', 10_000n);
   const port = await freePort();
   baseUrl = `http://127.0.0.1:${String(port)}`;
@@ -85,7 +90,14 @@ describe('spec 005 CA-6: graceful shutdown', () => {
         headers: { 'content-type': 'application/json', 'x-provider-key': PROVIDER_KEY },
         body: JSON.stringify(request),
       });
+      let answeredEarly: number | undefined;
+      void inFlight.then((early) => (answeredEarly = early.status));
       await waitUntil(async () => {
+        // The reserve was answered without waiting: say so, instead of timing out.
+        expect(
+          answeredEarly,
+          `the reserve was answered ${String(answeredEarly)} before it waited\n${output}`,
+        ).toBeUndefined();
         const { rows } = await db.pool.query(
           `SELECT 1 FROM pg_stat_activity
            WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%wallet_reserve%'`,
