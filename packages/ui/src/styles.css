@@ -33,3 +33,26 @@
   --color-risk-high: var(--gnr-sports);
   --color-risk-blocked: var(--gnr-destructive-text);
 }
+
+/* Tailwind v4 dropped the pointer on buttons: restore it for everything clickable (T41e). */
+@layer base {
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='option'],
+  [role='tab'],
+  a[href],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+}

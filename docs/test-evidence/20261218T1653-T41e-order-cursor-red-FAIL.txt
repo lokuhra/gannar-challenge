@@ -1,0 +1,132 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player-shell.test.tsx test/pointer-cursor.test.ts
+timestamp: 2026-12-18T16:53:36.136Z
+commit:    ad87300
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/pointer-cursor.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 11[2mms[22m[39m
+   [31m❯[39m cursor on clickable elements (T41e) [2m(2)[22m
+[31m     [31m×[31m base layer gives every clickable element cursor: pointer[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m disabled controls get not-allowed[39m[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 793[2mms[22m[39m
+   [32m✓[39m player header (T41b) [2m(3)[22m
+     [33m[2m✓[22m[39m shows the available balance in the header pill and opens total, held and available[33m 301[2mms[22m[39m
+     [32m✓[39m formats the balance per locale[32m 73[2mms[22m[39m
+     [32m✓[39m has no cashier, search, bell or chat control (nothing is behind them)[32m 41[2mms[22m[39m
+   [32m✓[39m account menu (T41b) [2m(2)[22m
+     [32m✓[39m account menu: demo player name, latest bets with status and result, sign out[32m 84[2mms[22m[39m
+     [32m✓[39m sign out calls the server, drops the local state and starts over[32m 92[2mms[22m[39m
+   [32m✓[39m side menu drawer (T41b) [2m(2)[22m
+     [32m✓[39m opens from the menu button with only real destinations and closes with Escape[32m 89[2mms[22m[39m
+     [32m✓[39m the sports group collapses and expands[32m 77[2mms[22m[39m
+   [31m❯[39m player header order (T41e) [2m(1)[22m
+[31m     [31m×[31m puts the language menu before the account menu so the avatar is right-most[39m[32m 32[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 16:53:32
+[2m   Duration [22m 3.00s[2m (transform 28%, tests 26%, import 20%, environment 16%, setup 10%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player-shell.test.tsx test/pointer-cursor.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797612812567 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-shell.test.tsx[2m > [22mplayer header order (T41e)[2m > [22mputs the language menu before the account menu so the avatar is right-most
+[31m[1mAssertionError[22m: expected +0 to be truthy[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+0
+
+[36m [2m❯[22m test/player-shell.test.tsx:[2m200:88[22m[39m
+    [90m198|[39m     const locale = await screen.findByRole('button', { name: en.locale…
+    [90m199|[39m     const account = screen.getByRole('button', { name: en.account.menu…
+    [90m200|[39m     expect(locale.compareDocumentPosition(account) & Node.DOCUMENT_POS…
+    [90m   |[39m                                                                                        [31m^[39m
+    [90m201|[39m   })[33m;[39m
+    [90m202|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/pointer-cursor.test.ts[2m > [22mcursor on clickable elements (T41e)[2m > [22mbase layer gives every clickable element cursor: pointer
+[31m[1mAssertionError[22m: expected '' to contain 'button'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- button[39m
+
+[36m [2m❯[22m test/pointer-cursor.test.ts:[2m24:52[22m[39m
+    [90m 22|[39m   it('base layer gives every clickable element cursor: pointer', () =>…
+    [90m 23|[39m     const rule = /@layer base\s*\{[^]*?\{\s*cursor:\s*pointer;?\s*\}/.…
+    [90m 24|[39m     [35mfor[39m ([35mconst[39m selector [35mof[39m [33mCLICKABLE[39m) [34mexpect[39m(rule)[33m.[39m[34mtoContain[39m(selector)[33m;[39m
+    [90m   |[39m                                                    [31m^[39m
+    [90m 25|[39m   })[33m;[39m
+    [90m 26|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/pointer-cursor.test.ts[2m > [22mcursor on clickable elements (T41e)[2m > [22mdisabled controls get not-allowed
+[31m[1mAssertionError[22m: expected '/*\n * @gannar/ui theme. The consumin…' to match /:disabled[^{]*\{[^}]*cursor:\s*not-al…/[39m
+
+[32m- Expected:[39m
+/:disabled[^{]*\{[^}]*cursor:\s*not-allowed/
+
+[31m+ Received:[39m
+"/*
+ * @gannar/ui theme. The consuming app does:
+ *   @import \"tailwindcss\";
+ *   @import \"ui/styles.css\";
+ * Fonts: Montserrat is loaded by the app with next/font/local from design/gannar/fonts (variable --font-montserrat).
+ * Every color below maps to a GANNAR token in design/gannar/tokens.css; components never use raw colors (CA-10).
+ */
+@import '../../../design/gannar/tokens.css';
+
+/* AA (CA-9, D911): the brand's text-400 (#7d7e97) gives ~4.0:1 on the card surfaces; descriptions use text-300. */
+:root {
+  --gnr-muted-foreground: var(--gnr-text-300);
+}
+
+@theme inline {
+  --color-popover: var(--gnr-popover);
+  --color-dialog: var(--gnr-dialog-surface);
+  --color-overlay: var(--gnr-dialog-overlay);
+  --color-mobile-nav: var(--gnr-mobile-nav-bg);
+  --color-input-border: var(--gnr-input-border);
+  --color-accent: var(--gnr-accent);
+  --color-ring: var(--gnr-focus-ring);
+  --color-sports: var(--gnr-sports);
+  --color-destructive-text: var(--gnr-destructive-text);
+  --color-sidebar-border: var(--gnr-sidebar-border);
+  --color-box: var(--gnr-secondary-active);
+  --color-sidebar-text: var(--gnr-text-sidebar);
+  --color-sidebar-active: var(--gnr-sidebar-active-bg);
+  --color-demo-banner: var(--gnr-gold-500);
+  --color-demo-banner-text: var(--gnr-foundation-900);
+  --color-risk-low: var(--gnr-success);
+  --color-risk-medium: var(--gnr-warning);
+  --color-risk-high: var(--gnr-sports);
+  --color-risk-blocked: var(--gnr-destructive-text);
+}
+"
+
+[36m [2m❯[22m test/pointer-cursor.test.ts:[2m28:17[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m   [34mit[39m([32m'disabled controls get not-allowed'[39m[33m,[39m () [33m=>[39m {
+    [90m 28|[39m     [34mexpect[39m([33mCSS[39m)[33m.[39m[34mtoMatch[39m([36m/:disabled[^{]*\{[^}]*cursor:\s*not-allowed/[39m)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 29|[39m     expect(CSS).toMatch(/\[aria-disabled=['"]?true['"]?\][^{]*\{[^}]*c…
+    [90m 30|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

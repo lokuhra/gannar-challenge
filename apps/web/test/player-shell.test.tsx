@@ -193,3 +193,12 @@ describe('side menu drawer (T41b)', () => {
     expect(within(drawer).queryByRole('link', { name: en.menu.football })).not.toBeInTheDocument();
   });
 });
+
+describe('player header order (T41e)', () => {
+  it('puts the language menu before the account menu so the avatar is right-most', async () => {
+    renderShell();
+    const locale = await screen.findByRole('button', { name: en.locale.en });
+    const account = screen.getByRole('button', { name: en.account.menuLabel });
+    expect(locale.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
