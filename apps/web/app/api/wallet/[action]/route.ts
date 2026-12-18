@@ -1,21 +1,20 @@
-import { forwardRequest } from '../../../../lib/bff';
-import { getServerSettings } from '../../../../lib/env';
-import { notFound, type RouteContext } from '../../../../lib/proxy-route';
+import { handleBet, handleSettle } from '../../../../lib/player/handlers';
+import { runPlayerAction, type PlayerHandler } from '../../../../lib/player/routes';
+import type { RouteContext } from '../../../../lib/proxy-route';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-const WALLET_ACTIONS = new Set(['reserve', 'debit', 'settle', 'cancel']);
+/**
+ * Player wallet BFF (T40b H1, D913): only the session's player, never a raw wallet operation. Reserve,
+ * debit, settle and cancel of the provider API are not reachable from the browser.
+ */
+const ACTIONS: Readonly<Record<string, PlayerHandler>> = { bet: handleBet, settle: handleSettle };
 
-/** Provider flow BFF: the browser never sees the provider key. Only the four wallet operations pass. */
 export async function POST(
   request: Request,
   context: RouteContext<{ action: string }>,
 ): Promise<Response> {
   const { action } = await context.params;
-  if (!WALLET_ACTIONS.has(action)) return notFound();
-  return forwardRequest(request, {
-    upstreamPath: `/v1/wallet/${action}`,
-    auth: 'provider',
-    settings: getServerSettings(),
-  });
+  return runPlayerAction(request, Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined);
 }

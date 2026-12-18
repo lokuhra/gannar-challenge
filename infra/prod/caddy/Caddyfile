@@ -19,8 +19,10 @@
 
 # Five API replicas would change nothing here: add them to the list. A replica that fails one health probe is out
 # until it passes again; a failed attempt is retried on another one for up to 5 s. Every wallet operation is
-# idempotent (spec 003), so retrying a POST is safe.
+# idempotent (spec 003), so retrying a POST is safe. request_buffers keeps the body in memory so the retry sends it
+# again: without it a POST retried after a replica died went out with an EMPTY body (lane A T17, D119).
 (api_upstreams) {
+	request_buffers 64KiB
 	lb_policy least_conn
 	lb_try_duration 5s
 	lb_try_interval 250ms

@@ -1,13 +1,18 @@
 // @vitest-environment node
-import { BalanceSchema, type CreateDemoPlayersRequest, type DemoMatch } from 'contracts';
+import { BalanceSchema, formatMoney, parseMoney, type DemoMatch, type Selection } from 'contracts';
 import { createHttpTransport, FULL_CHAOS, runSimulation, withDefaults } from 'simulator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  PlaceBetResponseSchema,
+  SessionPlayerSchema,
+  type PlaceBetRequest,
+} from '../../features/betting/bff-schemas';
+import { potentialPayout } from '../../features/betting/slip-math';
 import type { PlaceBetInput } from '../../features/betting/place-bet';
 import { PROVIDER_KEY, startRealApi, type RealApi } from './real-api-stack';
 
 let api: RealApi;
 const WEB = 'http://web.test';
-const PLAYER_ID = 'p-real-1';
 
 beforeAll(async () => {
   api = await startRealApi();
@@ -66,33 +71,33 @@ async function bff(path: string, init?: RequestInit): Promise<Response> {
   return handler(request, { params: Promise.resolve({ path: rest }) });
 }
 
-function routeApiCallsThroughTheBff(): void {
-  const realFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
-    typeof input === 'string' && input.startsWith('/api/')
-      ? bff(input, init)
-      : realFetch(input, init),
-  );
+/** A browser tab: same-origin fetches that keep the cookies the BFF sets (one demo player per jar). */
+function browserJar(): (path: string, init?: RequestInit) => Promise<Response> {
+  const cookies = new Map<string, string>();
+  return async (path, init) => {
+    const headers = new Headers(init?.headers);
+    if (!headers.has('sec-fetch-site')) headers.set('sec-fetch-site', 'same-origin');
+    if (cookies.size > 0) {
+      headers.set('cookie', [...cookies].map(([name, value]) => `${name}=${value}`).join('; '));
+    }
+    const response = await bff(path, { ...init, headers });
+    for (const line of response.headers.getSetCookie()) {
+      const [pair = ''] = line.split(';');
+      const separator = pair.indexOf('=');
+      cookies.set(pair.slice(0, separator), pair.slice(separator + 1));
+    }
+    return response;
+  };
 }
 
-async function createPlayer(): Promise<void> {
-  const body: CreateDemoPlayersRequest = {
-    players: [
-      {
-        playerId: PLAYER_ID,
-        displayName: 'Real API player',
-        openingBalance: '500.00',
-        currency: 'EUR',
-        profile: 'casual',
-      },
-    ],
-  };
-  const response = await fetch('/api/demo/players', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  expect(response.status).toBeLessThan(300);
+function routeApiCallsThroughTheBff(): void {
+  const realFetch = globalThis.fetch;
+  const tab = browserJar();
+  vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
+    typeof input === 'string' && input.startsWith('/api/')
+      ? tab(input, init)
+      : realFetch(input, init),
+  );
 }
 
 function betOn(match: DemoMatch, stake: string): PlaceBetInput {
@@ -100,8 +105,7 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   return {
-    playerId: PLAYER_ID,
-    currency: 'EUR',
+    matchId: match.matchId,
     stake,
     selections: [
       {
@@ -116,35 +120,32 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   };
 }
 
-async function walletTotal(): Promise<{ total: string; held: string }> {
-  const response = await fetch(`/api/demo/players/${PLAYER_ID}/wallet`);
-  return BalanceSchema.parse(await response.json());
-}
-
-describe('player front BFF flow against the real API (T24 + T05 + T08)', () => {
-  it('reserve -> debit -> finish match -> settle keeps the wallet reconciled', async () => {
+describe('player front BFF flow against the real API (T24 + T05 + T08, T40b session)', () => {
+  it('session -> bet -> finish match -> settle keeps the wallet reconciled', async () => {
     routeApiCallsThroughTheBff();
     const { bettingApi } = await import('../../features/betting/betting-api');
     const { placeBet } = await import('../../features/betting/place-bet');
     const { settleOpenBets } = await import('../../features/betting/settle-match');
-    await createPlayer();
+    const player = await bettingApi.startSession();
+    expect(player.balance.total).toBe('1000.00');
+    expect((await bettingApi.startSession()).playerId).toBe(player.playerId);
     const match = await bettingApi.getMatch();
 
     const input = betOn(match, '10.00');
     const placed = await placeBet(input);
     expect(placed).toMatchObject({ kind: 'accepted' });
     if (placed.kind !== 'accepted') return;
-    expect(placed.balance.total).toBe('490.00');
+    expect(placed.balance.total).toBe('990.00');
 
     const pick = input.selections[0];
     if (!pick) throw new Error('no selection');
-    const results = await settleOpenBets(match.matchId, [
+    const settled = await settleOpenBets(match.matchId, [
       {
         reserveId: placed.reserveId,
-        playerId: PLAYER_ID,
         matchId: match.matchId,
         stake: '10.00',
         potentialPayout: placed.potentialPayout,
+        ticket: placed.ticket,
         selections: [
           {
             market: pick.market,
@@ -155,18 +156,221 @@ describe('player front BFF flow against the real API (T24 + T05 + T08)', () => {
         ],
       },
     ]);
-    expect(results).not.toBeNull();
-    const wallet = await walletTotal();
+    expect(settled).not.toBeNull();
+    const wallet = await bettingApi.getWallet();
     expect(wallet.held).toBe('0.00');
-    // LOST leaves the stake spent; WON adds the potential payout.
-    const won = (49_000 + Math.round(Number(placed.potentialPayout) * 100)) / 100;
-    expect([won.toFixed(2), '490.00']).toContain(wallet.total);
+    // The server decided the result from the match results: WON adds the potential payout, LOST nothing.
+    const isWon = settled?.results.outcomes.some(
+      (outcome) =>
+        outcome.market === pick.market &&
+        outcome.selectionId === pick.selectionId &&
+        outcome.isWinning,
+    );
+    const expected =
+      isWon === true
+        ? formatMoney(parseMoney('990.00') + parseMoney(placed.potentialPayout))
+        : '990.00';
+    expect(wallet.total).toBe(expected);
     expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
 
     // A bet the API rejects never debits: the balance the front shows is the unchanged one.
     const rejected = await placeBet(betOn(match, '100000.00'));
     expect(rejected).toMatchObject({ kind: 'rejected' });
     if (rejected.kind === 'rejected') expect(rejected.balance.total).toBe(wallet.total);
+    expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
+  }, 60_000);
+});
+
+const VICTIM_ID = 'p-victim-1';
+const API_HEADERS = { 'x-provider-key': PROVIDER_KEY, 'content-type': 'application/json' };
+
+/** Calls the API directly with the provider key (the test process plays the trusted server side). */
+async function direct(path: string, body?: unknown): Promise<Response> {
+  return fetch(`${api.baseUrl}${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: API_HEADERS,
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+/** A request from a visitor's browser that carries no session: the attacker. */
+function fromStranger(path: string, body?: unknown): Promise<Response> {
+  return bff(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+/** Names of the attempts that the BFF let through (any status below 400). */
+function reachedOf(attempts: [string, Response][]): string[] {
+  return attempts
+    .filter(([, response]) => response.status < 400)
+    .map(([name, response]) => `${name}: ${String(response.status)}`);
+}
+
+/** The victim, created on the API with one debited (open) bet of 10.00 out of 500.00. */
+async function seedVictimWithOpenBet(): Promise<{ selections: Selection[]; reserveId: string }> {
+  const created = await direct('/v1/demo/players', {
+    players: [
+      {
+        playerId: VICTIM_ID,
+        displayName: 'Victim',
+        openingBalance: '500.00',
+        currency: 'EUR',
+        profile: 'casual',
+      },
+    ],
+  });
+  expect(created.status).toBe(201);
+  const match = (await (await direct('/v1/demo/match')).json()) as DemoMatch;
+  const market = match.markets[0];
+  const pick = market?.selections[0];
+  if (!market || !pick) throw new Error('match without markets');
+  const selections = [
+    { eventId: match.matchId, market: market.market, odds: pick.odds, isLive: market.isLive },
+  ];
+  const reserveId = 'V-victim-bet-1';
+  const reserved = await direct('/v1/wallet/reserve', {
+    reserveId,
+    playerId: VICTIM_ID,
+    currency: 'EUR',
+    stake: '10.00',
+    potentialPayout: potentialPayout('10.00', [pick.odds]),
+    selections,
+  });
+  expect(reserved.status).toBe(200);
+  const debit = await direct('/v1/wallet/debit', {
+    reserveId,
+    playerId: VICTIM_ID,
+    amount: '10.00',
+  });
+  expect(debit.status).toBe(200);
+  return { selections, reserveId };
+}
+
+async function strangerAttempts(
+  selections: Selection[],
+  reserveId: string,
+): Promise<[string, Response][]> {
+  const minted = {
+    players: [
+      { playerId: 'p-minted', displayName: 'Minted', openingBalance: '999999.00', currency: 'EUR' },
+    ],
+  };
+  const reserve = {
+    reserveId: 'V-stranger-1',
+    playerId: VICTIM_ID,
+    currency: 'EUR',
+    stake: '20.00',
+    potentialPayout: '40.00',
+    selections,
+  };
+  const settle = { reserveId, playerId: VICTIM_ID, result: 'LOST', payout: '0.00' };
+  return [
+    ['read wallet', await fromStranger(`/api/demo/players/${VICTIM_ID}/wallet`)],
+    ['list players', await fromStranger('/api/demo/players')],
+    ['mint players', await fromStranger('/api/demo/players', minted)],
+    ['reserve', await fromStranger('/api/wallet/reserve', reserve)],
+    ['settle', await fromStranger('/api/wallet/settle', settle)],
+    ['cancel', await fromStranger('/api/wallet/cancel', { reserveId, playerId: VICTIM_ID })],
+  ];
+}
+
+// T40b H1 (security review): the BFF attached the provider key to every caller, so any visitor could
+// read, bet, settle and cancel for any player and mint players. Each must now be refused.
+describe("the BFF never reaches another player's wallet (T40b H1)", () => {
+  it('refuses to read, bet, settle, cancel or list for a player that is not the session one', async () => {
+    vi.unstubAllGlobals();
+    const { selections, reserveId } = await seedVictimWithOpenBet();
+    expect(reachedOf(await strangerAttempts(selections, reserveId))).toEqual([]);
+
+    // Nothing moved: the victim keeps the one debited bet, open, and nobody was minted.
+    const wallet = BalanceSchema.parse(
+      await (await direct(`/v1/demo/players/${VICTIM_ID}/wallet`)).json(),
+    );
+    expect(wallet).toMatchObject({ total: '490.00', held: '0.00' });
+    expect((await direct('/v1/demo/players/p-minted/wallet')).status).toBe(404);
+    expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
+  }, 60_000);
+});
+
+type Tab = ReturnType<typeof browserJar>;
+
+function postJson(tab: Tab, path: string, body: unknown, site = 'same-origin'): Promise<Response> {
+  return tab(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'sec-fetch-site': site },
+    body: JSON.stringify(body),
+  });
+}
+
+async function sessionOf(tab: Tab): Promise<string> {
+  const response = await postJson(tab, '/api/demo/session', {});
+  return SessionPlayerSchema.parse(await response.json()).playerId;
+}
+
+/** Alice's accepted bet: its match, picks and signed ticket. */
+async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: string }> {
+  const match = (await (await alice('/api/demo/match')).json()) as DemoMatch;
+  const market = match.markets[0];
+  const pick = market?.selections[0];
+  if (!market || !pick) throw new Error('match without markets');
+  const bet = {
+    matchId: match.matchId,
+    stake: '10.00',
+    picks: [{ market: market.market, selectionId: pick.selectionId }],
+  };
+  const placed = PlaceBetResponseSchema.parse(
+    await (await postJson(alice, '/api/wallet/bet', bet)).json(),
+  );
+  if (placed.decision !== 'ACCEPTED') throw new Error('the bet of alice was rejected');
+  return { bet, ticket: placed.ticket };
+}
+
+/** The same ticket with another player and a bigger payout, keeping the original signature. */
+function tamper(ticket: string, playerId: string): string {
+  const [data = '', signature = ''] = ticket.split('.');
+  const edited = JSON.parse(Buffer.from(data, 'base64url').toString()) as Record<string, unknown>;
+  edited['playerId'] = playerId;
+  edited['potentialPayout'] = '999999.00';
+  return `${Buffer.from(JSON.stringify(edited)).toString('base64url')}.${signature}`;
+}
+
+describe('a session player stays inside its own wallet (T40b H1, D913)', () => {
+  it("cannot name another player, settle or tamper with another's ticket, or write cross-site", async () => {
+    vi.unstubAllGlobals();
+    const [alice, mallory] = [browserJar(), browserJar()];
+    const aliceId = await sessionOf(alice);
+    const malloryId = await sessionOf(mallory);
+    expect(malloryId).not.toBe(aliceId);
+    const { bet, ticket } = await aliceBets(alice);
+    const { matchId } = bet;
+
+    const attempts: [string, Response][] = [
+      [
+        'bet naming alice',
+        await postJson(mallory, '/api/wallet/bet', { ...bet, playerId: aliceId }),
+      ],
+      [
+        "settle alice's ticket",
+        await postJson(mallory, '/api/wallet/settle', { matchId, tickets: [ticket] }),
+      ],
+      [
+        'settle a tampered ticket',
+        await postJson(mallory, '/api/wallet/settle', {
+          matchId,
+          tickets: [tamper(ticket, malloryId)],
+        }),
+      ],
+      ['cross-site bet', await postJson(alice, '/api/wallet/bet', bet, 'cross-site')],
+    ];
+    expect(reachedOf(attempts)).toEqual([]);
+
+    const aliceWallet = BalanceSchema.parse(await (await alice('/api/demo/wallet')).json());
+    expect(aliceWallet).toMatchObject({ playerId: aliceId, total: '990.00', held: '0.00' });
+    const malloryWallet = BalanceSchema.parse(await (await mallory('/api/demo/wallet')).json());
+    expect(malloryWallet).toMatchObject({ playerId: malloryId, total: '1000.00' });
     expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
   }, 60_000);
 });

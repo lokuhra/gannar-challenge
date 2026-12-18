@@ -30,6 +30,7 @@ writeFileSync(
   [
     `POSTGRES_PASSWORD=${randomBytes(18).toString('hex')}`,
     `PROVIDER_API_KEY=${providerKey}`,
+    `DEMO_SESSION_SECRET=${randomBytes(24).toString('hex')}`,
     `GANNAR_HTTP_PORT=${HTTP_PORT}`,
     '',
   ].join('\n'),
@@ -145,6 +146,50 @@ async function checkReserve(): Promise<void> {
   );
 }
 
+/**
+ * A POST retried on another replica must carry its body (Caddy `request_buffers`, D119): with api-1 stopped, a burst of
+ * reserves through the edge must all answer 200. Without buffering the retried request arrived with an empty body (400).
+ */
+async function checkRetryKeepsBody(): Promise<void> {
+  const headers = { 'content-type': 'application/json', 'x-provider-key': providerKey };
+  const suffix = randomBytes(4).toString('hex');
+  const playerId = `SMOKE-RETRY-${suffix}`;
+  await get('/v1/demo/players', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      players: [{ playerId, displayName: 'Retry', openingBalance: '1000.00', currency: 'USD' }],
+    }),
+  });
+  const stopped = compose('stop', '--timeout', '1', 'api-1');
+  check('api-1 stopped for the retry check', stopped.status === 0, stopped.stderr.trim());
+  try {
+    const statuses: number[] = [];
+    for (let i = 0; i < 20; i += 1) {
+      const response = await get('/v1/wallet/reserve', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          reserveId: `R-RETRY-${suffix}-${String(i)}`,
+          playerId,
+          currency: 'USD',
+          stake: '1.00',
+          potentialPayout: '2.30',
+          selections: [{ eventId: 'E-1', market: 'Match winner', odds: '2.30', isLive: false }],
+        }),
+      });
+      statuses.push(response.status);
+    }
+    check(
+      '20 POSTs with a replica down all answer 200 (body kept on retry)',
+      statuses.every((status) => status === 200),
+      statuses.join(','),
+    );
+  } finally {
+    compose('start', 'api-1');
+  }
+}
+
 /** Simulator route: sticky by cookie to one web replica (D907). */
 async function checkSticky(): Promise<void> {
   const first = await get('/api/simulation');
@@ -183,6 +228,7 @@ try {
   if (checkModel() && bringUp()) {
     await checkEdge();
     await checkReserve();
+    await checkRetryKeepsBody();
     await checkSticky();
     checkIsolation();
   }

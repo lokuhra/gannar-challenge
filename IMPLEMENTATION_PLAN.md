@@ -236,6 +236,12 @@ k6 scripts in TypeScript, k6 image pinned by digest: `reserve-1000rps` (5 min, c
 **Verification:** `node scripts/evidence.ts T16 k6 -- node loadtest/run.ts all` (low rate: add `--scale 0.05 --duration 20s`)
 **Dep.:** T14 · **Folders:** `loadtest/k6`, `loadtest/run.ts` · **Size:** M
 
+### - [x] T16a [B]: settle-storm prepares one bet more than the rate promises (T18 finding)
+At `--scale 0.05 --duration 30s` the settle scenario fired 501 arrivals (k6 starts one at t=0) but only 500 bets were prepared, so the last settle answered 404 (`http_req_failed`, no 5xx). Prepare now covers `floor(rate*seconds/60)+1` settles (`loadtest/k6/src/settle-plan.ts`, pure and unit-tested).
+**Criteria:** [x] prepared bets >= the maximum settle iterations for every rate/duration; [x] count threshold unchanged.
+**Verification:** `node scripts/evidence.ts T16a settle-plan -- scripts\pnpm.cmd --filter loadtest-k6 test` (red first)
+**Dep.:** T16 · **Folders:** `loadtest/k6` · **Size:** S
+
 ### - [x] T15a [A]: 503, not 500, while the database is down (supervisor follow-up of T15)
 During T15 some calls answered 500 while Postgres was down. Map connection errors (refused, terminated, timeout acquiring a client) to `503 SERVICE_UNAVAILABLE` with `Retry-After`, so providers retry instead of treating it as a bug; money state is unaffected either way.
 **Criteria:** [x] with the database unreachable every provider operation answers 503 with Retry-After, never 500; tested without the stack (dev Postgres stopped or a bad URL).
@@ -288,7 +294,7 @@ From the fresh-context security and spec reviews (2026-12-18):
 **Verification:** `node scripts/evidence.ts T40a fixes -- scripts\pnpm.cmd --filter api test` plus the full check
 **Dep.:** T17 · **Folders:** `apps/api`, `infra/dev`, `infra/prod` compose env only · **Size:** M
 
-### - [ ] T40b [B]: Fixes from the T40 security review, web side (supervisor)
+### - [x] T40b [B]: Fixes from the T40 security review, web side (supervisor)
 1. H1: the BFF attaches the provider key to every caller, so anyone can reserve/settle/cancel for any player and mint players. Give each visitor a demo player session (signed HttpOnly cookie bound to one playerId, created on first visit); the BFF acts only for that player; the settle result and payout are computed server-side from `/v1/demo/matches/{id}/results` and the bet, never taken from the browser; `GET /api/demo/players` and bulk player creation are not reachable from the browser (the simulator runs server-side); per-IP rate limit on `/api/wallet/*` and `/api/demo/*`.
 2. L1: forward `sec-fetch-site` (or check `Origin`) on non-GET BFF routes.
 3. L3: `infra/prod/deploy.sh` makes the tunnel token world-readable (0444); use the container uid and 0400.
@@ -389,3 +395,5 @@ Public repository with history, final push, deployment kept up until the review.
 | 2026-12-18 | T14 | (this commit) | `*-T14-smoke-red-FAIL.txt`, `*-T14-smoke-pass.txt`, `*-T14-k6-low-rate-pass.txt`, `*-T14-full-pass.txt` | Multi-replica stack: Postgres 17 tuned, 3 API replicas, Caddy (health checks, idempotent retries, /metrics hidden), TRUSTED_PROXIES, init one-shot, smoke 24 checks; k6 suite passes on it at low rate; D115 |
 | 2026-12-18 | T15 | (this commit) | `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`, `20261218T1115-T15-crash-mid-batch-pass.txt`, `*-T15-harness-pass.txt`, `*-T15-crash-mid-batch.md`, `*-T15-full-pass.txt` | 20,000 settles in 58 s (30% before the debit), all API replicas then Postgres SIGKILLed mid-batch, 2,467 unanswered + 1,734 checkpoint calls re-sent with the same keys: nothing lost or duplicated (0 of 4,000 wallets off, payouts 41,535.30 exact, API reconciliation clean). Naive settle (no claim, no terminal guard): 613 double payouts that the API reconciliation alone does not see; D116. Opus subagent |
 | 2026-12-18 | T15a | (this commit) | `20261218T1126-T15a-db-down-red-FAIL.txt`, `20261218T1127-T15a-db-down-pass.txt`, `*-T15a-full-pass.txt` | Database unreachable answers 503 OVERLOADED + Retry-After on reserve/debit/settle/cancel (was 500); typed error for no cached rule set; pool connect timeout 5 s; D117 |
+| 2026-12-18 | T16a | (this commit) | `20261218T1230-T16a-settle-plan-red-FAIL.txt`, `20261218T1230-T16a-settle-plan-pass.txt`, `*-T16a-full-pass.txt` | settle-storm prepares floor(rate*s/60)+1 bets: k6 fires one extra arrival at t=0; pure `settle-plan.ts` unit-tested. |
+| 2026-12-18 | T40b | (this commit) | `20261218T1328-T40b-bff-red-FAIL.txt`, `20261218T1351-T40b-bff-pass.txt`, `*-T40b-full-pass.txt`, `*-T40b-e2e-pass.txt` | H1 signed per-visitor player session (D913), server-side payout/results, per-IP limits; L1 cross-site check on non-GET; L3 token 0400; Caddy `request_buffers` on prod API proxy (D119) + smoke check |

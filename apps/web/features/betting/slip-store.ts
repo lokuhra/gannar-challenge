@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import { MAX_PICKS } from './bff-schemas';
 
-export const MAX_SELECTIONS = 3;
+/** Same cap the BFF enforces on a bet (spec 004). */
+export const MAX_SELECTIONS = MAX_PICKS;
 export const DEFAULT_STAKE = '10.00';
 
 export interface SlipSelection {

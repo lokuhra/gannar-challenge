@@ -15,13 +15,16 @@ import {
   reserveBody,
   summarize,
 } from './lib.ts';
+import { settlePlan } from './settle-plan.ts';
 
 const config = loadConfig({ rate: 20_000, duration: '1m', players: 2000 });
 const STAKE = '1.00';
 const PAYOUT = '2.00';
 const PREPARE_RATE = 500;
-const total = Math.round((config.rate * config.durationSeconds) / 60);
-const prepareSeconds = Math.ceil(total / PREPARE_RATE);
+// Prepare covers one settle more than the rate promises: k6 can fire an extra arrival (T16a).
+const plan = settlePlan(config.rate, config.durationSeconds, PREPARE_RATE);
+const total = plan.expectedSettles;
+const prepareSeconds = plan.prepareSeconds;
 const prepareRejected = new Counter('prepare_rejected');
 
 export const options: Options = {

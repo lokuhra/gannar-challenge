@@ -1,0 +1,294 @@
+import { randomUUID } from 'node:crypto';
+import {
+  BalanceSchema,
+  DemoMatchResultsSchema,
+  DemoMatchSchema,
+  DemoPlayerSchema,
+  ErrorSchema,
+  OperationResponseSchema,
+  ReserveResponseSchema,
+  type Balance,
+  type DemoMatch,
+  type Selection,
+} from 'contracts';
+import { z } from 'zod';
+import {
+  PlaceBetRequestSchema,
+  SettleMatchRequestSchema,
+  type Pick,
+  type PlaceBetResponse,
+  type SessionPlayer,
+  type SettleMatchResponse,
+} from '../../features/betting/bff-schemas';
+import { potentialPayout } from '../../features/betting/slip-math';
+import { ApiError, createApiClient, type ApiClient } from '../api-client';
+import type { ServerSettings } from '../env';
+import { errorResponse } from '../error-response';
+import { betOutcome } from './bet-outcome';
+import { tooManyRequests } from './limits';
+import {
+  DEMO_CURRENCY,
+  DEMO_OPENING_BALANCE,
+  displayNameOf,
+  newPlayerId,
+  playerSessionCookie,
+  readPlayerSession,
+} from './session';
+import { issueTicket, readTicket, type Ticket } from './ticket';
+
+/**
+ * Player BFF (T40b H1, D913). The browser never names a player, an odd, a result or a payout: the player
+ * comes from the signed session cookie, the odds from the match, the result from the match results.
+ */
+export interface PlayerDeps {
+  settings: ServerSettings;
+  secret: string;
+  fetchImpl?: typeof fetch;
+  /** Seconds before one more demo player may be created for this caller (0 = now). */
+  newSessionWait?: (request: Request) => number;
+}
+
+const PROVIDER = { auth: { kind: 'provider' } } as const;
+
+function clientOf(deps: PlayerDeps): ApiClient {
+  return createApiClient(deps.settings, deps.fetchImpl);
+}
+
+/** Relays a contract error of the API; anything else (unreachable, odd answer) is a bad gateway. */
+function fromUpstream(error: unknown): Response {
+  if (error instanceof ApiError) {
+    const parsed = ErrorSchema.safeParse(error.body);
+    if (parsed.success) return Response.json(parsed.data, { status: error.status });
+  }
+  return errorResponse(502, 'INTERNAL', 'unexpected answer from the API');
+}
+
+const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no demo player session');
+const invalid = (message: string): Response => errorResponse(400, 'VALIDATION_FAILED', message);
+
+async function readBody(request: Request): Promise<unknown> {
+  return request.json().catch(() => null);
+}
+
+/** The wallet of the player, creating the player when the API does not know it (first visit or a reset). */
+async function ensurePlayer(client: ApiClient, playerId: string, known: boolean): Promise<Balance> {
+  if (known) {
+    try {
+      return await client.get(`/v1/demo/players/${playerId}/wallet`, BalanceSchema, PROVIDER);
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
+  }
+  const created = await client.post('/v1/demo/players', z.array(DemoPlayerSchema), {
+    ...PROVIDER,
+    body: {
+      players: [
+        {
+          playerId,
+          displayName: displayNameOf(playerId),
+          openingBalance: DEMO_OPENING_BALANCE,
+          currency: DEMO_CURRENCY,
+          profile: 'casual',
+        },
+      ],
+    },
+  });
+  const player = created.find((item) => item.playerId === playerId);
+  if (!player) throw new Error('the API did not return the created player');
+  return player.balance;
+}
+
+/** `POST /api/demo/session`: the session's player; a new one (and its cookie) on the first visit. */
+export async function handleSession(request: Request, deps: PlayerDeps): Promise<Response> {
+  const existing = readPlayerSession(request, deps.secret);
+  if (existing === null) {
+    const wait = deps.newSessionWait?.(request) ?? 0;
+    if (wait > 0) return tooManyRequests(wait);
+  }
+  const playerId = existing ?? newPlayerId();
+  try {
+    const balance = await ensurePlayer(clientOf(deps), playerId, existing !== null);
+    const headers = new Headers({ 'cache-control': 'no-store' });
+    if (existing === null) headers.set('set-cookie', playerSessionCookie(playerId, deps.secret));
+    const player: SessionPlayer = { playerId, displayName: displayNameOf(playerId), balance };
+    return Response.json(player, { headers });
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `GET /api/demo/wallet`: the balance of the session's player, never of another one. */
+export async function handleWallet(request: Request, deps: PlayerDeps): Promise<Response> {
+  const playerId = readPlayerSession(request, deps.secret);
+  if (playerId === null) return noSession();
+  try {
+    const balance = await clientOf(deps).get(
+      `/v1/demo/players/${playerId}/wallet`,
+      BalanceSchema,
+      PROVIDER,
+    );
+    return Response.json(balance);
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** `GET /api/demo/match`: a new match (public data; the browser cannot pick its id here). */
+export async function handleMatch(_request: Request, deps: PlayerDeps): Promise<Response> {
+  try {
+    return Response.json(await clientOf(deps).get('/v1/demo/match', DemoMatchSchema, PROVIDER));
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+/** The contract selections of the picks, with the odds of the match; null for an unknown or repeated market. */
+function resolvePicks(match: DemoMatch, picks: readonly Pick[]): Selection[] | null {
+  const markets = new Set(picks.map((pick) => pick.market));
+  if (markets.size !== picks.length) return null;
+  const selections: Selection[] = [];
+  for (const pick of picks) {
+    const market = match.markets.find((item) => item.market === pick.market);
+    const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
+    if (!market || !choice) return null;
+    selections.push({
+      eventId: match.matchId,
+      market: market.market,
+      odds: choice.odds,
+      isLive: market.isLive,
+    });
+  }
+  return selections;
+}
+
+interface BetPlan {
+  ticket: Ticket;
+  selections: Selection[];
+}
+
+/** Validates the slip and prices it from the API's match (same id, same odds), never from the browser. */
+async function planBet(
+  client: ApiClient,
+  playerId: string,
+  body: unknown,
+): Promise<BetPlan | Response> {
+  const parsed = PlaceBetRequestSchema.safeParse(body);
+  if (!parsed.success) return invalid('the bet must name a match, a stake and up to 3 picks');
+  const { matchId, stake, picks } = parsed.data;
+  const match = await client.get(
+    `/v1/demo/match?matchId=${encodeURIComponent(matchId)}`,
+    DemoMatchSchema,
+    PROVIDER,
+  );
+  const selections = resolvePicks(match, picks);
+  if (selections === null) return invalid('unknown pick, or two picks of one market');
+  const payout = potentialPayout(
+    stake,
+    selections.map((selection) => selection.odds),
+  );
+  if (payout === null) return invalid('stake or payout out of range');
+  const reserveId = `W-${randomUUID()}`;
+  return {
+    ticket: { reserveId, playerId, matchId, stake, potentialPayout: payout, picks },
+    selections,
+  };
+}
+
+/** `POST /api/wallet/bet`: reserve, and only when ACCEPTED debit the same reserve (spec 003). */
+export async function handleBet(request: Request, deps: PlayerDeps): Promise<Response> {
+  const playerId = readPlayerSession(request, deps.secret);
+  if (playerId === null) return noSession();
+  const client = clientOf(deps);
+  try {
+    const plan = await planBet(client, playerId, await readBody(request));
+    if (plan instanceof Response) return plan;
+    const { ticket, selections } = plan;
+    const decision = await client.post('/v1/wallet/reserve', ReserveResponseSchema, {
+      ...PROVIDER,
+      body: {
+        reserveId: ticket.reserveId,
+        playerId,
+        currency: DEMO_CURRENCY,
+        stake: ticket.stake,
+        potentialPayout: ticket.potentialPayout,
+        selections,
+      },
+    });
+    if (decision.decision === 'REJECTED') {
+      const rejected: PlaceBetResponse = {
+        decision: 'REJECTED',
+        reasonCodes: decision.reasonCodes,
+        balance: decision.balance,
+      };
+      return Response.json(rejected);
+    }
+    const debit = await client.post('/v1/wallet/debit', OperationResponseSchema, {
+      ...PROVIDER,
+      body: { reserveId: ticket.reserveId, playerId, amount: ticket.stake },
+    });
+    const accepted: PlaceBetResponse = {
+      decision: 'ACCEPTED',
+      reserveId: ticket.reserveId,
+      potentialPayout: ticket.potentialPayout,
+      balance: debit.balance,
+      ticket: issueTicket(ticket, deps.secret),
+    };
+    return Response.json(accepted);
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}
+
+interface Scope {
+  playerId: string;
+  matchId: string;
+}
+
+/** Every ticket must be ours (signature), of this session's player and of this match; else null. */
+function ownTickets(signed: readonly string[], secret: string, scope: Scope): Ticket[] | null {
+  const tickets: Ticket[] = [];
+  for (const value of signed) {
+    const ticket = readTicket(value, secret);
+    if (ticket?.playerId !== scope.playerId || ticket.matchId !== scope.matchId) return null;
+    tickets.push(ticket);
+  }
+  return tickets;
+}
+
+/**
+ * `POST /api/wallet/settle`: finishes the match and settles the session's bets on it. Result and payout
+ * come from the match results and the signed ticket (D913); a retry replays (same payload, spec 003).
+ */
+export async function handleSettle(request: Request, deps: PlayerDeps): Promise<Response> {
+  const playerId = readPlayerSession(request, deps.secret);
+  if (playerId === null) return noSession();
+  const parsed = SettleMatchRequestSchema.safeParse(await readBody(request));
+  if (!parsed.success) return invalid('settle needs a match id and the tickets of its bets');
+  const { matchId } = parsed.data;
+  const tickets = ownTickets(parsed.data.tickets, deps.secret, { playerId, matchId });
+  if (tickets === null) return errorResponse(403, 'FORBIDDEN', 'a ticket is not yours');
+  const client = clientOf(deps);
+  try {
+    const results = await client.post(
+      `/v1/demo/matches/${encodeURIComponent(matchId)}/results`,
+      DemoMatchResultsSchema,
+      { ...PROVIDER, body: {} },
+    );
+    const settled: SettleMatchResponse['settled'] = [];
+    let balance: Balance | undefined;
+    for (const ticket of tickets) {
+      const outcome = betOutcome(ticket.picks, ticket.potentialPayout, results);
+      const operation = await client.post('/v1/wallet/settle', OperationResponseSchema, {
+        ...PROVIDER,
+        body: { reserveId: ticket.reserveId, playerId, ...outcome },
+      });
+      settled.push({ reserveId: ticket.reserveId, ...outcome });
+      balance = operation.balance;
+    }
+    if (!balance) return invalid('no bet to settle');
+    const response: SettleMatchResponse = { results, settled, balance };
+    return Response.json(response);
+  } catch (error) {
+    return fromUpstream(error);
+  }
+}

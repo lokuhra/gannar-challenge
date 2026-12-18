@@ -14,6 +14,7 @@ ARCHIVE=${1:?usage: deploy.sh <archive.tar.gz> <commit>}
 COMMIT=${2:?usage: deploy.sh <archive.tar.gz> <commit>}
 APP_DIR=${GANNAR_APP_DIR:-$HOME/apps/gannar-challenge}
 PROD="$APP_DIR/infra/prod"
+TUNNEL_UID=65532
 
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
@@ -26,9 +27,15 @@ if [ ! -f "$PROD/.env" ]; then
   {
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
     echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
+    echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)"
     echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
   } > "$PROD/.env"
   echo "created $PROD/.env"
+fi
+# Signs the demo player cookie and bet tickets (D913); both web replicas must share it. Added once to an older .env.
+if ! grep -qE '^DEMO_SESSION_SECRET=.+' "$PROD/.env"; then
+  echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
+  echo "added DEMO_SESSION_SECRET to $PROD/.env"
 fi
 mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"
@@ -37,7 +44,16 @@ cd "$APP_DIR"
 export GANNAR_IMAGE_TAG="$COMMIT"
 compose=(docker compose -p gannar-challenge -f infra/prod/docker-compose.yml --env-file infra/prod/.env)
 if [ -s "$PROD/secrets/tunnel_token" ]; then
-  chmod 0444 "$PROD/secrets/tunnel_token" # cloudflared runs as 65532
+  # cloudflared runs as 65532 (docker-compose.yml): only that uid may read the token, never everyone (T40b L3).
+  # Without root on the host, a throwaway container of the stack's own pinned Caddy image does the chown.
+  if [ "$(id -u)" -eq 0 ]; then
+    chown "$TUNNEL_UID:$TUNNEL_UID" "$PROD/secrets/tunnel_token"
+    chmod 0400 "$PROD/secrets/tunnel_token"
+  else
+    helper=$(grep -m1 -oE 'caddy:[^ ]+@sha256:[0-9a-f]{64}' infra/prod/docker-compose.yml)
+    docker run --rm --network none --user 0:0 -v "$PROD/secrets:/secrets" --entrypoint /bin/sh "$helper" \
+      -c "chown $TUNNEL_UID:$TUNNEL_UID /secrets/tunnel_token && chmod 0400 /secrets/tunnel_token"
+  fi
   compose+=(--profile tunnel)
 else
   echo "no tunnel token yet: the stack is reachable on 127.0.0.1 only"

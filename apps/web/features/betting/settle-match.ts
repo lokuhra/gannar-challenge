@@ -1,41 +1,31 @@
-import type { DemoMatchResults, SettleRequest } from 'contracts';
+import type { Balance, DemoMatchResults } from 'contracts';
+import { MAX_TICKETS_PER_SETTLE } from './bff-schemas';
 import { bettingApi } from './betting-api';
 
+/** A bet this browser placed and has not settled; `ticket` is the server's signed copy of it (D913). */
 export interface OpenBet {
   reserveId: string;
-  playerId: string;
   matchId: string;
   stake: string;
   potentialPayout: string;
+  ticket: string;
   selections: { market: string; selectionId: string; label: string; odds: string }[];
 }
 
-/** A bet wins when every one of its selections is the winning pick of its market. */
-export function betResult(bet: OpenBet, results: DemoMatchResults): SettleRequest {
-  const won = bet.selections.every((selection) =>
-    results.outcomes.some(
-      (outcome) =>
-        outcome.market === selection.market &&
-        outcome.selectionId === selection.selectionId &&
-        outcome.isWinning,
-    ),
-  );
-  return {
-    reserveId: bet.reserveId,
-    playerId: bet.playerId,
-    result: won ? 'WON' : 'LOST',
-    payout: won ? bet.potentialPayout : '0.00',
-  };
-}
-
-/** Finishes the match, then settles each open bet of it. Returns null when there is nothing to settle. */
+/**
+ * Finishes the match and settles its open bets. The server decides each result and payout from the
+ * match results and the tickets; the browser only hands the tickets back. Null when nothing to settle.
+ */
 export async function settleOpenBets(
   matchId: string,
   bets: readonly OpenBet[],
-): Promise<DemoMatchResults | null> {
-  const mine = bets.filter((bet) => bet.matchId === matchId);
-  if (mine.length === 0) return null;
-  const results = await bettingApi.finishMatch(matchId);
-  for (const bet of mine) await bettingApi.settle(betResult(bet, results));
-  return results;
+): Promise<{ results: DemoMatchResults; balance: Balance } | null> {
+  const tickets = bets.filter((bet) => bet.matchId === matchId).map((bet) => bet.ticket);
+  let last: { results: DemoMatchResults; balance: Balance } | null = null;
+  for (let start = 0; start < tickets.length; start += MAX_TICKETS_PER_SETTLE) {
+    const chunk = tickets.slice(start, start + MAX_TICKETS_PER_SETTLE);
+    const { results, balance } = await bettingApi.settleMatch({ matchId, tickets: chunk });
+    last = { results, balance };
+  }
+  return last;
 }

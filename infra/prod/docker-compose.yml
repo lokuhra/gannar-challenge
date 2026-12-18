@@ -51,6 +51,8 @@ x-web: &web
     API_BASE_URL: http://proxy:8081
     PROVIDER_API_KEY: ${PROVIDER_API_KEY:?set PROVIDER_API_KEY in infra/prod/.env}
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.31.88.0/24}
+    # Signs the demo player cookie and bet tickets (D913); the same value on every web replica.
+    DEMO_SESSION_SECRET: ${DEMO_SESSION_SECRET:?set DEMO_SESSION_SECRET in infra/prod/.env}
   depends_on:
     api-1: { condition: service_healthy }
     api-2: { condition: service_healthy }

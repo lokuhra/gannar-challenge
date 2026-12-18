@@ -237,3 +237,16 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
   - The numbers over the public tunnel or on separate hosts.
   - The overhead of `pg_stat_statements` itself: it was on in every run, so the runs compare like for like.
 - **Found:** `settle-storm` at `--scale 0.05 --duration 30s` settles one bet more than it prepared (2 failed requests, no 5xx), a suite edge case for lane B.
+
+## T16a (lane B)
+- **Used:** pure `settlePlan` extracted from `settle-storm.ts` and unit-tested (red first); the T18 evidence showed the 501st settle had no prepared bet.
+- **Discarded:** skipping settles beyond the expected count (hides the extra arrival) and starting the T14 stack (lane A is using it).
+- **Verified:** Vitest (unit only). **Not verified:** a k6 run; the official full-rate T16 rerun follows.
+
+## T40b - Player BFF session (lane B, opus subagent)
+- **Used:** the draft of a previous session that died mid-task (signing, session, ticket, rate limit, same-origin, handlers), reviewed file by file before keeping it; the red real-API test it had saved (`20261218T1328-T40b-bff-red-FAIL.txt`: read wallet 200, list players 200, mint players 201, reserve 200, settle 200 for a stranger).
+- **Kept from the draft:** HMAC with purpose prefix and `timingSafeEqual`; `__Host-` cookie flags; signed bet ticket; strict request schemas; fail-closed secret in production.
+- **Rewritten:** the rate limiter (unbounded growth when every key was fresh, and a full-map scan per request once past 10,000 keys); `GET /api/demo/me` became `POST /api/demo/session` (a GET must not create a player); the red test's payout used `Number()` maths (now the contract helper); route wiring, front, e2e and tests were missing.
+- **Discarded:** a JWT library, a session store, a per-process random secret (D913).
+- **Verified:** red then green real-API test (stranger refused on all six attempts, nothing moved, reconciliation clean), a second real-API test with two sessions (naming another player, settling or tampering with another's ticket, cross-site write: all refused); unit tests for signing, session, ticket, rate limit, same-origin, handlers and routes; web typecheck, lint and tests green.
+- **Not verified:** the Playwright run (needs the e2e stack); `deploy.sh` on the host.

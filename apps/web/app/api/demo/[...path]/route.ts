@@ -1,8 +1,35 @@
-import { createCatchAllHandler } from '../../../../lib/proxy-route';
+import { handleMatch, handleSession, handleWallet } from '../../../../lib/player/handlers';
+import { runPlayerAction, type PlayerHandler } from '../../../../lib/player/routes';
+import type { RouteContext } from '../../../../lib/proxy-route';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-/** Demo data BFF (match, players, wallet reads): the provider key is added server-side. */
-const handler = createCatchAllHandler({ upstreamPrefix: '/v1/demo', auth: 'provider' });
+type Actions = Readonly<Record<string, PlayerHandler>>;
 
-export { handler as GET, handler as POST };
+/**
+ * Player demo BFF (T40b H1, D913): a new match, the session (created on the first visit) and the
+ * session player's wallet. Listing or creating players and finishing matches are server-side only.
+ */
+const READS: Actions = { match: handleMatch, wallet: handleWallet };
+const WRITES: Actions = { session: handleSession };
+
+function pick(actions: Actions, path: readonly string[]): PlayerHandler | undefined {
+  const [action, ...rest] = path;
+  if (action === undefined || rest.length > 0 || !Object.hasOwn(actions, action)) return undefined;
+  return actions[action];
+}
+
+export async function GET(
+  request: Request,
+  context: RouteContext<{ path: string[] }>,
+): Promise<Response> {
+  return runPlayerAction(request, pick(READS, (await context.params).path));
+}
+
+export async function POST(
+  request: Request,
+  context: RouteContext<{ path: string[] }>,
+): Promise<Response> {
+  return runPlayerAction(request, pick(WRITES, (await context.params).path));
+}
