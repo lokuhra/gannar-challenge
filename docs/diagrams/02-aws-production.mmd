@@ -1,23 +1,27 @@
 flowchart LR
     subgraph Outside["Outside AWS"]
-        Users["Players and operators<br/>(browser)"]
+        Players["Players<br/>(sportsbook front)"]
+        Operators["Operators<br/>(back office)"]
         Provider["Betting provider<br/>(server to server)"]
     end
 
     subgraph Edge["AWS global edge"]
-        R53["Route 53<br/>alias records"]
-        CF["CloudFront<br/>front + back office"]
-        WAFG["WAF web ACL (CloudFront)<br/>managed rules, rate limit"]
+        R53["Route 53<br/>alias records: play, backoffice, api"]
+        CFP["CloudFront: play host<br/>player front"]
+        CFB["CloudFront: back office host"]
+        WAFP["WAF web ACL (play)<br/>managed rules, rate limit"]
+        WAFB["WAF web ACL (back office)<br/>IP allowlist, managed rules, rate limit"]
+        Cognito["Cognito user pool, SSO<br/>(optional, ALB authenticate-cognito)"]
     end
 
     subgraph Region["AWS Region: us-east-1 or sa-east-1"]
         subgraph VPC["VPC, 3 Availability Zones, no NAT gateway"]
             subgraph Public["Public subnets x3"]
                 WAFR["WAF web ACL (regional)<br/>provider IP allowlist, rate rule"]
-                ALB["Application Load Balancer<br/>cross-zone, health checks"]
+                ALB["Application Load Balancer<br/>host-based rules, cross-zone, health checks"]
             end
             subgraph App["Private app subnets x3"]
-                Web["ECS Fargate: web<br/>Next.js, 2-4 tasks"]
+                Web["ECS Fargate: web<br/>Next.js pages + player and operator BFF,<br/>2-4 tasks"]
                 Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
@@ -28,22 +32,27 @@ flowchart LR
             end
         end
         ECR["ECR<br/>api + web images"]
-        SM["Secrets Manager<br/>DB creds, provider key"]
+        SM["Secrets Manager<br/>DB creds, provider key,<br/>demo session secret"]
         subgraph Aux["Auxiliary"]
             CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"]
             XR["X-Ray<br/>1% sampled traces"]
         end
     end
 
-    Users -->|"1 HTTPS"| CF
-    WAFG -.-|"attached"| CF
-    R53 -.-|"www alias"| CF
+    Players -->|"1a HTTPS, play host"| CFP
+    Operators -->|"1b HTTPS, back office host"| CFB
+    WAFP -.-|"attached"| CFP
+    WAFB -.-|"attached"| CFB
+    R53 -.-|"play alias"| CFP
+    R53 -.-|"backoffice alias"| CFB
     R53 -.-|"api alias"| ALB
-    CF -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB
+    CFP -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB
+    CFB -->|"2 same origin rules"| ALB
+    Cognito -.-|"optional login in front of<br/>the back office rule"| ALB
     Provider -->|"3 api.* HTTPS,<br/>X-Provider-Key"| WAFR
     WAFR --> ALB
-    ALB -->|"4 / web"| Web
-    ALB -->|"5 /v1/*"| Api
+    ALB -->|"4 play host (deny-list: no operator paths)<br/>back office host (allowlist)"| Web
+    ALB -->|"5 api host: /v1/*"| Api
     Web -->|"6 BFF typed client<br/>(Service Connect)"| Api
     Api -->|"7 one PL/pgSQL call per operation"| Proxy
     Proxy --> RDS
