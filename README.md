@@ -51,6 +51,8 @@ How to read this file: every number links to the saved run that produced it (`do
 
 Requirements: Docker, Node 24 for the repository scripts. **The JS toolchain only runs in a container, through `scripts\pnpm.cmd`** (Windows; conventions/09). Never run `pnpm` on the host.
 
+**Linux and macOS:** `scripts\pnpm.cmd` is a Windows batch file (it exists because Windows Smart App Control blocks the toolchain's native binaries on the author's host); it only wraps `pnpm` in a Linux container. Everywhere else run `pnpm` directly instead: Node 24 and `corepack enable` (the repository pins `pnpm@10.6.4`), then replace `scripts\pnpm.cmd` with `pnpm` in the commands below, for example `pnpm install --frozen-lockfile` and `pnpm -r test`. Two details differ: start the dev Postgres first and export `TEST_DATABASE_ADMIN_URL=postgres://gannar:gannar_dev@127.0.0.1:5440/postgres` (without it the tests look for `host.docker.internal`, which only resolves inside the Windows container), and the simulator's `--base-url` is then `http://127.0.0.1:8080`. The end-to-end tests need Playwright's Chromium (`pnpm exec playwright install chromium`). The `node scripts/*.ts` and `node loadtest/*.ts` commands run as written on any OS with Node 24 and Docker (k6 runs in its own container; `scripts/check-quality.ts` already uses plain `pnpm` outside Windows). The PowerShell-only helper `scripts/launch-agent.ts` belongs to the authoring workflow and are not needed to run or review the project.
+
 ```
 scripts\pnpm.cmd install --frozen-lockfile
 scripts\pnpm.cmd -r typecheck
