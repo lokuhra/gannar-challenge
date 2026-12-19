@@ -568,3 +568,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: advisory try-lock on the batches' connection, 20 ms pause, `idle_session_timeout` for a hung holder (D159).
 - Discarded: per-batch transaction lock; smaller batches.
 - Verified: `*-T97-single-expirer-red-FAIL.txt`, `*-T97-pause-red-FAIL.txt`, `*-T97-single-expirer-pass.txt`, `*-T97-expiring-before3-*`, `*-T97-expiring-after-*`, `*-T97-expiring-after2-*`, `*-T97-crash-mid-batch-*`, `*-T97-full-test-pass`, `*-T97-full-lint2-pass`, `*-T97-full-typecheck2-pass`, `*-T97-quality-pass`, `*-T97-smoke-prod-pass`. The first two "before" runs (`expiring-before`, `before2`) are invalid: the fresh stack had K = 1, which sheds most requests with or without expiry.
+
+## T98 - record the T61 provider run (lane B, 2026-12-19)
+
+- Asked: record `*-T61-provider-load-public-100rps-pass.txt` in the READMEs, the public load test page, the self-check, the evidence index, the traceability table and the T61 entry.
+- Kept: the figures of the saved run, with its limits (source on the server's public IP, fixed rate, no saturation point, 1,000 req/s not proven, `review-traffic.ts` and not k6).
+- Discarded: ticking T61 (its text is not met) and changing the self-check score.
+- Verified: figures compared by hand with the evidence file. Docs only, no red step and no tests or containers run.

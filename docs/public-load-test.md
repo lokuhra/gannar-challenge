@@ -6,6 +6,20 @@ outside the home network: Cloudflare, the tunnel, Caddy, the two web replicas (B
 `loadtest/k6/test/public-plan.test.ts`). **This file is the tooling and the method.** One run was made from the owner's PC and passed
 ([report](test-evidence/20261219T0534-T61-public-load.md)); no saved run comes from a machine outside the home network.
 
+## Provider API run (2026-12-19)
+
+A second run drove the provider API, with the provider key, through Cloudflare and the tunnel
+([`T61-provider-load-public-100rps-pass`](test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt)). It used
+`scripts/review-traffic.ts` (`--only load,reconciliation --players 100 --rps 100 --seconds 180`), not the k6 scenario
+below. Result: 19,500 requests, 6,000 bets accepted, 1,500 retries answered as replays, p50 35 ms and p99 140 ms over all
+requests, no 5xx, no 429 or 503, no unexpected answer, every final balance as the answers imply, and reconciliation `OK`
+(164 wallets, 0 mismatches, 0 negative balances, 0 exposure breaches).
+
+**It proves** that the public provider path holds about 100 req/s for 180 s with money exact. **It does not prove:**
+1,000 req/s through the public URL; where the tunnel or the uplink saturates (the rate was fixed, not ramped up to a
+limit); or a run from outside the home network, because the source machine shares that network's public IP with the
+server. T61 therefore stays open.
+
 ## What one virtual user does
 
 1. Logs in once as one of the fixed demo accounts, spread `player1..player5` by virtual user, and asks for the demo

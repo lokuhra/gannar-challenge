@@ -1,0 +1,23 @@
+command:   node scripts/review-traffic.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org --only load,reconciliation --players 100 --rps 100 --seconds 180
+timestamp: 2026-12-19T13:36:01.868Z
+commit:    aaa833d
+exit code: 0
+------------------------------------------------------------
+review traffic against https://gannar.sealwise.org, ids start with rt-mxugj3nx-skdr
+
+load
+  ok    create players: expected 201, got 201
+  19500 requests: 6000 bets accepted, 0 rejected, 1500 retries answered as replays; p50 35 ms, p99 140 ms
+  ok    bets accepted: expected at least 1, got 6000
+  ok    5xx answers: expected 0, got 0
+  ok    unexpected answers: expected 0, got 0
+  ok    final balance of every player: expected 100 wallets as the answers imply, got 100 wallets
+PASS  load
+
+reconciliation
+  ok    operator login: expected 200, got 200
+  ok    reconciliation: expected OK with 0 mismatches, 0 negative balances, 0 exposure breaches, got 200 OK, 164 wallets, 0 mismatches, 0 negative, 0 breaches
+PASS  reconciliation
+
+429/503 answers: 0 (retried with the same ids; none counts as a money error)
+2 PASS, 0 FAIL, 0 INCONCLUSIVE, 0 SKIP

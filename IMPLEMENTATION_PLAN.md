@@ -532,6 +532,7 @@ Pause both agents. Run the whole k6 suite at full rate on main, then reconciliat
 k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
 **Owner decision 2026-12-18:** approved. The source machine and the time window still have to be agreed when the task starts.
 **Tooling done 2026-12-19 (D152):** `loadtest/k6/src/public-load.ts`, `node loadtest/run.ts public --url ...`, `docs/public-load-test.md`. The run itself (source machine, time window, evidence) is still pending, so the task stays open.
+**Provider run 2026-12-19 (recorded by T98):** `*-T61-provider-load-public-100rps-pass.txt`, `scripts/review-traffic.ts` (not k6), provider API through Cloudflare and the tunnel at about 100 req/s for 180 s: 19,500 requests, p99 140 ms, no 5xx, reconciliation clean. Still open: the source shares the server's public IP (not outside the home network), the rate was not ramped to saturation, 1,000 req/s through the public URL is not proven, and the run records no key revocation.
 **Dep.:** T59 · **Size:** S
 
 ### - [x] T62 [B]: Diagrams up to date
