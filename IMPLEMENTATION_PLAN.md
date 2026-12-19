@@ -598,6 +598,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 ## Loop log - lane A
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-19 | T115 | (this commit) | `*-T115-quality-gate-after-fix-pass.txt`, `*-T115-typecheck-lint-pass.txt`, `*-T115-risk-tests-pass.txt` | `docs/publish-check.md`: no real secret; P1-P8 need the owner's decision. Gates pass (nestjs-doctor 100). Full test suite not run |
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |
 | 2026-12-18 | T03 | (this commit) | `20261218T0045-T03-schema-pass.txt` (red: `20261218T0040-T03-schema-red-FAIL.txt`) | 16 tables via node-pg-migrate SQL, wallet/ledger/operation/bet constraints, append-only triggers, enum parity with contracts, rule set v1 (K = 1), operators from env hashes; 74 DB tests, one database per file (D102). API image now installs prod deps from the lockfile and ships migrations (built and smoke-tested) |
