@@ -82,7 +82,7 @@ Prompts were short and lived in files, not in chat.
 ## How each thing was verified
 
 - **By tests, saved:** the last full workspace run is 817 tests passing with typecheck and lint ([`20261218T1504-T45-workspace-test-final-pass.txt`](docs/test-evidence/20261218T1504-T45-workspace-test-final-pass.txt)); later tasks added tests and saved their own runs.
-- **By load, chaos and crash runs, saved:** the full-rate k6 suite ([`20261218T1500-T16-k6-final-pass.txt`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt)), the 20,000-result crash run with its naive red (T15), chaos under load with its naive red (T17), and the public run from the owner PC ([`docs/public-load-test.md`](docs/public-load-test.md)).
+- **By load, chaos and crash runs, saved:** the full-rate k6 suite ([`20261219T1143-T60-k6-all-full-rate-FAIL.txt`](docs/test-evidence/20261219T1143-T60-k6-all-full-rate-FAIL.txt); `hot-event` is still not met, see the README), the 20,000-result crash run with its naive red (T15), chaos under load with its naive red (T17), and the public run from the owner PC ([`docs/public-load-test.md`](docs/public-load-test.md)).
 - **By review:** [`docs/security-review.md`](docs/security-review.md) (T40: one Medium fixed, Low findings S2, S5-S9 open), [`docs/diff-review-83900ef-main.md`](docs/diff-review-83900ef-main.md) (no High; M1-M4 and L1-L2 listed), [`docs/self-check.md`](docs/self-check.md).
 - **By the supervisor:** evidence files and the risky part of each diff before merging.
 - **By the owner:** the running product and the requirements above.
