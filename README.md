@@ -13,6 +13,7 @@ A service that decides in real time whether to accept a sports bet, caps how muc
 3. **Risk, by hand (3 min).** In the back office (`operator` / `operator-demo`) open that rejected decision (every limit checked, score, signals, level, rule-set version), then publish a lower maximum stake in **Rules** and bet again.
 4. **Load and consistency (2 min).** From **Overview** start the simulator for 30 s; it ends with the reconciliation of its own run (ledger against balances, no negative balance, nothing charged twice).
 5. **Same checks from a terminal (2 min):** `node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org` (24 checks). k6 and the provider API need the provider key, which is sent privately.
+6. **Provider traffic:** `curl` commands and `node scripts/review-traffic.ts` in the [Provider API walkthrough](docs/reviewer-guide.md#provider-api-walkthrough).
 
 Credentials, limits you may hit and the proof for each rubric line: [`docs/reviewer-guide.md`](docs/reviewer-guide.md). What a skeptical reader would attack, and our answer: [`docs/self-check.md`](docs/self-check.md).
 

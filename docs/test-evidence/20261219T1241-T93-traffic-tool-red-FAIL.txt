@@ -1,0 +1,276 @@
+command:   scripts\pnpm.cmd test
+timestamp: 2026-12-19T12:41:26.792Z
+commit:    e3a7526
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 test /work
+> vitest run --project repo
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [31m❯[39m [30m[43m repo [49m[39m test/review-traffic.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m14 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+   [31m❯[39m review traffic tool [2m(11)[22m
+[31m     [31m×[31m passes every scenario against a correct API and exits 0[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m prints what was expected and what came back, and never the provider key[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m runs only the scenarios asked for[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m skips the reconciliation without operator credentials and still exits 0[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails and exits 1 on a settle replay that pays twice[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails and exits 1 on a reserve that overdraws the wallet[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails and exits 1 on a conflicting payload answered as a replay[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails and exits 1 on a 500 in the mixed load[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m fails and exits 1 on a reconciliation mismatch[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m retries a 429 or a 503 with the same key, reports them, and finds no money error[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m is inconclusive (exit 3), not a money error, when the API stays overloaded[39m[32m 1[2mms[22m[39m
+   [31m❯[39m review traffic options [2m(3)[22m
+[31m     [31m×[31m takes the key from the environment and defaults to a low load[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m caps the load[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m refuses a key flag, a missing key, a missing url and an unknown scenario[39m[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 314[2mms[22m[39m
+   [32m✓[39m repository hygiene [2m(1)[22m
+     [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 313[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2998[2mms[22m[39m
+   [32m✓[39m repository hygiene [2m(1)[22m
+     [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 2997[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[31m14 failed[39m[22m[2m | [22m[1m[32m37 passed[39m[22m[90m (51)[39m
+[2m   Start at [22m 12:41:22
+[2m   Duration [22m 3.42s[2m (tests 73%, transform 19%, import 7%, worker 1%)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797684082987 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 14 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mpasses every scenario against a correct API and exits 0
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'players', 'settle-won', …(11) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "players",[39m
+[32m-   "settle-won",[39m
+[32m-   "settle-lost",[39m
+[32m-   "cancel",[39m
+[32m-   "retries",[39m
+[32m-   "conflict",[39m
+[32m-   "settle-before-debit",[39m
+[32m-   "parked",[39m
+[32m-   "burst",[39m
+[32m-   "rules",[39m
+[32m-   "input",[39m
+[32m-   "load",[39m
+[32m-   "reconciliation",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m54:65[22m[39m
+    [90m 52|[39m       [35mconst[39m report [33m=[39m [35mawait[39m [34mreview[39m({}[33m,[39m { operator[33m:[39m [33mFAKE_OPERATOR[39m })[33m;[39m
+    [90m 53|[39m       [34mexpect[39m([34mfailed[39m(report))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 54|[39m       expect(report.scenarios.map((scenario) => scenario.name)).toEqua…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m 55|[39m       expect(report.scenarios.every((scenario) => scenario.status === …
+    [90m 56|[39m       [34mexpect[39m(report[33m.[39mexitCode)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mprints what was expected and what came back, and never the provider key
+[31m[1mAssertionError[22m: expected '' to match /PASS\s+settle-won/[39m
+
+[32m- Expected:[39m
+/PASS\s+settle-won/
+
+[31m+ Received:[39m
+""
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m64:20[22m[39m
+    [90m 62|[39m     [35mawait[39m [34mreview[39m({}[33m,[39m { only[33m:[39m [[32m'settle-won'[39m[33m,[39m [32m'input'[39m] })[33m;[39m
+    [90m 63|[39m     [35mconst[39m output [33m=[39m lines[33m.[39m[34mjoin[39m([32m'\n'[39m)[33m;[39m
+    [90m 64|[39m     [34mexpect[39m(output)[33m.[39m[34mtoMatch[39m([36m/PASS\s+settle-won/[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 65|[39m     [34mexpect[39m(output)[33m.[39m[34mtoContain[39m([32m'expected total 110.00 held 0.00'[39m)[33m;[39m
+    [90m 66|[39m     [34mexpect[39m(output)[33m.[39m[34mtoContain[39m([32m'got total 110.00 held 0.00'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mruns only the scenarios asked for
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'cancel', 'rules' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "cancel",[39m
+[32m-   "rules",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m73:63[22m[39m
+    [90m 71|[39m   [34mit[39m([32m'runs only the scenarios asked for'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 72|[39m     [35mconst[39m report [33m=[39m [35mawait[39m [34mreview[39m({}[33m,[39m { only[33m:[39m [[32m'cancel'[39m[33m,[39m [32m'rules'[39m] })[33m;[39m
+    [90m 73|[39m     expect(report.scenarios.map((scenario) => scenario.name)).toEqual(…
+    [90m   |[39m                                                               [31m^[39m
+    [90m 74|[39m   })[33m;[39m
+    [90m 75|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mskips the reconciliation without operator credentials and still exits 0
+[31m[1mAssertionError[22m: expected undefined to be 'SKIP' // Object.is equality[39m
+
+[32m- Expected:[39m
+"SKIP"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m78:48[22m[39m
+    [90m 76|[39m   it('skips the reconciliation without operator credentials and still …
+    [90m 77|[39m     [35mconst[39m report [33m=[39m [35mawait[39m [34mreview[39m({}[33m,[39m { only[33m:[39m [[32m'reconciliation'[39m] })[33m;[39m
+    [90m 78|[39m     [34mexpect[39m([34mstatusOf[39m(report[33m,[39m [32m'reconciliation'[39m))[33m.[39m[34mtoBe[39m([32m'SKIP'[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 79|[39m     [34mexpect[39m(report[33m.[39mexitCode)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 80|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mfails and exits 1 on a settle replay that pays twice
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mfails and exits 1 on a reserve that overdraws the wallet
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mfails and exits 1 on a conflicting payload answered as a replay
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mfails and exits 1 on a 500 in the mixed load
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mfails and exits 1 on a reconciliation mismatch
+[31m[1mAssertionError[22m: expected undefined to be 'FAIL' // Object.is equality[39m
+
+[32m- Expected:[39m
+"FAIL"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m92:42[22m[39m
+    [90m 90|[39m     [35masync[39m (_what[33m,[39m faults[33m,[39m scenario) [33m=>[39m {
+    [90m 91|[39m       const report = await review(faults, { only: [scenario], operator…
+    [90m 92|[39m       [34mexpect[39m([34mstatusOf[39m(report[33m,[39m scenario))[33m.[39m[34mtoBe[39m([32m'FAIL'[39m)[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 93|[39m       [34mexpect[39m(report[33m.[39mexitCode)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m 94|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mretries a 429 or a 503 with the same key, reports them, and finds no money error
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m test/review-traffic.test.ts:[2m104:32[22m[39m
+    [90m102|[39m       [34mexpect[39m([34mfailed[39m(report))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m103|[39m       [34mexpect[39m(report[33m.[39mexitCode)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m104|[39m       [34mexpect[39m(report[33m.[39mthrottled)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m105|[39m       [34mexpect[39m(lines[33m.[39m[34mjoin[39m([32m'\n'[39m))[33m.[39m[34mtoMatch[39m([36m/429\/503 answers: [1-9]/[39m)[33m;[39m
+    [90m106|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic tool[2m > [22mis inconclusive (exit 3), not a money error, when the API stays overloaded
+[31m[1mAssertionError[22m: expected undefined to be 'INCONCLUSIVE' // Object.is equality[39m
+
+[32m- Expected:[39m
+"INCONCLUSIVE"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m112:44[22m[39m
+    [90m110|[39m   it('is inconclusive (exit 3), not a money error, when the API stays …
+    [90m111|[39m     const report = await review({ alwaysOverloaded: true }, { only: ['…
+    [90m112|[39m     [34mexpect[39m([34mstatusOf[39m(report[33m,[39m [32m'settle-won'[39m))[33m.[39m[34mtoBe[39m([32m'INCONCLUSIVE'[39m)[33m;[39m
+    [90m   |[39m                                            [31m^[39m
+    [90m113|[39m     [34mexpect[39m(report[33m.[39mexitCode)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m114|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic options[2m > [22mtakes the key from the environment and defaults to a low load
+[31m[1mAssertionError[22m: expected { url: '', providerKey: '', …(5) } to match object { url: 'https://host', …(4) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "players": 20,[39m
+[32m-   "providerKey": "fake-provider-key-0123456789",[39m
+[32m-   "rps": 20,[39m
+[32m-   "seconds": 60,[39m
+[32m-   "url": "https://host",[39m
+[31m+   "players": 0,[39m
+[31m+   "providerKey": "",[39m
+[31m+   "rps": 0,[39m
+[31m+   "seconds": 0,[39m
+[31m+   "url": "",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m122:21[22m[39m
+    [90m120|[39m   it('takes the key from the environment and defaults to a low load', …
+    [90m121|[39m     [35mconst[39m options [33m=[39m [34mparseOptions[39m([[32m'--url'[39m[33m,[39m [32m'https://host/'[39m][33m,[39m env)[33m;[39m
+    [90m122|[39m     [34mexpect[39m(options)[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                     [31m^[39m
+    [90m123|[39m       url[33m:[39m [32m'https://host'[39m[33m,[39m
+    [90m124|[39m       providerKey[33m:[39m [33mFAKE_KEY[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic options[2m > [22mcaps the load
+[31m[1mAssertionError[22m: expected { url: '', providerKey: '', …(5) } to match object { Object (rps, seconds, ...) }
+(4 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "players": 200,[39m
+[32m-   "rps": 100,[39m
+[32m-   "seconds": 600,[39m
+[31m+   "players": 0,[39m
+[31m+   "rps": 0,[39m
+[31m+   "seconds": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m136:21[22m[39m
+    [90m134|[39m       env[33m,[39m
+    [90m135|[39m     )[33m;[39m
+    [90m136|[39m     expect(options).toMatchObject({ rps: 100, seconds: 600, players: 2…
+    [90m   |[39m                     [31m^[39m
+    [90m137|[39m   })[33m;[39m
+    [90m138|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/review-traffic.test.ts[2m > [22mreview traffic options[2m > [22mrefuses a key flag, a missing key, a missing url and an unknown scenario
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/review-traffic.test.ts:[2m140:78[22m[39m
+    [90m138|[39m
+    [90m139|[39m   it('refuses a key flag, a missing key, a missing url and an unknown …
+    [90m140|[39m     expect(() => parseOptions(['--url', 'https://host', '--key', 'x'],…
+    [90m   |[39m                                                                              [31m^[39m
+    [90m141|[39m     expect(() => parseOptions(['--url', 'https://host'], {})).toThrow(…
+    [90m142|[39m     [34mexpect[39m(() [33m=>[39m [34mparseOptions[39m([][33m,[39m env))[33m.[39m[34mtoThrow[39m([36m/--url/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯[22m[39m
+
