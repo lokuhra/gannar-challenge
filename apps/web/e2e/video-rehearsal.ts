@@ -12,6 +12,7 @@
  *   --player-password= default player-demo
  *   --locale=          en (default; the video is recorded in one language)
  *   --sim-seconds=     simulator duration, default 30 (the video value)
+ *   --map-host=        name=target, resolves a name to another host (local stack from the container, see below)
  *   --out-dir=         screenshots folder, default <repo>/docs/test-evidence/video-rehearsal
  *
  * It really bets, settles, publishes a rule set (and restores it) and starts a simulation: run it on a stack where
@@ -197,7 +198,17 @@ async function scene(
   );
 }
 
-const browser = await chromium.launch();
+// The session cookies are Secure: Chromium stores them over plain http only for localhost and *.localhost. When the
+// toolchain container reaches the host stack by another name, pass --map-host=gannar.localhost=host.docker.internal
+// and use http://gannar.localhost:8080 as the URL.
+const MAP_HOST = setting('map-host', 'MAP_HOST', '');
+const mapping = MAP_HOST.split('=');
+const browser = await chromium.launch({
+  args:
+    mapping.length === 2
+      ? [`--host-resolver-rules=MAP ${mapping[0] ?? ''} ${mapping[1] ?? ''}`]
+      : [],
+});
 const viewport = { width: 1920, height: 1080 };
 const cookie = { name: 'gannar-locale', value: LOCALE };
 const playerContext = await browser.newContext({ viewport, deviceScaleFactor: 1 });

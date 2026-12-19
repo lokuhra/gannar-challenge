@@ -1,0 +1,37 @@
+command:   scripts\pnpm.cmd --filter web rehearsal http://host.docker.internal:8080 --player=player2
+timestamp: 2026-12-19T06:10:52.792Z
+commit:    e78c1d1
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 rehearsal /work/apps/web
+> node e2e/video-rehearsal.ts http\://host.docker.internal\:8080 --player\=player2
+
+Rehearsal against http://host.docker.internal:8080 (back office http://host.docker.internal:8080), player player2, en
+Screenshots: /work/docs/test-evidence/video-rehearsal
+
+ ok   01-login                              0.5 s
+ ok   02-list                               0.5 s
+FAIL  03-event-page-and-bet                30.2 s  locator.click: Timeout 30000ms exceeded.
+FAIL  04-settle-my-bets                    30.0 s  locator.click: Timeout 30000ms exceeded.
+FAIL  05-rejection-900                     30.4 s  locator.fill: Timeout 30000ms exceeded.
+FAIL  06-backoffice-login-overview         30.2 s  page.waitForURL: Timeout 30000ms exceeded.
+FAIL  07-simulator-run                     30.0 s  locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+FAIL  08-players-risky                     30.1 s  locator.check: Timeout 30000ms exceeded.
+FAIL  09-decision-explanation              30.1 s  locator.click: Timeout 30000ms exceeded.
+FAIL  10-rules-change                      30.1 s  locator.fill: Timeout 30000ms exceeded.
+FAIL  11-rejected-by-new-rule              30.4 s  locator.fill: Timeout 30000ms exceeded.
+FAIL  12-rules-history-and-restore         30.1 s  locator.fill: Timeout 30000ms exceeded.
+FAIL  13-operations                        30.0 s  locator.click: Timeout 30000ms exceeded.
+
+Wall time 334 s (the simulator run is 30 s of it; the video cuts waits).
+2/13 scenes ok.
+Settled match (closed for player2): http://host.docker.internal:8080/match/LM-30
+Rules were changed and restored to 500.00 / 250.00: check Rules > History.
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 rehearsal: `node e2e/video-rehearsal.ts http\://host.docker.internal\:8080 --player\=player2`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/e2e/video-rehearsal.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
