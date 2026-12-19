@@ -6,6 +6,16 @@ Un servicio que decide en tiempo real si acepta una apuesta deportiva, limita cu
 
 **URLs públicas:** front del jugador <https://gannar.sealwise.org> y back office <https://gannar-backoffice.sealwise.org> (dos hostnames sobre un mismo Cloudflare Tunnel, D914, D916).
 
+## Verificar en 10 minutos
+
+1. **Qué versión corre.** Abrir <https://gannar.sealwise.org/health>: responde el commit del deploy. Compararlo con `git log -1` de este repositorio; este README describe el repositorio, y solo un commit igual significa que la URL tiene todo lo descrito.
+2. **Dinero, a mano (3 min).** En el front del jugador elegir una cuota, entrar como `player1` (`player-demo`) y apostar `10`: el stake queda retenido al instante. Apostar `900`: rechazada, con el motivo, y el saldo no se mueve.
+3. **Riesgo, a mano (3 min).** En el back office (`operator` / `operator-demo`) abrir esa decisión rechazada (cada límite evaluado, score, señales, nivel, versión del conjunto de reglas); después publicar un stake máximo menor en **Rules** y apostar de nuevo.
+4. **Carga y consistencia (2 min).** Desde **Overview** iniciar el simulador por 30 s; termina con la reconciliación de su propia corrida (libro contra saldos, sin saldo negativo, nada cobrado dos veces).
+5. **Los mismos controles desde una terminal (2 min):** `node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org` (24 controles). k6 y la API del provider necesitan la provider key, que se envía en privado.
+
+Credenciales, límites que se pueden alcanzar y la prueba de cada línea de la rúbrica: [`docs/reviewer-guide.md`](docs/reviewer-guide.md) (en inglés). Lo que un lector escéptico atacaría y nuestra respuesta: [`docs/self-check.md`](docs/self-check.md) (en inglés).
+
 Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo produjo (`docs/test-evidence/`, ejecuciones escritas por `scripts/evidence.ts`; las ejecuciones fallidas y en rojo se conservan junto a las verdes). Todo lo que no se midió figura en [Limitaciones conocidas](#limitaciones-conocidas).
 
 | Mapa | |
@@ -19,14 +29,6 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 | Costo mensual en AWS | [`docs/aws-cost.md`](docs/aws-cost.md) |
 | Ejecuciones guardadas de tests, carga y caídas | [`docs/test-evidence/`](docs/test-evidence/) |
 | Guion del video de demo | [`docs/video-script.md`](docs/video-script.md) |
-
-## Para quien revisa
-
-[`docs/reviewer-guide.md`](docs/reviewer-guide.md) (en inglés) tiene un recorrido de 10 minutos, los límites que se pueden alcanzar y la prueba de cada línea de la rúbrica. En resumen:
-
-1. En el front del jugador, elegir una cuota, entrar como `player1` y apostar `10`; después apostar `900` y ver el rechazo con el saldo sin cambios.
-2. En el back office, como `operator`: abrir esa decisión, correr el simulador desde **Overview**, mirar **Operations**, bajar el stake máximo en **Rules** y abrir un jugador riesgoso en **Players**.
-3. La API del provider y k6 contra la URL pública necesitan una provider key, que se envía en privado y no está en este repositorio.
 
 ## Acceso a la demo
 

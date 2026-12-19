@@ -6,6 +6,16 @@ A service that decides in real time whether to accept a sports bet, caps how muc
 
 **Public URLs:** player front <https://gannar.sealwise.org> and back office <https://gannar-backoffice.sealwise.org> (two hostnames on one Cloudflare Tunnel, D914, D916).
 
+## Verify in 10 minutes
+
+1. **Which version is running.** Open <https://gannar.sealwise.org/health>: it answers the commit of the deploy. Compare it with `git log -1` of this repository; this README describes the repository, and only a matching commit means the URL has everything described here.
+2. **Money, by hand (3 min).** On the player front pick an odd, log in as `player1` (`player-demo`) and bet `10`: the stake is held at once. Bet `900`: rejected, with the reason, and the balance does not move.
+3. **Risk, by hand (3 min).** In the back office (`operator` / `operator-demo`) open that rejected decision (every limit checked, score, signals, level, rule-set version), then publish a lower maximum stake in **Rules** and bet again.
+4. **Load and consistency (2 min).** From **Overview** start the simulator for 30 s; it ends with the reconciliation of its own run (ledger against balances, no negative balance, nothing charged twice).
+5. **Same checks from a terminal (2 min):** `node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org` (24 checks). k6 and the provider API need the provider key, which is sent privately.
+
+Credentials, limits you may hit and the proof for each rubric line: [`docs/reviewer-guide.md`](docs/reviewer-guide.md). What a skeptical reader would attack, and our answer: [`docs/self-check.md`](docs/self-check.md).
+
 How to read this file: every number links to the saved run that produced it (`docs/test-evidence/`, runs written by `scripts/evidence.ts`; failed and red runs are kept next to the green ones). Anything not measured is listed under [Known limitations](#known-limitations).
 
 | Map | |
@@ -19,14 +29,6 @@ How to read this file: every number links to the saved run that produced it (`do
 | AWS monthly cost | [`docs/aws-cost.md`](docs/aws-cost.md) |
 | Saved test, load and crash runs | [`docs/test-evidence/`](docs/test-evidence/) |
 | Demo video script | [`docs/video-script.md`](docs/video-script.md) |
-
-## For reviewers
-
-[`docs/reviewer-guide.md`](docs/reviewer-guide.md) has a 10-minute tour, the limits you may hit and the proof for each rubric line. In short:
-
-1. On the player front pick an odd, log in as `player1` and bet `10`; then stake `900` and see the rejection with the balance unchanged.
-2. In the back office, as `operator`: open that decision, run the simulator from **Overview**, look at **Operations**, lower the maximum stake in **Rules**, and open a risky player in **Players**.
-3. The provider API and k6 against the public URL need a provider key, sent privately and not in this repository.
 
 ## Demo access
 
