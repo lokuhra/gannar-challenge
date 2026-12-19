@@ -1,0 +1,150 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/fixtures.test.ts test/demo/lifecycle.test.ts test/wallet/event-closing.test.ts test/demo/live-schedule-upgrade.test.ts
+timestamp: 2026-12-19T19:31:59.521Z
+commit:    ceb297c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/fixtures.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 449[2mms[22m[39m
+   [31m❯[39m the clubs and leagues [2m(2)[22m
+[31m     [31m×[31m has 16 leagues of 30 distinct clubs, and no club name used twice anywhere[39m[32m 7[2mms[22m[39m
+     [32m✓[39m keeps the clubs of the 144 first slots what they were[32m 0[2mms[22m[39m
+   [31m❯[39m the fixture schedule [2m(4)[22m
+     [32m✓[39m every club of a fixture belongs to the league of that fixture, and plays a different club[32m 64[2mms[22m[39m
+[31m     [31m×[31m no club plays twice inside 12 hours, over several cycles[39m[32m 2[2mms[22m[39m
+     [32m✓[39m kicks off a match every 3 minutes around the clock, and the same pair does not host twice in a row[32m 2[2mms[22m[39m
+     [33m[2m✓[22m[39m the matches the API serves carry their league and clubs, at any clock[33m 372[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 866[2mms[22m[39m
+   [32m✓[39m the closing is serialised with the settle (N3) [2m(1)[22m
+     [33m[2m✓[22m[39m a reserve that races an uncommitted settle of the same player waits and is then rejected[33m 422[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[33m 410[2mms[22m[39m
+   [2m[90m↓[39m[22m a bet open at the live-schedule upgrade [2m(5)[22m
+     [2m[90m↓[39m[22m is decided on the instance and the goal model it was priced on
+     [2m[90m↓[39m[22m closes that previous instance when settled, and the new fixture stays open
+     [2m[90m↓[39m[22m a bet placed after the upgrade, on a new slot, is decided and closed on its fixture
+     [2m[90m↓[39m[22m the previous formula in SQL and TypeScript agree, at the boundaries too
+     [2m[90m↓[39m[22m the API role cannot add to or change the mark
+ [31m❯[39m [30m[46m api [49m[39m test/demo/lifecycle.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1826[2mms[22m[39m
+   [32m✓[39m the lifecycle of a match [2m(3)[22m
+     [32m✓[39m is PRE before kickoff, with its prices and no clock[32m 9[2mms[22m[39m
+     [33m[2m✓[22m[39m is 1H with a clock that has seconds, then HT frozen, then 2H, then FT[33m 713[2mms[22m[39m
+     [32m✓[39m shows the final score of the player at full time: exactly the goals of that timeline[32m 0[2mms[22m[39m
+   [32m✓[39m a finished match [2m(2)[22m
+     [32m✓[39m never offers a market, or lists the match, once it is finished; a bet on it is refused[32m 140[2mms[22m[39m
+     [33m[2m✓[22m[39m the list holds only what is in play, just ended, or kicks off in 12 hours; never a finished match[33m 770[2mms[22m[39m
+   [31m❯[39m how many matches the list has in play at once [2m(2)[22m
+[31m     [31m×[31m is at least 6, of different leagues, in 1H, HT and 2H, at any moment[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m the list keeps a full upcoming list: 20 or more in the next 72 minutes, and nothing later[39m[32m 34[2mms[22m[39m
+   [32m✓[39m the events of a match [2m(2)[22m
+     [32m✓[39m are the goals, corners and cards of the viewing player so far, in order, never a future one[32m 62[2mms[22m[39m
+     [32m✓[39m differ between players, and are stable for one[32m 1[2mms[22m[39m
+   [32m✓[39m suspension after a goal [2m(2)[22m
+     [32m✓[39m locks the markets for 8 seconds at their last price, then reprices them[32m 45[2mms[22m[39m
+     [32m✓[39m refuses a bet on a locked market with MARKET_SUSPENDED and accepts it after the lock[32m 2[2mms[22m[39m
+   [32m✓[39m suspension after a red card, and when it does not apply [2m(2)[22m
+     [32m✓[39m locks after a red card too[32m 42[2mms[22m[39m
+     [32m✓[39m does not lock at half-time or at full time[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m22 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (31)[39m
+[2m   Start at [22m 19:31:55
+[2m   Duration [22m 3.28s[2m (transform 47%, tests 38%, import 10%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/fixtures.test.ts test/demo/lifecycle.test.ts test/wallet/event-closing.test.ts test/demo/live-schedule-upgrade.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts[2m [ test/demo/live-schedule-upgrade.test.ts ][22m
+[31m[1merror[22m: relation "players" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m createPlayer test/db/fixtures.ts:[2m19:3[22m[39m
+    [90m 17|[39m   balanceMinor [33m=[39m [34m10_000n[39m[33m,[39m
+    [90m 18|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 19|[39m   await pool.query('INSERT INTO players (player_id, display_name) VALU…
+    [90m   |[39m   [31m^[39m
+    [90m 20|[39m     playerId[33m,[39m
+    [90m 21|[39m     playerId[33m,[39m
+[90m [2m❯[22m test/demo/live-schedule-upgrade.test.ts:[2m64:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts[2m [ test/demo/live-schedule-upgrade.test.ts ][22m
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'close')[39m
+[36m [2m❯[22m test/demo/live-schedule-upgrade.test.ts:[2m86:13[22m[39m
+    [90m 84|[39m
+    [90m 85|[39m [34mafterAll[39m([35masync[39m () [33m=>[39m {
+    [90m 86|[39m   [35mawait[39m app[33m.[39m[34mclose[39m()[33m;[39m
+    [90m   |[39m             [31m^[39m
+    [90m 87|[39m })[33m;[39m
+    [90m 88|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/fixtures.test.ts[2m > [22mthe clubs and leagues[2m > [22mhas 16 leagues of 30 distinct clubs, and no club name used twice anywhere
+[31m[1mAssertionError[22m: Liga BetPlay DIMAYOR: expected 18 to be 30 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 30[39m
+[31m+ 18[39m
+
+[36m [2m❯[22m test/demo/fixtures.test.ts:[2m42:83[22m[39m
+    [90m 40|[39m     [34mexpect[39m([33mLEAGUES[39m)[33m.[39m[34mtoHaveLength[39m([34m16[39m)[33m;[39m
+    [90m 41|[39m     [35mconst[39m names [33m=[39m [33mLEAGUES[39m[33m.[39m[34mflatMap[39m((league) [33m=>[39m league[33m.[39mteams)[33m;[39m
+    [90m 42|[39m     for (const league of LEAGUES) expect(new Set(league.teams).size, l…
+    [90m   |[39m                                                                                   [31m^[39m
+    [90m 43|[39m     [34mexpect[39m([35mnew[39m [33mSet[39m(names)[33m.[39msize)[33m.[39m[34mtoBe[39m(names[33m.[39mlength)[33m;[39m
+    [90m 44|[39m     [34mexpect[39m([33mCATALOGUE_IDS[39m)[33m.[39m[34mtoHaveLength[39m([33mLEAGUES[39m[33m.[39mlength [33m*[39m [34m15[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/fixtures.test.ts[2m > [22mthe fixture schedule[2m > [22mno club plays twice inside 12 hours, over several cycles
+[31m[1mAssertionError[22m: expected 288 to be 480 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 480[39m
+[31m+ 288[39m
+
+[36m [2m❯[22m test/demo/fixtures.test.ts:[2m76:25[22m[39m
+    [90m 74|[39m       }
+    [90m 75|[39m     }
+    [90m 76|[39m     [34mexpect[39m(byClub[33m.[39msize)[33m.[39m[34mtoBe[39m([33mLEAGUES[39m[33m.[39mlength [33m*[39m [34m30[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 77|[39m     [35mfor[39m ([35mconst[39m [club[33m,[39m kickoffs] [35mof[39m byClub) {
+    [90m 78|[39m       [35mconst[39m sorted [33m=[39m [[33m...[39mkickoffs][33m.[39m[34msort[39m((a[33m,[39m b) [33m=>[39m a [33m-[39m b)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/lifecycle.test.ts[2m > [22mhow many matches the list has in play at once[2m > [22mis at least 6, of different leagues, in 1H, HT and 2H, at any moment
+[31m[1mAssertionError[22m: 2026-12-18T00:00:00.500Z: expected 1 to be greater than or equal to 6[39m
+[36m [2m❯[22m test/demo/lifecycle.test.ts:[2m150:34[22m[39m
+    [90m148|[39m       })[33m;[39m
+    [90m149|[39m       [35mconst[39m at [33m=[39m now[33m.[39m[34mtoISOString[39m()[33m;[39m
+    [90m150|[39m       [34mexpect[39m(playing[33m.[39mlength[33m,[39m at)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m6[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m151|[39m       expect(new Set(playing.map((m) => m.league)).size, at).toBe(play…
+    [90m152|[39m       expect(new Set(playing.map((m) => m.phase)), at).toEqual(new Set…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/lifecycle.test.ts[2m > [22mhow many matches the list has in play at once[2m > [22mthe list keeps a full upcoming list: 20 or more in the next 72 minutes, and nothing later
+[31m[1mAssertionError[22m: expected 4967000 to be less than or equal to 4320000[39m
+[36m [2m❯[22m test/demo/lifecycle.test.ts:[2m164:60[22m[39m
+    [90m162|[39m       [34mexpect[39m(ahead[33m.[39mlength)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m24[39m)[33m;[39m
+    [90m163|[39m       [35mfor[39m ([35mconst[39m match [35mof[39m ahead) {
+    [90m164|[39m         expect(Date.parse(match.startsAt) - now.getTime()).toBeLessTha…
+    [90m   |[39m                                                            [31m^[39m
+    [90m165|[39m       }
+    [90m166|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

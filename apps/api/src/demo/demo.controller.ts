@@ -31,7 +31,7 @@ import { ApiException } from '../http/api-exception';
 import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
-import { decideLegacyResults, prefixtureInstanceOf } from './legacy-results';
+import { decideLegacyResults, prefixtureInstanceOf, preliveInstanceOf } from './legacy-results';
 import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
 
 /** A demo id must be exactly valid (catalogue or minted), in any case; other ids are not demo ids (T47a H2). */
@@ -93,11 +93,7 @@ export class DemoController {
     if (leg?.selectionId === undefined) {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
     }
-    const createdAt = new Date(bet.createdAt);
-    // A bet open at the fixture-schedule upgrade keeps the instance it was priced on (D146).
-    const instance = (await this.players.isPrefixtureBet(body.reserveId))
-      ? prefixtureInstanceOf(matchId, createdAt)
-      : instanceOf(matchId, createdAt);
+    const instance = await this.instanceOfBet(matchId, bet);
     const decided = decideResults(matchId, this.config.demoResultSecret, instance, body.playerId);
     const outcomes = decided.outcomes.filter(
       (item) => item.market === leg.market && item.selectionId === leg.selectionId,
@@ -106,6 +102,18 @@ export class DemoController {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
     }
     return { matchId, outcomes };
+  }
+
+  /** A bet open at a schedule upgrade keeps the instance it was priced on (D146, D161). */
+  private async instanceOfBet(matchId: string, bet: DemoBet): Promise<number> {
+    const createdAt = new Date(bet.createdAt);
+    if (await this.players.isPrefixtureBet(bet.reserveId)) {
+      return prefixtureInstanceOf(matchId, createdAt);
+    }
+    if (await this.players.isPreliveBet(bet.reserveId)) {
+      return preliveInstanceOf(matchId, createdAt);
+    }
+    return instanceOf(matchId, createdAt);
   }
 
   @Get('players')

@@ -132,22 +132,23 @@ describe('the closing is serialised with the settle (N3)', () => {
 describe('the SQL and TypeScript instances agree', () => {
   it('demo_event_instance equals instanceOf', async () => {
     const { instanceOf } = await import('contracts');
-    // Catalogue slots (the first, one past 99, the last) at the instance boundaries (36 hours either
-    // side of a kickoff, to the millisecond), and a minted id on its 90-minute grid (T67).
+    // Catalogue slots (the first, one past 99, the last) at the instance boundaries (6 hours either
+    // side of a kickoff, to the millisecond), and a minted id on its 90-minute grid (D161).
     const kickoff = Date.parse('2026-12-18T12:00:00.000Z');
     const edge = (id: string, hours: number, ms: number): string => {
       const slot = Number(id.slice(3)) - 1;
-      const first = 1_767_571_200_000 + slot * 1_800_000;
-      const cycles = Math.round((kickoff - first) / 259_200_000);
-      return new Date(first + cycles * 259_200_000 + hours * 3_600_000 + ms).toISOString();
+      const first = 1_767_571_200_000 + slot * 180_000;
+      const cycles = Math.round((kickoff - first) / 43_200_000);
+      return new Date(first + cycles * 43_200_000 + hours * 3_600_000 + ms).toISOString();
     };
-    for (const id of ['LM-01', 'LM-24', 'LM-99', 'LM-100', 'LM-144', 'M-0123456789ab']) {
+    const ids = ['LM-01', 'LM-24', 'LM-99', 'LM-100', 'LM-144', 'LM-145', 'LM-240'];
+    for (const id of [...ids, 'M-0123456789ab']) {
       const instants = [
         '2026-12-18T20:00:00.000Z',
         '2026-12-18T21:29:59.999Z',
         '2027-01-01T00:00:00.000Z',
         ...(id.startsWith('LM-')
-          ? [-36, 36].flatMap((h) => [edge(id, h, -1), edge(id, h, 0), edge(id, h, 1)])
+          ? [-6, 6].flatMap((h) => [edge(id, h, -1), edge(id, h, 0), edge(id, h, 1)])
           : []),
       ];
       for (const at of instants) {

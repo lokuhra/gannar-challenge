@@ -305,7 +305,7 @@ describe('bet: rejections and refusals', () => {
         picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over', odds: '1.90' }],
       },
       { ...slip, matchId: 'M-0123456789ab' },
-      { ...slip, matchId: 'LM-145' },
+      { ...slip, matchId: 'LM-241' },
       { ...slip, matchId: 'lm-01' },
       { matchId: slip.matchId, stake: slip.stake, picks: slip.picks },
       { ...slip, key: 'short' },
@@ -603,7 +603,7 @@ describe('the view of the match is the player own (T47b N2)', () => {
 
 describe('match ids: only the catalogue (T47a M4)', () => {
   it('refuses made-up ids on the match route, and accepts the catalogue ones', async () => {
-    for (const id of ['M-0123456789ab', 'LM-145', 'lm-01', 'E-1']) {
+    for (const id of ['M-0123456789ab', 'LM-241', 'lm-01', 'E-1']) {
       const response = await handleMatch(request(`/api/demo/match?matchId=${id}`, null), deps);
       expect(response.status, id).toBe(400);
     }

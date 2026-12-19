@@ -10,14 +10,15 @@
 export const INSTANCE_MS = 90 * 60_000;
 
 /**
- * The catalogue is a fixture schedule (T67, D146): `CATALOGUE_SLOTS` slots, `LM-01` to `LM-144`.
- * Slot `n` plays one fixture every `FIXTURE_CYCLE_MS` (3 days), kicking off `n` x 30 minutes after
- * the anchor, so a kickoff comes every half hour around the clock and a team (fixed to one slot)
- * plays once every 3 days. Minted ids (`M-...`) keep instances of 90 minutes.
+ * The catalogue is a fixture schedule (T67, D146, D161): `CATALOGUE_SLOTS` slots, `LM-01` to
+ * `LM-240`. Slot `n` plays one fixture every `FIXTURE_CYCLE_MS` (12 hours), kicking off `n` x 3
+ * minutes after the anchor, so a kickoff comes every 3 minutes around the clock (10 matches in play
+ * at once) and a team (fixed to one slot) plays once every 12 hours. Minted ids (`M-...`) keep
+ * instances of 90 minutes.
  */
-export const CATALOGUE_SLOTS = 144;
-export const FIXTURE_CYCLE_MS = 3 * 86_400_000;
-export const SLOT_STAGGER_MS = 30 * 60_000;
+export const CATALOGUE_SLOTS = 240;
+export const FIXTURE_CYCLE_MS = 12 * 3_600_000;
+export const SLOT_STAGGER_MS = 3 * 60_000;
 /** Monday 2026-01-05 00:00 UTC: the first cycle of slot 0 kicks off here. */
 export const CATALOGUE_ANCHOR_MS = 1_767_571_200_000;
 
@@ -35,7 +36,7 @@ const DEMO_NAMESPACE = /^\s*l?m-/i;
 export type DemoEventKind = 'catalogue' | 'minted' | 'invalid' | 'foreign';
 
 /**
- * `catalogue`: LM-01..LM-144; `minted`: `M-` plus 12 lower-case hex digits (`GET /v1/demo/match`);
+ * `catalogue`: LM-01..LM-240; `minted`: `M-` plus 12 lower-case hex digits (`GET /v1/demo/match`);
  * `invalid`: in the demo namespace (case-insensitive, so a different case cannot dodge the guard)
  * but not exactly valid; `foreign`: priced by someone else (simulator, provider, k6).
  */
@@ -64,7 +65,7 @@ function slotKickoffMs(slot: number): number {
 
 /**
  * The instance number of the event at `at`. A catalogue fixture is one instance: it runs from
- * 36 hours before its kickoff to 36 hours after it (the pre-match window, the 30 minutes of play
+ * 6 hours before its kickoff to 6 hours after it (the pre-match window, the 30 minutes of play
  * and the finished match that is no longer offered). A minted match is played in instances of
  * 90 minutes from a per-event offset. The database has the same function (`demo_event_instance`).
  */

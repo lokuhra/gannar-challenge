@@ -620,6 +620,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T97 | (this commit) | `*-T97-single-expirer-red-FAIL.txt`, `*-T97-pause-red-FAIL.txt`, `*-T97-single-expirer-pass.txt`, `*-T97-expiring-before3-*`, `*-T97-expiring-after*`, `*-T97-crash-mid-batch-*` | D159: one expirer at a time with a 20 ms pause; during expiry p99 748 -> 163-212 ms, holds released up to 120 s after TTL |
 | 2026-12-19 | T99 | (this commit) | `*-T99-drain-shutdown-red-FAIL.txt`, `*-T99-drain-shutdown-pass.txt`, `*-T99-expiring-before-FAIL.txt`, `*-T99-expiring-after-pass.txt`, `*-T99-drain-rate*`, `*-T99-typecheck-lint-pass.txt`, `*-T99-full-test-pass.txt`, `*-T99-quality-pass.txt`, `*-T99-crash-mid-batch-pass.txt` | D160: backlog drained run after run, shutdown stops it; latest release 125 -> 39 s after TTL, about 490 holds/s under load and 820 idle |
 | 2026-12-19 | T101 | (this commit) | `*-T101-closed-message-red-FAIL.txt`, `*-T101-tests-pass.txt`, `*-T101-full-pass.txt`, `*-T101-quality-pass.txt` | `EVENT_CLOSED` text (en/es/pt) says this account already settled the match, not that it finished |
+| 2026-12-19 | T107 | (this commit) | `*-T107-schedule-red-FAIL.txt`, `*-T107-api-schedule-red-FAIL.txt`, `*-T107-api-tests-pass.txt`, `*-T107-rest-tests-pass.txt`, `*-T107-bench-list-pass.txt`, `*-T107-quality-pass.txt` | 10 matches in play: 240 slots, a kickoff every 3 min, 12 h cycle (D161). Open bets keep their instance (`prelive_bets`). Deploy together with T108 |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

@@ -163,6 +163,14 @@ export class DemoRepository {
     return (rowCount ?? 0) > 0;
   }
 
+  /** True for a demo bet open when the 12-hour schedule was deployed (D161). */
+  async isPreliveBet(reserveId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM prelive_bets WHERE reserve_id = $1', [
+      reserveId,
+    ]);
+    return (rowCount ?? 0) > 0;
+  }
+
   /** True for a bet that was open when T47c was deployed: it settles as 18de93a would have (legacy_bets). */
   async isLegacyBet(reserveId: string): Promise<boolean> {
     const { rowCount } = await this.pool.query('SELECT 1 FROM legacy_bets WHERE reserve_id = $1', [

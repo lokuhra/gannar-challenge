@@ -55,8 +55,13 @@ const FIRST_SLOT_MINUTES = 12 * 60;
 const SLOTS_PER_DAY = 22;
 const SLOT_MINUTES = 30;
 const DAY_MS = 86_400_000;
-/** The list shows the fixtures that kick off within this window, besides the ones in play. */
-const LIST_AHEAD_MS = 12 * 3_600_000;
+/**
+ * The list shows the fixtures that kick off within this window, besides the ones in play: 24 of
+ * them, one every 3 minutes (D161). The list is polled every 5 s, so its size is what matters.
+ */
+const LIST_AHEAD_MS = 72 * 60_000;
+/** A minted match draws its clubs from the first ones of its league, as before D161 added more. */
+const MINTED_CLUB_POOL = 18;
 /** After a goal or a red card the markets stay locked this long, then they are repriced. */
 const SUSPENSION_MS = 8_000;
 /** Share of the cards that are red (a minority); drawn apart from the timeline. */
@@ -102,9 +107,9 @@ function seedOf(matchId: string): Seed {
   const corners = { home: 3.6 + goals.home * 1.5, away: 3 + goals.away * 1.4 };
   const cards = { home: 1.2 + rng() * 1.4, away: 1.2 + rng() * 1.4 };
   const upcomingMinutes = 5 + Math.floor(rng() * UPCOMING_WINDOW_MINUTES);
-  const clubs = LEAGUES[leagueIndex]?.teams.length ?? 18;
-  const homeIndex = Math.floor(homeDraw * clubs);
-  const awayIndex = (homeIndex + 1 + Math.floor(awayDraw * (clubs - 1))) % clubs;
+  const homeIndex = Math.floor(homeDraw * MINTED_CLUB_POOL);
+  const awayIndex =
+    (homeIndex + 1 + Math.floor(awayDraw * (MINTED_CLUB_POOL - 1))) % MINTED_CLUB_POOL;
   return {
     leagueIndex,
     homeIndex,
@@ -544,7 +549,7 @@ export function generateMatch(
 
 /**
  * The schedule as the list shows it: what is in play or just finished (full time, for two
- * minutes), and what kicks off in the next 12 hours; soonest first. A finished match is not here.
+ * minutes), and what kicks off in the next 72 minutes; soonest first. A finished match is not here.
  */
 export function generateCatalogue(
   now: Date,

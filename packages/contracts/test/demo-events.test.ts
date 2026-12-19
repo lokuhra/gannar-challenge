@@ -32,8 +32,11 @@ describe('demo event instances', () => {
     expect(eventOffsetMinutes('LM-05')).toBe(299 % 90);
   });
 
-  it('a catalogue fixture is one instance: 36 hours before its kickoff to 36 hours after (T67)', () => {
-    const id = 'LM-05'; // slot 4: kicks off 2 hours after the anchor, every 3 days
+  it('a catalogue fixture is one instance: 6 hours before its kickoff to 6 hours after (D161)', () => {
+    expect(SLOT_STAGGER_MS).toBe(3 * 60_000);
+    expect(FIXTURE_CYCLE_MS).toBe(12 * 3_600_000);
+    expect(CATALOGUE_IDS.length * SLOT_STAGGER_MS).toBe(FIXTURE_CYCLE_MS);
+    const id = 'LM-05'; // slot 4: kicks off 12 minutes after the anchor, every 12 hours
     const kickoff = instanceStart(id, 100);
     expect(kickoff.getTime()).toBe(CATALOGUE_ANCHOR_MS + 4 * SLOT_STAGGER_MS + 100 * FIXTURE_CYCLE_MS);
     const edge = kickoff.getTime() - FIXTURE_CYCLE_MS / 2;
@@ -45,11 +48,14 @@ describe('demo event instances', () => {
   });
 
   it('classifies ids: catalogue, minted, invalid demo-namespace (any case), foreign', () => {
-    expect(CATALOGUE_IDS).toHaveLength(144);
+    expect(CATALOGUE_IDS).toHaveLength(240);
     expect(classifyDemoEvent('LM-01')).toBe('catalogue');
     expect(classifyDemoEvent('LM-99')).toBe('catalogue');
     expect(classifyDemoEvent('LM-144')).toBe('catalogue');
-    expect(classifyDemoEvent('LM-145')).toBe('invalid');
+    expect(classifyDemoEvent('LM-145')).toBe('catalogue');
+    expect(classifyDemoEvent('LM-240')).toBe('catalogue');
+    expect(classifyDemoEvent('LM-241')).toBe('invalid');
+    expect(classifyDemoEvent('LM-099')).toBe('invalid');
     expect(classifyDemoEvent('LM-100 ')).toBe('invalid');
     expect(classifyDemoEvent('LM-00')).toBe('invalid');
     expect(classifyDemoEvent('lm-05')).toBe('invalid');

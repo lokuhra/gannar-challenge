@@ -1,5 +1,6 @@
 import {
   CATALOGUE_IDS,
+  catalogueSlot,
   FULL_TIME_WINDOW_MS,
   HALF_REAL_MS,
   HALF_TIME_REAL_MS,
@@ -12,6 +13,7 @@ import {
 } from 'contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DemoPriceGuard } from '../../src/demo/demo-price-guard';
+import { fixtureOf } from '../../src/demo/fixtures';
 import {
   configureLiveBudget,
   drawFacts,
@@ -88,7 +90,7 @@ describe('a finished match', () => {
     for (const offset of [
       MATCH_REAL_MS + 1_000,
       MATCH_REAL_MS + FULL_TIME_WINDOW_MS + 1_000,
-      12 * 3_600_000,
+      6 * 3_600_000 - 1_000, // the last second of the instance
     ]) {
       const match = view(offset);
       expect(match.isLive, String(offset)).toBe(false);
@@ -107,46 +109,66 @@ describe('a finished match', () => {
     expect(listed(6 * 3_600_000)).not.toContain(ID);
   });
 
-  it('the list holds only what is in play, just ended, or kicks off in 12 hours; never a finished match', () => {
-    const base = Date.UTC(2026, 11, 18, 0, 0, 0);
-    for (let step = 0; step < 24; step += 1) {
-      const now = new Date(base + step * 61 * 60_000 + 17_000);
-      const list = generateCatalogue(now, SECRET);
-      expect(
-        list.some((m) => m.isLive),
-        now.toISOString(),
-      ).toBe(true);
-      for (const match of list) {
-        const sinceKickoff = now.getTime() - Date.parse(match.startsAt);
-        if (match.phase === 'PRE') {
-          expect(-sinceKickoff).toBeLessThanOrEqual(12 * 3_600_000);
-        } else {
-          expect(sinceKickoff).toBeLessThan(MATCH_REAL_MS + FULL_TIME_WINDOW_MS);
-          expect(match.isLive || match.phase === 'FT').toBe(true);
+  // 24 cold lists, each pricing 10 live matches from 2000 simulations.
+  it(
+    'the list holds only what is in play, just ended, or kicks off in 72 minutes; never a finished match',
+    { timeout: 60_000 },
+    () => {
+      const base = Date.UTC(2026, 11, 18, 0, 0, 0);
+      for (let step = 0; step < 24; step += 1) {
+        const now = new Date(base + step * 61 * 60_000 + 17_000);
+        const list = generateCatalogue(now, SECRET);
+        expect(
+          list.some((m) => m.isLive),
+          now.toISOString(),
+        ).toBe(true);
+        for (const match of list) {
+          const sinceKickoff = now.getTime() - Date.parse(match.startsAt);
+          if (match.phase === 'PRE') {
+            expect(-sinceKickoff).toBeLessThanOrEqual(72 * 60_000);
+          } else {
+            expect(sinceKickoff).toBeLessThan(MATCH_REAL_MS + FULL_TIME_WINDOW_MS);
+            expect(match.isLive || match.phase === 'FT').toBe(true);
+          }
+          if (match.phase === 'FT') expect(match.markets).toEqual([]);
         }
-        if (match.phase === 'FT') expect(match.markets).toEqual([]);
       }
-    }
-  });
+    },
+  );
 });
 
 describe('how many matches the list has in play at once', () => {
-  // A match lasts 32 min on the list (30 + 2 of full time) and a slot kicks off every 30: the Live
-  // tab holds one match, and two for the 2 minutes of a full-time overlap. Web tests must not need
-  // a second live card (docs/e2e-live-list-findings.md).
-  it('is one, or two during a full-time overlap, at any minute of the 3-day cycle', () => {
+  // T107 (D161): a kickoff every 3 minutes and matches of 30: 10 in play, each of another league,
+  // one of them at half time, the others spread over both halves.
+  it('is at least 6, of different leagues, in 1H, HT and 2H, at any moment', () => {
     const base = Date.UTC(2026, 11, 18, 0, 0, 0);
-    const counts = new Set<number>();
-    for (let minute = 0; minute < 3 * 24 * 60; minute += 1) {
-      const now = new Date(base + minute * 60_000 + 30_000);
-      const inPlay = CATALOGUE_IDS.filter((id) => {
-        const kickoff = instanceStart(id, instanceOf(id, now)).getTime();
-        const clock = clockAt(kickoff, now.getTime());
-        return clock.phase !== 'PRE' && !clock.isFinished;
+    for (let second = 0; second < 12 * 3600; second += 37) {
+      const now = new Date(base + second * 1000 + 500);
+      const playing = CATALOGUE_IDS.flatMap((id) => {
+        const instance = instanceOf(id, now);
+        const clock = clockAt(instanceStart(id, instance).getTime(), now.getTime());
+        if (clock.phase === 'PRE' || clock.phase === 'FT') return [];
+        const league = fixtureOf(id, catalogueSlot(id), instance).league.name;
+        return [{ phase: clock.phase, league, seconds: clock.elapsedSeconds }];
       });
-      counts.add(inPlay.length);
+      const at = now.toISOString();
+      expect(playing.length, at).toBeGreaterThanOrEqual(6);
+      expect(new Set(playing.map((m) => m.league)).size, at).toBe(playing.length);
+      expect(new Set(playing.map((m) => m.phase)), at).toEqual(new Set(['1H', 'HT', '2H']));
+      expect(new Set(playing.map((m) => m.seconds)).size, at).toBeGreaterThanOrEqual(6);
     }
-    expect([...counts].sort()).toEqual([1, 2]);
+  });
+
+  it('the list keeps a full upcoming list: 20 or more in the next 72 minutes, and nothing later', () => {
+    for (const hour of [0, 5, 11, 17]) {
+      const now = new Date(Date.UTC(2026, 11, 18, hour, 7, 13));
+      const ahead = generateCatalogue(now, SECRET, 'p-a').filter((m) => m.phase === 'PRE');
+      expect(ahead.length).toBeGreaterThanOrEqual(20);
+      expect(ahead.length).toBeLessThanOrEqual(24);
+      for (const match of ahead) {
+        expect(Date.parse(match.startsAt) - now.getTime()).toBeLessThanOrEqual(72 * 60_000);
+      }
+    }
   });
 });
 

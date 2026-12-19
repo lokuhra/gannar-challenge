@@ -609,3 +609,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: one base-layer cursor rule, per-component hover states, removal of icons and boxes that did nothing (D942).
 - Discarded: a global brightness filter as hover state; wiring decorative icons to pages that do not exist.
 - Verified: `*-T103-pointer-red-FAIL.txt`, `*-T103-pointer-pass-pass.txt` (en/es/pt, axe), `*-T103-e2e-pass.txt` (111 tests), `*-T103-full-pass.txt`, `*-T103-quality-pass.txt`.
+
+## T107 (lane A): ten matches in play
+
+- Asked: at least 6 matches in play at any moment, of different leagues, in 1H, HT and 2H; no club twice within 12 hours; bets open at the deploy decided as placed.
+- Kept: 240 slots with a kickoff every 3 minutes on a 12-hour cycle, 30 clubs a league, a 72-minute upcoming window, a `prelive_bets` mark (D161).
+- Discarded: a kickoff every 5 minutes on the 144 slots (no match at half time 40% of the time); a 12-hour list (240 matches polled every 5 s).
+- Verified: `*-T107-schedule-red-FAIL.txt`, `*-T107-api-schedule-red-FAIL.txt`, `*-T107-api-tests-pass.txt`, `*-T107-rest-tests-pass.txt`, `*-T107-lint-pass.txt`, `*-T107-typecheck-pass.txt`, `*-T107-quality-pass.txt`; live pricing cost in `*-T107-bench-list-pass.txt`.

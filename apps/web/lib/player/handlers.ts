@@ -82,7 +82,7 @@ function fromUpstream(error: unknown): Response {
 }
 
 /**
- * The browser may only name matches of the seeded catalogue (LM-01..LM-144): an invented id would
+ * The browser may only name matches of the seeded catalogue (LM-01..LM-240): an invented id would
  * each get its own event liability cap (T47a M4) and its own pricing work (H2).
  */
 const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId) === 'catalogue';

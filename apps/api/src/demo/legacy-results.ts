@@ -20,6 +20,17 @@ export function prefixtureInstanceOf(eventId: string, at: Date): number {
   return Math.floor((at.getTime() - (sum % 90) * 60_000) / 5_400_000);
 }
 
+/**
+ * The instance of an event as the first fixture schedule drew it (T67: 144 slots, a kickoff every
+ * 30 minutes, every 3 days; minted ids as above), frozen for the bets open when the 12-hour schedule
+ * was deployed (`prelive_bets`, D161). The database has the same formula (`prelive_event_instance`).
+ */
+export function preliveInstanceOf(eventId: string, at: Date): number {
+  if (!eventId.startsWith('LM-')) return prefixtureInstanceOf(eventId, at);
+  const kickoff = 1_767_571_200_000 + (Number(eventId.slice(3)) - 1) * 1_800_000;
+  return Math.floor((at.getTime() - kickoff + 129_600_000) / 259_200_000);
+}
+
 const MAX_GOALS = 10;
 const TOTAL_GOALS_LINE = 2.5;
 

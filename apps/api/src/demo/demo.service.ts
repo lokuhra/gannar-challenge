@@ -43,6 +43,10 @@ export class DemoService {
     return this.players.isPrefixtureBet(reserveId);
   }
 
+  isPreliveBet(reserveId: string): Promise<boolean> {
+    return this.players.isPreliveBet(reserveId);
+  }
+
   isLegacyBet(reserveId: string): Promise<boolean> {
     return this.players.isLegacyBet(reserveId);
   }
