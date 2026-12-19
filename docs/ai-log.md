@@ -718,3 +718,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `play` split into `place` and `settle` over a shared book; a `required` helper instead of non-null assertions; Prettier formatting applied.
 - Discarded: eslint-disable comments and rule changes.
 - Verified: `*-T120-risk-analysis-before-pass.txt` and `*-after-pass.txt` (output identical from the first script line on), `*-T120-lint-FAIL.txt` (one error left), `*-T120-lint-pass.txt`, `*-T120-typecheck-pass.txt`, `*-T120-full-pass.txt`.
+
+## T122 - adversarial review before the deploy (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: review everything since production (4dac5b4) as an attacker and a strict reviewer, including own work; findings and GO or NO-GO, no code changes.
+- Kept: GO with four low or info findings (stale slip on another fixture, list latency, unenforced rollback ban, runbook sentence).
+- Discarded: benchmarks, k6 and crash tests (lane B was running the web e2e); a positive-EV concern on team and corner lines, ruled out by computing all pre-match prices.
+- Verified: `deploy.test.sh` with 0 failed checks and a throwaway price scan (see `docs/predeploy-review.md`); no saved evidence files, and the full workspace check was not run.
