@@ -483,6 +483,17 @@ Problems seen on prod (owner screenshot):
 **Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
 **Dep.:** T67 · **Size:** S
 
+### - [ ] T69 [B]: A retried bet is the same bet (review of T68, 2026-12-18)
+**Acceptance:**
+- The browser sends one key per bet attempt and the BFF derives `reserveId` from it; it looks that bet up before the odds check, so a retry after a price move reports the existing bet. A lost debit answer keeps the ticket.
+- An empty slip does not poll `/api/demo/match?matchId=`.
+- With two or more picks the slip explains why it cannot place them instead of getting a 400.
+- A suspended market is checked before the price, so the API records the refusal.
+**Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
+**Dep.:** T68 · **Size:** S
+
+**Merge condition for T67/T68:** `apps/api/src/demo/demo-price-guard.ts` keeps lane A's version (it refuses suspended markets).
+
 ### - [x] T56 [A]: Risk counters in the money transaction
 Move the player risk counter update (D121) into the same PL/pgSQL transaction as the money commit, so the lag and the counter lost on a crash disappear.
 **Acceptance:**
