@@ -994,3 +994,8 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Context.** `deploy.sh` stops the API replicas, then migrates and starts the new ones. Its error trap started the old replicas again even when `migrate` had committed and a later step failed: the old API would run on the new schema.
 **Decision.** The script reads `pgmigrations` before the stop and in the trap. Same list: start the replicas again. A new migration, or a list that cannot be read: they stay stopped (503 on bets) and the script prints the command that starts the new images. Test: `infra/prod/bosgame/deploy.test.sh`.
 **Discarded.** Running the down migrations automatically (they can fail or lose data half way through a deploy); restarting when the state is unknown (a wrong guess can decide a bet twice, a stopped API cannot).
+
+## D163 - The deploy migrates on its own, before `up` (2026-12-19, T110, lane A)
+**Context.** Second review of T109 (Medium). `compose up` removes every changed container before it starts any, so a migration failing inside `up` left no old API replica to start again: the site stayed at 503, or `start` brought up the new API on the old schema (for 1766016005000 it could price bets on the new goal model and settle them on the old one).
+**Decision.** `deploy.sh` runs `run --rm -T migrate` after stopping the replicas and before `up`, inside the same error trap. A failed migration leaves the old containers in place and the trap starts them. `up` then runs `migrate` once more, with nothing left to apply.
+**Discarded.** `up --no-recreate` for the API first (it would still need a second `up` to replace them, with the same failure window); keeping the old containers by renaming them (compose manages names; more state to get wrong).

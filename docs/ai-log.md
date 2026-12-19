@@ -632,3 +632,11 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: down migrations on a failed deploy; restarting the old api when the migrations cannot be read.
 - Verified: `*-T109-settled-bets-red-FAIL.txt`, `*-T109-settled-bets-pass.txt`, `*-T109-deploy-trap-red-FAIL.txt`, `*-T109-deploy-trap-pass.txt`, `*-T109-full-static-pass.txt`, `*-T109-full-tests-pass.txt`, `*-T109-quality-pass.txt`.
 - Changed an earlier expectation: `prod-upgrade-data.test.ts` expected a settled bet to follow the new schedule, which is the fault the review found; it now expects the previous one.
+
+## T110 (lane A): a failed migration leaves the old API able to start again
+
+- Asked: fix the Medium of the second T109 review (`up` removes the old api containers before `migrate` runs) and prove it once on a throwaway compose project.
+- Kept: `run --rm -T migrate` on its own before `up`, inside the error trap (D163); the real `deploy.sh` run against project `gannar-t110` (only the project name rewritten, `cp` in place of `rsync`), with the previous script as a control under the same failing migration.
+- Discarded: `up --no-recreate` followed by a second `up`; renaming the old containers.
+- Verified: `*-T110-deploy-migrate-first-red-FAIL.txt`, `*-T110-deploy-migrate-first-pass.txt`, `*-T110-real-failed-migration-pass.txt` (same container ids, running, `/ready` 200; the control loses them), `*-T110-full-static-pass.txt`, `*-T110-full-tests-idle-pass.txt`, `*-T110-quality-pass.txt`, `*-T110-smoke-prod-pass.txt`.
+- Limit: `test/utf8-text-files.test.ts` takes about 4-5 s of its 5 s timeout on this bind mount and fails when builds or another test run share the machine (`*-T110-full-tests-FAIL.txt`).

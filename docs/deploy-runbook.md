@@ -14,12 +14,18 @@ Run by the supervisor with the owner's OK: `node scripts/deploy-bosgame.ts --ser
 5. **Stop `api-1`, `api-2`, `api-3`** (N1 of the T67 review). Migration 4000 marks the open catalogue bets in `prefixture_bets`;
    a reserve committed by an old-version replica after that marking would be decided on the new fixture. Web and proxy stay up:
    players see a few seconds of 503 on bets, nothing else. On a first deploy this is a no-op.
-6. `up -d --remove-orphans --wait`: `migrate` runs first (advisory lock, a re-run is harmless), then the new api replicas start
-   through `depends_on`, then web, proxy, backup, tunnel.
-7. Event liability sharding to K = 8 (`apps/api/db/ops/shard-event-liability.sql`): idempotent, a no-op once K >= 8.
+6. `run --rm -T migrate`: the migration runs on its own, **before `up`**. `up` removes every changed container before it starts
+   any, so a migration failing inside `up` would leave no old api replica to start again (T110).
+7. `up -d --remove-orphans --wait`: `migrate` runs once more (advisory lock, nothing left to apply), then the new api replicas
+   start through `depends_on`, then web, proxy, backup, tunnel.
+8. Event liability sharding to K = 8 (`apps/api/db/ops/shard-event-liability.sql`): idempotent, a no-op once K >= 8.
    It runs after the new replicas are up; if it fails the deploy goes on with a warning.
-8. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
-9. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
+9. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
+10. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
+
+If step 6 or 7 fails, the script reads `pgmigrations` again (D162). No new migration: it starts `api-1..3` (after a failed
+step 6 they are still the old containers). A new one, or a list it cannot read: the replicas stay stopped and it prints the
+command that starts the new images.
 
 ## Secrets `deploy.sh` generates
 

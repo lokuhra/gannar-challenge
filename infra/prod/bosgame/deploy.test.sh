@@ -20,12 +20,18 @@ case "$*" in
     [ -f "$FAKE_DB" ] || exit 1
     cat "$FAKE_DB"
     ;;
+  *"run --rm -T migrate"*)
+    case "$FAKE_CASE" in
+      migration-fails) exit 1 ;;
+      database-is-gone) rm -f "$FAKE_DB"; exit 1 ;;
+      up-fails-nothing-to-migrate) ;;
+      *) echo new >> "$FAKE_DB" ;;
+    esac
+    ;;
   *"up -d --remove-orphans"*)
-    case "$FAKE_UP" in
-      ok) echo new >> "$FAKE_DB" ;;
-      fails-before-migrating) exit 1 ;;
-      fails-after-migrating) echo new >> "$FAKE_DB"; exit 1 ;;
-      fails-and-database-is-gone) rm -f "$FAKE_DB"; exit 1 ;;
+    case "$FAKE_CASE" in
+      ok) ;;
+      *) exit 1 ;;
     esac
     ;;
 esac
@@ -47,9 +53,19 @@ says() { grep -qi -- "$1" "$root/output"; }
 failed() { [ "$status" -ne 0 ]; }
 succeeded() { [ "$status" -eq 0 ]; }
 
-deploy() { # <what the fake `up` does>
+logged() { grep -q -- "$1" "$FAKE_LOG"; }
+not_logged() { ! logged "$1"; }
+# Both commands are in the log, the first one earlier.
+in_order() {
+  local first second
+  first=$(grep -n -m1 -- "$1" "$FAKE_LOG" | cut -d: -f1)
+  second=$(grep -n -m1 -- "$2" "$FAKE_LOG" | cut -d: -f1)
+  [ -n "$first" ] && [ -n "$second" ] && [ "$first" -lt "$second" ]
+}
+
+deploy() { # <what fails>
   echo "case: $1"
-  export FAKE_UP=$1 FAKE_LOG="$root/$1.log" FAKE_DB="$root/$1.db"
+  export FAKE_CASE=$1 FAKE_LOG="$root/$1.log" FAKE_DB="$root/$1.db"
   echo previous > "$FAKE_DB"
   : > "$FAKE_LOG"
   PATH="$root/bin:$PATH" GANNAR_APP_DIR="$root/$1" bash "$SCRIPT" "$root/source.tar.gz" abc1234 > "$root/output" 2>&1
@@ -59,18 +75,26 @@ deploy() { # <what the fake `up` does>
 deploy ok
 check "the deploy succeeds" succeeded
 check "nothing restarts the old replicas" not_restarted
+check "the old replicas stop before the migration runs" in_order "stop api-1" "run --rm -T migrate"
+check "the migration runs on its own before up" in_order "run --rm -T migrate" "up -d --remove-orphans"
 
-deploy fails-before-migrating
+# \`up\` removes the old containers before it starts anything: a failed migration must not reach it (T110).
+deploy migration-fails
 check "the deploy fails" failed
+check "the old containers are not touched: no up" not_logged "up -d"
 check "the old replicas start again: the schema is unchanged" restarted
 
-deploy fails-after-migrating
+deploy up-fails-nothing-to-migrate
+check "the deploy fails" failed
+check "the replicas start again: the schema is unchanged" restarted
+
+deploy up-fails-after-migrating
 check "the deploy fails" failed
 check "the old replicas stay stopped: the schema is new" not_restarted
 check "it says a migration was applied" says "new migration was applied"
 check "it says what to do" says "up -d"
 
-deploy fails-and-database-is-gone
+deploy database-is-gone
 check "the deploy fails" failed
 check "the old replicas stay stopped: the schema is unknown" not_restarted
 check "it says it could not read the migrations" says "could not read"

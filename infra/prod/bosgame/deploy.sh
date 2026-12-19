@@ -106,6 +106,10 @@ after_failed_up() {
 }
 trap after_failed_up ERR
 "${compose[@]}" stop api-1 api-2 api-3
+# The migration runs on its own, before `up`: `up` removes every changed container before it starts any, so a
+# migration failing inside it would leave no old api replica to start again (T110). `up` runs `migrate` once more
+# through depends_on, with nothing left to apply.
+"${compose[@]}" run --rm -T migrate </dev/null
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 trap - ERR
 # T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more
