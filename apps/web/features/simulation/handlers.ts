@@ -1,7 +1,13 @@
 import type { Operator } from 'contracts';
+import { readLimitedJson } from '../../lib/request-body';
 import { crossSiteResponse, isCrossSiteRequest } from '../../lib/same-origin';
 import { StartSimulationSchema } from './limits';
-import { SimulationBusyError, type SimulationManager, type SimulationStatus } from './manager';
+import {
+  SimulationBusyError,
+  SimulationCooldownError,
+  type SimulationManager,
+  type SimulationStatus,
+} from './manager';
 
 type Manager = Pick<SimulationManager, 'start' | 'stop' | 'status' | 'subscribe'>;
 type Handler = (request: Request) => Promise<Response>;
@@ -19,6 +25,7 @@ const HTTP = {
   unauthorized: 401,
   forbidden: 403,
   conflict: 409,
+  tooMany: 429,
 };
 
 /** Same error body as the API (`Error` schema of the contract), so the browser parses one shape. */
@@ -54,8 +61,9 @@ async function guard(
 }
 
 async function startRun(manager: Manager, request: Request): Promise<Response> {
-  const payload: unknown = await request.json().catch(() => undefined);
-  const parsed = StartSimulationSchema.safeParse(payload);
+  const body = await readLimitedJson(request);
+  if (body.response) return body.response;
+  const parsed = StartSimulationSchema.safeParse(body.value);
   if (!parsed.success) {
     return problem(
       request,
@@ -69,6 +77,11 @@ async function startRun(manager: Manager, request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof SimulationBusyError)
       return problem(request, HTTP.conflict, 'INVALID_STATE');
+    if (error instanceof SimulationCooldownError) {
+      const response = problem(request, HTTP.tooMany, 'RATE_LIMITED');
+      response.headers.set('retry-after', String(error.retryAfterSeconds));
+      return response;
+    }
     throw error;
   }
 }

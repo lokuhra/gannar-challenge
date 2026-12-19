@@ -2,6 +2,7 @@ import {
   balanceOf,
   expect,
   firstOdds,
+  openBettableList,
   openPlayerFront,
   placeBet,
   test,
@@ -13,7 +14,7 @@ test('opens a match from the list, bets on its event page and settles from My be
   app,
   t,
 }) => {
-  const playerId = await openPlayerFront(app);
+  const playerId = await openBettableList(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
   // A settle closes the match for new bets (D134): each locale settles a card of its own, and no

@@ -7,11 +7,11 @@ test('a visitor browses without a session, picking an odd sends them to log in a
   app,
   t,
 }) => {
-  await open(app, '/');
+  await open(app, '/upcoming');
   await expect(app.getByRole('link', { name: t('playerLogin.logIn') }).first()).toBeVisible();
   await expect(balanceOf(app)).toHaveCount(0);
   await firstOdds(app).click();
-  await expect(app).toHaveURL(/\/login\?next=%2F$/);
+  await expect(app).toHaveURL(/\/login\?next=%2Fupcoming$/);
   await expect(app.getByRole('heading', { name: t('playerLogin.title') })).toBeVisible();
   // no sign-up anywhere on the page
   await expect(
@@ -26,7 +26,7 @@ test('a visitor browses without a session, picking an odd sends them to log in a
 
   await app.getByRole('button', { name: 'player5', exact: true }).click();
   await app.getByRole('button', { name: t('playerLogin.submit') }).click();
-  await expect(app).toHaveURL(/\/$/);
+  await expect(app).toHaveURL(/\/upcoming$/);
   await expect(balanceOf(app)).toBeVisible();
   await app.getByRole('button', { name: t('account.menuLabel') }).click();
   await expect(app.getByRole('menu')).toContainText('player5');

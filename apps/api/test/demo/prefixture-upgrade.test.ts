@@ -1,8 +1,9 @@
+import { readdirSync } from 'node:fs';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { DemoMatchResultsSchema, instanceOf } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { migrate } from '../../db/migrate';
+import { MIGRATIONS_DIR, migrate } from '../../db/migrate';
 import { AppModule } from '../../src/app.module';
 import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
@@ -36,6 +37,16 @@ function previousInstance(eventId: string, at: Date): number {
   return Math.floor((at.getTime() - (sum % 90) * 60_000) / 5_400_000);
 }
 
+/** The last migration production had before the fixture schedule (T67): everything after it is undone. */
+const LAST_BEFORE_UPGRADE = 1766016003100;
+
+/** How many migration files come after `timestamp`, so a later migration does not break this test. */
+function migrationsAfter(timestamp: number): number {
+  return readdirSync(MIGRATIONS_DIR).filter(
+    (name) => name.endsWith('.sql') && Number(name.split('_')[0]) > timestamp,
+  ).length;
+}
+
 const open = new Map<string, Awaited<ReturnType<typeof acceptedBet>>>();
 
 async function place(matchId: string): Promise<Awaited<ReturnType<typeof acceptedBet>>> {
@@ -48,7 +59,7 @@ async function place(matchId: string): Promise<Awaited<ReturnType<typeof accepte
 
 beforeAll(async () => {
   // The database as it was before the upgrade: the bets exist when the migrations run.
-  await migrate(db.url, 'down', 2);
+  await migrate(db.url, 'down', migrationsAfter(LAST_BEFORE_UPGRADE));
   await createPlayer(db.pool, PLAYER, 100_000n);
   for (const matchId of MATCHES) open.set(matchId, await place(matchId));
   await migrate(db.url, 'up');

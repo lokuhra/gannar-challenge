@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { firstOdds, expect, open, openPlayerFront, signIn, test, walletTotal } from './support';
+import { firstOdds, expect, open, openBettableList, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Measured (T53a/T55b): 75 presses to the first odds (the featured carousel comes first) and 88 on to the stake.
-const MAX_TABS = 100;
+// The bettable list is the fullest section (up to a dozen cards), so the stake is further on: 400 is a bound
+// that still fails if the stake cannot be reached at all.
+const MAX_TABS = 400;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
 async function tabTo(page: Page, target: Locator): Promise<void> {
@@ -25,7 +27,7 @@ async function expectNoViolations(page: Page): Promise<void> {
 
 // CA-9: keyboard-only use of the bet slip and the rules form, labels on every control, AA contrast.
 test('the bet slip works with the keyboard only', async ({ app, t }) => {
-  const playerId = await openPlayerFront(app);
+  const playerId = await openBettableList(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
 
   // The first Tab stop is "Skip to matches": it jumps over the header and the side menu (T53a).

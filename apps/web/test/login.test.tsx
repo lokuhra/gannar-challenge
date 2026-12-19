@@ -55,4 +55,16 @@ describe('LoginForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(messages.backoffice.login.invalid);
     expect(push).not.toHaveBeenCalled();
   });
+
+  it('says to wait, not "wrong password", on a 429 (D149: parallel logins are refused)', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('{}', { status: 429 })));
+    renderForm();
+    await userEvent.click(
+      screen.getByRole('button', { name: messages.backoffice.login.enterAsOperator }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      messages.backoffice.login.rateLimited,
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
 });

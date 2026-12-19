@@ -2,7 +2,11 @@ import type { Operator } from 'contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { createSimulationHandlers } from '../../features/simulation/handlers';
 import { SIMULATION_CAPS } from '../../features/simulation/limits';
-import { SimulationBusyError, type SimulationStatus } from '../../features/simulation/manager';
+import {
+  SimulationBusyError,
+  SimulationCooldownError,
+  type SimulationStatus,
+} from '../../features/simulation/manager';
 
 const OPERATOR: Operator = { username: 'operator', role: 'operator' };
 const VIEWER: Operator = { username: 'viewer', role: 'viewer' };
@@ -105,7 +109,9 @@ describe('POST /api/simulation', () => {
     expect(response.status).toBe(400);
     expect(manager.start).not.toHaveBeenCalled();
   });
+});
 
+describe('POST /api/simulation when a run cannot start', () => {
   it('answers 409 when a run is already active', async () => {
     const { handlers, manager } = setup(OPERATOR);
     manager.start.mockImplementation(() => {
@@ -114,6 +120,17 @@ describe('POST /api/simulation', () => {
     const response = await handlers.start(post(BODY));
     expect(response.status).toBe(409);
     expect(((await response.json()) as { code: string }).code).toBe('INVALID_STATE');
+  });
+
+  it('answers 429 with Retry-After during the cooldown (S3)', async () => {
+    const { handlers, manager } = setup(OPERATOR);
+    manager.start.mockImplementation(() => {
+      throw new SimulationCooldownError(12);
+    });
+    const response = await handlers.start(post(BODY));
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('12');
+    expect(((await response.json()) as { code: string }).code).toBe('RATE_LIMITED');
   });
 });
 

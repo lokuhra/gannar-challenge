@@ -6,6 +6,9 @@ import { BACKOFFICE_PATH } from '../../lib/constants';
 
 const LOGIN_ENDPOINT = '/api/backoffice/auth/login';
 
+/** `rateLimited` is the 429 of the login limit (D149): too many attempts, not a wrong password. */
+export type SignInError = 'invalid' | 'rateLimited';
+
 export interface Credentials {
   username: string;
   password: string;
@@ -14,16 +17,16 @@ export interface Credentials {
 /** Posts the credentials to the BFF; the session cookie is set by the API through it. */
 export function useSignIn(): {
   signIn: (credentials: Credentials) => Promise<void>;
-  hasError: boolean;
+  error: SignInError | null;
   isPending: boolean;
 } {
   const router = useRouter();
-  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<SignInError | null>(null);
   const [isPending, setIsPending] = useState(false);
 
   async function signIn(credentials: Credentials): Promise<void> {
     setIsPending(true);
-    setHasError(false);
+    setError(null);
     try {
       const response = await fetch(LOGIN_ENDPOINT, {
         method: 'POST',
@@ -31,7 +34,7 @@ export function useSignIn(): {
         body: JSON.stringify(credentials),
       });
       if (!response.ok) {
-        setHasError(true);
+        setError(response.status === 429 ? 'rateLimited' : 'invalid');
         return;
       }
       router.push(BACKOFFICE_PATH);
@@ -41,5 +44,5 @@ export function useSignIn(): {
     }
   }
 
-  return { signIn, hasError, isPending };
+  return { signIn, error, isPending };
 }
