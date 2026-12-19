@@ -38,6 +38,10 @@ const betsRejected = new Counter('bets_rejected');
 const noUpcoming = new Counter('no_upcoming_match');
 
 export const options: Options = {
+  // k6 empties each VU's cookie jar at the start of every iteration. `signedIn` below lives across iterations, so
+  // without this the session cookie was gone on iteration 1 while the script believed it was signed in: bet and
+  // my-bets answered 401 on every second iteration (T76). The jar must live as long as `signedIn`.
+  noCookiesReset: true,
   scenarios: {
     browser: {
       executor: 'constant-arrival-rate',
