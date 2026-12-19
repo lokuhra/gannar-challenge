@@ -4,8 +4,10 @@
 -- anchor, every 12 hours; a fixture is one instance from 6 hours before its kickoff to 6 hours
 -- after it. Twin of `instanceOf` (packages/contracts/src/demo-events.ts).
 --
--- A bet with a demo leg that is open now was priced on the previous schedule and goal model: it is
--- decided, and closes its events, on those. `prelive_bets` marks them once (as `prefixture_bets`).
+-- Every bet with a demo leg that exists now was priced on the previous schedule and goal model: it is
+-- decided, and closes its events, on those. `prelive_bets` marks them once (as `prefixture_bets`),
+-- whatever their state: the results of a finished bet can still be asked for and its settle retried,
+-- and deciding them on the new schedule could show the result of a fixture still to be played (T109).
 CREATE TABLE prelive_bets (
   reserve_id external_id PRIMARY KEY REFERENCES bets (reserve_id)
 );
@@ -14,8 +16,7 @@ SELECT apply_backoffice_grants();
 
 INSERT INTO prelive_bets (reserve_id)
 SELECT reserve_id FROM bets
-WHERE state IN ('RESERVED', 'DEBITED')
-  AND EXISTS (SELECT 1 FROM unnest(event_ids) AS e WHERE is_demo_event(e));
+WHERE EXISTS (SELECT 1 FROM unnest(event_ids) AS e WHERE is_demo_event(e));
 
 -- The instance formula of the previous schedule (1766016004000), frozen.
 CREATE FUNCTION prelive_event_instance(p_event_id text, p_at timestamptz) RETURNS bigint

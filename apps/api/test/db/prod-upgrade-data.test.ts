@@ -90,7 +90,7 @@ describe('upgrading a production database that holds data', () => {
     expect((await db.pool.query(WALLETS)).rows).toEqual(walletsBefore);
   });
 
-  it('closes a marked bet on the instance it was priced on, an unmarked one on the new schedule', async () => {
+  it('closes every bet that was there on a previous schedule, the finished ones too (T109)', async () => {
     const instances = await db.pool.query<{ marked: string; frozen: string; current: string }>(
       `SELECT bet_event_instance(b, 'LM-05')::text AS marked,
               prefixture_event_instance('LM-05', b.created_at)::text AS frozen,
@@ -100,13 +100,14 @@ describe('upgrading a production database that holds data', () => {
     );
     expect(instances.rows[0]?.marked).toBe(instances.rows[0]?.frozen);
     expect(instances.rows[0]?.frozen).not.toBe(instances.rows[0]?.current);
-    const unmarked = await db.pool.query<{ used: string; current: string }>(
+    // Settled before 4100, so not in prefixture_bets: it keeps the schedule production has today.
+    const finished = await db.pool.query<{ used: string; previous: string }>(
       `SELECT bet_event_instance(b, 'LM-05')::text AS used,
-              demo_event_instance('LM-05', b.created_at)::text AS current
+              prelive_event_instance('LM-05', b.created_at)::text AS previous
        FROM bets b WHERE reserve_id = $1`,
       ['old-settled'],
     );
-    expect(unmarked.rows[0]?.used).toBe(unmarked.rows[0]?.current);
+    expect(finished.rows[0]?.used).toBe(finished.rows[0]?.previous);
   });
 
   it('accepts the label added by 4200 once the upgrade has committed, and the API role reads it all', async () => {

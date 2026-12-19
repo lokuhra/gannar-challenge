@@ -624,3 +624,11 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: dropping a market whose favourite passes 99% (the cap keeps every market on offer); fewer live simulations (less accurate prices).
 - Found: before this change one under line of a low-scoring side paid 1.0003 of its worth at the 1.01 floor; the new rates remove it.
 - Verified: `*-T108-goals-red-FAIL.txt`, `*-T108-list-yields-red-FAIL.txt`, `*-T108-api-tests-pass.txt`, `*-T108-rest-tests-pass.txt`, `*-T108-crash-mid-batch-pass.txt`, `*-T108-smoke-prod-pass.txt`, `*-T108-list-latency-pass.txt`, `*-T108-lint-pass.txt`, `*-T108-typecheck-pass.txt`, `*-T108-quality-pass.txt`.
+
+## T109 (lane A): NO-GO fix from the independent review of T107/T108
+
+- Asked: fix the two findings (bets finished before the upgrade left unmarked; a failed deploy restarting the old api on the new schema) and check D161's viewer estimate.
+- Kept: the mark covers every bet with a demo leg; the deploy compares `pgmigrations` before and after and stays stopped when in doubt (D162); the reviewer's estimate, verified (10 live matches, a state per 18 s, anonymous plus five demo accounts: about 3.3 simulations/s).
+- Discarded: down migrations on a failed deploy; restarting the old api when the migrations cannot be read.
+- Verified: `*-T109-settled-bets-red-FAIL.txt`, `*-T109-settled-bets-pass.txt`, `*-T109-deploy-trap-red-FAIL.txt`, `*-T109-deploy-trap-pass.txt`, `*-T109-full-static-pass.txt`, `*-T109-full-tests-pass.txt`, `*-T109-quality-pass.txt`.
+- Changed an earlier expectation: `prod-upgrade-data.test.ts` expected a settled bet to follow the new schedule, which is the fault the review found; it now expects the previous one.

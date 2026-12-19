@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import { DemoMatchResultsSchema, instanceOf } from 'contracts';
+import { DemoMatchResultsSchema, instanceOf, type SettleRequest } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR, migrate } from '../../db/migrate';
 import { AppModule } from '../../src/app.module';
@@ -14,6 +14,8 @@ import { useTestDatabase } from '../db/test-database';
 import {
   acceptedBet,
   answered,
+  cancelRequest,
+  debitRequest,
   operationsServiceFor,
   settleRequest,
 } from '../wallet/operations-helpers';
@@ -50,20 +52,41 @@ const migrationsAfter = (timestamp: number): number =>
     (name) => name.endsWith('.sql') && Number(name.split('_')[0]) > timestamp,
   ).length;
 
-const open = new Map<string, Awaited<ReturnType<typeof acceptedBet>>>();
+type Bet = Awaited<ReturnType<typeof acceptedBet>>;
+const open = new Map<string, Bet>();
+/** A second player whose bets were already finished when the upgrade ran (T109). */
+const SETTLED_PLAYER = 'ls-2';
+const settled = new Map<string, { bet: Bet; request: SettleRequest }>();
+let cancelled: Bet;
 
-async function place(matchId: string): Promise<Awaited<ReturnType<typeof acceptedBet>>> {
+async function place(matchId: string, playerId = PLAYER): Promise<Bet> {
   return acceptedBet(reserveServiceFor(db.pool), {
-    playerId: PLAYER,
+    playerId,
     stake: '1.00',
     selections: [selection(matchId, '2.00', { market: MARKET, selectionId: PICK })],
   });
 }
 
+/** Settles a bet before the upgrade with the result the previous schedule and model gave. */
+async function settleBeforeUpgrade(matchId: string): Promise<void> {
+  const bet = await place(matchId, SETTLED_PLAYER);
+  const operations = operationsServiceFor(db.pool);
+  answered(await operations.debit(debitRequest(bet, '1.00')));
+  const instance = previousInstance(matchId, await createdAt(bet.reserveId));
+  const won = pick(matchId, instance, 'pre-goals', SETTLED_PLAYER) === true;
+  const request = settleRequest(bet, won ? 'WON' : 'LOST', won ? '2.00' : '0.00');
+  answered(await operations.settle(request));
+  settled.set(matchId, { bet, request });
+}
+
 beforeAll(async () => {
   await migrate(db.url, 'down', migrationsAfter(LAST_BEFORE_UPGRADE));
   await createPlayer(db.pool, PLAYER, 100_000n);
+  await createPlayer(db.pool, SETTLED_PLAYER, 100_000n);
   for (const matchId of MATCHES) open.set(matchId, await place(matchId));
+  for (const matchId of MATCHES) await settleBeforeUpgrade(matchId);
+  cancelled = await place('LM-07', SETTLED_PLAYER);
+  answered(await operationsServiceFor(db.pool).cancel(cancelRequest(cancelled)));
   await migrate(db.url, 'up');
   const config = loadAppConfig({
     DATABASE_URL: db.url,
@@ -87,13 +110,22 @@ afterAll(async () => {
   await app.close();
 });
 
-async function isWinning(reserveId: string, matchId: string): Promise<boolean | undefined> {
-  const response = await app.inject({
+type Answer = { statusCode: number; json(): unknown };
+
+const post = (url: string, payload: object): Promise<Answer> =>
+  app.inject({
     method: 'POST',
-    url: `/v1/demo/matches/${matchId}/results`,
+    url,
     headers: { 'x-provider-key': KEY, 'content-type': 'application/json' },
-    payload: JSON.stringify({ playerId: PLAYER, reserveId }),
+    payload: JSON.stringify(payload),
   });
+
+async function isWinning(
+  reserveId: string,
+  matchId: string,
+  playerId = PLAYER,
+): Promise<boolean | undefined> {
+  const response = await post(`/v1/demo/matches/${matchId}/results`, { playerId, reserveId });
   expect(response.statusCode).toBe(200);
   return DemoMatchResultsSchema.parse(response.json()).outcomes[0]?.isWinning;
 }
@@ -118,10 +150,59 @@ const pick = (
   matchId: string,
   instance: number,
   goalModel: 'current' | 'pre-goals',
+  playerId = PLAYER,
 ): boolean | undefined =>
-  resultsOf({ matchId, secret: SECRET, instance, playerId: PLAYER }, goalModel).outcomes.find(
+  resultsOf({ matchId, secret: SECRET, instance, playerId }, goalModel).outcomes.find(
     (o) => o.selectionId === PICK,
   )?.isWinning;
+
+/** Balances, ledger and closings of the second player: a retry must not change any of them. */
+async function moneyOfSettled(): Promise<unknown> {
+  const { rows } = await db.pool.query(
+    `SELECT (SELECT row_to_json(w) FROM (SELECT balance, held, exposure FROM wallets
+                                          WHERE player_id = $1) w) AS wallet,
+            (SELECT count(*)::int FROM ledger WHERE player_id = $1) AS ledger,
+            (SELECT count(*)::int FROM closed_events WHERE player_id = $1) AS closed`,
+    [SETTLED_PLAYER],
+  );
+  return rows[0];
+}
+
+describe('a bet finished before the live-schedule upgrade (T109)', () => {
+  it('a results call gives the outcome it was settled with', async () => {
+    const got: (boolean | undefined)[] = [];
+    for (const [matchId, { bet }] of settled) {
+      got.push(await isWinning(bet.reserveId, matchId, SETTLED_PLAYER));
+    }
+    expect(got).toEqual([...settled.values()].map(({ request }) => request.result === 'WON'));
+  });
+
+  it('a multi-ticket settle retry answers 200 on every ticket and moves nothing', async () => {
+    const before = await moneyOfSettled();
+    const statuses: number[] = [];
+    // As the player front does: results of the ticket, then settle with what they say.
+    for (const [matchId, { bet }] of settled) {
+      const won = (await isWinning(bet.reserveId, matchId, SETTLED_PLAYER)) === true;
+      const request = settleRequest(bet, won ? 'WON' : 'LOST', won ? '2.00' : '0.00');
+      statuses.push((await post('/v1/wallet/settle', request)).statusCode);
+    }
+    expect(statuses).toEqual(MATCHES.map(() => 200));
+    expect(await moneyOfSettled()).toEqual(before);
+  });
+
+  it('every bet with a demo leg is marked, whatever its state', async () => {
+    const { rows } = await db.pool.query<{ reserve_id: string }>(
+      'SELECT reserve_id FROM prelive_bets',
+    );
+    const marked = new Set(rows.map((row) => row.reserve_id));
+    const expected = [
+      ...[...open.values()],
+      ...[...settled.values()].map(({ bet }) => bet),
+      cancelled,
+    ];
+    expect(expected.filter((bet) => !marked.has(bet.reserveId))).toEqual([]);
+  });
+});
 
 describe('a bet open at the live-schedule upgrade', () => {
   it('is decided on the instance and the goal model it was priced on', async () => {
