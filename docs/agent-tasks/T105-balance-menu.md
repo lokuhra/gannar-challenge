@@ -1,0 +1,6 @@
+# T105 (lane B): the balance combo looks like gannar.com's currency menu (owner request 2026-12-19)
+
+Queued after T103. First `git merge main`. Reference screenshot: `design/gannar/reference-currency-menu.png`. Containers allowed; no public URL.
+
+Restyle our header balance dropdown after the reference: a panel with a "Search currency" field, a "Selected" section (USD demo wallet with its flag, code, name, balance and check), a "No balance" section listing the other currencies of the reference (USDT, USDC, BOB, BRL, COP, MXN) with flag or icon, name and a zero amount formatted per currency, and a full-width footer button. Honesty limits: the demo is USD only, so the other currencies are visibly disabled (not clickable, `aria-disabled`, default cursor) with a short "not available in the demo" hint; no money model, API or contract change. The footer button does something real: the existing demo top-up, with its existing answers (keep whatever the current menu offers too: nothing may be lost). Search filters the list. i18n en/es/pt, keyboard and screen reader usable, axe clean at 390 and 1280. Record the decision (next free D9xx).
+TDD with a red run saved first; web tests, e2e for the touched pages, typecheck, `-r lint`, check-quality, COMMIT and report. Edit files only with Edit and Write.
