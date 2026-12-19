@@ -513,3 +513,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: two DELETEs in `DemoResetJob.runOnce` under its advisory lock (`sessions` and `player_revoked_tokens`, expiry older than 1 day); test with a live, a revoked-unexpired, a grace-day and two old rows; a check that `createSession` deletes nothing. D157.
 - Discarded: purging in `createSession`; no grace day; a separate job.
 - Verified: `docs/test-evidence/20261219T0620-T87-purge-red-FAIL.txt`, `20261219T0621-T87-purge-pass.txt`, and the full run below.
+
+## T90 (lane B): diagram 1 names the backup service
+
+- Asked: the diagrams-consistency test failed after T86 (compose service `backup` not drawn as `backup<br/>`); fix the diagram, not the test.
+- Kept: relabelled the backup node in `docs/diagrams/01-system.md` so it starts with `backup<br/>`; re-rendered the SVGs (only `01-system-1.svg` changed).
+- Discarded: loosening `DRAWN_AS` in the test.
+- Verified: `docs/test-evidence/*-T90-full-test-pass.txt` (57 files, 503 tests), `T90-typecheck`, `T90-lint`, `T90-quality`, `T90-diagram1-render`.
