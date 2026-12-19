@@ -1,0 +1,158 @@
+command:   scripts\pnpm.cmd typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-19T05:14:02.772Z
+commit:    1f30194
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+loadtest/k6 test: [2m   Start at [22m 05:13:46
+loadtest/k6 test: [2m   Duration [22m 556ms[2m (transform 44%, import 44%, tests 9%, worker 4%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797657227738 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 348[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1479[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 389[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 1074[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+packages/contracts test: [2m   Start at [22m 05:13:46
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+packages/contracts test: [2m   Duration [22m 1.99s[2m (tests 34%, import 34%, transform 31%, worker 1%)[22m
+packages/contracts test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 450[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 447[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 184[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 257[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+packages/ui test: [2m   Start at [22m 05:13:46
+packages/ui test: [2m   Duration [22m 2.36s[2m (environment 43%, import 27%, setup 11%, transform 10%, tests 9%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3144[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 3140[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+. test: [2m      Tests [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+. test: [2m   Start at [22m 05:13:47
+. test: [2m   Duration [22m 3.56s[2m (tests 81%, transform 13%, import 6%, worker 1%)[22m
+. test: Done
+apps/simulator test$ vitest run
+apps/api test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/currency.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+packages/i18n test: [2m   Start at [22m 05:13:51
+packages/i18n test: [2m   Duration [22m 674ms[2m (transform 52%, import 33%, tests 12%, worker 3%)[22m
+packages/i18n test: Done
+apps/simulator test:  [31m❯[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 132[2mms[22m[39m
+apps/simulator test:    [32m✓[39m CA-7: seeded determinism [2m(3)[22m
+apps/simulator test:      [32m✓[39m builds the same plan for the same seed and another for a different seed[32m 15[2mms[22m[39m
+apps/simulator test:      [32m✓[39m sends identical request sequences for a fixed seed[32m 52[2mms[22m[39m
+apps/simulator test:      [32m✓[39m prints the summary and the reconciliation[32m 12[2mms[22m[39m
+apps/simulator test:    [32m✓[39m profiles [2m(2)[22m
+apps/simulator test:      [32m✓[39m covers the six profiles[32m 1[2mms[22m[39m
+apps/simulator test:      [32m✓[39m high rollers stake more than casuals and probers stay just under the cap[32m 1[2mms[22m[39m
+apps/simulator test:    [31m❯[39m profile outcomes [2m(2)[22m
+apps/simulator test: [31m     [31m×[31m sharps win far more than the others and chasers raise the stake after a loss[39m[32m 5[2mms[22m[39m
+apps/simulator test:      [32m✓[39m bots place bursts and settled amounts follow the contract money rules[32m 38[2mms[22m[39m
+apps/simulator test:    [32m✓[39m statistics and CLI [2m(4)[22m
+apps/simulator test:      [32m✓[39m computes nearest-rank percentiles[32m 1[2mms[22m[39m
+apps/simulator test:      [32m✓[39m parses flags and the environment[32m 3[2mms[22m[39m
+apps/simulator test:      [32m✓[39m switches to match-end mode with its defaults[32m 1[2mms[22m[39m
+apps/simulator test:      [32m✓[39m rejects a rate or duration above the safety caps[32m 2[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 152[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4720[2mms[22m[39m
+apps/api test:    [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 1471[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 1556[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 1550[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4975[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 1012[2mms[22m[39m
+apps/api test:    [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 1998[2mms[22m[39m
+apps/api test: [90mstdout[2m | test/demo/player-auth-latency.test.ts[2m > [22m[2mcost of the session check (T55a L4)[2m > [22m[2mthe auth-state call is a small fraction of the reserve it guards
+apps/api test: [22m[39mauth-state check: p50 0.98 ms, p95 1.44 ms, p99 2.61 ms (n=400)
+apps/api test: reserve (bet hot path): p50 6.76 ms, p95 14.29 ms, p99 19.27 ms (n=400)
+apps/api test: check p50 / reserve p50 = 14.5 %
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth-latency.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5263[2mms[22m[39m
+apps/api test:    [32m✓[39m cost of the session check (T55a L4) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m the auth-state call is a small fraction of the reserve it guards[33m 3862[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 9712[2mms[22m[39m
+apps/simulator test:    [32m✓[39m match-end mode [2m(2)[22m
+apps/simulator test:      [33m[2m✓[22m[39m handles 20,000 results in 60 s (virtual time) and reconciles[33m 9601[2mms[22m[39m
+apps/simulator test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+apps/simulator test: [41m[1m FAIL [22m[49m [30m[43m simulator [49m[39m test/determinism.test.ts[2m > [22mprofile outcomes[2m > [22msharps win far more than the others and chasers raise the stake after a loss
+apps/simulator test: [31m[1mAssertionError[22m: expected 0.5087719298245614 to be greater than 0.7[39m
+apps/simulator test: [36m [2m❯[22m test/determinism.test.ts:[2m107:30[22m[39m
+apps/simulator test:     [90m105|[39m       return bets.filter((bet) => bet.result === 'WON').length / bets.…
+apps/simulator test:     [90m106|[39m     }[33m;[39m
+apps/simulator test:     [90m107|[39m     [34mexpect[39m([34mwinRate[39m([32m'sharp'[39m))[33m.[39m[34mtoBeGreaterThan[39m([34m0.7[39m)[33m;[39m
+apps/simulator test:     [90m   |[39m                              [31m^[39m
+apps/simulator test:     [90m108|[39m     [34mexpect[39m([34mwinRate[39m([32m'casual'[39m))[33m.[39m[34mtoBeLessThan[39m([34m0.5[39m)[33m;[39m
+apps/simulator test:     [90m109|[39m     [35mconst[39m byPlayer [33m=[39m [33mMap[39m[33m.[39m[34mgroupBy[39m(
+apps/simulator test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+apps/simulator test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+apps/simulator test: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m17 passed[39m[22m[90m (18)[39m
+apps/simulator test: [2m   Start at [22m 05:13:51
+apps/simulator test: [2m   Duration [22m 10.55s[2m (tests 84%, transform 12%, import 5%)[22m
+apps/simulator test: Failed
+/work/apps/simulator:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  simulator@0.0.0 test: `vitest run`
+Exit status 1
