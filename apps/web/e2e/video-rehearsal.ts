@@ -40,7 +40,9 @@ function setting(flag: string, env: string, fallback: string): string {
 
 const BASE_URL = (process.env.BASE_URL ?? bareUrl).replace(/\/+$/, '');
 if (BASE_URL === '') {
-  console.error('BASE_URL is required: BASE_URL=https://gannar.sealwise.org or the URL as first argument');
+  console.error(
+    'BASE_URL is required: BASE_URL=https://gannar.sealwise.org or the URL as first argument',
+  );
   process.exit(2);
 }
 const BACKOFFICE_URL = setting('backoffice-url', 'BACKOFFICE_URL', BASE_URL).replace(/\/+$/, '');
@@ -55,11 +57,42 @@ const OUT_DIR = setting(
 );
 
 type TextKey =
-  | 'logIn' | 'username' | 'password' | 'submit' | 'openBets' | 'place' | 'stake' | 'accepted'
-  | 'rejected' | 'unchanged' | 'finish' | 'noOpen' | 'enterOperator' | 'onlyRisky' | 'playersTitle'
-  | 'signalBreakdown' | 'decision' | 'rejectedOption' | 'explanation' | 'limitChecks' | 'maxStake'
-  | 'base' | 'liveField' | 'reason' | 'publish' | 'published' | 'history' | 'operations' | 'opsTitle'
-  | 'rate' | 'duration' | 'players' | 'chaos' | 'start' | 'reconciliation' | 'overview';
+  | 'logIn'
+  | 'username'
+  | 'password'
+  | 'submit'
+  | 'openBets'
+  | 'place'
+  | 'stake'
+  | 'accepted'
+  | 'rejected'
+  | 'unchanged'
+  | 'finish'
+  | 'noOpen'
+  | 'enterOperator'
+  | 'onlyRisky'
+  | 'playersTitle'
+  | 'signalBreakdown'
+  | 'decision'
+  | 'rejectedOption'
+  | 'explanation'
+  | 'limitChecks'
+  | 'maxStake'
+  | 'base'
+  | 'liveField'
+  | 'reason'
+  | 'publish'
+  | 'published'
+  | 'history'
+  | 'operations'
+  | 'opsTitle'
+  | 'rate'
+  | 'duration'
+  | 'players'
+  | 'chaos'
+  | 'start'
+  | 'reconciliation'
+  | 'overview';
 type Texts = Record<TextKey, string>;
 
 /** Texts of the UI in English (the language of the script). Other locales: add an entry to CATALOG. */
@@ -105,7 +138,9 @@ const CATALOG: Record<string, Texts | undefined> = {
 };
 const catalog = CATALOG[LOCALE];
 if (catalog === undefined) {
-  console.error(`LOCALE ${LOCALE} has no texts in this script yet (only en); the video is recorded in en.`);
+  console.error(
+    `LOCALE ${LOCALE} has no texts in this script yet (only en); the video is recorded in en.`,
+  );
   process.exit(2);
 }
 const TEXT: Texts = catalog;
@@ -172,7 +207,9 @@ const staffContext = await browser.newContext({ viewport, deviceScaleFactor: 1 }
 await staffContext.addCookies([{ ...cookie, url: BACKOFFICE_URL }]);
 const staff = await staffContext.newPage();
 
-console.log(`Rehearsal against ${BASE_URL} (back office ${BACKOFFICE_URL}), player ${PLAYER}, ${LOCALE}`);
+console.log(
+  `Rehearsal against ${BASE_URL} (back office ${BACKOFFICE_URL}), player ${PLAYER}, ${LOCALE}`,
+);
 console.log(`Screenshots: ${OUT_DIR}\n`);
 const wallStart = performance.now();
 
@@ -232,7 +269,9 @@ await scene(staff, 6, 'backoffice-login-overview', async () => {
 });
 
 await scene(staff, 7, 'simulator-run', async () => {
-  const form = staff.locator('form').filter({ has: staff.getByRole('button', { name: TEXT.start }) });
+  const form = staff
+    .locator('form')
+    .filter({ has: staff.getByRole('button', { name: TEXT.start }) });
   await form.scrollIntoViewIfNeeded();
   await form.getByLabel(TEXT.rate).fill('50');
   await form.getByLabel(TEXT.duration).fill(String(SIM_SECONDS));
@@ -288,10 +327,7 @@ await scene(staff, 12, 'rules-history-and-restore', async () => {
 });
 
 await scene(staff, 13, 'operations', async () => {
-  await staff
-    .getByRole('link', { name: TEXT.operations })
-    .first()
-    .click();
+  await staff.getByRole('link', { name: TEXT.operations }).first().click();
   await staff.getByRole('heading', { name: TEXT.opsTitle }).waitFor();
   await staff.waitForTimeout(5000); // the five seconds of the script
 });
@@ -300,8 +336,11 @@ await browser.close();
 
 const total = (performance.now() - wallStart) / 1000;
 const failed = results.filter((r) => !r.ok);
-console.log(`\nWall time ${total.toFixed(0)} s (the simulator run is ${String(SIM_SECONDS)} s of it; the video cuts waits).`);
+console.log(
+  `\nWall time ${total.toFixed(0)} s (the simulator run is ${String(SIM_SECONDS)} s of it; the video cuts waits).`,
+);
 console.log(`${String(results.length - failed.length)}/${String(results.length)} scenes ok.`);
 if (settledMatch !== '') console.log(`Settled match (closed for ${PLAYER}): ${settledMatch}`);
-if (state.ruleChanged) console.log('Rules were changed and restored to 500.00 / 250.00: check Rules > History.');
+if (state.ruleChanged)
+  console.log('Rules were changed and restored to 500.00 / 250.00: check Rules > History.');
 process.exit(failed.length === 0 ? 0 : 1);
