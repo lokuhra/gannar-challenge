@@ -21,14 +21,16 @@ flowchart LR
                 ALB["Application Load Balancer<br/>host-based rules, cross-zone, health checks"]
             end
             subgraph App["Private app subnets x3"]
-                Web["ECS Fargate: web<br/>Next.js pages + player (login, player JWT)<br/>and operator BFF, 2-4 tasks"]
-                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
+                Web["ECS Fargate: web<br/>Next.js pages + player BFF (argon2id login via API,<br/>__Host-player_session JWT) and operator BFF,<br/>2-4 tasks (2 always, as the two replicas of the demo)"]
+                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>jobs in every task: hold expiry (SKIP LOCKED),<br/>inbox expiry, risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
+                Migrate["ECS one-off task: migrate<br/>owner role, run by the deploy pipeline<br/>before the new API tasks start"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
             subgraph Data["Private data subnets x3"]
                 Proxy["RDS Proxy<br/>pooled connections"]
                 RDS[("RDS PostgreSQL primary, AZ a<br/>db.r7g.xlarge<br/>wallet row lock, append-only ledger,<br/>unique operation keys,<br/>event liability 1 row per event (K = 1,<br/>K = 8 by owner script)")]
                 Standby[("RDS standby, AZ b<br/>synchronous replica,<br/>automatic failover")]
+                Backups[("RDS automated backups<br/>daily snapshot + 7-day PITR<br/>(replaces the nightly pg_dump)")]
             end
         end
         ECR["ECR<br/>api + web images"]
@@ -57,6 +59,10 @@ flowchart LR
     Api -->|"7 one PL/pgSQL call per operation"| Proxy
     Proxy --> RDS
     RDS ==>|"8 sync replication"| Standby
+    RDS -.->|"continuous WAL + daily snapshot"| Backups
+    Migrate -->|"owner role, schema changes"| RDS
+    Total["Monthly cost, On-Demand (docs/aws-cost.md):<br/>us-east-1 $1,742.50 | sa-east-1 $2,728.94 (+57%)"]
+    Failures["Failure paths: API or web task dies, ALB drops it after failed checks and ECS replaces it (retries are idempotent).<br/>RDS primary fails, RDS Proxy holds clients while the standby is promoted, in-flight transactions abort, provider retries.<br/>AZ lost, 2 other AZs keep tasks and the standby becomes primary. No tunnel on AWS: CloudFront and ALB are multi-AZ managed."]
     Api --> VPCE
     Web --> VPCE
     VPCE -->|"9 image pull"| ECR

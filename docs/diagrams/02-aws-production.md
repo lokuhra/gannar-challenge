@@ -46,14 +46,16 @@ flowchart LR
                 ALB["Application Load Balancer<br/>host-based rules, cross-zone, health checks"]
             end
             subgraph App["Private app subnets x3"]
-                Web["ECS Fargate: web<br/>Next.js pages + player (login, player JWT)<br/>and operator BFF, 2-4 tasks"]
-                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
+                Web["ECS Fargate: web<br/>Next.js pages + player BFF (argon2id login via API,<br/>__Host-player_session JWT) and operator BFF,<br/>2-4 tasks (2 always, as the two replicas of the demo)"]
+                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>jobs in every task: hold expiry (SKIP LOCKED),<br/>inbox expiry, risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
+                Migrate["ECS one-off task: migrate<br/>owner role, run by the deploy pipeline<br/>before the new API tasks start"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
             subgraph Data["Private data subnets x3"]
                 Proxy["RDS Proxy<br/>pooled connections"]
                 RDS[("RDS PostgreSQL primary, AZ a<br/>db.r7g.xlarge<br/>wallet row lock, append-only ledger,<br/>unique operation keys,<br/>event liability 1 row per event (K = 1,<br/>K = 8 by owner script)")]
                 Standby[("RDS standby, AZ b<br/>synchronous replica,<br/>automatic failover")]
+                Backups[("RDS automated backups<br/>daily snapshot + 7-day PITR<br/>(replaces the nightly pg_dump)")]
             end
         end
         ECR["ECR<br/>api + web images"]
@@ -82,6 +84,10 @@ flowchart LR
     Api -->|"7 one PL/pgSQL call per operation"| Proxy
     Proxy --> RDS
     RDS ==>|"8 sync replication"| Standby
+    RDS -.->|"continuous WAL + daily snapshot"| Backups
+    Migrate -->|"owner role, schema changes"| RDS
+    Total["Monthly cost, On-Demand (docs/aws-cost.md):<br/>us-east-1 $1,742.50 | sa-east-1 $2,728.94 (+57%)"]
+    Failures["Failure paths: API or web task dies, ALB drops it after failed checks and ECS replaces it (retries are idempotent).<br/>RDS primary fails, RDS Proxy holds clients while the standby is promoted, in-flight transactions abort, provider retries.<br/>AZ lost, 2 other AZs keep tasks and the standby becomes primary. No tunnel on AWS: CloudFront and ALB are multi-AZ managed."]
     Api --> VPCE
     Web --> VPCE
     VPCE -->|"9 image pull"| ECR
@@ -145,6 +151,23 @@ The guarantees that make the challenge pass or fail are **the application's and 
 | **Durability**: nothing the provider was told succeeded is lost (003 Durability, CA-8; 005 CA-3) | 2xx only after `COMMIT` with `synchronous_commit = on`; no in-memory queue. | **RDS Multi-AZ** synchronous replication: the commit is on storage in two AZs; automated backups and point-in-time recovery (7 days). |
 | **p99 < 300 ms at 1,000 req/s** (001 CA-5; 003 CA-13) | One DB round trip per operation, microsecond locks, cached rule set, load shedding with `503 OVERLOADED`. | Fargate autoscaling (3-6 API tasks), RDS Proxy pooling, the provider path skips the CDN hop; instance sized with headroom (db.r7g.xlarge). Must be re-measured on AWS with the k6 scenarios of spec 005 before trusting the number. |
 | **Instance loss**: keep answering if one instance dies, restart loses nothing (001 CA-6; 005 CA-2) | Stateless tasks, graceful shutdown drains in-flight requests (005 CA-6), idempotent operations make retries safe. | ALB health checks remove a dead task; ECS replaces it; 3 AZs so an AZ loss leaves 2/3 of capacity while autoscaling refills; RDS Multi-AZ automatic failover for the database (about 1-2 minutes of DB unavailability, during which the API sheds load and the provider retries). |
+
+## Failure paths
+
+None of these can move money twice: every operation is idempotent and the database decides.
+
+| What fails | What happens | What the provider or player sees |
+|---|---|---|
+| An API task dies | The ALB marks it unhealthy after failed checks and stops routing to it, ECS starts a replacement, the other tasks (3 always, one per AZ) take the load | A failed call is retried by the client and resolves to the stored response |
+| A web task dies | Same: ALB health check, ECS replacement, the other of the 2 always-on tasks serves; the BFF holds no money state | A page or BFF call is retried, bets are idempotent API calls |
+| RDS primary fails or restarts | Multi-AZ promotes the standby (automatic failover); RDS Proxy keeps client connections and reconnects to the new primary; `/ready` fails meanwhile and the API answers 503 with `Retry-After` | In-flight transactions abort and are never half-applied; the provider retries |
+| One AZ is lost | Tasks of the other two AZs keep serving, if the primary was in the lost AZ the standby is promoted, otherwise the primary is unaffected | Brief errors, then normal |
+| Bad data or a bad deploy | RDS point-in-time recovery (7 days) into a new instance; the BOSGAME stack restores the nightly `pg_dump` instead | An operator action, not a failover |
+| Tunnel connector down | Not applicable: there is no tunnel on AWS; CloudFront and the ALB are managed and span AZs (the BOSGAME stack has two `cloudflared` connectors for this) | |
+
+## Monthly cost, as in the diagram
+
+Same totals as the README table and `docs/aws-cost.md` (On-Demand, public price list of 2026-12-17): **us-east-1 $1,742.50, sa-east-1 $2,728.94 (+57%)**. The two lines named in the diagram (API tasks, logs and metrics) are $97 and $180 in us-east-1, $167 and $289 in sa-east-1.
 
 ## Known limits
 
