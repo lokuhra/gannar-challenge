@@ -9,7 +9,7 @@ export interface ReplicaSample {
   /** 1-based, same order as REPLICA_URLS. */
   readonly replica: number;
   readonly inFlight: number;
-  /** Requests waiting for a pool connection (the load-shed trigger is above 100). */
+  /** Requests waiting for a pool connection (the load-shed trigger is above LOAD_SHED_QUEUE). */
   readonly waiting: number;
   /** gannar_requests_shed_total since the replica started. */
   readonly shed: number;

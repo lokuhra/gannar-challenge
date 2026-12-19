@@ -398,6 +398,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** a session table, SameSite=Strict, a hard lockout, a short token life instead of revocation (D924). A first attempt shared the limiter counters with the operators; the scope prefix fixed it.
 - **Verified:** red runs `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, then green; API suite 602 tests, web player tests with the real API, e2e (login, logout, redirect back, axe), quality, smoke-prod.
 
+- T58 (lane A, not met): repeated the chaos runs on a quiet machine before believing the first ones; a control with no kill showed the p99 limit also fails without failover. Discarded with data: pool sizes, fresh-volume WAL allocation. Kept the shed threshold at 300 after an alternating A/B (D147); the task stays unticked.
+
 ## T62: diagrams up to date (lane B, 2026-12-18)
 
 - **Used:** the compose file, deploy.sh, BFF route files and decisions D134-D145, D924-D928 as the facts; a consistency test (apps/web/test/diagrams-consistency.test.ts) written first.

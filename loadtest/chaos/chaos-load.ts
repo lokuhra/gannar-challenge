@@ -1,7 +1,7 @@
 // Chaos under load (T17, spec 005 CA-2 and CA-3) on the T14 stack: Postgres + 3 API replicas + Caddy.
 //
-//   node loadtest/run.ts chaos [kill-replica|restart-stack|all] [--naive] [--keep] [--no-up]
-//        [--rate N (default 700 for kill-replica, 1000 otherwise)] [--witness-rate 40]        (same program: node loadtest/chaos/chaos-load.ts)
+//   node loadtest/run.ts chaos [kill-replica|replica-down|restart-stack|all] [--naive] [--keep] [--no-up]
+//        [--rate N (default 1000)] [--witness-rate 40]        (same program: node loadtest/chaos/chaos-load.ts)
 //
 // Every scenario runs two providers at once against the load balancer (:8080):
 //   * k6 `reserve-1000rps` (the T16 script, unchanged) offers the rest of the 1,000 req/s (the total
@@ -18,6 +18,7 @@
 //
 // Scenarios (SIGKILL, no graceful shutdown; times are seconds after the load starts):
 //   kill-replica   api-1 at 15 s, api-2 at 40 s, api-3 at 65 s; each down 10 s, then started. 100 s.
+//   replica-down   api-1 at 20 s and it stays down: two replicas carry the whole load for 75 s (T58).
 //   restart-stack  Postgres at 20 s (down 6 s), then the WHOLE stack (3 replicas, Caddy, Postgres)
 //                  at 55 s (down 6 s). 100 s.
 //
@@ -85,7 +86,7 @@ const ATTEMPT_TIMEOUT_MS = 5_000;
 const CALL_DEADLINE_MS = 180_000;
 const K6_PLAYERS = 2_000;
 
-type ScenarioName = 'kill-replica' | 'restart-stack' | 'steady';
+type ScenarioName = 'kill-replica' | 'replica-down' | 'restart-stack' | 'steady';
 
 interface ChaosEvent {
   readonly name: string;
@@ -99,6 +100,8 @@ interface ScenarioSpec {
   readonly events: readonly ChaosEvent[];
   /** CA-2: k6 failure rate must stay under this (undefined: measured, not gated). */
   readonly maxK6FailureRate?: number;
+  /** T58: k6 p99 of the reserve over the whole run, kill windows included, stays under this. */
+  readonly maxReserveP99Ms?: number;
   /** Witness success rate over the whole run must stay above this (undefined: not gated). */
   readonly minWitnessSuccessRate?: number;
   /** Recovery (last failed request minus event start) must stay under this, per event. */
@@ -126,10 +129,11 @@ function killReplica(
   service: (typeof API_SERVICES)[number],
   index: number,
   down: number,
+  atSeconds = 15 + 25 * index,
 ): ChaosEvent {
   return {
     name: `kill ${service}`,
-    atSeconds: 15 + 25 * index,
+    atSeconds,
     perform: async (): Promise<void> => {
       await killServices([service]);
       await sleep(down * 1_000);
@@ -146,8 +150,20 @@ function scenarioSpec(name: ScenarioName): ScenarioSpec {
     return {
       durationSeconds: 100,
       events: API_SERVICES.map((service, index) => killReplica(service, index, 10)),
-      maxK6FailureRate: 0.005,
+      // T58: the balancer hides the kill, so no client sees a 5xx at all.
+      maxK6FailureRate: 0,
       minWitnessSuccessRate: 0.995,
+      maxReserveP99Ms: 300,
+      maxRecoverySeconds: 10,
+    };
+  }
+  if (name === 'replica-down') {
+    return {
+      durationSeconds: 100,
+      events: [killReplica('api-1', 0, 75, 20)],
+      maxK6FailureRate: 0,
+      minWitnessSuccessRate: 0.995,
+      maxReserveP99Ms: 300,
       maxRecoverySeconds: 10,
     };
   }
@@ -261,12 +277,8 @@ interface K6Result {
 
 /** The witness sends about 3 requests per bet: k6 gets the rest, so the total offered stays `--rate`. */
 let currentRate = 1_000;
-/**
- * Offered load per scenario. A replica kill is a failover test: with one of three replicas down the
- * other two must carry the whole load, and at 1,000 req/s they shed (503 OVERLOADED, pool queue
- * full) on this host in most runs, which measures capacity, not failover (D119). It runs at 700.
- */
-const defaultRate = (scenario: string): number => (scenario === 'kill-replica' ? 700 : 1_000);
+/** Offered load: the CA-13 rate, also with a replica down (T58; the D119 exception is reverted). */
+const DEFAULT_RATE = 1_000;
 const k6Rate = (): number => currentRate - Math.round(args.witnessRate * 3);
 
 function startK6(runId: string, durationSeconds: number, prefix: string): Promise<K6Result> {
@@ -409,9 +421,16 @@ function thresholdChecks(
   const gates: Check[] = [];
   if (spec.maxK6FailureRate !== undefined) {
     gates.push({
-      name: `CA-2: k6 success rate above ${((1 - spec.maxK6FailureRate) * 100).toFixed(1)}% through every replica kill`,
-      ok: k6Result.failedRate < spec.maxK6FailureRate,
+      name: `CA-2: k6 success rate at least ${((1 - spec.maxK6FailureRate) * 100).toFixed(1)}% through every replica kill`,
+      ok: k6Result.failedRate <= spec.maxK6FailureRate,
       detail: `${((1 - k6Result.failedRate) * 100).toFixed(3)}% of ${String(k6Result.requests)} requests`,
+    });
+  }
+  if (spec.maxReserveP99Ms !== undefined) {
+    gates.push({
+      name: `CA-6: reserve p99 under ${String(spec.maxReserveP99Ms)} ms over the whole run`,
+      ok: k6Result.reserveP99 < spec.maxReserveP99Ms,
+      detail: `${k6Result.reserveP99.toFixed(0)} ms`,
     });
   }
   if (spec.minWitnessSuccessRate !== undefined) {
@@ -485,7 +504,7 @@ async function prepare(name: ScenarioName, runId: string, durationSeconds: numbe
     eventCount: 200,
     seed: 17,
   });
-  currentRate = args.rate > 0 ? args.rate : defaultRate(name);
+  currentRate = args.rate > 0 ? args.rate : DEFAULT_RATE;
   console.log(
     `\n== ${name}${args.isNaive ? ' (NAIVE variant, must fail)' : ''}: ${String(k6Rate())} req/s k6 + ` +
       `${String(args.witnessRate)} bets/s witness for ${String(durationSeconds)} s, run ${runId}`,
@@ -654,11 +673,17 @@ function renderReport(input: ReportInput): string {
 
 function parseScenarios(): ScenarioName[] {
   const target = process.argv.slice(2).find((a) => !a.startsWith('--') && a !== 'chaos');
-  if (target === undefined || target === 'all') return ['kill-replica', 'restart-stack'];
-  if (target === 'kill-replica' || target === 'restart-stack' || target === 'steady')
+  if (target === undefined || target === 'all')
+    return ['kill-replica', 'replica-down', 'restart-stack'];
+  if (
+    target === 'kill-replica' ||
+    target === 'replica-down' ||
+    target === 'restart-stack' ||
+    target === 'steady'
+  )
     return [target];
   throw new Error(
-    `unknown chaos scenario "${target}" (kill-replica | restart-stack | steady | all)`,
+    `unknown chaos scenario "${target}" (kill-replica | replica-down | restart-stack | steady | all)`,
   );
 }
 

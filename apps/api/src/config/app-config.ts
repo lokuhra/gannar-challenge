@@ -7,7 +7,7 @@ const DEFAULT_BACKOFFICE_POOL_MAX = 5;
 /** Shortest accepted provider key: enough entropy that guessing is not an option. */
 const MIN_PROVIDER_KEY_LENGTH = 24;
 /** Pool queue length above which requests are shed with 503 (T13). */
-const DEFAULT_LOAD_SHED_QUEUE = 100;
+const DEFAULT_LOAD_SHED_QUEUE = 300;
 const DEFAULT_SHUTDOWN_TIMEOUT_MS = 25_000;
 const MIN_DEMO_RESET_SECONDS = 60;
 

@@ -358,7 +358,7 @@ Wider carousel cards with readable odds; Radix Select dropdowns; double chevron 
 GANNAR header, tokens, fonts, pointer cursor, focus rings and icons on login, overview, players, player detail (level, signals, analysed requests), decisions with the explanation, rules editor and change history. Screens at 1440 and 390 in `docs/test-evidence/T53-screens`; no sideways overflow, readable tables on mobile, empty / error / loading states like the front; axe zero violations on every page; i18n en/es/pt complete on those pages. No `apps/api`, no `lib/player`; data the API does not give is reported, not worked around.
 **Dep.:** T48e · **Folders:** `apps/web`, `packages/i18n` · **Size:** M
 
-### - [ ] T49 [A then B]: More sports (owner decision 2026-12-18)
+### ~~T49 [A then B]: More sports (owner decision 2026-12-18)~~ (dropped by the owner, 2026-12-19)
 Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
 **Dep.:** T47, T48 · **Size:** L
 
@@ -381,7 +381,7 @@ N1 legacy tickets and a client-chosen time, N2 a global closing, N3 closing not 
 Live prices keyed by state with a work budget and a benchmark (`bench/live-pricing.ts`), `legacy_bets` so the bets 18de93a left open settle as it would have, `pricedAt` checked against the database instance, the anonymous view decided. Red tests first (`t47c-live-cost.test.ts`, `legacy-upgrade.test.ts`, `instance-boundary.test.ts`, `handlers.test.ts`). Decisions D139-D141.
 **Dep.:** T47b · **Size:** M
 
-### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
+### ~~T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)~~ (dropped by the owner, 2026-12-19)
 Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
 **Dep.:** T48 · **Size:** M
 
@@ -508,6 +508,7 @@ Today the service sheds above about 700 req/s offered with one of three replicas
 **Acceptance:** the chaos suite at 1,000 req/s offered with one replica killed mid-run has 0% 5xx beyond the kill window, p99 < 300 ms and clean reconciliation.
 **Verify:** chaos runs saved; the D119 amendment is reverted to the 1,000 default.
 **Dep.:** T54 · **Size:** M
+**State (2026-12-18, D147): not met.** Shed threshold 300 and the 1,000 default are in; 0% errors and p99 < 300 ms do not hold in every run. Untried: 4 replicas, or separate disk/host for PostgreSQL. Waiting for the supervisor's call.
 
 ### - [ ] T59 [A]: Public p99 < 300 ms on every route
 Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
@@ -657,3 +658,4 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T67 review fixes | (this commit) | `*-T67-review-h1-m1-red-FAIL.txt`, `*-T67-review-fixes-full-tests-FAIL.txt` (api 689/689; 18 web tests fail: lane B part of T67 pending), `*-T67-review-fixes-static-pass.txt` | H1: LM- bets open at the upgrade keep the 90-minute instance (`prefixture_bets`). M1: reserve records ODDS_CHANGED for a price from another match minute or over 5 s old in play. L1: clock-boundaries sweep restored (D146) |
 | 2026-12-19 | T62 | (this commit) | `*-T62-cost-red-FAIL.txt`, `*-T62-cost-green-pass.txt`, `*-T62-cost-render-svg-pass.txt`, `*-T62-cost-render-png-pass.txt`, `*-T62-cost-full-*` | Diagram 2 carries the cost of the API replicas and of logs and metrics; ticked with 3 replicas (supervisor) while T58 stays open: if T58 changes the count, the consistency test fails until the diagrams follow |
 | 2026-12-18 | T67 renumber | (this commit) | `*-T67-prod-upgrade-order-red-FAIL.txt`, `*-T67-renumber-targeted-pass.txt`, `*-T67-renumber-api-static-pass.txt` | Migrations moved above what production applied (4000, 4100); upgrade test replays the production set then the rest; main merged |
+| 2026-12-18 | T58 (not met) | (this commit) | `*-T58-shed-default-red-FAIL.txt`, `*-T58-shed-default-green-pass.txt`, `*-T58-ab-kill-replica-*`, `*-T58-quiet-*`, `*-T58-warmwal-*` | D147: shed 300, chaos back to 1,000 req/s with `replica-down`; p99 < 300 ms and 0 errors do not hold in every run |
