@@ -435,7 +435,7 @@ The play app and the back office keep sharing one PostgreSQL database: the back 
 **Verify:** money checks list (conventions/04) plus the back office e2e.
 **Dep.:** none · **Size:** M
 
-### - [ ] T67 [A then B]: Live matches simulated in real time, and a coherent fixture list (owner request 2026-12-18)
+### - [ ] T67 [A done, B pending]: Live matches simulated in real time, and a coherent fixture list (owner request 2026-12-18)
 Owner choices: a demo match is accelerated to **30 real minutes** (90' plus half-time; 1 match minute ≈ 20 s). The player's **settle button stays**, so outcomes stay per player (T47b).
 
 Problems seen on prod (owner screenshot):
@@ -508,6 +508,7 @@ Today the service sheds above about 700 req/s offered with one of three replicas
 **Acceptance:** the chaos suite at 1,000 req/s offered with one replica killed mid-run has 0% 5xx beyond the kill window, p99 < 300 ms and clean reconciliation.
 **Verify:** chaos runs saved; the D119 amendment is reverted to the 1,000 default.
 **Dep.:** T54 · **Size:** M
+**State (2026-12-18, D147): not met.** Shed threshold 300 and the 1,000 default are in; 0% errors and p99 < 300 ms do not hold in every run. Untried: 4 replicas, or separate disk/host for PostgreSQL. Waiting for the supervisor's call.
 
 ### - [ ] T59 [A]: Public p99 < 300 ms on every route
 Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
@@ -649,3 +650,7 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T66 | (this commit) | `*-T66-backoffice-role-red-FAIL.txt`, `*-T66-backoffice-role-order-green-pass.txt`, `*-T66-api-full-2-pass.txt`, `*-T66-quality-pass.txt`, `*-T66-smoke-prod-2-pass.txt`, `*-T66-crash-mid-batch-pass.txt`, `*-T66-k6-reserve-30pct-pass.txt`, `*-T66-e2e-FAIL.txt` (player-front specs: lane B markup, see commit) | D144: back office role `gannar_bo`, own pool; grants computed by `apply_backoffice_grants()`; migrations 2000 and 2999 |
 | 2026-12-18 | T56 | (this commit) | `*-T56-outbox-red-FAIL.txt`, `*-T56-outbox-green-pass.txt`, `*-T56-api-full-2-pass.txt`, `*-T56-quality-pass.txt`, `*-T56-crash-mid-batch-pass.txt`, `*-T56-k6-reserve-30pct-rerun-pass.txt`, `*-T56-k6-reserve-30pct-FAIL.txt` (dropped_iterations only), `*-T56-same-player-burst-pass.txt` | D145: risk events as an outbox row in the money transaction, applied once inline or by the sweeper; crash test checks the counters |
 | 2026-12-18 | T56a | (this commit) | `*-T56a-outbox-review-red-FAIL.txt`, `*-T56a-outbox-review-green-pass.txt`, `*-T56a-clock-green-pass.txt`, `*-T56a-api-full-3-pass.txt`, `*-T56a-quality-2-pass.txt`, `*-T56a-smoke-prod-2-pass.txt`, `*-T56a-crash-mid-batch-2-pass.txt`, `*-T56a-k6-reserve-30pct-pass.txt` | D145 amendment: swept events keep the time of the bet, poison rows go to dead letters, SKIP LOCKED claim, queue autovacuum, backlog metrics, guard test on the wrappers; demo.http N4 flake root-caused (live match, minute 90, no market) and pinned with explicit clocks. The load-shedding test caught a metrics scrape that queried the saturated pool (fixed with a cached background read). |
+| 2026-12-18 | T67 (lane A) | (this commit) | `*-T67-model-change-red-FAIL.txt` (the old-model tests failing after the schedule change), `*-T67-schedule-lifecycle-pass.txt`, `*-T67-demo-green-pass.txt`, `*-T67-api-full-pass.txt` and the checks of the commit | D146: 144-slot fixture schedule (16 leagues x 18 clubs, a club once per 3 days, a kickoff every 30 min), 30-minute accelerated clock with seconds (1H/HT/2H/FT/finished), per-player events feed, 8 s suspension after a goal or red card, finished matches never offered or listed; SQL twins and parity at the boundaries; contract and OpenAPI updated. Lane B: the live list, clock tick, odds flash, event feed, lock, accept-new-odds slip. |
+| 2026-12-18 | T67 review fixes | (this commit) | `*-T67-review-h1-m1-red-FAIL.txt`, `*-T67-review-fixes-full-tests-FAIL.txt` (api 689/689; 18 web tests fail: lane B part of T67 pending), `*-T67-review-fixes-static-pass.txt` | H1: LM- bets open at the upgrade keep the 90-minute instance (`prefixture_bets`). M1: reserve records ODDS_CHANGED for a price from another match minute or over 5 s old in play. L1: clock-boundaries sweep restored (D146) |
+| 2026-12-18 | T67 renumber | (this commit) | `*-T67-prod-upgrade-order-red-FAIL.txt`, `*-T67-renumber-targeted-pass.txt`, `*-T67-renumber-api-static-pass.txt` | Migrations moved above what production applied (4000, 4100); upgrade test replays the production set then the rest; main merged |
+| 2026-12-18 | T58 (not met) | (this commit) | `*-T58-shed-default-red-FAIL.txt`, `*-T58-shed-default-green-pass.txt`, `*-T58-ab-kill-replica-*`, `*-T58-quiet-*`, `*-T58-warmwal-*` | D147: shed 300, chaos back to 1,000 req/s with `replica-down`; p99 < 300 ms and 0 errors do not hold in every run |

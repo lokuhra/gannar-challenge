@@ -1,0 +1,19 @@
+command:   node loadtest/run.ts reserve-1000rps --rate 300
+timestamp: 2026-12-19T00:31:31.330Z
+commit:    1c55f76
+exit code: 1
+------------------------------------------------------------
+
+== reserve-1000rps: rate 300 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  FAIL  dropped_iterations  count<=90
+  PASS  server_errors  count==0
+  PASS  iterations  count>=75735
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  http_reqs: 89918 (298.28668047427647/s)
+reconciliation after: OK (clean: true); saved 20261219T0026-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+time="2026-12-19T00:31:30Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

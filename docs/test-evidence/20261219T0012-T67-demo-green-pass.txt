@@ -1,0 +1,53 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo
+timestamp: 2026-12-19T00:12:54.817Z
+commit:    f4a4697
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/demo/fixtures.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1744[2mms[22m[39m
+   [32m✓[39m the fixture schedule [2m(4)[22m
+     [33m[2m✓[22m[39m the matches the API serves carry their league and clubs, at any clock[33m 1455[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1905[2mms[22m[39m
+   [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+     [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 748[2mms[22m[39m
+   [32m✓[39m low: no home bias in ties of the first and last events [2m(1)[22m
+     [33m[2m✓[22m[39m a goal in the same minute is first for either team about equally often[33m 606[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1276[2mms[22m[39m
+   [32m✓[39m T47 timeline drawn from the model the odds come from [2m(4)[22m
+     [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (M-2)[33m 503[2mms[22m[39m
+     [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (LM-05)[33m 482[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 4041[2mms[22m[39m
+   [32m✓[39m T08 seeded match generator [2m(6)[22m
+     [33m[2m✓[22m[39m gives the same match for the same seed and different matches for different seeds[33m 389[2mms[22m[39m
+     [33m[2m✓[22m[39m is a valid contract DemoMatch with distinct teams, for every seed[33m 456[2mms[22m[39m
+     [33m[2m✓[22m[39m emits exactly the catalogue market and selection keys, in every match[33m 1194[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[33m 795[2mms[22m[39m
+     [33m[2m✓[22m[39m marks live matches with live markets and upcoming ones without[33m 655[2mms[22m[39m
+   [32m✓[39m T08 match results (D904: one outcome per selection) [2m(5)[22m
+     [33m[2m✓[22m[39m returns one outcome per selection of every market, with market, selectionId and isWinning[33m 340[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 513[2mms[22m[39m
+   [32m✓[39m per-player timelines [2m(3)[22m
+     [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 416[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1117[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1803[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/lifecycle.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 4951[2mms[22m[39m
+   [32m✓[39m the lifecycle of a match [2m(3)[22m
+     [33m[2m✓[22m[39m is 1H with a clock that has seconds, then HT frozen, then 2H, then FT[33m 1999[2mms[22m[39m
+   [32m✓[39m a finished match [2m(2)[22m
+     [33m[2m✓[22m[39m never offers a market, or lists the match, once it is finished; a bet on it is refused[33m 393[2mms[22m[39m
+     [33m[2m✓[22m[39m the list holds only what is in play, just ended, or kicks off in 12 hours; never a finished match[33m 2239[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 814[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5901[2mms[22m[39m
+   [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+     [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 2376[2mms[22m[39m
+     [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 1881[2mms[22m[39m
+     [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 1552[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m90 passed[39m[22m[90m (90)[39m
+[2m   Start at [22m 00:12:46
+[2m   Duration [22m 7.54s[2m (tests 61%, transform 25%, import 10%, setup 5%)[22m
+

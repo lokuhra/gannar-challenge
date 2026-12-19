@@ -1,5 +1,6 @@
 export * from './backoffice';
 export * from './demo';
+export * from './demo-clock';
 export * from './demo-events';
 export * from './enums';
 export * from './errors';

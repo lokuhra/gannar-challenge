@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CATALOGUE_ANCHOR_MS,
   CATALOGUE_IDS,
+  FIXTURE_CYCLE_MS,
   INSTANCE_MS,
+  SLOT_STAGGER_MS,
   classifyDemoEvent,
   eventOffsetMinutes,
   instanceOf,
@@ -11,9 +14,9 @@ import {
 // T47a (C1, H2): a demo match is played in instances of 90 minutes; the timeline of an instance is
 // fresh, so what one instance reveals says nothing about the next.
 describe('demo event instances', () => {
-  it('an instance is 90 minutes and starts at a per-event offset', () => {
+  it('a minted event is played in instances of 90 minutes from a per-event offset', () => {
     expect(INSTANCE_MS).toBe(90 * 60_000);
-    const id = 'LM-05';
+    const id = 'M-0123456789ab';
     const at = new Date('2026-12-18T20:00:00Z');
     const n = instanceOf(id, at);
     const start = instanceStart(id, n);
@@ -29,11 +32,25 @@ describe('demo event instances', () => {
     expect(eventOffsetMinutes('LM-05')).toBe(299 % 90);
   });
 
+  it('a catalogue fixture is one instance: 36 hours before its kickoff to 36 hours after (T67)', () => {
+    const id = 'LM-05'; // slot 4: kicks off 2 hours after the anchor, every 3 days
+    const kickoff = instanceStart(id, 100);
+    expect(kickoff.getTime()).toBe(CATALOGUE_ANCHOR_MS + 4 * SLOT_STAGGER_MS + 100 * FIXTURE_CYCLE_MS);
+    const edge = kickoff.getTime() - FIXTURE_CYCLE_MS / 2;
+    expect(instanceOf(id, new Date(edge - 1))).toBe(99);
+    expect(instanceOf(id, new Date(edge))).toBe(100);
+    expect(instanceOf(id, kickoff)).toBe(100);
+    expect(instanceOf(id, new Date(edge + FIXTURE_CYCLE_MS - 1))).toBe(100);
+    expect(instanceOf(id, new Date(edge + FIXTURE_CYCLE_MS))).toBe(101);
+  });
+
   it('classifies ids: catalogue, minted, invalid demo-namespace (any case), foreign', () => {
-    expect(CATALOGUE_IDS).toHaveLength(24);
+    expect(CATALOGUE_IDS).toHaveLength(144);
     expect(classifyDemoEvent('LM-01')).toBe('catalogue');
-    expect(classifyDemoEvent('LM-24')).toBe('catalogue');
-    expect(classifyDemoEvent('LM-25')).toBe('invalid');
+    expect(classifyDemoEvent('LM-99')).toBe('catalogue');
+    expect(classifyDemoEvent('LM-144')).toBe('catalogue');
+    expect(classifyDemoEvent('LM-145')).toBe('invalid');
+    expect(classifyDemoEvent('LM-100 ')).toBe('invalid');
     expect(classifyDemoEvent('LM-00')).toBe('invalid');
     expect(classifyDemoEvent('lm-05')).toBe('invalid');
     expect(classifyDemoEvent('LM-5')).toBe('invalid');

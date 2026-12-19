@@ -1,0 +1,31 @@
+command:   scripts\pnpm.cmd lint
+timestamp: 2026-12-19T00:07:22.578Z
+commit:    f4a4697
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+
+/work/apps/api/src/demo/match-generator.ts
+  357:1  error  Function 'cardTypes' has too many parameters (5). Maximum allowed is 4  max-params
+  369:1  error  Function 'eventsOf' has too many parameters (6). Maximum allowed is 4   max-params
+  427:1  error  Function 'matchOf' has too many lines (83). Maximum allowed is 60       max-lines-per-function
+
+/work/apps/api/test/demo/fixtures.test.ts
+  79:36  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/work/apps/api/test/demo/lifecycle.test.ts
+   35:41  error  Arrow function has too many lines (86). Maximum allowed is 60  max-lines-per-function
+  166:54  error  Arrow function has too many lines (81). Maximum allowed is 60  max-lines-per-function
+
+/work/apps/api/test/demo/t47b-generator.test.ts
+  11:37  error  Arrow function has too many lines (62). Maximum allowed is 60  max-lines-per-function
+
+/work/packages/contracts/test/demo-clock.test.ts
+  38:29  error  Missing return type on function  @typescript-eslint/explicit-function-return-type
+
+✖ 8 problems (8 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.

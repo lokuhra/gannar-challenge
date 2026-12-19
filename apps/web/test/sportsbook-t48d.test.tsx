@@ -16,6 +16,7 @@ vi.mock('next/navigation', () => ({
 const market = (id: string, labels: string[]): DemoMatch['markets'][number] => ({
   market: id,
   isLive: false,
+  isSuspended: false,
   selections: labels.map((label, i) => ({
     selectionId: label,
     label,
@@ -30,12 +31,22 @@ const base: DemoMatch = {
   awayTeam: 'Newcastle',
   startsAt: new Date(Date.now() + 36e5).toISOString(),
   isLive: false,
+  phase: 'PRE',
+  asOf: new Date().toISOString(),
   markets: [market('match_winner', ['home', 'draw', 'away'])],
 };
 const live: DemoMatch = {
   ...base,
   isLive: true,
-  live: { minute: 38, homeScore: 1, awayScore: 0 },
+  phase: '1H',
+  live: {
+    minute: 38,
+    elapsedSeconds: 2280,
+    running: true,
+    homeScore: 1,
+    awayScore: 0,
+    events: [],
+  },
 };
 
 function renderIn(locale: Locale, ui: React.ReactElement): void {

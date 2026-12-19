@@ -22,10 +22,13 @@ const match = {
   awayTeam: 'Tigers',
   startsAt: '2026-12-17T20:00:00.000Z',
   isLive: false,
+  phase: 'PRE',
+  asOf: '2026-12-17T19:00:00.000Z',
   markets: [
     {
       market: 'match_winner',
       isLive: false,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds: '2.30' },
         { selectionId: 'away', label: 'away', odds: '3.00' },
@@ -34,6 +37,7 @@ const match = {
     {
       market: 'total_goals',
       isLive: true,
+      isSuspended: false,
       selections: [{ selectionId: 'over', label: 'over', odds: '4.00' }],
     },
   ],
@@ -273,7 +277,7 @@ describe('bet: rejections and refusals', () => {
       { ...slip, picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away' }] },
       { ...slip, picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over' }] },
       { ...slip, matchId: 'M-0123456789ab' },
-      { ...slip, matchId: 'LM-99' },
+      { ...slip, matchId: 'LM-145' },
       { ...slip, matchId: 'lm-01' },
     ]) {
       expect((await handleBet(request('/api/wallet/bet', 'web-abc', body), deps)).status).toBe(400);
@@ -402,7 +406,7 @@ describe('the view of the match is the player own (T47b N2)', () => {
 
 describe('match ids: only the catalogue (T47a M4)', () => {
   it('refuses made-up ids on the match route, and accepts the catalogue ones', async () => {
-    for (const id of ['M-0123456789ab', 'LM-25', 'lm-01', 'E-1']) {
+    for (const id of ['M-0123456789ab', 'LM-145', 'lm-01', 'E-1']) {
       const response = await handleMatch(request(`/api/demo/match?matchId=${id}`, null), deps);
       expect(response.status, id).toBe(400);
     }

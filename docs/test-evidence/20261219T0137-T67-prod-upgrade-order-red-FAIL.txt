@@ -1,0 +1,41 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/db/prod-upgrade.test.ts
+timestamp: 2026-12-19T01:37:52.295Z
+commit:    a9ea96d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/prod-upgrade.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 829[2mms[22m[39m
+   [31m❯[39m upgrading the database of production [2m(1)[22m
+[31m     [31m×[31m applies the rest on top of everything up to 1766016003100[39m[33m 378[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 01:37:49
+[2m   Duration [22m 2.17s[2m (tests 47%, transform 43%, setup 8%, import 2%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db/prod-upgrade.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/prod-upgrade.test.ts[2m > [22mupgrading the database of production[2m > [22mapplies the rest on top of everything up to 1766016003100
+[31m[1mAssertionError[22m: promise rejected "Error: Not run migration 1766016002300_fi…" instead of resolving[39m
+[36m [2m❯[22m test/db/prod-upgrade.test.ts:[2m70:34[22m[39m
+    [90m 68|[39m     [34mexpect[39m([35mawait[39m [34mapplied[39m())[33m.[39m[34mtoEqual[39m([33mIN_PRODUCTION[39m)[33m;[39m
+    [90m 69|[39m
+    [90m 70|[39m     [35mawait[39m [34mexpect[39m([34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m))[33m.[39mresolves[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 71|[39m     [34mexpect[39m([35mawait[39m [34mapplied[39m())[33m.[39m[34mtoHaveLength[39m(files[33m.[39mlength)[33m;[39m
+    [90m 72|[39m   }[33m,[39m [34m60_000[39m)[33m;[39m
+
+[31m[1mCaused by: Error[22m: Not run migration 1766016002300_fixture-schedule is preceding already run migration 1766016002999_backoffice-grants-reapply[39m
+[90m [2m❯[22m checkOrder ../../node_modules/.pnpm/node-pg-migrate@9.0.1_@types+pg@8.23.1_pg@8.23.1/node_modules/node-pg-migrate/dist/bundle/index.js:[2m3539:40[22m[39m
+[90m [2m❯[22m runner ../../node_modules/.pnpm/node-pg-migrate@9.0.1_@types+pg@8.23.1_pg@8.23.1/node_modules/node-pg-migrate/dist/bundle/index.js:[2m3578:37[22m[39m
+[36m [2m❯[22m migrate db/migrate.ts:[2m21:3[22m[39m
+[90m [2m❯[22m test/db/prod-upgrade.test.ts:[2m70:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
