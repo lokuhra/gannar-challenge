@@ -1,0 +1,44 @@
+command:   sh <scratchpad>/hot.sh
+timestamp: 2026-12-19T23:46:29.531Z
+commit:    db353d0
+exit code: 1
+------------------------------------------------------------
+===== hot-event run 1
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  server_errors  count==0
+  FAIL  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=60
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 58041 (935.9620602250776/s)
+reconciliation after: OK (clean: true); saved 20261219T2342-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+===== hot-event run 2
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  dropped_iterations  count<=60
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  http_reqs: 59848 (975.8380470680685/s)
+reconciliation after: OK (clean: true); saved 20261219T2344-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+===== hot-event run 3
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  dropped_iterations  count<=60
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  http_reqs: 59894 (975.4862625066596/s)
+reconciliation after: OK (clean: true); saved 20261219T2345-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+time="2026-12-19T23:43:37Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
+time="2026-12-19T23:45:03Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"
+time="2026-12-19T23:46:25Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

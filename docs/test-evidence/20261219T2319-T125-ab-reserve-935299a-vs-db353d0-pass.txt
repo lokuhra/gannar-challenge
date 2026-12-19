@@ -1,0 +1,37 @@
+command:   sh <scratchpad>/ab.sh
+timestamp: 2026-12-19T23:19:44.339Z
+commit:    db353d0
+exit code: 0
+------------------------------------------------------------
+===== old ({"status":"ok","commit":"stack"})
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=143055
+  FAIL  dropped_iterations  count<=170
+dropped=432 seconds_with_p99_over_300ms=7 at: 0 1 90 91 92 93 94
+===== new ({"status":"ok","commit":"stack"})
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  iterations  count>=143055
+  PASS  dropped_iterations  count<=170
+  PASS  server_errors  count==0
+dropped=65 seconds_with_p99_over_300ms=1 at: 0
+===== old ({"status":"ok","commit":"stack"})
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=143055
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=170
+dropped=1276 seconds_with_p99_over_300ms=16 at: -1 0 10 11 12 13 34 35 73 74 75 76 77 78 129 139
+===== new ({"status":"ok","commit":"stack"})
+  PASS  iterations  count>=143055
+  FAIL  dropped_iterations  count<=170
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+dropped=721 seconds_with_p99_over_300ms=8 at: 0 102 103 104 105 106 107 108

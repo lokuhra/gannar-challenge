@@ -1,0 +1,45 @@
+command:   sh <scratchpad>/disk.sh
+timestamp: 2026-12-19T23:42:06.160Z
+commit:    db353d0
+exit code: 0
+------------------------------------------------------------
+===== postgres data on volume
+  PASS  http_req_failed  rate==0
+  PASS  iterations  count>=143055
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  dropped_iterations  count<=170
+dropped=94 seconds_with_p99_over_300ms=1 at: -1 0
+  slow seconds (1): stalled % of time, io 0.9, cpu 24.1, memory 0.0
+  normal seconds (168): stalled % of time, io 4.4, cpu 8.6, memory 0.0
+===== postgres data on tmpfs
+  PASS  server_errors  count==0
+  PASS  iterations  count>=143055
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  dropped_iterations  count<=170
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+dropped=597 seconds_with_p99_over_300ms=8 at: 0 48 58 59 69 70 71 72
+  slow seconds (8): stalled % of time, io 0.0, cpu 49.7, memory 0.0
+  normal seconds (161): stalled % of time, io 0.0, cpu 8.2, memory 0.0
+===== postgres data on volume
+  PASS  iterations  count>=143055
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  FAIL  dropped_iterations  count<=170
+dropped=608 seconds_with_p99_over_300ms=6 at: 0 110 111 164 165 166 167
+  slow seconds (6): stalled % of time, io 3.7, cpu 36.3, memory 0.0
+  normal seconds (163): stalled % of time, io 4.4, cpu 10.1, memory 0.0
+===== postgres data on tmpfs
+  PASS  dropped_iterations  count<=170
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=143055
+dropped=83 seconds_with_p99_over_300ms=3 at: 0 89 112
+  slow seconds (3): stalled % of time, io 0.0, cpu 12.6, memory 0.0
+  normal seconds (166): stalled % of time, io 0.0, cpu 7.4, memory 0.0

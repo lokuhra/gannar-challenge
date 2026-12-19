@@ -598,6 +598,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 ## Loop log - lane A
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-19 | T125 | (this commit) | `*-T125-k6-all-full-rate-FAIL.txt`, `*-T125-chaos-all-FAIL.txt`, `*-T125-crash-mid-batch-pass.txt`, `*-T125-hot-event-k8-3runs-FAIL.txt`, `*-T125-ab-reserve-*`, `*-T125-disk-vs-tmpfs-*`, `*-T125-full-*` | Full rate on `db353d0` not met (reserve p99 467.8 ms, `hot-event` drops, replica-down); money exact everywhere; machine stalls, old code fails too (D167). T58 and T60 stay open |
 | 2026-12-19 | T122 | (this commit) | `docs/predeploy-review.md` | Pre-deploy review of 4dac5b4..main: GO; four low or info findings (F1-F4), no code changed |
 | 2026-12-19 | T124 (B) | (this commit) | `*-T124-stale-slip-red-FAIL.txt`, `*-T124-stale-slip-pass.txt`, `*-T124-load-scripts-red-FAIL.txt`, `*-T124-k6-plan-red-FAIL.txt`, `*-T124-e2e-*`, `*-T124-full-*` | A pick keeps the kickoff the player saw; the BFF and the slip refuse another fixture of the same id (F1, D948) |
 | 2026-12-19 | T123 | (this commit) | `*-T123-deploy-guard-red-FAIL.txt`, `*-T123-deploy-guard-pass.txt`, `*-T123-deploy-script-red-FAIL.txt`, `*-T123-deploy-script-pass.txt`, `*-T123-full-pass.txt`, `*-T123-root-pass.txt` | `deploy.sh` refuses a tree older than the database before changing anything, and `deploy-bosgame.ts` runs the script of `HEAD` (F3, D166); runbook step 5 corrected (F4) |

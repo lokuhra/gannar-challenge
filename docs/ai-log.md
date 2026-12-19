@@ -746,3 +746,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `startsAt` required in the BFF bet body, checked against the match before reserving; slip status in en/es/pt; the public load script and smoke/latency probes send it (D948).
 - Discarded: browser-only check; new reason code; silent removal of the pick.
 - Verified: `*-T124-stale-slip-red-FAIL.txt`, `*-T124-load-scripts-red-FAIL.txt`, `*-T124-k6-plan-red-FAIL.txt`, a run with old tests still lacking the kickoff (`*-T124-stale-slip-FAIL.txt`), `*-T124-stale-slip-pass.txt`, `*-T124-e2e-*`, `*-T124-full-*`.
+
+## T125 (lane A): full-rate load and chaos on the current code
+
+- Asked: run the k6 suite and chaos scripts at full rate on the current code, diagnose and fix `hot-event` or replica-down failures, update the quoted figures.
+- Kept: publishing the failures as they came; no service or threshold change (D167); README, self-check and evidence index updated.
+- Discarded: blaming the expiry job (first hypothesis, not repeated in the next runs); blaming the disk (stalls also with PostgreSQL in RAM); quoting only the better run of `935299a`.
+- Verified: `*-T125-k6-all-full-rate-FAIL.txt`, `*-T125-ab-reserve-*`, `*-T125-disk-vs-tmpfs-*`, `*-T125-hot-event-k8-3runs-FAIL.txt`, `*-T125-chaos-all-FAIL.txt`, `*-T125-crash-mid-batch-pass.txt`, `*-T125-lint-pass.txt`, `*-T125-full-*-pass.txt`.

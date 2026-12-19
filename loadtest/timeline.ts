@@ -94,6 +94,8 @@ function print(seconds: ReadonlyMap<number, Second>): void {
   console.log('second  requests  dropped  vus_max  vus  p50_ms  p99_ms  max_ms  blocked_ms');
   const times = [...seconds.keys()].sort((a, b) => a - b);
   const first = times.find((time) => (seconds.get(time)?.requests ?? 0) > 100) ?? times[0] ?? 0;
+  // To line the rows up with samples taken elsewhere (PostgreSQL, host).
+  console.log(`second 0 is unix time ${String(first)}`);
   for (const time of times) {
     const s = seconds.get(time);
     if (s === undefined || time < first - 1) continue;
