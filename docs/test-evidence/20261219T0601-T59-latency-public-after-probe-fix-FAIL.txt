@@ -1,0 +1,61 @@
+command:   node scripts/latency-public.ts --url https://gannar.sealwise.org
+timestamp: 2026-12-19T06:01:35.866Z
+commit:    2256147
+exit code: 1
+------------------------------------------------------------
+public latency, https://gannar.sealwise.org, 600 s at ~4 req/s, one demo player
+| route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| login | 1 | 350 | 350 | 350 | 350 | 1 | 1 |
+| topup | 1 | 53 | 53 | 53 | 53 | 0 | 0 |
+| probe-edge | 449 | 16 | 44 | 269 | 286 | 0 | 0 |
+| probe-health | 449 | 25 | 48 | 254 | 290 | 0 | 0 |
+| matches | 449 | 101 | 170 | 240 | 402 | 4 | 0 |
+| match | 449 | 35 | 67 | 288 | 303 | 3 | 0 |
+| bet | 449 | 49 | 112 | 305 | 375 | 7 | 0 |
+| wallet | 449 | 34 | 67 | 288 | 623 | 3 | 0 |
+
+| route | new conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |
+|---|---:|---:|---:|---:|
+| login | 1 | 236 | 236 | 112 |
+
+| route | server-timing | n | p50 ms | p99 ms |
+|---|---|---:|---:|---:|
+| login | cfEdge | 1 | 43 | 43 |
+| login | cfOrigin | 1 | 49 | 49 |
+| topup | cfEdge | 1 | 12 | 12 |
+| topup | cfOrigin | 1 | 22 | 22 |
+| probe-health | cfEdge | 449 | 2 | 4 |
+| probe-health | cfOrigin | 449 | 6 | 24 |
+| matches | cfEdge | 449 | 2 | 3 |
+| matches | cfOrigin | 449 | 31 | 94 |
+| match | cfEdge | 449 | 2 | 3 |
+| match | cfOrigin | 449 | 14 | 39 |
+| bet | cfEdge | 449 | 2 | 3 |
+| bet | cfOrigin | 449 | 29 | 104 |
+| wallet | cfEdge | 449 | 2 | 3 |
+| wallet | cfOrigin | 449 | 14 | 54 |
+
+requests of 300 ms or more: 18
+2026-12-19T05:51:35.271Z login 200 350 ms (ttfb 348, connect 236, new connection, ray a6c422eb0d49f3fe-EZE)
+2026-12-19T05:53:15.830Z bet 200 303 ms (ttfb 303, connect 0, reused connection, ray a6c4255fb938f3fe-EZE)
+2026-12-19T05:53:17.682Z wallet 200 300 ms (ttfb 300, connect 0, reused connection, ray a6c4256b5d54f3fe-EZE)
+2026-12-19T05:53:22.761Z match 200 303 ms (ttfb 303, connect 0, reused connection, ray a6c4258b1ab4f3fe-EZE)
+2026-12-19T05:53:40.867Z wallet 200 623 ms (ttfb 623, connect 0, reused connection, ray a6c425fe3cb3f3fe-EZE)
+2026-12-19T05:53:59.414Z bet 200 305 ms (ttfb 304, connect 0, reused connection, ray a6c4267008b8f3fe-EZE)
+2026-12-19T05:54:06.623Z wallet 200 361 ms (ttfb 361, connect 0, reused connection, ray a6c4269b8bcef3fe-EZE)
+2026-12-19T05:56:04.653Z matches 200 377 ms (ttfb 305, connect 0, reused connection, ray a6c4297edd13f3fe-EZE)
+2026-12-19T05:56:09.644Z bet 200 375 ms (ttfb 375, connect 0, reused connection, ray a6c4299dfafbf3fe-EZE)
+2026-12-19T05:56:18.402Z matches 200 402 ms (ttfb 348, connect 0, reused connection, ray a6c429d31aeef3fe-EZE)
+2026-12-19T05:56:44.743Z bet 200 303 ms (ttfb 303, connect 0, reused connection, ray a6c42a795912f3fe-EZE)
+2026-12-19T05:56:49.008Z bet 200 328 ms (ttfb 328, connect 0, reused connection, ray a6c42a942a5cf3fe-EZE)
+2026-12-19T05:57:18.589Z matches 200 361 ms (ttfb 67, connect 0, reused connection, ray a6c42b4b4ad9f3fe-EZE)
+2026-12-19T05:59:16.616Z bet 200 325 ms (ttfb 79, connect 0, reused connection, ray a6c42e2d190ff3fe-EZE)
+2026-12-19T05:59:32.673Z bet 200 317 ms (ttfb 317, connect 0, reused connection, ray a6c42e930852f3fe-EZE)
+2026-12-19T05:59:42.682Z matches 200 361 ms (ttfb 313, connect 0, reused connection, ray a6c42ed17d53f3fe-EZE)
+2026-12-19T06:01:09.181Z match 200 303 ms (ttfb 302, connect 0, reused connection, ray a6c430ee2bddf3fe-EZE)
+2026-12-19T06:01:34.663Z match 200 303 ms (ttfb 303, connect 0, reused connection, ray a6c4318d7d14f3fe-EZE)
+
+CA-5 NOT met (p99 >= 300 ms or not measured): bet, settle
+statuses: {"login 200":1,"topup 200":1,"probe-edge 200":449,"probe-health 200":449,"matches 200":449,"match 200":449,"bet 200":449,"wallet 200":449}
+decisions: {"REJECTED EVENT_CLOSED":449}
