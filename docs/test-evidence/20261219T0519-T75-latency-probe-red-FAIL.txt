@@ -1,0 +1,128 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo test/latency-probe.test.ts test/latency-report.test.ts
+timestamp: 2026-12-19T05:19:52.389Z
+commit:    6782948
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 28[2mms[22m[39m
+   [31m❯[39m public latency report (T59, CA-5) [2m(9)[22m
+     [32m✓[39m takes the nearest-rank percentile[32m 2[2mms[22m[39m
+     [32m✓[39m reads the durations of a Server-Timing header[32m 1[2mms[22m[39m
+     [32m✓[39m passes when bet, settle and wallet have p99 under 300 ms[32m 3[2mms[22m[39m
+     [32m✓[39m fails when a money route has p99 of 300 ms or more[32m 2[2mms[22m[39m
+     [32m✓[39m fails when a money route was never measured[32m 0[2mms[22m[39m
+     [32m✓[39m does not judge the network probes against the budget[32m 1[2mms[22m[39m
+[31m     [31m×[31m reports the time to connect apart from the wait for the first byte (T75)[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m shows the connect time of a slow request and keeps the verdict on the full time[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m lists every slow request with what is needed to find it in the server logs[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 05:19:51
+[2m   Duration [22m 371ms[2m (transform 51%, tests 24%, import 18%, worker 7%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797657591678 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m [ test/latency-probe.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../scripts/latency-probe.ts' imported from /work/test/latency-probe.test.ts[39m
+[36m [2m❯[22m test/latency-probe.test.ts:[2m2:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m'vitest'[39m[33m;[39m
+    [90m  2|[39m import { betSlipOf, findBettable, type ProbeMatch } from '../scripts/l…
+    [90m   |[39m [31m^[39m
+    [90m  3|[39m
+    [90m  4|[39m const match = (matchId: string, phase: string, suspended = false): Pro…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report (T59, CA-5)[2m > [22mreports the time to connect apart from the wait for the first byte (T75)
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain '| route | new conn. | connect p50 ms …'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- | route | n[7mew conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |[27m[39m
+[31m+ | route | n[7m | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[27m[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | wallet | 52 | 30 | 30 | 300 | 300 | 1 | 2 |[39m
+[31m+ | bet | 5 | 40 | 40 | 40 | 40 | 0 | 0 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 1[39m
+[31m+ 2026-12-18T00:00:00.000Z wallet 200 300 ms (ttfb 300, new connection, ray -)[39m
+[31m+[39m
+[31m+ CA-5 NOT met (p99 >= 300 ms or not measured): settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m74:18[22m[39m
+    [90m 72|[39m     ][33m;[39m
+    [90m 73|[39m     [35mconst[39m text [33m=[39m [34mreport[39m(samples)[33m.[39mlines[33m.[39m[34mjoin[39m([32m'\n'[39m)[33m;[39m
+    [90m 74|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m(
+    [90m   |[39m                  [31m^[39m
+    [90m 75|[39m       '| route | new conn. | connect p50 ms | connect p99 ms | ttfb p9…
+    [90m 76|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report (T59, CA-5)[2m > [22mshows the connect time of a slow request and keeps the verdict on the full time
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain '(ttfb 340, connect 300, new connection'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- (ttfb 340, connect 300, new connection[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 3 | 50 | 50 | 50 | 50 | 0 | 0 |[39m
+[31m+ | wallet | 1 | 340 | 340 | 340 | 340 | 1 | 1 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 1[39m
+[31m+ 2026-12-18T00:00:00.000Z wallet 200 340 ms (ttfb 340, new connection, ray -)[39m
+[31m+[39m
+[31m+ CA-5 NOT met (p99 >= 300 ms or not measured): settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m84:18[22m[39m
+    [90m 82|[39m     const slow = sample('wallet', 340, { isNewConnection: true, connec…
+    [90m 83|[39m     const text = report([...many('bet', 50, 3), slow]).lines.join('\n'…
+    [90m 84|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m([32m'(ttfb 340, connect 300, new connection'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 85|[39m     expect(report([...many('bet', 50, 3), ...many('settle', 50, 3), sl…
+    [90m 86|[39m       [35mfalse[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report (T59, CA-5)[2m > [22mlists every slow request with what is needed to find it in the server logs
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain '2026-12-18T16:00:01.000Z settle 200 8…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2026-12-18T16:00:01.000Z settle 200 846 ms (ttfb 840,[7m connect 0,[27m new connection, ray abc123-BOG)[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 3 | 50 | 50 | 50 | 50 | 0 | 0 |[39m
+[31m+ | settle | 1 | 846 | 846 | 846 | 846 | 1 | 1 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 1[39m
+[31m+ 2026-12-18T16:00:01.000Z settle 200 846 ms (ttfb 840, new connection, ray abc123-BOG)[39m
+[31m+[39m
+[31m+ CA-5 NOT met (p99 >= 300 ms or not measured): settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m98:18[22m[39m
+    [90m 96|[39m     })[33m;[39m
+    [90m 97|[39m     const text = report([...many('bet', 50, 3), slow]).lines.join('\n'…
+    [90m 98|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m(
+    [90m   |[39m                  [31m^[39m
+    [90m 99|[39m       '2026-12-18T16:00:01.000Z settle 200 846 ms (ttfb 840, connect 0…
+    [90m100|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
