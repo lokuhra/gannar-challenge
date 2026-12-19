@@ -450,3 +450,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Asked:** rewrite `AI.md` as one reviewer document: use of AI, delegation vs owner decisions, where the AI was wrong, method, limits. Fix `PROMPT.md` so the per-task entry goes to this file and `AI.md` stays the summary (it had grown a second copy of the log).
 - **Kept:** facts and links to saved evidence only. The T67 H1 review text is not saved as a file, so `AI.md` cites the plan conditions and D146 and says so. The words "NO-GO" appear in no file of the repository and were not used.
 - **Verified:** links checked against `docs/test-evidence/`; typecheck and lint at the root. Docs only, no red step (conventions/13).
+
+## T81 - latency verdict per route (lane A)
+
+- Asked: settle was reported as "not measured" in the T59 public run. Found: the probe already records the route as `settle`; it was missing because all 449 bets were REJECTED EVENT_CLOSED (nothing to settle). The report did not show n per route.
+- Kept: CA-5 verdict lines per budget route (`CA-5 bet: n=..., p99 ...`, `n=0, not measured`) and the `probe-edge` p99 as client-path baseline (information only, not subtracted). Threshold and exit code unchanged.
+- Discarded: renaming routes in the probe (already correct); dropping `wallet` from the budget routes (would weaken T59).
+- Verified: `docs/test-evidence/20261219T0603-T81-verdict-red-FAIL.txt`, `20261219T0603-T81-verdict-pass.txt`; typecheck and lint green.
