@@ -4,8 +4,9 @@ import { Minus, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState, type ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
-import { Spinner, cn } from 'ui';
+import { cn } from 'ui';
 import { CountryFlag } from '../../components/country-flag';
+import { PageLoader } from '../../components/page-loader';
 import { ApiFailure } from '../betting/betting-api';
 import { useMatches } from '../betting/use-betting';
 import { Breadcrumb } from './chrome';
@@ -268,11 +269,7 @@ export function MatchListPage({ scope }: { scope: Scope }): ReactElement {
       </p>
     );
   } else if (!matches.data) {
-    body = (
-      <div className="grid place-items-center py-20">
-        <Spinner label={t('common.loading')} />
-      </div>
-    );
+    body = <PageLoader first={matches.errorUpdateCount === 0} />;
   } else {
     body = <ListBody scope={scope} matches={matches.data} />;
   }

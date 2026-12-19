@@ -16,7 +16,7 @@ import {
 import { Flag } from './flags';
 
 const BOX =
-  'inline-flex h-10 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring';
+  'inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring';
 
 /**
  * Language picker with flags. The closed trigger is the current flag (its accessible name is the

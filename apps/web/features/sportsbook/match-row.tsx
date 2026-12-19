@@ -65,9 +65,11 @@ function When({ match }: { match: DemoMatch }): ReactElement {
   return (
     // Wraps in the narrow left column (desktop with the slip open), instead of running under the stat icons
     <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-      <span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground">
-        {t('liveBadge')}
-      </span>
+      {match.phase === 'FT' ? null : (
+        <span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground">
+          {t('liveBadge')}
+        </span>
+      )}
       <MatchClock match={match} />
       <PreviewTag />
     </span>

@@ -1,0 +1,148 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test header-layout pointer list-fixture
+timestamp: 2026-12-19T20:12:31.644Z
+commit:    384e125
+exit code: 1
+------------------------------------------------------------
+
+Running 28 tests using 1 worker
+
+  ✓   1 [en] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px (12.2s)
+  ✓   2 [en] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px (9.2s)
+  ✓   3 [en] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1920px (8.4s)
+  ✓   4 [en] › e2e/list-fixture.spec.ts:30:1 › the list shows the four live matches as rows with badge, minute, score and flags (988ms)
+  ✓   5 [en] › e2e/list-fixture.spec.ts:56:1 › the featured carousel shows wide readable cards at 1440 (883ms)
+  ✓   6 [en] › e2e/list-fixture.spec.ts:82:1 › stars survive a reload (1.4s)
+  ✓   7 [en] › e2e/list-fixture.spec.ts:98:1 › the market dropdowns open with the keyboard and change the odds column (881ms)
+  ✓   8 [en] › e2e/list-fixture.spec.ts:121:1 › the list and the open dropdown have no accessibility violations (3.0s)
+  ✓   9 [en] › e2e/list-fixture.spec.ts:131:1 › at 1920 at least four whole cards fit the carousel (716ms)
+  ✓  10 [en] › e2e/list-fixture.spec.ts:148:1 › a live row writes its league whole at 1440, not cut with an ellipsis (626ms)
+  ✓  11 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 1920: no sideways overflow, screens saved (949ms)
+  ✓  12 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 1440: no sideways overflow, screens saved (826ms)
+  ✓  13 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 390: no sideways overflow, screens saved (725ms)
+  ✓  14 [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page (26.3s)
+  ✓  15 [en] › e2e/pointer.spec.ts:194:1 › the player login and the phone drawers (3.2s)
+  ✓  16 [en] › e2e/pointer.spec.ts:209:1 › the back office: every page, its dialogs and filters (9.5s)
+  ✘  17 [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px (7.6s)
+  ✘  18 [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px (1.0m)
+  ✓  19 [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1920px (8.4s)
+  ✓  20 [es] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page (26.7s)
+  ✓  21 [es] › e2e/pointer.spec.ts:194:1 › the player login and the phone drawers (2.9s)
+  ✓  22 [es] › e2e/pointer.spec.ts:209:1 › the back office: every page, its dialogs and filters (8.7s)
+  ✘  23 [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px (810ms)
+  ✘  24 [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px (11.5s)
+  ✓  25 [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1920px (8.6s)
+  ✓  26 [pt] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page (27.4s)
+  ✓  27 [pt] › e2e/pointer.spec.ts:194:1 › the player login and the phone drawers (2.9s)
+  ✓  28 [pt] › e2e/pointer.spec.ts:209:1 › the back office: every page, its dialogs and filters (8.5s)
+
+
+  1) [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px ────
+
+    Error: [data-page-loader] is not on screen
+
+      43 | ): Promise<{ x: number; y: number; width: number; height: number }> => {
+      44 |   const found = await page.locator(selector).boundingBox();
+    > 45 |   if (found === null) throw new Error(`${selector} is not on screen`);
+         |                             ^
+      46 |   return found;
+      47 | };
+      48 |
+        at box (/work/apps/web/e2e/header-layout.spec.ts:45:29)
+        at /work/apps/web/e2e/header-layout.spec.ts:71:21
+
+    Error Context: e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px ───
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.boundingBox: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('[data-page-loader]')
+
+
+      42 |   selector: string,
+      43 | ): Promise<{ x: number; y: number; width: number; height: number }> => {
+    > 44 |   const found = await page.locator(selector).boundingBox();
+         |                                              ^
+      45 |   if (found === null) throw new Error(`${selector} is not on screen`);
+      46 |   return found;
+      47 | };
+        at box (/work/apps/web/e2e/header-layout.spec.ts:44:46)
+        at /work/apps/web/e2e/header-layout.spec.ts:71:27
+
+    Error Context: e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px ────
+
+    Error: [data-page-loader] is not on screen
+
+      43 | ): Promise<{ x: number; y: number; width: number; height: number }> => {
+      44 |   const found = await page.locator(selector).boundingBox();
+    > 45 |   if (found === null) throw new Error(`${selector} is not on screen`);
+         |                             ^
+      46 |   return found;
+      47 | };
+      48 |
+        at box (/work/apps/web/e2e/header-layout.spec.ts:45:29)
+        at /work/apps/web/e2e/header-layout.spec.ts:71:21
+
+    Error Context: e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px ───
+
+    Error: [data-page-loader] is not on screen
+
+      43 | ): Promise<{ x: number; y: number; width: number; height: number }> => {
+      44 |   const found = await page.locator(selector).boundingBox();
+    > 45 |   if (found === null) throw new Error(`${selector} is not on screen`);
+         |                             ^
+      46 |   return found;
+      47 | };
+      48 |
+        at box (/work/apps/web/e2e/header-layout.spec.ts:45:29)
+        at /work/apps/web/e2e/header-layout.spec.ts:71:21
+
+    Error Context: e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-7ded2-der-and-side-menu-at-1280px-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px ─────
+    [es] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px ────
+    [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 390px ─────
+    [pt] › e2e/header-layout.spec.ts:52:3 › loading screen, then header and side menu at 1280px ────
+  24 passed (6.0m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test header-layout pointer list-fixture

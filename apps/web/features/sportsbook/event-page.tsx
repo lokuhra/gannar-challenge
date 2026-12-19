@@ -4,16 +4,17 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
-import { LiveDot, Spinner } from 'ui';
+import { LiveDot } from 'ui';
 import { BallIcon } from '../../components/ball-icon';
 import { CountryFlag } from '../../components/country-flag';
+import { PageLoader } from '../../components/page-loader';
 import { ApiFailure } from '../betting/betting-api';
 import { useMatchById } from '../betting/use-betting';
 import { Breadcrumb, SportTabs } from './chrome';
 import { EventFeed } from './event-feed';
 import { MarketCard } from './market-card';
 import { MatchClock } from './match-clock';
-import { formatKickoff } from './model';
+import { formatKickoff, isInPlay } from './model';
 
 function Crest({ name }: { name: string }): ReactElement {
   return (
@@ -40,7 +41,7 @@ function TeamsBar({ match }: { match: DemoMatch }): ReactElement {
           <time dateTime={match.startsAt} className="rounded bg-secondary px-2 py-0.5">
             {formatKickoff(match.startsAt)}
           </time>
-          {match.isLive ? (
+          {isInPlay(match) ? (
             <span className="flex items-center gap-1.5 text-success">
               <LiveDot label={t('liveBadge')} />
               {t('liveBadge')}
@@ -84,13 +85,7 @@ export function EventPage({ matchId }: { matchId: string }): ReactElement {
       </div>
     );
   }
-  if (!match) {
-    return (
-      <div className="grid place-items-center py-20">
-        <Spinner label={t('common.loading')} />
-      </div>
-    );
-  }
+  if (!match) return <PageLoader first={query.errorUpdateCount === 0} />;
   const name = t('sportsbook.vs', { home: match.homeTeam, away: match.awayTeam });
   return (
     <div className="space-y-3">
@@ -111,7 +106,7 @@ export function EventPage({ matchId }: { matchId: string }): ReactElement {
           {t('sportsbook.matchFinished')}
         </p>
       ) : null}
-      {match.isLive && match.markets.length === 0 ? (
+      {isInPlay(match) && match.markets.length === 0 ? (
         <p role="status" className="rounded-xl bg-card p-4 text-muted-foreground">
           {t('sportsbook.marketsUnavailable')}
         </p>

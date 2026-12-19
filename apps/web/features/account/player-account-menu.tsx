@@ -77,7 +77,7 @@ export function PlayerAccountMenu(): ReactElement {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={t('account.menuLabel')}
-        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-box px-2 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+        className="inline-flex h-12 items-center gap-1.5 rounded-lg bg-box px-2text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
       >
         <UserAvatar />
         <ChevronDown aria-hidden={true} className="size-4 text-foreground-alt" />

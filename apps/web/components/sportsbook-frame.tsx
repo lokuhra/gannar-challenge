@@ -42,7 +42,7 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
       {desktop ? (
         <aside
           aria-label={t('panel')}
-          className="h-fit rounded-xl bg-card p-3 min-[1101px]:sticky min-[1101px]:top-20"
+          className="h-fit rounded-xl bg-card p-3 min-[1101px]:sticky min-[1101px]:top-[calc(var(--player-top)+12px)]"
         >
           <SlipPanel />
         </aside>

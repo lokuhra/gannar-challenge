@@ -76,6 +76,30 @@
 .gnr-btn:disabled {
   cursor: not-allowed;
 }
+/* Player front (T106): the demo banner (24 px) and the header (63 px, like gannar.com) stick together, so the
+   side menu, the bet slip and the loading screen all start at one offset, before and after scrolling. */
+:root {
+  --player-top: 87px;
+}
+.player-top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.player-top .gnr-header {
+  position: static;
+  height: 63px;
+}
+html:has(.player-top) {
+  scroll-padding-top: calc(var(--player-top) + 8px);
+}
+/* While the first load covers the page, nothing under it can be reached. */
+[data-player-body]:has([data-page-loader]) {
+  visibility: hidden;
+}
+[data-page-loader] {
+  visibility: visible;
+}
 /* A row that only says something is not offered (T105) is information, not a refused control. */
 [data-unavailable][aria-disabled='true'] {
   cursor: default;

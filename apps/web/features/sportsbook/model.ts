@@ -199,6 +199,11 @@ export function formatDay(key: string, locale: string): string {
 
 const FEATURED_MAX = 10;
 
+/** Being played now: a match at full time is not, even while the feed still lists it as live (T106). */
+export function isInPlay(match: DemoMatch): boolean {
+  return match.isLive && match.phase !== 'FT';
+}
+
 /** Cards of the carousel: upcoming matches by kickoff first, live ones only when nothing else is left. */
 export function featuredMatches(matches: readonly DemoMatch[]): DemoMatch[] {
   const upcoming = matches.filter((match) => !match.isLive).toSorted(byKickoff);

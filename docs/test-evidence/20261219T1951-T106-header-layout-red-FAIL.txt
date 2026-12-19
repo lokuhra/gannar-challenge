@@ -1,0 +1,132 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run t106-header-layout test/sportsbook.test
+timestamp: 2026-12-19T19:51:37.697Z
+commit:    384e125
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/t106-header-layout.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 247[2mms[22m[39m
+   [31m❯[39m loading screen (T106) [2m(3)[22m
+[31m     [31m×[31m covers the area under the header on the first load, with the logo and a status text[39m[32m 96[2mms[22m[39m
+     [32m✓[39m never blanks the page again after the player moved to another page, not even on the way back[32m 83[2mms[22m[39m
+     [32m✓[39m a page that is loading again (after an error) keeps its frame[32m 20[2mms[22m[39m
+   [31m❯[39m header and side menu (T106) [2m(2)[22m
+[31m     [31m×[31m the demo banner and the header stick together, so the menu offset is the same after scrolling[39m[32m 29[2mms[22m[39m
+[31m     [31m×[31m the left block holds the menu button and the Sports switch; the logo starts the content column[39m[32m 16[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m25 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1979[2mms[22m[39m
+   [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+     [32m✓[39m shows the circular spinner while the matches load[32m 108[2mms[22m[39m
+     [32m✓[39m has the breadcrumb chips with the current page in blue[32m 135[2mms[22m[39m
+     [32m✓[39m featured carousel: a card with kickoff, league, two team lines, market label and three odds[32m 82[2mms[22m[39m
+   [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+     [32m✓[39m featured carousel: the arrow buttons scroll the row[32m 93[2mms[22m[39m
+     [32m✓[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[32m 103[2mms[22m[39m
+   [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+     [32m✓[39m time tabs with counts and the by league / by time toggle[32m 88[2mms[22m[39m
+     [32m✓[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[32m 206[2mms[22m[39m
+   [32m✓[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+     [32m✓[39m market select works with the keyboard only[32m 110[2mms[22m[39m
+     [32m✓[39m the double chevron sits next to the market label on a card and on a row[32m 70[2mms[22m[39m
+     [32m✓[39m card width: about 255 px like the reference, the row scrolls[32m 35[2mms[22m[39m
+     [32m✓[39m league group header: star, flag, name and a collapse button; the star floats the league up[32m 96[2mms[22m[39m
+   [32m✓[39m match list: rows (T48b) [2m(3)[22m
+     [32m✓[39m a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match[32m 75[2mms[22m[39m
+     [32m✓[39m an upcoming row shows date and time instead of the badge, no score, and the league with its flag[32m 78[2mms[22m[39m
+     [32m✓[39m a live match from an older contract (no clock) still shows the badge and no score[32m 33[2mms[22m[39m
+   [31m❯[39m a finished match (T106) [2m(1)[22m
+[31m     [31m×[31m says full time without the live badge, even while the feed still marks it as live[39m[32m 40[2mms[22m[39m
+   [32m✓[39m event page (T48) [2m(4)[22m
+     [32m✓[39m shows the teams header, the breadcrumb and one collapsible card per market[32m 28[2mms[22m[39m
+     [32m✓[39m lays selections in columns by count and collapses a market with the minus button[32m 38[2mms[22m[39m
+     [32m✓[39m marks the selected odds and puts the pick in the slip; picking it again removes it[32m 48[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 17[2mms[22m[39m
+   [32m✓[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(3)[22m
+     [32m✓[39m computes the potential payout and limits it to three selections[32m 94[2mms[22m[39m
+     [32m✓[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[32m 83[2mms[22m[39m
+     [32m✓[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[32m 58[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [32m✓[39m refuses an invalid stake before calling the API[32m 74[2mms[22m[39m
+     [32m✓[39m finishes the match from My bets, settles the open bets and refreshes the balance[32m 95[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 89[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m26 passed[39m[22m[90m (30)[39m
+[2m   Start at [22m 19:51:32
+[2m   Duration [22m 5.21s[2m (transform 35%, tests 27%, import 21%, environment 12%, setup 5%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run t106-header-layout test/sportsbook.test
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797709891940 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22ma finished match (T106)[2m > [22msays full time without the live badge, even while the feed still marks it as live
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).not.toBeInTheDocument()[22m
+
+[31mexpected document not to contain element, found <span
+  class="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"
+>
+  Live
+</span> instead[31m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m478:77[22m[39m
+    [90m476|[39m     const finished = await screen.findByRole('article', { name: /Pumas…
+    [90m477|[39m     expect(within(finished).getByText(messages.sportsbook.fullTime)).t…
+    [90m478|[39m     expect(within(finished).queryByText(messages.sportsbook.liveBadge)…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m479|[39m   })[33m;[39m
+    [90m480|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t106-header-layout.test.tsx[2m > [22mloading screen (T106)[2m > [22mcovers the area under the header on the first load, with the logo and a status text
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[36m [2m❯[22m test/t106-header-layout.test.tsx:[2m48:24[22m[39m
+    [90m 46|[39m     [34mrender[39m([34mshell[39m([33m<[39m[33mPageLoader[39m [33m/[39m[33m>[39m))[33m;[39m
+    [90m 47|[39m     [35mconst[39m loader [33m=[39m [34mfullScreen[39m()[33m;[39m
+    [90m 48|[39m     [34mexpect[39m(loader)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 49|[39m     [34mexpect[39m(loader)[33m.[39m[34mtoHaveClass[39m([32m'fixed'[39m)[33m;[39m
+    [90m 50|[39m     const status = within(loader as HTMLElement).getByRole('status', {…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t106-header-layout.test.tsx[2m > [22mheader and side menu (T106)[2m > [22mthe demo banner and the header stick together, so the menu offset is the same after scrolling
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveClass([22m[32m[32m"player-top"[32m[31m[2m)[22m
+
+Expected the element to have class:
+[32m  player-top[31m
+Received:
+[31m  flex min-h-screen flex-col[31m[39m
+[36m [2m❯[22m test/t106-header-layout.test.tsx:[2m78:17[22m[39m
+    [90m 76|[39m     [34mrender[39m([34mshell[39m([33m<[39m[33mp[39m[33m>[39mlist[33m<[39m[33m/[39m[33mp[39m[33m>[39m))[33m;[39m
+    [90m 77|[39m     [35mconst[39m top [33m=[39m screen[33m.[39m[34mgetByRole[39m([32m'banner'[39m)[33m.[39mparentElement[33m;[39m
+    [90m 78|[39m     [34mexpect[39m(top)[33m.[39m[34mtoHaveClass[39m([32m'player-top'[39m)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 79|[39m     [34mexpect[39m(top)[33m.[39m[34mtoContainElement[39m(screen[33m.[39m[34mgetByRole[39m([32m'note'[39m))[33m;[39m
+    [90m 80|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t106-header-layout.test.tsx[2m > [22mheader and side menu (T106)[2m > [22mthe left block holds the menu button and the Sports switch; the logo starts the content column
+[31m[1mTypeError[22m: Expected container to be an Element, a Document or a DocumentFragment but got null.[39m
+[90m [2m❯[22m checkContainerType ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/helpers.js:[2m61:11[22m[39m
+[90m [2m❯[22m queryAllByRole ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/queries/role.js:[2m34:35[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m74:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/t106-header-layout.test.tsx:[2m85:25[22m[39m
+    [90m 83|[39m     [34mrender[39m([34mshell[39m([33m<[39m[33mp[39m[33m>[39mlist[33m<[39m[33m/[39m[33mp[39m[33m>[39m))[33m;[39m
+    [90m 84|[39m     const left = document.querySelector('[data-header-left]') as HTMLE…
+    [90m 85|[39m     expect(within(left).getByRole('button', { name: en.menu.toggleRail…
+    [90m   |[39m                         [31m^[39m
+    [90m 86|[39m     expect(within(left).getByRole('link', { name: en.menu.sportsTab })…
+    [90m 87|[39m     const content = document.querySelector('[data-header-content]') as…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

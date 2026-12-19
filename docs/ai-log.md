@@ -615,3 +615,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: popover dialog, search, selected USD row with the old total/held/available, disabled currencies, top-up from Cashier and footer (D943).
 - Discarded: clickable or funded fake currencies; the site's low-contrast green; a wallet settings button.
 - Verified: `*-T105-balance-menu-red-FAIL.txt`, `*-T105-web-pass.txt`, `*-T105-e2e-pass.txt` (en/es/pt, axe at 390 and 1280), `*-T105-full-pass.txt`, `*-T105-quality-pass.txt`, side by side in `docs/test-evidence/T105-screens/`.
+
+## T106 - Header, side menu and loading screen like gannar.com (2026-12-19, lane B)
+- Asked: match the reference layout; no live badge on a finished match; full-screen first load.
+- Kept: sticky banner plus header, full-height flat menu, shared content column, loader only on the first page (D944).
+- Discarded: dead icons and a Casino tab; a scrolling banner.
+- Verified: `*-T106-header-layout-red-FAIL.txt`, `*-T106-web-pass.txt`, `*-T106-e2e-pass.txt`, `*-T106-full-pass.txt`, `*-T106-quality-pass.txt`, side by side in `docs/test-evidence/T106-screens/`.

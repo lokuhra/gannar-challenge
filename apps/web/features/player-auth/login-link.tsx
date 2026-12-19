@@ -14,7 +14,7 @@ export function LoginLink(): ReactElement {
   return (
     <Link
       href={loginUrl(pathname)}
-      className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-foreground outline-none hover:opacity-90 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+      className="inline-flex h-12 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-foreground outline-none hover:opacity-90 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
     >
       <LogIn aria-hidden={true} className="size-4" />
       {t('logIn')}
