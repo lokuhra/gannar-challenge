@@ -39,11 +39,13 @@ describe('tombstones (cancel before reserve)', () => {
 
 describe('dead_letters', () => {
   // INVALID_EVENT added by T05 (D105): a parked event that does not fit its bet.
-  it('has the reasons RESERVE_REJECTED, INBOX_EXPIRED and INVALID_EVENT', async () => {
+  // REFUSED_RESULT added by T45 (D150): a settle the wallet refused, kept for the review.
+  it('has the reasons RESERVE_REJECTED, INBOX_EXPIRED, INVALID_EVENT and REFUSED_RESULT', async () => {
     expect(await enumValues(db.pool, 'dead_letter_reason')).toEqual([
       'RESERVE_REJECTED',
       'INBOX_EXPIRED',
       'INVALID_EVENT',
+      'REFUSED_RESULT',
     ]);
   });
 

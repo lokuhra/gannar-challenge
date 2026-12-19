@@ -796,3 +796,10 @@ No pair had more errors at 300. The price is a deeper queue, so a worse tail in 
 **Why.** The API is already idempotent by `reserveId`; a stable id is all the retry needs, with no contract change.
 **Cost.** One extra read per bet. The selection id is compared only when the API returns it. A pick that disappears after a lost answer cannot be pressed again; that bet is in My bets.
 **Discarded.** A client-chosen `reserveId` (a player could name another's bet); a `GET` bet by id (contract change); storing attempts in the BFF (several instances, no store).
+
+## D150 - A refused result is kept in dead_letters, the refusal still changes nothing (2026-12-19, T45 F3, lane A)
+
+**Decision.** When a settle is refused (expired hold, payout above the potential payout, amount or player that does not match), the API, after the rolled-back call, inserts the request and the refusal (status, code, message) into `dead_letters` with the new reason `REFUSED_RESULT`, in its own statement. Money, bet, idempotency key and the unique `(operation, reserve_id)` stay as the refusal left them, so a corrected settle is still applied. The first refusal of a key is the one kept (`ON CONFLICT DO NOTHING`); a failure of the insert never hides the 409. `claim_operation` ignores this reason (a later parked settle is not called dead-lettered), and `dead_letter_event` replaces it when the parked event is dead-lettered for real. Only settle: it is the "result" the brief says is preserved.
+**Why.** The self-check (F3): a won bet whose debit never arrived left only an HTTP status in the request log, and the brief asks for results to be preserved. The rollback of D105 stays, because it is what lets a corrected request apply.
+**Cost.** A second statement on the refusal path (rare). The refusal sits in `payload.refusal`, next to the request.
+**Discarded.** Committing the refusal inside the function (an exception rolls it back; a savepoint block would also keep the key claimed, so a corrected request would be refused); a separate table (the back office already lists `dead_letters`); keeping debit and cancel refusals too (no money or result is lost there).

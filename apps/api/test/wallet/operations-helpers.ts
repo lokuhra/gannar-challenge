@@ -145,7 +145,8 @@ export async function snapshot(pool: Pool, bet: BetKey): Promise<unknown> {
        (SELECT count(*)::int FROM operations WHERE reserve_id = $1) AS operations,
        (SELECT count(*)::int FROM inbox_events WHERE reserve_id = $1) AS inbox,
        (SELECT count(*)::int FROM tombstones WHERE reserve_id = $1) AS tombstones,
-       (SELECT count(*)::int FROM dead_letters WHERE reserve_id = $1) AS dead_letters,
+       (SELECT count(*)::int FROM dead_letters WHERE reserve_id = $1
+                                       AND reason <> 'REFUSED_RESULT') AS dead_letters,
        (SELECT coalesce(sum(used), 0)::text FROM event_liability) AS event_liability`,
     [bet.reserveId, bet.playerId],
   );

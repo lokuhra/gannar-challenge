@@ -1,0 +1,35 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order test/wallet/state-machine.test.ts test/wallet/expiry.test.ts test/db/inbox.test.ts test/db/migrations.test.ts test/backoffice/overview.test.ts test/wallet/operations.test.ts
+timestamp: 2026-12-19T03:17:27.465Z
+commit:    b0bd7c0
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1900[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1671[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1673[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 458[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1657[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2075[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+     [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 443[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+     [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 380[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1633[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1350[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1630[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2261[2mms[22m[39m
+   [32m✓[39m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+     [33m[2m✓[22m[39m sends overview events every second and a decision event per new decision[33m 1021[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1683[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2048[2mms[22m[39m
+   [32m✓[39m migrations [2m(3)[22m
+     [33m[2m✓[22m[39m are reversible and re-runnable[33m 579[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m71 passed[39m[22m[90m (71)[39m
+[2m   Start at [22m 03:17:20
+[2m   Duration [22m 6.15s[2m (tests 59%, transform 27%, import 8%, setup 5%)[22m
+

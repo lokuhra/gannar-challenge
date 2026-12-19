@@ -1,0 +1,117 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order/refused-results.test.ts
+timestamp: 2026-12-19T03:16:10.935Z
+commit:    b0bd7c0
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 622[2mms[22m[39m
+   [31m❯[39m F3: refused results are kept in dead_letters [2m(5)[22m
+[31m     [31m×[31m a won result for an expired hold is refused, changes nothing and is kept with its reason[39m[32m 58[2mms[22m[39m
+[31m     [31m×[31m a payout above the potential payout is refused and kept[39m[32m 30[2mms[22m[39m
+[31m     [31m×[31m the same refusal repeated keeps one record and still answers 409[39m[32m 66[2mms[22m[39m
+[31m     [31m×[31m a corrected result under the same key is still applied after a refusal[39m[32m 30[2mms[22m[39m
+     [32m✓[39m a refused result kept earlier does not turn a later parked result into a dead letter[32m 10[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 03:16:08
+[2m   Duration [22m 1.99s[2m (transform 46%, tests 37%, import 10%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/out-of-order/refused-results.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts[2m > [22mF3: refused results are kept in dead_letters[2m > [22ma won result for an expired hold is refused, changes nothing and is kept with its reason
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/out-of-order/refused-results.test.ts:[2m66:18[22m[39m
+    [90m 64|[39m     [34mexpect[39m([35mawait[39m [34msnapshot[39m(db[33m.[39mpool[33m,[39m bet))[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+    [90m 65|[39m     [35mconst[39m rows [33m=[39m [35mawait[39m [34mkept[39m(bet)[33m;[39m
+    [90m 66|[39m     [34mexpect[39m(rows)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 67|[39m     [34mexpect[39m(rows[[34m0[39m])[33m.[39m[34mtoMatchObject[39m({
+    [90m 68|[39m       operation[33m:[39m [32m'SETTLE'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts[2m > [22mF3: refused results are kept in dead_letters[2m > [22ma payout above the potential payout is refused and kept
+[31m[1mAssertionError[22m: expected { kind: 'REJECTED', status: 422, …(2) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[31m+   "code": "PAYOUT_EXCEEDS_POTENTIAL",[39m
+[2m    "kind": "REJECTED",[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 422,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/refused-results.test.ts:[2m78:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts[2m > [22mF3: refused results are kept in dead_letters[2m > [22mthe same refusal repeated keeps one record and still answers 409
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m test/out-of-order/refused-results.test.ts:[2m90:29[22m[39m
+    [90m 88|[39m       expectRejected(await operations.settle(settleRequest(bet, 'LOST'…
+    [90m 89|[39m     }
+    [90m 90|[39m     [34mexpect[39m([35mawait[39m [34mkept[39m(bet))[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 91|[39m   })[33m;[39m
+    [90m 92|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts[2m > [22mF3: refused results are kept in dead_letters[2m > [22ma corrected result under the same key is still applied after a refusal
+[31m[1mAssertionError[22m: expected { kind: 'REJECTED', status: 422, …(2) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[31m+   "code": "PAYOUT_EXCEEDS_POTENTIAL",[39m
+[2m    "kind": "REJECTED",[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 422,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/refused-results.test.ts:[2m96:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

@@ -1,0 +1,74 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order test/wallet/state-machine.test.ts test/wallet/expiry.test.ts test/db/inbox.test.ts test/db/migrations.test.ts test/backoffice/overview.test.ts
+timestamp: 2026-12-19T03:17:09.670Z
+commit:    b0bd7c0
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1923[2mms[22m[39m
+   [32m✓[39m migrations [2m(3)[22m
+     [33m[2m✓[22m[39m are reversible and re-runnable[33m 519[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2242[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2268[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2249[2mms[22m[39m
+   [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 434[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2528[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+     [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 456[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+     [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 475[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1243[2mms[22m[39m
+   [32m✓[39m inbox_events (parked debit/settle) [2m(2)[22m
+     [32m✓[39m keeps one parked event per (operation, reserveId)[32m 25[2mms[22m[39m
+     [32m✓[39m only parks DEBIT and SETTLE[32m 12[2mms[22m[39m
+   [32m✓[39m tombstones (cancel before reserve) [2m(1)[22m
+     [32m✓[39m keeps one tombstone per reserveId[32m 28[2mms[22m[39m
+   [31m❯[39m dead_letters [2m(3)[22m
+[31m     [31m×[31m has the reasons RESERVE_REJECTED, INBOX_EXPIRED and INVALID_EVENT[39m[32m 24[2mms[22m[39m
+     [32m✓[39m stores a parked settle moved there because its reserve was rejected[32m 5[2mms[22m[39m
+     [32m✓[39m rejects an unknown reason[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1794[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1086[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1063[2mms[22m[39m
+   [32m✓[39m spec 003 CA-6: debit and settle racing on one bet [2m(1)[22m
+     [33m[2m✓[22m[39m 15 races: the stake is charged exactly once whichever wins[33m 306[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2657[2mms[22m[39m
+   [32m✓[39m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+     [33m[2m✓[22m[39m sends overview events every second and a decision event per new decision[33m 1020[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m58 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 03:17:01
+[2m   Duration [22m 7.89s[2m (tests 53%, transform 34%, import 7%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/out-of-order test/wallet/state-machine.test.ts test/wallet/expiry.test.ts test/db/inbox.test.ts test/db/migrations.test.ts test/backoffice/overview.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/inbox.test.ts[2m > [22mdead_letters[2m > [22mhas the reasons RESERVE_REJECTED, INBOX_EXPIRED and INVALID_EVENT
+[31m[1mAssertionError[22m: expected [ 'RESERVE_REJECTED', …(3) ] to deeply equal [ 'RESERVE_REJECTED', …(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "RESERVE_REJECTED",[22m
+[2m    "INBOX_EXPIRED",[22m
+[2m    "INVALID_EVENT",[22m
+[31m+   "REFUSED_RESULT",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/db/inbox.test.ts:[2m43:61[22m[39m
+    [90m 41|[39m   // INVALID_EVENT added by T05 (D105): a parked event that does not f…
+    [90m 42|[39m   it('has the reasons RESERVE_REJECTED, INBOX_EXPIRED and INVALID_EVEN…
+    [90m 43|[39m     [34mexpect[39m([35mawait[39m [34menumValues[39m(db[33m.[39mpool[33m,[39m [32m'dead_letter_reason'[39m))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                                             [31m^[39m
+    [90m 44|[39m       [32m'RESERVE_REJECTED'[39m[33m,[39m
+    [90m 45|[39m       [32m'INBOX_EXPIRED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

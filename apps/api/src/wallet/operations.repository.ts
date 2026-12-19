@@ -37,6 +37,12 @@ const OPERATION_SQL: Readonly<Record<OperationKind, string>> = {
   CANCEL: 'SELECT wallet_cancel($1::jsonb, $2) AS result',
 };
 
+/** A refused result kept for the review; a parked event dead-lettered later replaces it. */
+const KEEP_REFUSED_RESULT_SQL = `
+  INSERT INTO dead_letters (operation, reserve_id, payload, payload_hash, reason, received_at)
+  VALUES ('SETTLE', $1, $2::jsonb, decode($3, 'hex'), 'REFUSED_RESULT', now())
+  ON CONFLICT ON CONSTRAINT dead_letters_once DO NOTHING`;
+
 /** SQLSTATE raised by the operation functions: `GW` + HTTP status, message = contract code (D105). */
 const OPERATION_ERROR_PATTERN = /^GW(\d{3})$/;
 
@@ -75,8 +81,36 @@ export class OperationsRepository {
       return result;
     } catch (error) {
       const rejection = asRejection(error);
-      if (rejection) return rejection;
-      throw error;
+      if (!rejection) throw error;
+      if (operation === 'SETTLE' && rejection.kind === 'REJECTED') {
+        await this.keepRefusedResult(request, payloadHash, rejection);
+      }
+      return rejection;
+    }
+  }
+
+  /**
+   * F3 (D150): the refusal rolled the whole call back, so the result would leave no trace. Keep it
+   * in `dead_letters` in its own statement (money, bet and key untouched). The first refusal of a
+   * key is the one kept. A failure here never hides the 409 the provider must get.
+   */
+  private async keepRefusedResult(
+    request: OperationRequest,
+    payloadHash: string,
+    refusal: Extract<OperationResult, { kind: 'REJECTED' }>,
+  ): Promise<void> {
+    const payload = {
+      ...request,
+      refusal: { status: refusal.status, code: refusal.code, message: refusal.message },
+    };
+    try {
+      await this.pool.query(KEEP_REFUSED_RESULT_SQL, [
+        request.reserveId,
+        JSON.stringify(payload),
+        payloadHash,
+      ]);
+    } catch {
+      // Best effort: the refusal itself is already decided.
     }
   }
 }
