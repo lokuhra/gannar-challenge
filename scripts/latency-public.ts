@@ -118,7 +118,7 @@ async function probe(): Promise<void> {
 
 interface Match {
   matchId: string;
-  markets?: { market: string; selections: { selectionId: string }[] }[];
+  markets?: { market: string; selections: { selectionId: string; odds: string }[] }[];
 }
 
 async function round(): Promise<void> {
@@ -128,10 +128,12 @@ async function round(): Promise<void> {
   const market = match?.markets?.[0];
   const selection = market?.selections[0];
   if (match !== null && market !== undefined && selection !== undefined) {
+    // The BFF never places at a price the player has not seen, and a retried key is the same bet (T68, T69).
     const bet = (await call('bet', 'POST', '/api/wallet/bet', {
+      key: crypto.randomUUID(),
       matchId: match.matchId,
       stake: '1.00',
-      picks: [{ market: market.market, selectionId: selection.selectionId }],
+      picks: [{ market: market.market, selectionId: selection.selectionId, odds: selection.odds }],
     })) as { decision?: string; ticket?: string; reasonCodes?: string[] } | null;
     const decision = `${String(bet?.decision)} ${(bet?.reasonCodes ?? []).join(',')}`.trim();
     decisions.set(decision, (decisions.get(decision) ?? 0) + 1);

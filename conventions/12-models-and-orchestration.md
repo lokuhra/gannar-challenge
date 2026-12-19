@@ -34,3 +34,10 @@ Only the supervisor commits on `main` (specs, contract, plan structure, merges).
 - After every task commit, and whenever blocked or waiting, the loop sends one line to the supervisor with `SendMessage` (PROMPT.md format). Nothing is "done" until the supervisor has the message.
 - The supervisor reports every finished ticket to the owner: task, what it covers, evidence file, anything to watch.
 - The supervisor may answer with instructions (next task, stop, redo, model change); the loop applies them at the start of its next round.
+
+## No idle agents (owner rule, 2026-12-19)
+
+- The supervisor keeps the next task of each lane written and ready before the current one ends, and starts the lane with a chain of tasks, not a single one, so it continues on its own.
+- When an agent reports or goes idle, it gets its next task in the same turn.
+- While one lane measures performance, the other keeps reading and writing code. Only tests, builds and containers wait; the agent checks `docker ps` itself instead of waiting for a message.
+- Tasks are handed over with `scripts/launch-agent.ts <lane> --task`, which never asks the owner to approve anything.

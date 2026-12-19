@@ -403,3 +403,15 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - T40/T65 (lane A): **Used** a read-through of `main` for the security review and reproduced the one Medium finding with a failing test before fixing it (20 of 20 parallel guesses verified). **Discarded:** rating the web body size as Medium without measuring it. **Not verified:** the web and Caddy findings were not exercised against a running system.
 
 - T59 (lane A, open): read the old result before optimising. With 76 samples the p99 was one request, and the API's share of the median is small, so no speculative code change; prepared a measurement that separates network path from our stack (D148). Verified with unit tests (red first) and a local fake server; nothing was sent to production.
+
+## T62: diagrams up to date (lane B, 2026-12-18)
+
+- **Used:** the compose file, deploy.sh, BFF route files and decisions D134-D145, D924-D928 as the facts; a consistency test (apps/web/test/diagrams-consistency.test.ts) written first.
+- **Discarded:** the K = 16 and "the deploy runs the shard script" assumptions: deploy.sh does not run it, so the diagram says so.
+- **Verified:** *-T62-diagrams-red-FAIL.txt then *-T62-diagrams-green-pass.txt; renders *-T62-render-diagram1-pass.txt and *-T62-render-diagram2-pass.txt (a first render failed on a semicolon in a mermaid message).
+
+## T68: bet slip with a gone pick or a moved price (lane B, 2026-12-19)
+
+- **Used:** the reason codes and price guard of T47, the live match fixture of T67; tests written and seen failing first.
+- **Discarded:** new error codes in the frozen contract; forwarding the browser's odds to the API.
+- **Verified:** *-T68-web-red-FAIL.txt, then typecheck, lint, test (split by package), quality, smoke-prod and *-T68-e2e-2-pass.txt. The first full run stopped on a prettier warning, the first test run on a 5 s timeout with three suites in parallel, the first e2e on the login rate limit (429) because the new spec added two logins.

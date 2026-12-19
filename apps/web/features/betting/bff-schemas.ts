@@ -3,6 +3,7 @@ import {
   DemoMatchResultsSchema,
   EventIdSchema,
   MoneySchema,
+  OddsSchema,
   ReasonCodeSchema,
   ReserveIdSchema,
 } from 'contracts';
@@ -25,10 +26,18 @@ export const PickSchema = z.strictObject({
 });
 export type Pick = z.infer<typeof PickSchema>;
 
+/** A pick of a new bet carries the price the player saw: the bet is made at that price or not at all (T68). */
+export const PlaceBetPickSchema = PickSchema.extend({ odds: OddsSchema });
+export type PlaceBetPick = z.infer<typeof PlaceBetPickSchema>;
+
+/** Names one bet attempt: the browser sends the same key when it retries it (T69). */
+const BetKeySchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
+
 export const PlaceBetRequestSchema = z.strictObject({
+  key: BetKeySchema,
   matchId: EventIdSchema,
   stake: MoneySchema,
-  picks: z.array(PickSchema).min(1).max(MAX_PICKS),
+  picks: z.array(PlaceBetPickSchema).min(1).max(MAX_PICKS),
 });
 export type PlaceBetRequest = z.infer<typeof PlaceBetRequestSchema>;
 

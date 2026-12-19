@@ -11,3 +11,8 @@
 | T-07 | Provider under-declares `potentialPayout` to hide liability | Tampering | `PAYOUT_MISMATCH` recomputation from stake and odds | spec 002 CA-1 |
 | T-08 | Sensitive data in logs or the UI | Information disclosure | No keys or sessions in logs; UI output escaped; CSP | spec 004 |
 | T-09 | Operator override abuse | Elevation | Override requires reason, is audited, visible in history | spec 002 CA-8 |
+| T-10 | Guessing or stealing a player session (public demo accounts) | Spoofing | argon2id hashes; HS256 JWT with pinned algorithm, issuer, audience and expiry (8 h); `__Host-` HttpOnly Secure cookie; per-token revocation and logout-all; login rate limit; same-origin check on POST. Accepted: the demo passwords are public by design | D924-D926, spec 004 |
+| T-11 | Back office (or a flaw in it) reads player credentials or changes money | Information disclosure / Elevation | Separate database role `gannar_bo`: reads without password and revoked-token data, writes only rules, overrides and operator sessions | D144, `backoffice-role.test.ts` |
+| T-12 | Draining or farming demo wallets through the top-up | Tampering / DoS | Top-up is a ledger row, allowed only below 500 (open debited stakes count) and at most once a minute | D926 |
+| T-13 | A player is charged at a price or on a match they did not see | Tampering | The browser sends the odds it shows; the BFF refuses on any change and never uses the client's price; the API guard and the database reject stale or suspended prices | D132, D146, D929, spec 004 CA-11 |
+| T-14 | Risk counters lost or applied twice on a crash | Tampering / DoS | Outbox row written in the money transaction, deleted in the transaction that applies it; dead letters and backlog metrics | D145 |

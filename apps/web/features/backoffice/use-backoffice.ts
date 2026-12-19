@@ -18,6 +18,7 @@ import {
   type DecisionSummary,
   type LevelOverrideRequest,
   type Operator,
+  type OperationsView,
   type Overview,
   type PlayerRiskDetail,
   type PlayerRiskSummary,
@@ -35,6 +36,7 @@ import {
 export const backofficeKeys = {
   me: ['bo', 'me'] as const,
   overview: ['bo', 'overview'] as const,
+  operations: ['bo', 'operations'] as const,
   players: (filters: PlayerFilters) => ['bo', 'players', filters] as const,
   player: (playerId: string) => ['bo', 'player', playerId] as const,
   decisions: (filters: DecisionFilters) => ['bo', 'decisions', filters] as const,
@@ -179,6 +181,16 @@ export function useOverview(): {
   }, [queryClient]);
 
   return { query, liveDecisions };
+}
+
+/** Live operations: polled every few seconds, paused while the tab is hidden (T64). */
+export function useOperations(): UseQueryResult<OperationsView> {
+  return useQuery({
+    queryKey: backofficeKeys.operations,
+    queryFn: backofficeApi.operations,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+  });
 }
 
 function safeJson(text: string): unknown {

@@ -11,7 +11,9 @@ import { useSessionPlayer } from '../betting/use-betting';
 import { useFavoritesStore, matchKey } from './favorites-store';
 import { useLabels } from './labels';
 import { ROW_COLUMNS } from './market-columns';
-import { formatKickoff, liveClock, marketOf } from './model';
+import { MatchClock } from './match-clock';
+import { formatKickoff, marketOf } from './model';
+import { useOddsFlash } from './use-odds-flash';
 import { OddsButton } from './odds-button';
 
 export function StarButton({ itemKey, name }: { itemKey: string; name: string }): ReactElement {
@@ -30,16 +32,6 @@ export function StarButton({ itemKey, name }: { itemKey: string; name: string })
     >
       <Star aria-hidden={true} className={cn('size-4', active && 'fill-current text-brand-300')} />
     </button>
-  );
-}
-
-function ClockText({ minute }: { minute: number }): ReactElement {
-  const t = useTranslations('sportsbook');
-  const { period, clock } = liveClock(minute);
-  return (
-    <span className="whitespace-nowrap text-xs font-semibold text-foreground-alt">
-      {t(period === 1 ? 'period1' : 'period2')} | {clock}
-    </span>
   );
 }
 
@@ -78,7 +70,7 @@ function PreviewTag(): ReactElement | null {
 
 function When({ match }: { match: DemoMatch }): ReactElement {
   const t = useTranslations('sportsbook');
-  if (!match.isLive) {
+  if (!match.isLive && match.phase !== 'FT') {
     return (
       <time dateTime={match.startsAt} className="text-xs font-semibold text-foreground-alt">
         {formatKickoff(match.startsAt)}
@@ -90,9 +82,19 @@ function When({ match }: { match: DemoMatch }): ReactElement {
       <span className="rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground">
         {t('liveBadge')}
       </span>
-      {match.live === undefined ? null : <ClockText minute={match.live.minute} />}
+      <MatchClock match={match} />
       <PreviewTag />
     </span>
+  );
+}
+
+/** A score that flashes for a moment when it changes: a goal (T67). */
+function Score({ value }: { value: number }): ReactElement {
+  const flash = useOddsFlash(String(value));
+  return (
+    <p data-flash={flash ?? undefined} className="ui-odds rounded px-1">
+      {value}
+    </p>
   );
 }
 
@@ -116,8 +118,8 @@ function Teams({ match }: { match: DemoMatch }): ReactElement {
           })}
           className="space-y-0.5 text-right text-sm font-bold tabular-nums"
         >
-          <p>{live.homeScore}</p>
-          <p>{live.awayScore}</p>
+          <Score value={live.homeScore} />
+          <Score value={live.awayScore} />
         </div>
       )}
     </div>
@@ -177,6 +179,16 @@ function OddsColumns({
   columns: readonly [string, string];
 }): ReactElement {
   const t = useTranslations('sportsbook');
+  if (match.phase === 'FT') {
+    return (
+      <p
+        role="status"
+        className="col-span-2 grid h-12 place-items-center rounded-md bg-secondary/40 px-2 text-center text-sm text-muted-foreground md:col-start-2 md:row-start-1"
+      >
+        {t('matchFinished')}
+      </p>
+    );
+  }
   if (match.isLive && match.markets.length === 0) {
     return (
       <p

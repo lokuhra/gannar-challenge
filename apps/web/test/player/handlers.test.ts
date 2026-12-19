@@ -56,6 +56,12 @@ interface Sent {
 
 let sent: Sent[] = [];
 let reserveDecision = 'ACCEPTED';
+/** The bets the API lists for the player, on top of the fixed one. */
+let listed: Record<string, unknown>[] = [];
+let currentMatch: unknown = match;
+/** How many of the next debit answers are lost, and whether the reserve answers 409. */
+let lostDebits = 0;
+let reserveConflict: (() => void) | null = null;
 
 type Body = Record<string, unknown> | undefined;
 
@@ -110,10 +116,10 @@ function answer(pathname: string, body: Body): Response {
   const playerId = typeof body?.['playerId'] === 'string' ? body['playerId'] : 'web-x';
   const wallet = /^\/v1\/demo\/players\/([^/]+)\/wallet$/.exec(pathname);
   if (wallet) return Response.json(balance(wallet[1] ?? ''));
-  if (/^\/v1\/demo\/players\/[^/]+\/bets$/.test(pathname)) return Response.json([BET]);
+  if (/^\/v1\/demo\/players\/[^/]+\/bets$/.test(pathname)) return Response.json([...listed, BET]);
   switch (pathname) {
     case '/v1/demo/match':
-      return Response.json(match);
+      return Response.json(currentMatch);
     case '/v1/demo/matches':
       return Response.json([match]);
     case '/v1/demo/matches/M-0123456789ab/results':
@@ -149,6 +155,15 @@ const fakeApi: typeof fetch = (input, init) => {
     body,
     providerKey: new Headers(init?.headers).get('x-provider-key'),
   });
+  if (url.pathname === '/v1/wallet/debit' && lostDebits > 0) {
+    lostDebits -= 1;
+    return Promise.reject(new TypeError('connection reset'));
+  }
+  if (url.pathname === '/v1/wallet/reserve' && reserveConflict !== null) {
+    reserveConflict();
+    const conflict = { code: 'IDEMPOTENCY_CONFLICT', message: 'x', requestId: 'r' };
+    return Promise.resolve(Response.json(conflict, { status: 409 }));
+  }
   return Promise.resolve(answer(url.pathname, body));
 };
 
@@ -179,6 +194,10 @@ function request(path: string, playerId: string | null, body?: unknown): Request
 beforeEach(() => {
   sent = [];
   reserveDecision = 'ACCEPTED';
+  listed = [];
+  currentMatch = match;
+  lostDebits = 0;
+  reserveConflict = null;
 });
 
 describe('wallet', () => {
@@ -207,10 +226,12 @@ describe('match by id (T48): the event page reloads the same match', () => {
   });
 });
 
+const BETS_PATH = '/v1/demo/players/web-abc/bets?limit=20';
 const slip = {
+  key: 'attempt-0000000000000001',
   matchId: 'LM-01',
   stake: '10.00',
-  picks: [{ market: 'match_winner', selectionId: 'home' }],
+  picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],
 };
 
 describe('bet', () => {
@@ -223,11 +244,12 @@ describe('bet', () => {
     };
     expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout: '23.00' });
     expect(sent.map((call) => call.path)).toEqual([
+      BETS_PATH,
       '/v1/demo/match?matchId=LM-01&playerId=web-abc',
       '/v1/wallet/reserve',
       '/v1/wallet/debit',
     ]);
-    const reserve = sent[1]?.body;
+    const reserve = sent[2]?.body;
     expect(reserve).toMatchObject({
       playerId: 'web-abc',
       stake: '10.00',
@@ -242,7 +264,7 @@ describe('bet', () => {
         },
       ],
     });
-    expect(sent[2]?.body).toEqual({
+    expect(sent[3]?.body).toEqual({
       reserveId: reserve?.['reserveId'],
       playerId: 'web-abc',
       amount: '10.00',
@@ -273,17 +295,192 @@ describe('bet: rejections and refusals', () => {
       { ...slip, playerId: 'web-victim' },
       { ...slip, odds: '1000.00' },
       { ...slip, potentialPayout: '999999.00' },
-      { ...slip, picks: [{ market: 'match_winner', selectionId: 'nobody' }] },
-      { ...slip, picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away' }] },
-      { ...slip, picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over' }] },
+      { ...slip, picks: [{ market: 'match_winner', selectionId: 'home' }] },
+      {
+        ...slip,
+        picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away', odds: '3.00' }],
+      },
+      {
+        ...slip,
+        picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over', odds: '1.90' }],
+      },
       { ...slip, matchId: 'M-0123456789ab' },
       { ...slip, matchId: 'LM-145' },
       { ...slip, matchId: 'lm-01' },
+      { matchId: slip.matchId, stake: slip.stake, picks: slip.picks },
+      { ...slip, key: 'short' },
     ]) {
       expect((await handleBet(request('/api/wallet/bet', 'web-abc', body), deps)).status).toBe(400);
     }
     expect((await handleBet(request('/api/wallet/bet', null, slip), deps)).status).toBe(401);
     expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/reserve');
+  });
+});
+
+// T69: the browser names each bet attempt, so a retried attempt is the same bet.
+interface Answer {
+  decision?: string;
+  code?: string;
+  ticket?: string;
+  reserveId?: string;
+}
+const press = async (
+  body: Record<string, unknown> = slip,
+  playerId = 'web-abc',
+): Promise<{ status: number; json: Answer }> => {
+  const response = await handleBet(request('/api/wallet/bet', playerId, body), deps);
+  return { status: response.status, json: (await response.json()) as Answer };
+};
+const paths = (): string[] => sent.map((call) => call.path.split('?')[0] ?? '');
+const existing = (reserveId: string, state: string): Record<string, unknown> => ({
+  ...BET,
+  reserveId,
+  state,
+  payout: null,
+  settleResult: null,
+  selections: [
+    {
+      eventId: 'LM-01',
+      market: 'match_winner',
+      odds: '2.30',
+      isLive: false,
+      selectionId: 'home',
+    },
+  ],
+});
+/** Places the bet once, then starts over with the API holding it in that state. */
+const placedIn = async (state: string): Promise<string> => {
+  const { json } = await press();
+  const reserveId = json.reserveId ?? '';
+  listed = [existing(reserveId, state)];
+  sent = [];
+  return reserveId;
+};
+const moved = {
+  ...match,
+  markets: match.markets.map((market) => ({
+    ...market,
+    selections: market.selections.map((item) => ({ ...item, odds: '1.50' })),
+  })),
+};
+
+describe('bet: a retried attempt is the same bet', () => {
+  it('derives the reserveId from the key and the player', async () => {
+    const first = (await press()).json.reserveId;
+    expect((await press()).json.reserveId).toBe(first);
+    const otherKey = { ...slip, key: 'attempt-0000000000000002' };
+    expect((await press(otherKey)).json.reserveId).not.toBe(first);
+    expect((await press(slip, 'web-victim')).json.reserveId).not.toBe(first);
+  });
+
+  it.each(['DEBITED', 'SETTLED'])(
+    'reports a %s bet after the price moved, with its ticket and no new money call',
+    async (state) => {
+      const reserveId = await placedIn(state);
+      currentMatch = moved;
+      const { json } = await press();
+      expect(json).toMatchObject({ decision: 'ACCEPTED', reserveId, potentialPayout: '23.00' });
+      expect(readTicket(json.ticket ?? '', SECRET)).toMatchObject({ reserveId, stake: '10.00' });
+      expect(paths()).not.toContain('/v1/wallet/reserve');
+      expect(paths()).not.toContain('/v1/wallet/debit');
+    },
+  );
+
+  it('debits a bet that was reserved but never debited', async () => {
+    const reserveId = await placedIn('RESERVED');
+    currentMatch = moved;
+    expect((await press()).json).toMatchObject({ decision: 'ACCEPTED', reserveId });
+    expect(paths()).toContain('/v1/wallet/debit');
+    expect(paths()).not.toContain('/v1/wallet/reserve');
+  });
+});
+
+describe('bet: a retry that cannot simply report the bet', () => {
+  it.each([
+    ['CANCELLED', 'INVALID_STATE'],
+    ['EXPIRED', 'RESERVE_EXPIRED'],
+  ])('answers 409 for a %s bet, moving nothing', async (state, code) => {
+    await placedIn(state);
+    expect(await press()).toMatchObject({ status: 409, json: { code } });
+    expect(paths()).not.toContain('/v1/wallet/debit');
+  });
+
+  it('refuses a key that already names a different bet', async () => {
+    await placedIn('DEBITED');
+    expect(await press({ ...slip, stake: '20.00' })).toMatchObject({
+      status: 409,
+      json: { code: 'IDEMPOTENCY_CONFLICT' },
+    });
+    expect(paths()).not.toContain('/v1/wallet/reserve');
+  });
+
+  it('reports the bet when the reserve answers 409 because the first attempt got there first', async () => {
+    const reserveId = await placedIn('DEBITED');
+    const hidden = listed;
+    listed = [];
+    reserveConflict = () => {
+      listed = hidden;
+    };
+    expect((await press()).json).toMatchObject({ decision: 'ACCEPTED', reserveId });
+  });
+
+  it('keeps the 409 when no bet exists (the earlier attempt was rejected)', async () => {
+    reserveConflict = () => undefined;
+    expect(await press()).toMatchObject({ status: 409, json: { code: 'IDEMPOTENCY_CONFLICT' } });
+  });
+
+  it('asks again for a lost debit answer and keeps the ticket', async () => {
+    lostDebits = 1;
+    const { json } = await press();
+    expect(json.decision).toBe('ACCEPTED');
+    expect(readTicket(json.ticket ?? '', SECRET)).not.toBeNull();
+    expect(paths().filter((path) => path === '/v1/wallet/debit')).toHaveLength(2);
+  });
+
+  it('answers an error when the debit stays unanswered, and the retry recovers the ticket', async () => {
+    lostDebits = 2;
+    expect((await press()).status).toBe(502);
+    const reserve = sent.find((call) => call.path === '/v1/wallet/reserve');
+    const reserveId = reserve?.body?.['reserveId'] as string;
+    listed = [existing(reserveId, 'RESERVED')];
+    expect((await press()).json).toMatchObject({ decision: 'ACCEPTED', reserveId });
+  });
+});
+
+// T68, CA-11: the price the player saw travels with the pick; the BFF refuses instead of placing at another one.
+describe('bet: a pick that is gone or moved', () => {
+  const place = (pick: Record<string, string>): Promise<Response> =>
+    handleBet(request('/api/wallet/bet', 'web-abc', { ...slip, picks: [pick] }), deps);
+
+  it.each([
+    ['a selection the match no longer offers', { selectionId: 'nobody' }, 'MARKET_SUSPENDED'],
+    ['a market the match no longer offers', { market: 'total_goals_9_5' }, 'MARKET_SUSPENDED'],
+    ['a price other than the one on offer', { odds: '2.40' }, 'ODDS_CHANGED'],
+  ])('rejects %s, with nothing reserved or debited', async (_name, change, reason) => {
+    const response = await place({ ...slip.picks[0], ...change });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      decision: 'REJECTED',
+      reasonCodes: [reason],
+      balance: { playerId: 'web-abc' },
+    });
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/reserve');
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/debit');
+  });
+});
+
+// T69: a locked market goes to the API before any price check, so the refusal is recorded.
+describe('bet: a suspended market', () => {
+  it('reaches the API even when the price also moved', async () => {
+    currentMatch = {
+      ...match,
+      markets: match.markets.map((market) => ({ ...market, isSuspended: true })),
+    };
+    reserveDecision = 'REJECTED';
+    const moved = { ...slip, picks: [{ ...slip.picks[0], odds: '2.40' }] };
+    await handleBet(request('/api/wallet/bet', 'web-abc', moved), deps);
+    expect(sent.map((call) => call.path)).toContain('/v1/wallet/reserve');
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/debit');
   });
 });
 

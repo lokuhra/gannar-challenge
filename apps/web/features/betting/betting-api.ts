@@ -51,8 +51,8 @@ async function call<S extends z.ZodType>(
 }
 
 /**
- * The player BFF (D913). The browser names a match, a stake and picks; the server knows the player
- * (session cookie), the odds (the match) and the results. It never sends a player id or a payout.
+ * The player BFF (D913). The browser names a match, a stake and picks with the price it shows; the server knows
+ * the player (session cookie), the offer (the match) and the results. It never sends a player id or a payout.
  */
 export const bettingApi = {
   /** A new match, or the one the id names (the id derives the whole match, so a reload shows the same one). */

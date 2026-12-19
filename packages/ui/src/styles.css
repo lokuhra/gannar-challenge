@@ -107,3 +107,38 @@
   outline: 1px solid var(--gnr-focus-ring);
   outline-offset: 1px;
 }
+
+/* Odds that move (T67): a short green or red flash on the button. With reduced motion the colour is static
+   for the same time instead of animated, so the change is still visible. */
+@keyframes ui-flash-up {
+  from {
+    box-shadow: inset 0 0 0 2px var(--gnr-success, #3ecf8e);
+  }
+  to {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+@keyframes ui-flash-down {
+  from {
+    box-shadow: inset 0 0 0 2px var(--gnr-destructive-text, #ff6b6b);
+  }
+  to {
+    box-shadow: inset 0 0 0 2px transparent;
+  }
+}
+.ui-odds[data-flash='up'] {
+  animation: ui-flash-up 1.5s ease-out;
+}
+.ui-odds[data-flash='down'] {
+  animation: ui-flash-down 1.5s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-odds[data-flash='up'] {
+    animation: none;
+    box-shadow: inset 0 0 0 2px var(--gnr-success, #3ecf8e);
+  }
+  .ui-odds[data-flash='down'] {
+    animation: none;
+    box-shadow: inset 0 0 0 2px var(--gnr-destructive-text, #ff6b6b);
+  }
+}

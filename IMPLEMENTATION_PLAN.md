@@ -476,12 +476,23 @@ Problems seen on prod (owner screenshot):
 - Migrations of this task are renumbered above `1766016003100`: prod already applied it and `db/migrate.ts` runs with `checkOrder`. A test upgrades from 3100.
 - The deploy stops the old API replicas before migrating, so no open bet escapes the pre-fixture marking.
 
-### - [ ] T68 [B]: Bet slip when a pick is gone or its price moved (found 2026-12-18)
+### - [x] T68 [B]: Bet slip when a pick is gone or its price moved (found 2026-12-18)
 **Acceptance:**
 - A pick no longer offered is shown as such, Place bet is disabled and it can be removed; the BFF answers `MARKET_SUSPENDED`, not `VALIDATION_FAILED`.
 - The BFF never places at a price the player did not see: the browser sends the odds it shows and gets `ODDS_CHANGED` if they differ.
 **Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
 **Dep.:** T67 · **Size:** S
+
+### - [ ] T69 [B]: A retried bet is the same bet (review of T68, 2026-12-18)
+**Acceptance:**
+- The browser sends one key per bet attempt and the BFF derives `reserveId` from it; it looks that bet up before the odds check, so a retry after a price move reports the existing bet. A lost debit answer keeps the ticket.
+- An empty slip does not poll `/api/demo/match?matchId=`.
+- With two or more picks the slip explains why it cannot place them instead of getting a 400.
+- A suspended market is checked before the price, so the API records the refusal.
+**Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
+**Dep.:** T68 · **Size:** S
+
+**Merge condition for T67/T68:** `apps/api/src/demo/demo-price-guard.ts` keeps lane A's version (it refuses suspended markets).
 
 ### - [x] T56 [A]: Risk counters in the money transaction
 Move the player risk counter update (D121) into the same PL/pgSQL transaction as the money commit, so the lag and the counter lost on a crash disappear.
@@ -525,7 +536,7 @@ An IaC stack (CDK or Terraform) matching diagram 2: ALB, ECS Fargate, RDS Multi-
 **Owner decision 2026-12-18:** pending. Not started until the owner decides.
 **Dep.:** T60 · **Size:** L
 
-### - [ ] T64 [B]: Back office live operations view
+### - [x] T64 [B]: Back office live operations view
 A page with the last 5 minutes of req/s, p50/p95/p99 per stage, rejections by reason code, and the worst 10 decisions with their explanation. Data comes from `/metrics` and the decision log, with no new money path. It serves CA-17 and the video.
 **Dep.:** T53 · **Size:** M
 
@@ -631,6 +642,8 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T55 | (this commit) | `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, `*-T55-api-auth-green-pass.txt`, `*-T55-web-auth-green-pass.txt`, `*-T55-web-ui-green-pass.txt`, `*-T55-api-full-pass.txt`, `*-T55-full-pass.txt`, `*-T55-web-e2e-pass.txt`, `*-T55-quality-pass.txt`, `*-T55-smoke-prod-pass.txt` | D924: fixed demo accounts, JWT session with token_version, login UI, preview label, markets unavailable. Crash and k6: see the commit message (lane A's stack was up) |
 | 2026-12-18 | T55a | (this commit) | `*-T55a-api-red-FAIL.txt`, `*-T55a-api-green-pass.txt`, `*-T55a-web-red-FAIL.txt`, `*-T55a-web-green-pass.txt`, `*-T55a-web-ui-red-FAIL.txt`, `*-T55a-web-ui-green-pass.txt`, `*-T55a-auth-check-latency-pass.txt` | D925: demo top-up, per-session logout, loud seed, own-bet smoke, revoked viewer, session-check cost (no cache) |
 | 2026-12-18 | T55b | (this commit) | `*-T55b-api-green-FAIL.txt` (red), `*-T55b-api-full-pass.txt`, `*-T55b-web-full-pass.txt`, `*-T55b-smoke-prod-pass.txt` | D925 reworked: top-up as a ledger row (DEMO_TOPUP), anti-farming rule, revocation expiry floor, top-ups in the back office, migrations 3000/3100 |
+| 2026-12-19 | T64 | (this commit) | `*-T64-api-red-FAIL.txt`, `*-T64-api-green-pass.txt`, `*-T64-web-red-FAIL.txt`, `*-T64-web-green-pass.txt`, `*-T64-operations-e2e-pass.txt` | D928: operations view from the decision log (rate, p50/p95/p99 per stage, rejections, slowest 10) |
+| 2026-12-18 | T67 (B) | (this commit) | `*-T67b-live-green-pass.txt`, `*-T67b-clock-green-pass.txt`, `*-T67b-live-e2e-pass.txt` | D927: live refresh, ticking clock, odds flash, goal feed, lock, accept new odds, HT/FT; lane A part still open |
 | 2026-12-18 | T53a | (this commit) | `*-T53a-red-FAIL.txt`, `*-T53a-green-pass.txt`, `*-T53a-web-e2e-pass.txt` | D926: per-row currency, limit labels, stacked tables, Radix selects, skip link, MAX_TABS 80 |
 | 2026-12-18 | T47a | (this commit) | `*-T47a-review-api-red-FAIL.txt`, `*-T47a-review-red-FAIL.txt`, `*-T47a-bff-red-FAIL.txt`, `*-T47a-review-api-pass.txt`, `*-T47a-bff-pass.txt`, `*-T47a-full-pass.txt`, `*-T47a-quality-pass.txt`, `*-T47a-e2e-pass.txt`, `*-T47a-smoke-prod-pass.txt`, `*-T47a-crash-mid-batch-pass.txt`, `*-T47a-k6-reserve-30pct-pass.txt` | Review fixes C1, C2, H1, H2, M1-M4, lows (D134-D136). First e2e run caught that a settled match is now closed: the sportsbook spec settles its own card per locale |
 | 2026-12-18 | T47b | (this commit) | `*-T47b-api-red-FAIL.txt`, `*-T47b-bff-red-FAIL.txt`, `*-T47b-api-green-pass.txt`, `*-T47b-bff-green-pass.txt`, `*-T47b-full-pass.txt`, `*-T47b-quality-pass.txt`, `*-T47b-e2e-FAIL.txt` (8 click timeouts after the first 12 specs, not reproduced), `*-T47b-e2e-pass.txt`, `*-T47b-smoke-prod-pass.txt`, `*-T47b-crash-mid-batch-pass.txt`, `*-T47b-k6-reserve-30pct-pass.txt` | N1-N4 (D137, D138): per-player timelines and closing, results bound to a bet, closing serialised by an advisory lock |
@@ -640,6 +653,8 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T66 | (this commit) | `*-T66-backoffice-role-red-FAIL.txt`, `*-T66-backoffice-role-order-green-pass.txt`, `*-T66-api-full-2-pass.txt`, `*-T66-quality-pass.txt`, `*-T66-smoke-prod-2-pass.txt`, `*-T66-crash-mid-batch-pass.txt`, `*-T66-k6-reserve-30pct-pass.txt`, `*-T66-e2e-FAIL.txt` (player-front specs: lane B markup, see commit) | D144: back office role `gannar_bo`, own pool; grants computed by `apply_backoffice_grants()`; migrations 2000 and 2999 |
 | 2026-12-18 | T56 | (this commit) | `*-T56-outbox-red-FAIL.txt`, `*-T56-outbox-green-pass.txt`, `*-T56-api-full-2-pass.txt`, `*-T56-quality-pass.txt`, `*-T56-crash-mid-batch-pass.txt`, `*-T56-k6-reserve-30pct-rerun-pass.txt`, `*-T56-k6-reserve-30pct-FAIL.txt` (dropped_iterations only), `*-T56-same-player-burst-pass.txt` | D145: risk events as an outbox row in the money transaction, applied once inline or by the sweeper; crash test checks the counters |
 | 2026-12-18 | T56a | (this commit) | `*-T56a-outbox-review-red-FAIL.txt`, `*-T56a-outbox-review-green-pass.txt`, `*-T56a-clock-green-pass.txt`, `*-T56a-api-full-3-pass.txt`, `*-T56a-quality-2-pass.txt`, `*-T56a-smoke-prod-2-pass.txt`, `*-T56a-crash-mid-batch-2-pass.txt`, `*-T56a-k6-reserve-30pct-pass.txt` | D145 amendment: swept events keep the time of the bet, poison rows go to dead letters, SKIP LOCKED claim, queue autovacuum, backlog metrics, guard test on the wrappers; demo.http N4 flake root-caused (live match, minute 90, no market) and pinned with explicit clocks. The load-shedding test caught a metrics scrape that queried the saturated pool (fixed with a cached background read). |
+| 2026-12-18 | T62 (partial) | (this commit) | `*-T62-diagrams-red-FAIL.txt`, `*-T62-diagrams-green-pass.txt` | Diagrams 1 and 2 updated (login, per-player outcomes, closed events, shards, back-office role, risk outbox, operations view) with a consistency test; replica count and cost part waits for T58 |
+| 2026-12-19 | T68 | (this commit) | `*-T68-web-red-FAIL.txt`, `*-T68-web-green-pass.txt`, `*-T68-typecheck-pass.txt`, `*-T68-lint-pass.txt`, `*-T68-test-repo-pass.txt`, `*-T68-test-web-pass.txt`, `*-T68-test-api-pass.txt`, `*-T68-quality-pass.txt`, `*-T68-smoke-prod-pass.txt`, `*-T68-e2e-2-pass.txt` | D929: gone or suspended pick shown in the slip, BFF rejects MARKET_SUSPENDED / ODDS_CHANGED; crash test and k6 left to the supervisor at merge |
 | 2026-12-18 | T67 (lane A) | (this commit) | `*-T67-model-change-red-FAIL.txt` (the old-model tests failing after the schedule change), `*-T67-schedule-lifecycle-pass.txt`, `*-T67-demo-green-pass.txt`, `*-T67-api-full-pass.txt` and the checks of the commit | D146: 144-slot fixture schedule (16 leagues x 18 clubs, a club once per 3 days, a kickoff every 30 min), 30-minute accelerated clock with seconds (1H/HT/2H/FT/finished), per-player events feed, 8 s suspension after a goal or red card, finished matches never offered or listed; SQL twins and parity at the boundaries; contract and OpenAPI updated. Lane B: the live list, clock tick, odds flash, event feed, lock, accept-new-odds slip. |
 | 2026-12-18 | T67 review fixes | (this commit) | `*-T67-review-h1-m1-red-FAIL.txt`, `*-T67-review-fixes-full-tests-FAIL.txt` (api 689/689; 18 web tests fail: lane B part of T67 pending), `*-T67-review-fixes-static-pass.txt` | H1: LM- bets open at the upgrade keep the 90-minute instance (`prefixture_bets`). M1: reserve records ODDS_CHANGED for a price from another match minute or over 5 s old in play. L1: clock-boundaries sweep restored (D146) |
 | 2026-12-18 | T67 renumber | (this commit) | `*-T67-prod-upgrade-order-red-FAIL.txt`, `*-T67-renumber-targeted-pass.txt`, `*-T67-renumber-api-static-pass.txt` | Migrations moved above what production applied (4000, 4100); upgrade test replays the production set then the rest; main merged |

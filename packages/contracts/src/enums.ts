@@ -136,6 +136,7 @@ export const TopupOutcomeSchema = z.enum(TOPUP_OUTCOMES);
 export const enumRegistry: Record<string, readonly string[]> = {
   RiskLevel: RISK_LEVELS,
   TopupOutcome: TOPUP_OUTCOMES,
+  OperationsStage: ['parse', 'risk', 'db', 'total'],
   Decision: DECISIONS,
   BetState: BET_STATES,
   ReasonCode: REASON_CODES,

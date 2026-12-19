@@ -1,0 +1,102 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/backoffice/operations.test.ts
+timestamp: 2026-12-18T23:58:59.528Z
+commit:    1e41920
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/operations.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 510[2mms[22m[39m
+   [31m❯[39m GET /v1/backoffice/operations [2m(5)[22m
+[31m     [31m×[31m answers the last five minutes in the contract shape[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m has p50 <= p95 <= p99 for each of the four stages[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m lists the slowest decisions first, with what explains them[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m keeps only the window and at most ten decisions[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m needs a session[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m   Start at [22m 23:58:56
+[2m   Duration [22m 2.51s[2m (transform 57%, tests 23%, import 15%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/backoffice/operations.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/operations.test.ts[2m > [22mGET /v1/backoffice/operations[2m > [22manswers the last five minutes in the contract shape
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/backoffice/operations.test.ts:[2m34:27[22m[39m
+    [90m 32|[39m   it('answers the last five minutes in the contract shape', async () =…
+    [90m 33|[39m     const answer = await call(app, 'GET', '/v1/backoffice/operations',…
+    [90m 34|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 35|[39m     [35mconst[39m view [33m=[39m [33mOperationsViewSchema[39m[33m.[39m[34mstrict[39m()[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(view[33m.[39mwindowSeconds)[33m.[39m[34mtoBe[39m([34m300[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/operations.test.ts[2m > [22mGET /v1/backoffice/operations[2m > [22mhas p50 <= p95 <= p99 for each of the four stages
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'parse')[39m
+[36m [2m❯[22m test/backoffice/operations.test.ts:[2m47:39[22m[39m
+    [90m 45|[39m   [34mit[39m([32m'has p50 <= p95 <= p99 for each of the four stages'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 46|[39m     const answer = await call(app, 'GET', '/v1/backoffice/operations',…
+    [90m 47|[39m     [35mconst[39m view [33m=[39m [33mOperationsViewSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 48|[39m     expect(view.stages.map((stage) => stage.stage)).toEqual(['parse', …
+    [90m 49|[39m     [35mfor[39m ([35mconst[39m stage [35mof[39m view[33m.[39mstages) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/operations.test.ts[2m > [22mGET /v1/backoffice/operations[2m > [22mlists the slowest decisions first, with what explains them
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'parse')[39m
+[36m [2m❯[22m test/backoffice/operations.test.ts:[2m60:39[22m[39m
+    [90m 58|[39m   it('lists the slowest decisions first, with what explains them', asy…
+    [90m 59|[39m     const answer = await call(app, 'GET', '/v1/backoffice/operations',…
+    [90m 60|[39m     [35mconst[39m view [33m=[39m [33mOperationsViewSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 61|[39m     [34mexpect[39m(view[33m.[39mworst[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m 62|[39m     [34mexpect[39m(view[33m.[39mworst[33m.[39mlength)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m10[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/operations.test.ts[2m > [22mGET /v1/backoffice/operations[2m > [22mkeeps only the window and at most ten decisions
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'parse')[39m
+[36m [2m❯[22m test/backoffice/operations.test.ts:[2m80:39[22m[39m
+    [90m 78|[39m     )[33m;[39m
+    [90m 79|[39m     const answer = await call(app, 'GET', '/v1/backoffice/operations',…
+    [90m 80|[39m     [35mconst[39m view [33m=[39m [33mOperationsViewSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 81|[39m     [34mexpect[39m(view[33m.[39maccepted)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m 82|[39m     [34mexpect[39m(view[33m.[39mworst[33m.[39m[34mevery[39m((item) [33m=>[39m item[33m.[39mtotalMs [33m<[39m [34m9999[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/operations.test.ts[2m > [22mGET /v1/backoffice/operations[2m > [22mneeds a session
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/backoffice/operations.test.ts:[2m86:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

@@ -35,6 +35,8 @@ Three user-facing pieces in GANNAR style (`docs/design-tokens.md`), all i18n `en
 - **CA-8:** Simulator duplicates and reorders requests and the end reconciliation still holds - `apps/simulator/test/chaos-mode.test.ts`
 - **CA-9:** Keyboard-only use of the bet slip and the rules form; labels on all controls; AA contrast - `apps/web/e2e/a11y.spec.ts`
 - **CA-10:** Components use only tokens from `packages/ui` - `packages/ui/test/tokens.test.ts`
+- **CA-11:** A pick the match no longer offers (or has suspended) is said so in the slip, blocks Place bet and can be removed; the browser sends the price it shows and the BFF rejects with `MARKET_SUSPENDED` or `ODDS_CHANGED`, moving no money (autonomous decision, see D929) - `apps/web/test/slip-t68.test.tsx`, `apps/web/test/player/handlers.test.ts`, `apps/web/e2e/slip-gone-pick.spec.ts`
+- **CA-12:** A retried bet is the same bet: the browser sends one key per attempt, the BFF derives `reserveId` from it and looks the bet up before the odds check, and a lost debit answer keeps the ticket. An empty slip polls no match; two or more picks show why they cannot be placed; a suspended market goes to the API whatever its price (autonomous decision, see D930) - `apps/web/test/player/handlers.test.ts`, `apps/web/test/slip-t69.test.tsx`
 
 ## Threats
 T-05 (operator auth), T-04 (rule tampering), XSS in decision explanations (all values rendered escaped; CSP without `unsafe-inline`).

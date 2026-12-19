@@ -22,6 +22,7 @@ const balance = {
 const winner: DemoMatch['markets'][number] = {
   market: 'match_winner',
   isLive: true,
+  isSuspended: false,
   selections: [
     { selectionId: 'home', label: 'home', odds: '2.00' },
     { selectionId: 'away', label: 'away', odds: '3.00' },
@@ -33,7 +34,16 @@ const base: DemoMatch = {
   awayTeam: 'Newcastle',
   startsAt: new Date(Date.now() - 36e5).toISOString(),
   isLive: true,
-  live: { minute: 38, homeScore: 1, awayScore: 0 },
+  phase: '1H',
+  asOf: new Date().toISOString(),
+  live: {
+    minute: 38,
+    elapsedSeconds: 2280,
+    running: true,
+    homeScore: 1,
+    awayScore: 0,
+    events: [],
+  },
   markets: [winner],
 };
 const COLUMNS = ['match_winner', 'total_goals'] as const;

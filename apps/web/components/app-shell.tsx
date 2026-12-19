@@ -1,6 +1,6 @@
 'use client';
 
-import { Gauge, LayoutDashboard, ListChecks, Scale, Trophy, Users } from 'lucide-react';
+import { Activity, Gauge, LayoutDashboard, ListChecks, Scale, Trophy, Users } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactElement, ReactNode } from 'react';
@@ -16,7 +16,7 @@ export type ShellSection = 'play' | 'backoffice';
 
 interface NavEntry {
   href: string;
-  labelKey: 'play' | 'backoffice' | 'overview' | 'players' | 'decisions' | 'rules';
+  labelKey: 'play' | 'backoffice' | 'overview' | 'players' | 'decisions' | 'rules' | 'operations';
   icon: ReactElement;
 }
 
@@ -46,6 +46,11 @@ const BACKOFFICE_ENTRIES: readonly NavEntry[] = [
     href: `${BACKOFFICE_PATH}/decisions`,
     labelKey: 'decisions',
     icon: <ListChecks aria-hidden={true} className={ICON_CLASS} />,
+  },
+  {
+    href: `${BACKOFFICE_PATH}/operations`,
+    labelKey: 'operations',
+    icon: <Activity aria-hidden={true} className={ICON_CLASS} />,
   },
   {
     href: `${BACKOFFICE_PATH}/rules`,
