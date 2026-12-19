@@ -472,6 +472,17 @@ Problems seen on prod (owner screenshot):
 
 **Dep.:** T55b (B) · **Size:** L (split A/B)
 
+**Before merge and deploy (supervisor, review of a9ea96d):**
+- Migrations of this task are renumbered above `1766016003100`: prod already applied it and `db/migrate.ts` runs with `checkOrder`. A test upgrades from 3100.
+- The deploy stops the old API replicas before migrating, so no open bet escapes the pre-fixture marking.
+
+### - [ ] T68 [B]: Bet slip when a pick is gone or its price moved (found 2026-12-18)
+**Acceptance:**
+- A pick no longer offered is shown as such, Place bet is disabled and it can be removed; the BFF answers `MARKET_SUSPENDED`, not `VALIDATION_FAILED`.
+- The BFF never places at a price the player did not see: the browser sends the odds it shows and gets `ODDS_CHANGED` if they differ.
+**Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
+**Dep.:** T67 · **Size:** S
+
 ### - [x] T56 [A]: Risk counters in the money transaction
 Move the player risk counter update (D121) into the same PL/pgSQL transaction as the money commit, so the lag and the counter lost on a crash disappear.
 **Acceptance:**
