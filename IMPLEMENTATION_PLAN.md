@@ -598,6 +598,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 ## Loop log - lane A
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-19 | T120 | (this commit) | `*-T120-risk-analysis-before-pass.txt`, `*-T120-risk-analysis-after-pass.txt`, `*-T120-lint-pass.txt`, `*-T120-full-pass.txt` | Root lint green again: `bench/risk-analysis.ts` restructured, no rule change; printed numbers identical |
 | 2026-12-19 | T117 | (this commit) | `*-T117-risk-analysis-pass.txt`, `*-T117-typecheck-pass.txt`, `*-T117-lint-pass.txt`, `*-T117-risk-tests-pass.txt` | `docs/risk-justification.md`: loss bounds, thresholds, rates over 200 seeds; casual false positive 19% in 15 min, defaults kept (D165); no rule change. Full suite not run (lane B e2e running) |
 | 2026-12-19 | T116 | (this commit) | `*-T116-public-surface-red-FAIL.txt`, `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-audit-prod-pass.txt`, `*-T116-full-*` | Security review of the public surface: no High or Medium; two Lows fixed in the API (unstorable text gave 500, `/ready` queued one pool client per request, D164); web Lows listed |
 | 2026-12-19 | T115 | (this commit) | `*-T115-quality-gate-after-fix-pass.txt`, `*-T115-typecheck-lint-pass.txt`, `*-T115-risk-tests-pass.txt` | `docs/publish-check.md`: no real secret; P1-P8 need the owner's decision. Gates pass (nestjs-doctor 100). Full test suite not run |

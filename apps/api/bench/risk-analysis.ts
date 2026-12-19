@@ -88,16 +88,28 @@ interface Open {
   readonly events: readonly string[];
 }
 
+/** A value the data must hold; a missing one stops the script. */
+function required<T>(value: T | undefined, name: string): T {
+  if (value === undefined) throw new Error(`missing ${name}`);
+  return value;
+}
+
+/** The open bets and the event liability of one run, shared by all its players. */
+interface Book {
+  readonly rules: RuleSet;
+  readonly open: Map<string, Open>;
+  readonly liability: Map<string, bigint>;
+}
+
 function hardLimitReasons(
-  rules: RuleSet,
+  book: Book,
   level: RiskLevel,
   bet: PlannedBet,
   state: PlayerState,
-  liability: ReadonlyMap<string, bigint>,
 ): ReasonCode[] {
   if (level === 'BLOCKED') return ['PLAYER_BLOCKED'];
   const isLive = bet.selections.some((selection) => selection.isLive);
-  const limits = effectiveLimits(rules, level, isLive);
+  const limits = effectiveLimits(book.rules, level, isLive);
   const cap = (code: ReasonCode): bigint => parseMoney(limits[code] ?? '0.00');
   const stake = parseMoney(bet.stake);
   const payout = parseMoney(bet.potentialPayout);
@@ -111,7 +123,7 @@ function hardLimitReasons(
   if (recent + 1 > Number(limits.VELOCITY_LIMIT)) reasons.push('VELOCITY_LIMIT');
   if (reasons.length > 0) return reasons;
   const eventCap = cap('EVENT_LIABILITY_LIMIT');
-  const isFull = bet.selections.some((s) => (liability.get(s.eventId) ?? 0n) + net > eventCap);
+  const isFull = bet.selections.some((s) => (book.liability.get(s.eventId) ?? 0n) + net > eventCap);
   return isFull ? ['EVENT_LIABILITY_LIMIT'] : [];
 }
 
@@ -128,78 +140,90 @@ function rescore(state: PlayerState, rules: RuleSet, nowMs: number): void {
   if (RANK[state.level.level] > RANK[state.top]) state.top = state.level.level;
 }
 
+function newPlayer(profile: DemoProfile): PlayerState {
+  return {
+    profile,
+    counters: EMPTY_COUNTERS,
+    level: { level: 'LOW', belowThresholdSince: null },
+    top: 'LOW',
+    hits: new Set(),
+    decisionTimesMs: [],
+    exposure: 0n,
+    bets: 0,
+    refusedByLevel: 0,
+    refused: 0,
+  };
+}
+
+/** Opens (or, with a negative amount, closes) an amount on every event of a bet. */
+function addLiability(book: Book, events: readonly string[], amount: bigint): void {
+  for (const id of events) book.liability.set(id, (book.liability.get(id) ?? 0n) + amount);
+}
+
+function place(book: Book, state: PlayerState, bet: PlannedBet, nowMs: number): void {
+  const level = state.level.level;
+  const reasons = hardLimitReasons(book, level, bet, state);
+  state.bets += 1;
+  state.decisionTimesMs = [...state.decisionTimesMs.slice(-30), nowMs];
+  const stake = parseMoney(bet.stake);
+  if (reasons.length > 0) {
+    state.refused += 1;
+    if (level !== 'LOW' && hardLimitReasons(book, 'LOW', bet, state).length === 0) {
+      state.refusedByLevel += 1;
+    }
+  } else {
+    const net = parseMoney(bet.potentialPayout) - stake;
+    const events = bet.selections.map((s) => s.eventId);
+    book.open.set(bet.reserveId, { net, events });
+    state.exposure += net;
+    addLiability(book, events, net);
+  }
+  state.counters = recordReserve(
+    state.counters,
+    {
+      stakeMinor: stake,
+      oddsScaled: bet.selections.map((s) => parseOdds(s.odds)),
+      isLive: bet.selections.some((s) => s.isLive),
+      reasonCodes: reasons,
+      atMs: nowMs,
+    },
+    book.rules,
+  );
+}
+
+/** False when the bet was refused, so there is nothing to settle. */
+function settle(book: Book, state: PlayerState, bet: PlannedBet): boolean {
+  const held = book.open.get(bet.reserveId);
+  if (!held) return false;
+  book.open.delete(bet.reserveId);
+  state.exposure -= held.net;
+  addLiability(book, held.events, -held.net);
+  state.counters = recordSettlement(state.counters, {
+    stakeMinor: parseMoney(bet.stake),
+    payoutMinor: bet.result === 'WON' ? parseMoney(bet.potentialPayout) : 0n,
+    result: bet.result,
+  });
+  return true;
+}
+
 /** Plays one plan in time order, as apps/api/test/risk/profile-hit-table.test.ts does. */
 function play(plan: Plan, rules: RuleSet): PlayerState[] {
   const players = new Map<string, PlayerState>(
-    plan.players.map((player) => [
-      player.playerId,
-      {
-        profile: player.profile,
-        counters: EMPTY_COUNTERS,
-        level: { level: 'LOW', belowThresholdSince: null },
-        top: 'LOW',
-        hits: new Set(),
-        decisionTimesMs: [],
-        exposure: 0n,
-        bets: 0,
-        refusedByLevel: 0,
-        refused: 0,
-      },
-    ]),
+    plan.players.map((player) => [player.playerId, newPlayer(player.profile)]),
   );
   const steps = plan.bets.flatMap((bet) => [
     { atMs: bet.placeAtMs, kind: 'place' as const, bet },
     { atMs: bet.settleAtMs, kind: 'settle' as const, bet },
   ]);
   steps.sort((a, b) => a.atMs - b.atMs || (a.kind === 'place' ? -1 : 1));
-  const open = new Map<string, Open>();
-  const liability = new Map<string, bigint>();
+  const book: Book = { rules, open: new Map(), liability: new Map() };
   let nowMs = T0;
   for (const { atMs, kind, bet } of steps) {
     nowMs = Math.max(nowMs, T0 + atMs);
     const state = players.get(bet.playerId);
     if (!state) continue;
-    const stake = parseMoney(bet.stake);
-    const payout = parseMoney(bet.potentialPayout);
-    if (kind === 'place') {
-      const level = state.level.level;
-      const reasons = hardLimitReasons(rules, level, bet, state, liability);
-      state.bets += 1;
-      state.decisionTimesMs = [...state.decisionTimesMs.slice(-30), nowMs];
-      if (reasons.length > 0) {
-        state.refused += 1;
-        if (level !== 'LOW' && hardLimitReasons(rules, 'LOW', bet, state, liability).length === 0) {
-          state.refusedByLevel += 1;
-        }
-      } else {
-        const events = bet.selections.map((s) => s.eventId);
-        open.set(bet.reserveId, { net: payout - stake, events });
-        state.exposure += payout - stake;
-        for (const id of events) liability.set(id, (liability.get(id) ?? 0n) + payout - stake);
-      }
-      state.counters = recordReserve(
-        state.counters,
-        {
-          stakeMinor: stake,
-          oddsScaled: bet.selections.map((s) => parseOdds(s.odds)),
-          isLive: bet.selections.some((s) => s.isLive),
-          reasonCodes: reasons,
-          atMs: nowMs,
-        },
-        rules,
-      );
-    } else {
-      const held = open.get(bet.reserveId);
-      if (!held) continue;
-      open.delete(bet.reserveId);
-      state.exposure -= held.net;
-      for (const id of held.events) liability.set(id, (liability.get(id) ?? 0n) - held.net);
-      state.counters = recordSettlement(state.counters, {
-        stakeMinor: stake,
-        payoutMinor: bet.result === 'WON' ? payout : 0n,
-        result: bet.result,
-      });
-    }
+    if (kind === 'place') place(book, state, bet, nowMs);
+    else if (!settle(book, state, bet)) continue;
     rescore(state, rules, nowMs);
   }
   return [...players.values()];
@@ -305,6 +329,9 @@ function measure(
   );
 }
 
+const ratesOf = (rates: ReadonlyMap<DemoProfile, Rates>, profile: DemoProfile): Rates =>
+  required(rates.get(profile), `rates of ${profile}`);
+
 const percent = (part: number, whole: number): string =>
   whole === 0 ? '0.0%' : `${((100 * part) / whole).toFixed(1)}%`;
 
@@ -332,9 +359,17 @@ function ratesReport(seeds: number, minutes: number): void {
   );
   const rates = measure(DEFAULTS, seeds, minutes);
   table(
-    ['Profile', 'Reaches MEDIUM+', '95% interval (%)', 'HIGH+', 'BLOCKED', 'Bets refused', 'Refused because of the level'],
+    [
+      'Profile',
+      'Reaches MEDIUM+',
+      '95% interval (%)',
+      'HIGH+',
+      'BLOCKED',
+      'Bets refused',
+      'Refused because of the level',
+    ],
     DEMO_PROFILES.map((profile) => {
-      const r = rates.get(profile)!;
+      const r = ratesOf(rates, profile);
       return [
         profile,
         percent(r.medium, r.players),
@@ -350,7 +385,7 @@ function ratesReport(seeds: number, minutes: number): void {
   table(
     ['Profile', ...SIGNAL_CODES],
     DEMO_PROFILES.map((profile) => {
-      const r = rates.get(profile)!;
+      const r = ratesOf(rates, profile);
       return [profile, ...SIGNAL_CODES.map((c) => percent(r.hits.get(c) ?? 0, r.players))];
     }),
   );
@@ -372,18 +407,30 @@ const tiers = (...values: [number, number][]): { threshold: number; points: numb
 
 const VARIANTS: ReadonlyArray<readonly [string, Change]> = [
   ['defaults', (rules) => rules],
-  ['SHARP_PROFIT ratio 0.25 / 0.5', signalChange('SHARP_PROFIT', { tiers: tiers([0.25, 25], [0.5, 40]) })],
-  ['SHARP_PROFIT ratio 1.0 / 2.0', signalChange('SHARP_PROFIT', { tiers: tiers([1, 25], [2, 40]) })],
+  [
+    'SHARP_PROFIT ratio 0.25 / 0.5',
+    signalChange('SHARP_PROFIT', { tiers: tiers([0.25, 25], [0.5, 40]) }),
+  ],
+  [
+    'SHARP_PROFIT ratio 1.0 / 2.0',
+    signalChange('SHARP_PROFIT', { tiers: tiers([1, 25], [2, 40]) }),
+  ],
   ['SHARP_PROFIT minSample 10', signalChange('SHARP_PROFIT', { minSample: 10 })],
   ['SHARP_PROFIT minSample 30', signalChange('SHARP_PROFIT', { minSample: 30 })],
   ['SHARP_PROFIT minSample 40', signalChange('SHARP_PROFIT', { minSample: 40 })],
   ['STAKE_SPIKE 3x / 6x', signalChange('STAKE_SPIKE', { tiers: tiers([3, 20], [6, 35]) })],
   ['STAKE_SPIKE 8x / 15x', signalChange('STAKE_SPIKE', { tiers: tiers([8, 20], [15, 35]) })],
-  ['STAKE_SPIKE 20/35 -> 25/35 points', signalChange('STAKE_SPIKE', { tiers: tiers([5, 25], [10, 35]) })],
+  [
+    'STAKE_SPIKE 20/35 -> 25/35 points',
+    signalChange('STAKE_SPIKE', { tiers: tiers([5, 25], [10, 35]) }),
+  ],
   ['LIVE_HEAVY share 0.5', signalChange('LIVE_HEAVY', { tiers: tiers([0.5, 10]) })],
   ['LIVE_HEAVY share 0.95', signalChange('LIVE_HEAVY', { tiers: tiers([0.95, 10]) })],
   ['BURST_CADENCE 5 / 10 bets', signalChange('BURST_CADENCE', { tiers: tiers([5, 15], [10, 30]) })],
-  ['BURST_CADENCE 15 / 30 bets', signalChange('BURST_CADENCE', { tiers: tiers([15, 15], [30, 30]) })],
+  [
+    'BURST_CADENCE 15 / 30 bets',
+    signalChange('BURST_CADENCE', { tiers: tiers([15, 15], [30, 30]) }),
+  ],
   ['LIMIT_PROBING 2 rejections', signalChange('LIMIT_PROBING', { tiers: tiers([2, 20]) })],
   ['LIMIT_PROBING 6 rejections', signalChange('LIMIT_PROBING', { tiers: tiers([6, 20]) })],
   ['LIMIT_PROBING 25 points', signalChange('LIMIT_PROBING', { tiers: tiers([3, 25]) })],
@@ -391,10 +438,19 @@ const VARIANTS: ReadonlyArray<readonly [string, Change]> = [
   ['LONGSHOT_ACCA share 0.75', signalChange('LONGSHOT_ACCA', { tiers: tiers([0.75, 10]) })],
   ['HIGH_REJECT_RATIO 0.3', signalChange('HIGH_REJECT_RATIO', { tiers: tiers([0.3, 10]) })],
   ['HIGH_REJECT_RATIO 0.7', signalChange('HIGH_REJECT_RATIO', { tiers: tiers([0.7, 10]) })],
-  ['MEDIUM from score 20', (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, MEDIUM: 20 } })],
-  ['MEDIUM from score 35', (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, MEDIUM: 35 } })],
+  [
+    'MEDIUM from score 20',
+    (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, MEDIUM: 20 } }),
+  ],
+  [
+    'MEDIUM from score 35',
+    (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, MEDIUM: 35 } }),
+  ],
   ['HIGH from score 40', (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, HIGH: 40 } })],
-  ['BLOCKED from score 60', (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, BLOCKED: 60 } })],
+  [
+    'BLOCKED from score 60',
+    (r) => ({ ...r, levelThresholds: { ...r.levelThresholds, BLOCKED: 60 } }),
+  ],
 ];
 
 function sensitivityReport(seeds: number, minutes: number): void {
@@ -409,7 +465,7 @@ function sensitivityReport(seeds: number, minutes: number): void {
       return [
         name,
         ...DEMO_PROFILES.map((profile) => {
-          const r = rates.get(profile)!;
+          const r = ratesOf(rates, profile);
           return `${percent(r.medium, r.players)} (${percent(r.high, r.players)})`;
         }),
       ];
@@ -423,16 +479,25 @@ const major = (minor: bigint): string => formatMoney(minor).replace(/\B(?=(\d{3}
 
 function lossReport(): void {
   const levels: RiskLevel[] = ['LOW', 'MEDIUM', 'HIGH', 'BLOCKED'];
-  console.log('\n### Hard limits and worst-case loss per level (USD, computed from the default rules)\n');
+  console.log(
+    '\n### Hard limits and worst-case loss per level (USD, computed from the default rules)\n',
+  );
   const minStake = parseMoney(DEFAULTS.limits.minStake.base);
   const rows = levels.map((level) => {
     const limits = effectiveLimits(DEFAULTS, level);
-    const of = (code: string): bigint => (level === 'BLOCKED' ? 0n : parseMoney(limits[code]!));
-    const live = level === 'BLOCKED' ? 0n : parseMoney(effectiveLimits(DEFAULTS, level, true).STAKE_ABOVE_MAX!);
+    const of = (code: string): bigint =>
+      level === 'BLOCKED' ? 0n : parseMoney(required(limits[code], code));
+    const live =
+      level === 'BLOCKED'
+        ? 0n
+        : parseMoney(
+            required(effectiveLimits(DEFAULTS, level, true).STAKE_ABOVE_MAX, 'live max stake'),
+          );
     const payout = of('PAYOUT_ABOVE_MAX');
     const exposure = of('PLAYER_EXPOSURE_LIMIT');
     const perBet = payout === 0n ? 0n : payout - minStake;
-    const velocity = level === 'BLOCKED' ? 0n : BigInt(limits.VELOCITY_LIMIT!);
+    const velocity =
+      level === 'BLOCKED' ? 0n : BigInt(required(limits.VELOCITY_LIMIT, 'VELOCITY_LIMIT'));
     const betsPerDay = velocity * 8_640n;
     return [
       level,
@@ -447,9 +512,23 @@ function lossReport(): void {
     ];
   });
   table(
-    ['Level', 'Max stake', 'Max stake live', 'Max payout', 'Player open net (also: one player, one event)', 'Event net liability', 'Bets per 10 s', 'Worst loss on one bet', 'Arithmetic ceiling per player per day'],
+    [
+      'Level',
+      'Max stake',
+      'Max stake live',
+      'Max payout',
+      'Player open net (also: one player, one event)',
+      'Event net liability',
+      'Bets per 10 s',
+      'Worst loss on one bet',
+      'Arithmetic ceiling per player per day',
+    ],
     rows,
   );
+  lossBounds();
+}
+
+function lossBounds(): void {
   // A winner under detection: SHARP_PROFIT needs `minSample` settled bets before it can fire.
   const before = BigInt((DEFAULTS.signals.SHARP_PROFIT.minSample ?? 1) - 1);
   const bet = parseMoney(DEFAULTS.limits.maxPayout.base);
@@ -480,9 +559,14 @@ function costReport(seeds: number): void {
     return percent(own.filter(over).length, own.length);
   };
   const legit: DemoProfile[] = ['casual', 'high_roller'];
-  const stakeOver = (cap: string) => (bet: PlannedBet): boolean => parseMoney(bet.stake) > parseMoney(cap);
-  const payoutOver = (cap: string) => (bet: PlannedBet): boolean =>
-    parseMoney(bet.potentialPayout) > parseMoney(cap);
+  const stakeOver =
+    (cap: string) =>
+    (bet: PlannedBet): boolean =>
+      parseMoney(bet.stake) > parseMoney(cap);
+  const payoutOver =
+    (cap: string) =>
+    (bet: PlannedBet): boolean =>
+      parseMoney(bet.potentialPayout) > parseMoney(cap);
   table(
     ['Cap', ...legit],
     [
@@ -522,7 +606,10 @@ function casualReport(seeds: number): void {
       ...durations.map((minutes) => {
         const rates = measure(change(DEFAULTS), seeds, minutes, mix);
         return mix
-          .map((profile) => percent(rates.get(profile)!.medium, rates.get(profile)!.players))
+          .map((profile) => {
+            const r = ratesOf(rates, profile);
+            return percent(r.medium, r.players);
+          })
           .join(' / ');
       }),
     ]),

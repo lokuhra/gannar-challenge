@@ -705,3 +705,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: new gaps (casual and high-roller false positives, no daily loss limit, publication findings, web lows W1/W2); estimate 80 to 81.
 - Discarded: raising performance or front (nothing new was measured or inspected there).
 - Verified: by reading the saved runs and the code; no test, build or container run, so there is no new evidence file.
+
+## T120 - lint green again on the risk analysis script (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: fix the 12 root lint errors of `apps/api/bench/risk-analysis.ts` (T117 was reported green without the root lint) by restructuring, with identical printed numbers.
+- Kept: `play` split into `place` and `settle` over a shared book; a `required` helper instead of non-null assertions; Prettier formatting applied.
+- Discarded: eslint-disable comments and rule changes.
+- Verified: `*-T120-risk-analysis-before-pass.txt` and `*-after-pass.txt` (output identical from the first script line on), `*-T120-lint-FAIL.txt` (one error left), `*-T120-lint-pass.txt`, `*-T120-typecheck-pass.txt`, `*-T120-full-pass.txt`.
