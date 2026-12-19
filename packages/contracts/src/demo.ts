@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { BetStateSchema, DemoProfileSchema, SettleResultSchema } from './enums';
+import {
+  BetStateSchema,
+  DemoProfileSchema,
+  MatchEventTypeSchema,
+  MatchPhaseSchema,
+  SettleResultSchema,
+  SuspensionReasonSchema,
+  TeamSideSchema,
+} from './enums';
 import {
   CurrencySchema,
   DateTimeSchema,
@@ -10,6 +18,13 @@ import {
   ReserveIdSchema,
 } from './primitives';
 import { BalanceSchema, SelectionSchema } from './wallet';
+
+export const MatchEventSchema = z.strictObject({
+  minute: z.int().min(1).max(90),
+  team: TeamSideSchema,
+  type: MatchEventTypeSchema,
+});
+export type MatchEvent = z.infer<typeof MatchEventSchema>;
 
 export const DemoMatchSchema = z.object({
   matchId: EventIdSchema,
@@ -22,16 +37,34 @@ export const DemoMatchSchema = z.object({
   homeTeam: z.string(),
   awayTeam: z.string(),
   startsAt: DateTimeSchema,
+  /** True in the first half, half-time and the second half; false before kickoff and from full time. */
   isLive: z.boolean(),
   /**
-   * Only on live matches: the clock and the score so far, from goals before the current minute.
-   * Never the final score or a future goal (that stays behind the settlement results, T47).
+   * Where the match is (T67): PRE before kickoff, 1H, HT, 2H, FT from the final whistle. A match
+   * in FT past its two-minute window is finished: it has no markets and is not in the list.
+   */
+  phase: MatchPhaseSchema,
+  /** The moment the server computed this state at: the clock ticks on from here (`MATCH_CLOCK_SPEED`). */
+  asOf: DateTimeSchema,
+  /**
+   * From kickoff to the end of full time: the clock, the score and the events so far, from the
+   * timeline of the viewing player. Never a future goal (that stays behind the settlement, T47).
    */
   live: z
     .strictObject({
       minute: z.int().min(1).max(90),
+      /** Match seconds, 0..5400; frozen at half-time and at full time. */
+      elapsedSeconds: z.int().min(0).max(5400),
+      /** False at half-time and at full time. */
+      running: z.boolean(),
       homeScore: z.int().min(0),
       awayScore: z.int().min(0),
+      /** Goals, corners and cards so far, oldest first. */
+      events: z.array(MatchEventSchema),
+      /** While present the markets are locked: a goal or a red card just happened. */
+      suspension: z
+        .strictObject({ reason: SuspensionReasonSchema, until: DateTimeSchema })
+        .optional(),
     })
     .optional(),
   markets: z.array(
@@ -43,6 +76,8 @@ export const DemoMatchSchema = z.object({
       /** The line of a line market as text (`2.5`, `-1`, `15-30`), shown in the label (T47). */
       line: z.string().optional(),
       isLive: z.boolean(),
+      /** True while the market is locked (a goal or a red card just happened); a bet on it is refused. */
+      isSuspended: z.boolean(),
       selections: z.array(
         z.object({
           selectionId: z.string(),

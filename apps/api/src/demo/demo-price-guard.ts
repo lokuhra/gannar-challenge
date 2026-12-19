@@ -48,7 +48,8 @@ export class DemoPriceGuard {
         generateMatch(selection.eventId, now, this.secret, playerId);
       matches.set(selection.eventId, match);
       const market = match.markets.find((item) => item.market === selection.market);
-      if (market === undefined) {
+      // Not on offer: closed by the live play, locked after a goal or a red card, or a finished match.
+      if (market === undefined || market.isSuspended) {
         suspended += 1;
         continue;
       }

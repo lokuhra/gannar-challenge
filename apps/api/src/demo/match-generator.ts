@@ -1,18 +1,24 @@
 import { randomBytes } from 'node:crypto';
 import {
+  CATALOGUE_IDS,
   MARKET_DEFS,
-  classifyDemoEvent,
+  catalogueSlot,
+  clockAt,
   formatOdds,
   instanceOf,
-  instanceStart,
+  matchMinute,
+  realTimeOfMatchSecond,
   settleMarket,
   type DemoMatch,
   type DemoMatchResults,
   type MarketDef,
+  type MatchClock,
+  type MatchEvent,
   type MatchFacts,
   type Side,
   type TeamEvent,
 } from 'contracts';
+import { LEAGUES, fixtureOf, type League } from './fixtures';
 import { poissonPmf, priceModel, share, type MatchModel } from './market-pricing';
 import { rngFor } from './seeded-rng';
 
@@ -41,65 +47,20 @@ const MAX_ID_LENGTH = 64;
 const ANONYMOUS = '';
 const HALF_MINUTES = 45;
 const EVENTS_PER_HALF_CAP = 20;
-const CATALOGUE_SIZE = 24;
 const UPCOMING_WINDOW_MINUTES = 4 * 24 * 60;
 
-const TEAMS = [
-  'Atlético Norte',
-  'Deportivo Sur',
-  'Real Costa',
-  'Unión Andina',
-  'Club Libertad',
-  'Sporting Bahía',
-  'Racing Valle',
-  'Estudiantes del Plata',
-  'Independiente Austral',
-  'Municipal Central',
-  'Juventud Oriental',
-  'Academia Pampa',
-] as const;
-/** Fictional Colombian clubs for the Colombian and CONMEBOL competitions. */
-const TEAMS_CO = [
-  'Leones de Antioquia',
-  'Halcones del Caribe',
-  'Cóndores de Boyacá',
-  'Tigres del Llano',
-  'Cafeteros FC',
-  'Águilas del Pacífico',
-  'Real Santander Sur',
-  'Deportivo Magdalena',
-  'Club Sabana',
-  'Jaguares del Cauca',
-  'Titanes de Bogotá',
-  'Pumas del Tolima',
-] as const;
-interface League {
-  readonly name: string;
-  /** Absent for CONMEBOL: the flag shows a globe. */
-  readonly countryCode?: string;
-  readonly colombian: boolean;
-}
-/** Colombian football first (GANNAR is Colombian): repeated entries weigh the draw. */
-const BETPLAY: League = { name: 'Liga BetPlay DIMAYOR', countryCode: 'CO', colombian: true };
-const LEAGUES: readonly League[] = [
-  BETPLAY,
-  BETPLAY,
-  BETPLAY,
-  { name: 'Copa Colombia', countryCode: 'CO', colombian: true },
-  { name: 'Copa Colombia', countryCode: 'CO', colombian: true },
-  { name: 'CONMEBOL Libertadores', colombian: true },
-  { name: 'CONMEBOL Sudamericana', colombian: true },
-  { name: 'Premier League', countryCode: 'GB', colombian: false },
-  { name: 'LaLiga', countryCode: 'ES', colombian: false },
-  { name: 'Serie A', countryCode: 'IT', colombian: false },
-  { name: 'Bundesliga', countryCode: 'DE', colombian: false },
-];
 /** Kickoffs of upcoming matches: 12:00 to 22:30 in America/Bogota (UTC-5, no daylight saving). */
 const BOGOTA_OFFSET_MS = 5 * 3_600_000;
 const FIRST_SLOT_MINUTES = 12 * 60;
 const SLOTS_PER_DAY = 22;
 const SLOT_MINUTES = 30;
 const DAY_MS = 86_400_000;
+/** The list shows the fixtures that kick off within this window, besides the ones in play. */
+const LIST_AHEAD_MS = 12 * 3_600_000;
+/** After a goal or a red card the markets stay locked this long, then they are repriced. */
+const SUSPENSION_MS = 8_000;
+/** Share of the cards that are red (a minority); drawn apart from the timeline. */
+const RED_CARD_SHARE = 0.08;
 /** Futures simulated to price a live match given the score so far. */
 const LIVE_SIMULATIONS = 2000;
 /** A live market with a selection above this probability is suspended. */
@@ -117,36 +78,37 @@ function selectionIdOf(market: string, label: string): string {
 }
 
 interface Seed {
+  readonly leagueIndex: number;
   readonly homeIndex: number;
   readonly awayIndex: number;
-  readonly league: League;
-  readonly isLive: boolean;
-  readonly minutes: number;
   readonly upcomingMinutes: number;
   readonly model: MatchModel;
 }
 
-/** Every random choice of a match, drawn in a fixed order from one stream. */
+/**
+ * Every random choice of a match, drawn in a fixed order from one stream. The order and the number
+ * of draws never change: the model (and so the odds and the outcomes of every match id) stays what
+ * it was before the fixture schedule (T67). The league and the clubs of a catalogue match come
+ * from its fixture, not from here; a minted match takes them from the draws.
+ */
 function seedOf(matchId: string): Seed {
   const rng = rngFor(matchId, 'match');
-  const homeIndex = Math.floor(rng() * TEAMS.length);
-  const awayIndex = (homeIndex + 1 + Math.floor(rng() * (TEAMS.length - 1))) % TEAMS.length;
-  const league = LEAGUES[Math.floor(rng() * LEAGUES.length)] ?? BETPLAY;
-  // Only the catalogue plays live: the live pricing simulates the rest of the match, which must
-  // never be triggered by an arbitrary id (T47a H2).
-  const live = rng() < 0.4;
-  const isLive = live && classifyDemoEvent(matchId) === 'catalogue';
-  const minutes = 1 + Math.floor(rng() * 89);
+  const homeDraw = rng();
+  const awayDraw = rng();
+  const leagueIndex = Math.floor(rng() * LEAGUES.length);
+  rng(); // formerly the live flag
+  rng(); // formerly the live minute
   const goals = { home: 0.8 + rng() * 1.4, away: 0.6 + rng() * 1.3 };
   const corners = { home: 3.6 + goals.home * 1.5, away: 3 + goals.away * 1.4 };
   const cards = { home: 1.2 + rng() * 1.4, away: 1.2 + rng() * 1.4 };
   const upcomingMinutes = 5 + Math.floor(rng() * UPCOMING_WINDOW_MINUTES);
+  const clubs = LEAGUES[leagueIndex]?.teams.length ?? 18;
+  const homeIndex = Math.floor(homeDraw * clubs);
+  const awayIndex = (homeIndex + 1 + Math.floor(awayDraw * (clubs - 1))) % clubs;
   return {
+    leagueIndex,
     homeIndex,
     awayIndex,
-    league,
-    isLive,
-    minutes,
     upcomingMinutes,
     model: { goals, corners, cards },
   };
@@ -166,9 +128,6 @@ function upcomingKickoff(now: Date, upcomingMinutes: number): Date {
   const at = dayStart + slot * 60_000 + BOGOTA_OFFSET_MS;
   return new Date(at <= now.getTime() + 5 * 60_000 ? at + DAY_MS : at);
 }
-
-const countGoals = (events: readonly TeamEvent[], team: Side): number =>
-  events.filter((event) => event.team === team).length;
 
 /** Events up to and including `minute`: what a live match has shown so far. */
 function elapsedOf(facts: MatchFacts, minute: number): MatchFacts {
@@ -199,6 +158,8 @@ const LIVE_CACHE_LIMIT = 1000;
 /** Timelines are cheap to draw but drawn for every view; the same bounded cache keeps them. */
 const timelineCache = new Map<string, MatchFacts>();
 const TIMELINE_CACHE_LIMIT = 2000;
+const preMatchCache = new Map<string, Record<string, number[]>>();
+const PRE_MATCH_CACHE_LIMIT = 500;
 let simulationsRun = 0;
 
 /**
@@ -239,6 +200,7 @@ export function liveSimulationsRun(): number {
 export function resetLiveCache(): void {
   livePriceCache.clear();
   timelineCache.clear();
+  preMatchCache.clear();
   simulationsRun = 0;
   budget = budgetBurst;
   budgetAt = performance.now();
@@ -290,7 +252,8 @@ export function liveStateKey(
   playerId = ANONYMOUS,
 ): string {
   const instance = instanceOf(matchId, now);
-  const minute = liveMinute(matchId, now, instance);
+  const { clock } = clockOf(matchId, instance, now);
+  const minute = matchMinute(clock);
   const elapsed = elapsedOf(timelineOf(matchId, secret, instance, playerId), minute);
   return `${matchId}|${stateSignature(minute, elapsed)}`;
 }
@@ -363,10 +326,16 @@ function cachedLivePrices(
   );
 }
 
-/** The minute of a live match at `now`: minutes since its instance kicked off, 1..90. */
-function liveMinute(matchId: string, now: Date, instance: number): number {
-  const elapsed = Math.floor((now.getTime() - instanceStart(matchId, instance).getTime()) / 60_000);
-  return Math.min(90, Math.max(1, elapsed + 1));
+/** The clock of a catalogue match in `instance` at `now`; a minted match never kicks off. */
+function clockOf(
+  matchId: string,
+  instance: number,
+  now: Date,
+): { clock: MatchClock; kickoffMs: number } {
+  const slot = catalogueSlot(matchId);
+  const kickoffMs =
+    slot < 0 ? Number.POSITIVE_INFINITY : fixtureOf(matchId, slot, instance).kickoff.getTime();
+  return { clock: clockAt(kickoffMs, now.getTime()), kickoffMs };
 }
 
 /** The markets on offer and the probability of each selection: pre-match, or live and conditional. */
@@ -374,10 +343,13 @@ function offeredMarkets(
   matchId: string,
   seed: Seed,
   secret: string | null,
-  playing: Playing,
+  playing: Playing | undefined,
 ): { def: MarketDef; probabilities: readonly number[] }[] {
-  if (!seed.isLive) {
-    const all = priceModel(seed.model);
+  if (playing === undefined) {
+    // Pure by match id (the model never changes), so it is kept: a list prices ~25 pre-matches.
+    const all = remember(preMatchCache, PRE_MATCH_CACHE_LIMIT, matchId, () =>
+      priceModel(seed.model),
+    );
     return MARKET_DEFS.map((def) => ({ def, probabilities: all[def.id] ?? [] }));
   }
   const { open } = cachedLivePrices(matchId, seed, secret, playing);
@@ -387,10 +359,164 @@ function offeredMarkets(
   });
 }
 
+/** Whose view of which instance of which match: the timeline is drawn from all four. */
+interface Viewer {
+  readonly matchId: string;
+  readonly secret: string | null;
+  readonly instance: number;
+  readonly playerId: string;
+}
+
+/** The type of each card of the timeline: a minority are red, drawn apart so no stream shifts. */
+function cardTypes(viewer: Viewer, cards: readonly TeamEvent[]): MatchEvent['type'][] {
+  const { matchId, secret, instance, playerId } = viewer;
+  const rng = rngFor(matchId, `red#${String(instance)}#${playerId}`, secret);
+  return cards.map(() => (rng() < RED_CARD_SHARE ? 'RED_CARD' : 'YELLOW_CARD'));
+}
+
+/** What the clock says has happened: goals, corners and cards up to the current minute, in order. */
+function eventsOf(viewer: Viewer, facts: MatchFacts, minute: number): MatchEvent[] {
+  const seen = elapsedOf(facts, minute);
+  const kinds = cardTypes(viewer, facts.cards);
+  const all: MatchEvent[] = [
+    ...seen.goals.map((e): MatchEvent => ({ ...e, type: 'GOAL' })),
+    ...seen.corners.map((e): MatchEvent => ({ ...e, type: 'CORNER' })),
+    ...seen.cards.map((e, index): MatchEvent => ({ ...e, type: kinds[index] ?? 'YELLOW_CARD' })),
+  ];
+  return all.sort((a, b) => a.minute - b.minute);
+}
+
+/** The lock a goal or a red card of the current minute puts on the markets, while it lasts. */
+function suspensionOf(
+  events: readonly MatchEvent[],
+  clock: MatchClock,
+  kickoffMs: number,
+  nowMs: number,
+): { reason: 'GOAL' | 'RED_CARD'; until: string } | undefined {
+  if (!clock.running) return undefined;
+  const minute = matchMinute(clock);
+  const trigger = events.find(
+    (event) => event.minute === minute && (event.type === 'GOAL' || event.type === 'RED_CARD'),
+  );
+  if (trigger === undefined || (trigger.type !== 'GOAL' && trigger.type !== 'RED_CARD')) {
+    return undefined;
+  }
+  const until = realTimeOfMatchSecond(kickoffMs, (minute - 1) * 60) + SUSPENSION_MS;
+  return nowMs < until ? { reason: trigger.type, until: new Date(until).toISOString() } : undefined;
+}
+
+/** The fixture of a minted match: clubs from its draws, a Bogota-hour kickoff ahead, never live. */
+function mintedMatch(matchId: string, now: Date): DemoMatch {
+  const seed = seedOf(matchId);
+  const league = LEAGUES[seed.leagueIndex] as League;
+  return matchOf(matchId, now, {
+    league,
+    homeTeam: league.teams[seed.homeIndex] ?? '',
+    awayTeam: league.teams[seed.awayIndex] ?? '',
+    startsAt: upcomingKickoff(now, seed.upcomingMinutes),
+    clock: { phase: 'PRE', elapsedSeconds: 0, running: false, isFinished: false },
+  });
+}
+
+interface Shown {
+  readonly league: League;
+  readonly homeTeam: string;
+  readonly awayTeam: string;
+  readonly startsAt: Date;
+  readonly clock: MatchClock;
+}
+
+function matchOf(matchId: string, now: Date, shown: Shown, viewer?: Viewer): DemoMatch {
+  const { league, clock } = shown;
+  const isInPlay = clock.phase === '1H' || clock.phase === 'HT' || clock.phase === '2H';
+  const minute = matchMinute(clock);
+  const facts =
+    viewer === undefined || clock.phase === 'PRE'
+      ? undefined
+      : timelineOf(matchId, viewer.secret, viewer.instance, viewer.playerId);
+  const events = facts === undefined || viewer === undefined ? [] : eventsOf(viewer, facts, minute);
+  const suspension = isInPlay
+    ? suspensionOf(events, clock, shown.startsAt.getTime(), now.getTime())
+    : undefined;
+  const playing: Playing | undefined =
+    isInPlay && viewer !== undefined
+      ? {
+          // Locked: the last price, from before the goal or the card that locked it.
+          minute: suspension === undefined ? minute : minute - 1,
+          instance: viewer.instance,
+          playerId: viewer.playerId,
+        }
+      : undefined;
+  const goals = (side: Side): number =>
+    events.filter((event) => event.type === 'GOAL' && event.team === side).length;
+  return {
+    matchId,
+    competition: league.name,
+    ...(league.countryCode === undefined ? {} : { countryCode: league.countryCode }),
+    homeTeam: shown.homeTeam,
+    awayTeam: shown.awayTeam,
+    startsAt: shown.startsAt.toISOString(),
+    isLive: isInPlay,
+    phase: clock.phase,
+    asOf: now.toISOString(),
+    ...(clock.phase === 'PRE'
+      ? {}
+      : {
+          live: {
+            minute,
+            elapsedSeconds: clock.elapsedSeconds,
+            running: clock.running,
+            homeScore: goals('home'),
+            awayScore: goals('away'),
+            events,
+            ...(suspension === undefined ? {} : { suspension }),
+          },
+        }),
+    markets: isOffered(clock)
+      ? marketsOf(offeredMarkets(matchId, seedOf(matchId), viewer?.secret ?? null, playing), {
+          isLive: isInPlay,
+          isSuspended: suspension !== undefined,
+        })
+      : [],
+  };
+}
+
+/** The contract markets of the offered ones, with their prices. */
+function marketsOf(
+  offered: readonly { def: MarketDef; probabilities: readonly number[] }[],
+  state: { isLive: boolean; isSuspended: boolean },
+): DemoMatch['markets'] {
+  return offered.map(({ def, probabilities }) => ({
+    market: def.id,
+    group: def.group,
+    ...(def.line === undefined ? {} : { line: def.line }),
+    isLive: state.isLive,
+    isSuspended: state.isSuspended,
+    // A selection with no chance at all is not offered (never a 999.99 for nothing).
+    selections: def.selections.flatMap((label, index) =>
+      (probabilities[index] ?? 0) > 0
+        ? [
+            {
+              selectionId: selectionIdOf(def.id, label),
+              label,
+              odds: priced(probabilities[index] ?? 0),
+            },
+          ]
+        : [],
+    ),
+  }));
+}
+
+/** Nothing is offered from the final whistle on: a finished match is never bettable. */
+function isOffered(clock: MatchClock): boolean {
+  return clock.phase !== 'FT';
+}
+
 /**
- * The match of `matchId`. `now` only places `startsAt` (past when live, a Bogota-hour slot ahead
- * otherwise). A live match carries its clock and the score so far, from goals up to the current
- * minute of the secret timeline (never a later goal); the markets it offers are priced on that.
+ * The match of `matchId` as `playerId` sees it at `now`. A catalogue match is a fixture of the
+ * schedule (T67): before kickoff it shows its pre-match prices; from kickoff it carries the clock,
+ * the score and the events so far from the secret timeline of that player (never a later event) and
+ * live prices on that state; from full time it shows the final score and offers nothing.
  */
 export function generateMatch(
   matchId: string,
@@ -398,65 +524,43 @@ export function generateMatch(
   secret: string | null = null,
   playerId = ANONYMOUS,
 ): DemoMatch {
-  const seed = seedOf(matchId);
-  const pool = seed.league.colombian ? TEAMS_CO : TEAMS;
+  const slot = catalogueSlot(matchId);
+  if (slot < 0) return mintedMatch(matchId, now);
   const instance = instanceOf(matchId, now);
-  const minute = liveMinute(matchId, now, instance);
-  const startsAt = seed.isLive
-    ? instanceStart(matchId, instance)
-    : upcomingKickoff(now, seed.upcomingMinutes);
-  const sofar = seed.isLive
-    ? elapsedOf(timelineOf(matchId, secret, instance, playerId), minute)
-    : undefined;
-  return {
+  const fixture = fixtureOf(matchId, slot, instance);
+  return matchOf(
     matchId,
-    competition: seed.league.name,
-    ...(seed.league.countryCode === undefined ? {} : { countryCode: seed.league.countryCode }),
-    homeTeam: pool[seed.homeIndex] ?? pool[0],
-    awayTeam: pool[seed.awayIndex] ?? pool[1],
-    startsAt: startsAt.toISOString(),
-    isLive: seed.isLive,
-    ...(sofar === undefined
-      ? {}
-      : {
-          live: {
-            minute,
-            homeScore: countGoals(sofar.goals, 'home'),
-            awayScore: countGoals(sofar.goals, 'away'),
-          },
-        }),
-    markets: offeredMarkets(matchId, seed, secret, { minute, instance, playerId }).map(
-      ({ def, probabilities }) => ({
-        market: def.id,
-        group: def.group,
-        ...(def.line === undefined ? {} : { line: def.line }),
-        isLive: seed.isLive,
-        // A selection with no chance at all is not offered (never a 999.99 for nothing).
-        selections: def.selections.flatMap((label, index) =>
-          (probabilities[index] ?? 0) > 0
-            ? [
-                {
-                  selectionId: selectionIdOf(def.id, label),
-                  label,
-                  odds: priced(probabilities[index] ?? 0),
-                },
-              ]
-            : [],
-        ),
-      }),
-    ),
-  };
+    now,
+    {
+      league: fixture.league,
+      homeTeam: fixture.homeTeam,
+      awayTeam: fixture.awayTeam,
+      startsAt: fixture.kickoff,
+      clock: clockAt(fixture.kickoff.getTime(), now.getTime()),
+    },
+    { matchId, secret, playerId, instance },
+  );
 }
 
-/** The seeded catalogue: a fixed set of match ids, soonest kickoff first (live ones lead). */
+/**
+ * The schedule as the list shows it: what is in play or just finished (full time, for two
+ * minutes), and what kicks off in the next 12 hours; soonest first. A finished match is not here.
+ */
 export function generateCatalogue(
   now: Date,
   secret: string | null = null,
   playerId = ANONYMOUS,
 ): DemoMatch[] {
-  return Array.from({ length: CATALOGUE_SIZE }, (_, index) =>
-    generateMatch(`LM-${String(index + 1).padStart(2, '0')}`, now, secret, playerId),
-  ).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  return CATALOGUE_IDS.flatMap((matchId) => {
+    const instance = instanceOf(matchId, now);
+    const fixture = fixtureOf(matchId, catalogueSlot(matchId), instance);
+    const clock = clockAt(fixture.kickoff.getTime(), now.getTime());
+    const isAhead =
+      clock.phase === 'PRE' && fixture.kickoff.getTime() - now.getTime() <= LIST_AHEAD_MS;
+    return isAhead || (clock.phase !== 'PRE' && !clock.isFinished)
+      ? [generateMatch(matchId, now, secret, playerId)]
+      : [];
+  }).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }
 
 function drawCount(rng: () => number, lambda: number): number {

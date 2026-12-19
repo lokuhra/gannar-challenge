@@ -72,7 +72,9 @@ describe('T08 seeded match generator', () => {
     for (const match of matches) {
       for (const market of match.markets) expect(market.isLive).toBe(match.isLive);
       const started = new Date(match.startsAt).getTime() <= NOW.getTime();
-      expect(started).toBe(match.isLive);
+      // Started and not yet over is live; before kickoff and from full time it is not (T67).
+      expect(started).toBe(match.phase !== 'PRE');
+      expect(match.isLive).toBe(['1H', 'HT', '2H'].includes(match.phase));
     }
   });
 

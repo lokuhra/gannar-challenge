@@ -37,15 +37,29 @@ describe('per-player timelines', () => {
     // Five players over every live match do not all see the same score.
     expect(scores.size).toBeGreaterThan(live.length);
   });
+});
 
+describe('per-player prices', () => {
   it('the price guard compares with the view of the player who bets', () => {
-    const guard = new DemoPriceGuard(() => NOW, SECRET);
-    const id = CATALOGUE_IDS.find((item) => generateMatch(item, NOW, SECRET).live !== undefined);
-    if (id === undefined) throw new Error('no live match in the catalogue now');
+    const players = ['p-a', 'p-b', 'p-c', 'p-d', 'p-e'];
+    // A moment (explicit clock) at which a match is in play and open for all five players.
+    let at = NOW;
+    let id: string | undefined;
+    for (let step = 0; step < 120 && id === undefined; step += 1) {
+      at = new Date(NOW.getTime() + step * 3 * 60_000 + 7_000);
+      id = CATALOGUE_IDS.find((item) =>
+        players.every((player) => {
+          const view = generateMatch(item, at, SECRET, player);
+          return view.isLive && view.markets.length > 0 && !view.markets[0]?.isSuspended;
+        }),
+      );
+    }
+    if (id === undefined) throw new Error('no live match open for everyone in the next 6 hours');
+    const guard = new DemoPriceGuard(() => at, SECRET);
     let differs = 0;
     for (const player of ['p-b', 'p-c', 'p-d', 'p-e']) {
-      const mine = generateMatch(id, NOW, SECRET, 'p-a');
-      const theirs = generateMatch(id, NOW, SECRET, player);
+      const mine = generateMatch(id, at, SECRET, 'p-a');
+      const theirs = generateMatch(id, at, SECRET, player);
       const market = mine.markets.find((m) => theirs.markets.some((t) => t.market === m.market));
       const chosen = market?.selections[0];
       const other = theirs.markets

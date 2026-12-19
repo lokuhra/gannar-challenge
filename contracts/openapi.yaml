@@ -1144,7 +1144,7 @@ components:
 
     DemoMatch:
       type: object
-      required: [matchId, homeTeam, awayTeam, startsAt, isLive, markets]
+      required: [matchId, homeTeam, awayTeam, startsAt, isLive, phase, asOf, markets]
       properties:
         matchId: { $ref: '#/components/schemas/EventId' }
         competition: { type: string }
@@ -1152,26 +1152,50 @@ components:
         homeTeam: { type: string }
         awayTeam: { type: string }
         startsAt: { type: string, format: date-time }
-        isLive: { type: boolean }
+        isLive: { type: boolean, description: 'True in 1H, HT and 2H; false before kickoff and from full time' }
+        phase: { type: string, enum: [PRE, 1H, HT, 2H, FT], description: 'PRE before kickoff; FT from the final whistle (past its two-minute window the match is finished: no markets, not in the list)' }
+        asOf: { type: string, format: date-time, description: 'When the server computed this state; the clock ticks on from here at 10/3 match seconds per real second while running' }
         live:
           type: object
-          description: 'Live matches only: the clock and the score so far (goals before the current minute). Never the final score.'
-          required: [minute, homeScore, awayScore]
+          description: 'From kickoff to the end of full time: the clock, the score and the events so far, from the timeline of the viewing player. Never a future event.'
+          required: [minute, elapsedSeconds, running, homeScore, awayScore, events]
           additionalProperties: false
           properties:
             minute: { type: integer, minimum: 1, maximum: 90 }
+            elapsedSeconds: { type: integer, minimum: 0, maximum: 5400, description: 'Match seconds; frozen at half-time (2700) and at full time (5400)' }
+            running: { type: boolean, description: 'False at half-time and at full time' }
             homeScore: { type: integer, minimum: 0 }
             awayScore: { type: integer, minimum: 0 }
+            events:
+              type: array
+              description: 'Goals, corners and cards so far, oldest first'
+              items:
+                type: object
+                required: [minute, team, type]
+                additionalProperties: false
+                properties:
+                  minute: { type: integer, minimum: 1, maximum: 90 }
+                  team: { type: string, enum: [home, away] }
+                  type: { type: string, enum: [GOAL, CORNER, YELLOW_CARD, RED_CARD] }
+            suspension:
+              type: object
+              description: 'Present while the markets are locked after a goal or a red card'
+              required: [reason, until]
+              additionalProperties: false
+              properties:
+                reason: { type: string, enum: [GOAL, RED_CARD] }
+                until: { type: string, format: date-time }
         markets:
           type: array
           items:
             type: object
-            required: [market, isLive, selections]
+            required: [market, isLive, isSuspended, selections]
             properties:
               market: { type: string, description: 'Unique id of the market inside the match (total_goals_2_5); bets and results use it' }
               group: { type: string, description: 'Stable key of the market family, translated by the UI (total_goals). Defaults to market' }
               line: { type: string, description: 'Line of a line market as text (2.5, -1, 15-30), shown in the label' }
               isLive: { type: boolean }
+              isSuspended: { type: boolean, description: 'True while the market is locked (goal or red card just happened); a bet on it is refused with MARKET_SUSPENDED' }
               selections:
                 type: array
                 items:
