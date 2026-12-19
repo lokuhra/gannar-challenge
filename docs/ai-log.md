@@ -415,3 +415,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the reason codes and price guard of T47, the live match fixture of T67; tests written and seen failing first.
 - **Discarded:** new error codes in the frozen contract; forwarding the browser's odds to the API.
 - **Verified:** *-T68-web-red-FAIL.txt, then typecheck, lint, test (split by package), quality, smoke-prod and *-T68-e2e-2-pass.txt. The first full run stopped on a prettier warning, the first test run on a 5 s timeout with three suites in parallel, the first e2e on the login rate limit (429) because the new spec added two logins.
+
+## T45: self-check items F3, README block and signal table (lane A, 2026-12-19)
+
+- **Used:** the T45 self-check draft as the task list; the F3 test written first and seen failing (`T45-f3-refused-results-red-FAIL.txt`), then the migration `refused-results` and the repository change; the simulator's own seeded plan played through the real risk code for the signal table.
+- **Discarded:** keeping the refusal inside the SQL function (the exception rolls it back); a new table; recording debit and cancel refusals; tuning thresholds or the simulator to make the table look better (the weak spots are written in `docs/risk-signal-hits.md`).
+- **Verified:** `T45-f3-refused-results-pass.txt` (11 files, 71 tests around dead letters, expiry, state machine, migrations), `T45-signal-hits-per-profile-pass.txt` (deterministic, same table twice), api typecheck, eslint and prettier on the new files. Not run: the full workspace check, the stack, k6, chaos (supervisor was using the machine).

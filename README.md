@@ -25,6 +25,7 @@ How to read this file: every number links to the saved run that produced it (`do
 | Every decision, with alternatives discarded | [`docs/decisions.md`](docs/decisions.md) |
 | Task plan and loop log | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
 | How AI was used | [`AI.md`](AI.md) (summary), [`docs/ai-log.md`](docs/ai-log.md) (per task) |
+| Signals per simulator profile (measured, with the weak spots) | [`docs/risk-signal-hits.md`](docs/risk-signal-hits.md) |
 | Threat model and security review | [`docs/threat-model.md`](docs/threat-model.md), [`docs/security-review.md`](docs/security-review.md) |
 | AWS monthly cost | [`docs/aws-cost.md`](docs/aws-cost.md) |
 | Saved test, load and crash runs | [`docs/test-evidence/`](docs/test-evidence/) |

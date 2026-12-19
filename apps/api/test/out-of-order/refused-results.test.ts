@@ -60,7 +60,11 @@ describe('F3: refused results are kept in dead_letters', () => {
     const bet = await newBet();
     await elapseHold(db.pool, bet.reserveId);
     const before = await snapshot(db.pool, bet);
-    expectRejected(await operations.settle(settleRequest(bet, 'WON', '20.00')), 409, 'RESERVE_EXPIRED');
+    expectRejected(
+      await operations.settle(settleRequest(bet, 'WON', '20.00')),
+      409,
+      'RESERVE_EXPIRED',
+    );
     expect(await snapshot(db.pool, bet)).toEqual(before);
     const rows = await kept(bet);
     expect(rows).toHaveLength(1);
@@ -75,7 +79,11 @@ describe('F3: refused results are kept in dead_letters', () => {
 
   it('a payout above the potential payout is refused and kept', async () => {
     const bet = await newBet();
-    expectRejected(await operations.settle(settleRequest(bet, 'WON', '25.00')), 422, 'PAYOUT_EXCEEDS_POTENTIAL');
+    expectRejected(
+      await operations.settle(settleRequest(bet, 'WON', '25.00')),
+      422,
+      'PAYOUT_EXCEEDS_POTENTIAL',
+    );
     const rows = await kept(bet);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ operation: 'SETTLE', reason: 'REFUSED_RESULT' });
@@ -93,7 +101,11 @@ describe('F3: refused results are kept in dead_letters', () => {
   it('a corrected result under the same key is still applied after a refusal', async () => {
     const bet = await newBet();
     answered(await operations.debit(debitRequest(bet)));
-    expectRejected(await operations.settle(settleRequest(bet, 'WON', '25.00')), 422, 'PAYOUT_EXCEEDS_POTENTIAL');
+    expectRejected(
+      await operations.settle(settleRequest(bet, 'WON', '25.00')),
+      422,
+      'PAYOUT_EXCEEDS_POTENTIAL',
+    );
     answered(await operations.settle(settleRequest(bet, 'WON', '20.00')));
     expect((await betRow(db.pool, bet.reserveId))?.state).toBe('SETTLED');
     await expectReconciled(db.pool, bet.playerId);

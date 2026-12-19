@@ -40,9 +40,11 @@ Arguable points on risk rules, none of them a hard limit passed by one cent:
 
 At `83900ef`, `apps/web/lib/player/handlers.ts` makes `W-${randomUUID()}` per request, so a retry after a lost answer is a second bet and a second charge. Fixed on `main` by T69 (D930) and not deployed. A reviewer who cuts the network while betting could call this a duplicated charge.
 
-### F3. A result for an expired hold is refused and not kept
+### F3. A result for an expired hold is refused and not kept (fixed after this check, D150)
 
-If the debit never arrives within 120 s, a later `settle` answers `409 RESERVE_EXPIRED` and the whole call rolls back: nothing in `inbox_events` or `dead_letters`. The same holds for other refused results (payout above potential, amount mismatch). No money is wrong, but the brief says "results are preserved", and a won bet leaves only an HTTP status in the request log. Spec 003 allows it; a reviewer may not.
+If the debit never arrives within 120 s, a later `settle` answers `409 RESERVE_EXPIRED` and the whole call rolls back: nothing in `inbox_events` or `dead_letters`. The same holds for other refused results (payout above potential, amount mismatch). No money is wrong, but the brief says "results are preserved", and a won bet leaves only an HTTP status in the request log. Spec 003 allowed it; a reviewer may not.
+
+**Fixed later the same day (D150):** a refused settle is now kept in `dead_letters` with reason `REFUSED_RESULT`, the request and the refusal; money, bet and key stay untouched and a corrected settle is still applied. Test: [`refused-results.test.ts`](../apps/api/test/out-of-order/refused-results.test.ts), red run and green run saved as `T45-f3-refused-results`.
 
 ### F4. Smaller
 
@@ -80,8 +82,8 @@ Required deliverables first: without them the score does not count. Times are ro
 | 2 | Fix F1 with a test at K = 8, before that redeploy | lane A | 30 min | 2, and protects the review session |
 | 3 | On a quiet machine, the whole k6 and chaos suite on the final commit | supervisor | 1 h, mostly waiting | 2-3 (performance) |
 | 4 | Public latency with the D148 script (two runs of 600 s) | supervisor | 30 min | 1-2 |
-| 5 | F3: store refused results in `dead_letters` with the reason | lane A | 1-2 h | 1 |
-| 6 | Short "verify in 10 minutes" block at the top of the README; say what is deployed | lane A | 20 min | 0-1 |
-| 7 | A table of signal hits and false positives per simulator profile, with the expected loss the caps allow | lane A | 1 h | 1 |
+| 5 | ~~F3: store refused results in `dead_letters` with the reason~~ done (D150) | lane A | 1-2 h | 1 |
+| 6 | ~~Short "verify in 10 minutes" block at the top of the README; say what is deployed~~ done (it tells how to compare `/health` with the commit) | lane A | 20 min | 0-1 |
+| 7 | A table of signal hits and false positives per simulator profile, with the expected loss the caps allow: hits table done ([`risk-signal-hits.md`](risk-signal-hits.md)), **it shows 3 of 6 casual players reaching MEDIUM and `LONGSHOT_ACCA` never firing**; expected loss not done | lane A | 1 h | 1 |
 | 8 | Failover capacity (database on its own disk, 4th replica), then re-measure | supervisor + lane A | half a day, uncertain | 1-2 |
 | 9 | AWS proof run | owner + lane A | hours, costs money | 1-2 |
