@@ -36,6 +36,8 @@ Net liability of a bet = `potentialPayout - stake`. Event liability charges **th
 
 **Event liability counters (strict, never above the cap by even 1 cent):** rule set v1 uses **K = 1**: one row per event, updated with a conditional `UPDATE ... SET used = used + x WHERE used + x <= cap` inside the reserve transaction (lock held for well under 1 ms in the PL/pgSQL function). Only if T16 measures contention on a hot event is K raised; then shard = hash(reserveId) mod K and the cap of every shard is **`floor(cap / K)`**, so the sum of shard caps can never exceed `cap` (it can reject slightly early, never late). For bets spanning several events, the rows are locked **in ascending `event_id` order** to rule out deadlocks. Release (cancel, expiry, settle) subtracts from the same shard recorded on the bet.
 
+**Justification with numbers** (worst-case loss, detection and false-positive rates on simulated traffic, what changes if each value is higher or lower): [`docs/risk-justification.md`](../docs/risk-justification.md) (T117, D165). The limits above cap one bet, one player's open bets and one event; there is no daily or cumulative loss limit per player.
+
 ## Player risk score and levels
 
 Score = min(100, sum of signal points). Signals are computed from rolling counters on `player_risk` (EWMA and fixed windows), never from a full scan.

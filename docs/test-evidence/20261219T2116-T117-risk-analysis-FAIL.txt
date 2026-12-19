@@ -1,0 +1,19 @@
+command:   scripts\pnpm.cmd --filter api exec tsx --conditions=source bench/risk-analysis.ts
+timestamp: 2026-12-19T21:16:16.232Z
+commit:    08a01f9
+exit code: 1
+------------------------------------------------------------
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: tsx --conditions=source bench/risk-analysis.ts
+/work/apps/simulator/src/plan.ts:2
+  DEMO_PROFILES,
+  ^
+SyntaxError: The requested module 'contracts' does not provide an export named 'DEMO_PROFILES'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async loadSimulator (/work/apps/api/bench/risk-analysis.ts:54:17)
+    at async main (/work/apps/api/bench/risk-analysis.ts:490:3)
+
+Node.js v24.23.0

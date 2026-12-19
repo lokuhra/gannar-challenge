@@ -17,6 +17,8 @@ Cells are **players of the profile that scored above 0 on the signal, or reached
 
 Rejections by reason: high_roller `STAKE_ABOVE_MAX` 56, `PAYOUT_ABOVE_MAX` 12; prober `STAKE_ABOVE_MAX` 91, `PAYOUT_ABOVE_MAX` 7, `PLAYER_EXPOSURE_LIMIT` 2; chaser `STAKE_ABOVE_MAX` 22; casual, sharp and bot none.
 
+**Later, over many seeds (T117):** [`risk-justification.md`](risk-justification.md) gives the rates with intervals. The casual share is 19% over 15 simulated minutes, not 1 in 6 of one seed, and grows with the session.
+
 ## What it shows
 
 - **Each profile hits the signal built for it:** sharp `SHARP_PROFIT` 6/6, bot `BURST_CADENCE`, `LIVE_HEAVY` and `SHARP_PROFIT` 6/6 (HIGH on 6/6, D154), prober `LIMIT_PROBING` 6/6 (and `HIGH_REJECT_RATIO` 3/6), chaser `STAKE_SPIKE` 6/6, high roller `LIMIT_PROBING` 6/6 and `LONGSHOT_ACCA` 5/6 (D153).

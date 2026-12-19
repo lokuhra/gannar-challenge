@@ -686,3 +686,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: unstorable text is a 400 instead of a 500; `/ready` shares one probe (D164); findings in `docs/security-review.md`.
 - Discarded: the unused `respond @private` line of the Caddyfile and the 1 MiB demo route stay as they are (not exploitable); web findings left to lane B.
 - Verified: `*-T116-public-surface-red-FAIL.txt` then `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-full-*`.
+
+## T117 - the risk model justified with numbers (2026-12-19, lane A, Claude Sonnet 5.5)
+- Asked: justify every threshold and weight with numbers (worst-case loss, detection and false positives over many seeds), explain the casual-player hit, fix the S3 lines of `AI.md`.
+- Kept: `apps/api/bench/risk-analysis.ts` and `docs/risk-justification.md`; defaults unchanged (D165); no daily loss limit stated as a gap.
+- Discarded: a first script that needed ESM and the contracts source condition (`*-T117-risk-analysis-FAIL.txt`); tuning points to our own simulator; the earlier "1 of 6 casual" as a rate (19% over 200 seeds).
+- Verified: `*-T117-risk-analysis-pass.txt` (its hard limits match the database run of seed 7), `*-T117-typecheck-pass.txt`, `*-T117-lint-pass.txt`, `*-T117-risk-tests-pass.txt`. Full workspace suite not run (lane B was running the web e2e).
