@@ -28,7 +28,7 @@ flowchart LR
                 Api1["api-1"]
                 Api2["api-2"]
                 Api3["api-3"]
-                Jobs["jobs on EVERY replica (no leader):<br/>hold expiry (SKIP LOCKED), risk outbox sweeper,<br/>inbox expiry to dead_letters (24 h),<br/>hourly demo reset (advisory lock, one runs)"]
+                Jobs["jobs on EVERY replica (no leader):<br/>hold expiry (one replica at a time, advisory lock), risk outbox sweeper,<br/>inbox expiry to dead_letters (24 h),<br/>hourly demo reset (advisory lock, one runs)"]
             end
 
             subgraph WebTier["web x2 (Next.js: pages, BFF, simulator, SSE)"]

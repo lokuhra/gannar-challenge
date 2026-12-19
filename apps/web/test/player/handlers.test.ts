@@ -207,6 +207,13 @@ describe('wallet', () => {
     expect((await handleWallet(request('/api/demo/wallet', null), deps)).status).toBe(401);
     expect(sent.map((call) => call.path)).toEqual(['/v1/demo/players/web-abc/wallet']);
   });
+
+  it('never lets a balance be stored by a cache (T116 W1)', async () => {
+    for (const playerId of ['web-abc', null]) {
+      const response = await handleWallet(request('/api/demo/wallet', playerId), deps);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    }
+  });
 });
 
 describe('match by id (T48): the event page reloads the same match', () => {
@@ -514,6 +521,22 @@ describe('settle', () => {
       { reserveId: 'W-home', playerId: 'web-abc', result: 'WON', payout: '23.00' },
       { reserveId: 'W-away', playerId: 'web-abc', result: 'LOST', payout: '0.00' },
     ]);
+  });
+
+  it('asks for and settles a repeated ticket only once (T116 W2)', async () => {
+    const ticket = ticketOf('web-abc');
+    const response = await handleSettle(
+      request('/api/wallet/settle', 'web-abc', {
+        matchId: 'LM-01',
+        tickets: [ticket, ticket, ticketOf('web-abc', 'LM-01', 'away'), ticket],
+      }),
+      deps,
+    );
+    expect(response.status).toBe(200);
+    expect(sent.filter((call) => call.path === '/v1/demo/matches/LM-01/results')).toHaveLength(2);
+    expect(sent.filter((call) => call.path === '/v1/wallet/settle')).toHaveLength(2);
+    const answered = (await response.json()) as { settled: { reserveId: string }[] };
+    expect(answered.settled.map((bet) => bet.reserveId)).toEqual(['W-home', 'W-away']);
   });
 });
 

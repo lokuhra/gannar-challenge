@@ -1,0 +1,258 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/handlers.test.ts test/player/auth.test.ts test/sportsbook.test.tsx
+timestamp: 2026-12-19T21:23:52.200Z
+commit:    8d99806
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 98[2mms[22m[39m
+   [32m✓[39m the session token [2m(5)[22m
+     [32m✓[39m carries sub, jti, ver, issuer, audience and 8 h of life, signed HS256[32m 10[2mms[22m[39m
+     [32m✓[39m gives each token its own jti[32m 2[2mms[22m[39m
+     [32m✓[39m accepts the reference token the refusals below are variations of[32m 1[2mms[22m[39m
+     [32m✓[39m refuses another key, another algorithm, another issuer or audience, and an expired token[32m 4[2mms[22m[39m
+     [32m✓[39m refuses alg none, garbage, a token without exp, and a missing or non-integer version[32m 3[2mms[22m[39m
+   [32m✓[39m the session cookie and its key [2m(2)[22m
+     [32m✓[39m travels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h[32m 1[2mms[22m[39m
+     [32m✓[39m needs its own secret: required in production, 32+ characters[32m 2[2mms[22m[39m
+   [31m❯[39m POST /api/player/login [2m(3)[22m
+     [32m✓[39m sets the session cookie with the version the API answered and returns the username and balance[32m 33[2mms[22m[39m
+[31m     [31m×[31m answers 401 without a cookie for a wrong password and relays the rate limit with Retry-After[39m[32m 11[2mms[22m[39m
+     [32m✓[39m refuses a malformed body and fields it does not know, before calling the API[32m 3[2mms[22m[39m
+   [32m✓[39m GET /api/player/me [2m(3)[22m
+     [32m✓[39m answers the username and balance of a session at the current version[32m 3[2mms[22m[39m
+     [32m✓[39m is 401 with no cookie, a forged one, and a token whose version logout has passed[32m 2[2mms[22m[39m
+     [32m✓[39m is 401 for a token of a player the API no longer knows[32m 1[2mms[22m[39m
+   [32m✓[39m POST /api/player/logout [2m(2)[22m
+     [32m✓[39m revokes only the presented token: the other session of the account keeps working (T55a)[32m 3[2mms[22m[39m
+     [32m✓[39m without a session, or with an already revoked token, only clears the cookie and revokes nobody[32m 2[2mms[22m[39m
+   [32m✓[39m POST /api/player/logout-all [2m(2)[22m
+     [32m✓[39m raises the token version, so every session of the account ends[32m 6[2mms[22m[39m
+     [32m✓[39m without a valid session revokes nobody[32m 0[2mms[22m[39m
+   [32m✓[39m POST /api/player/topup [2m(2)[22m
+     [32m✓[39m needs a session[32m 1[2mms[22m[39m
+     [32m✓[39m asks the API for the session player with a fresh key per click and relays the result[32m 3[2mms[22m[39m
+   [32m✓[39m the viewer of a public page (T55a L1) [2m(2)[22m
+     [32m✓[39m is the token player while the session is live[32m 1[2mms[22m[39m
+     [32m✓[39m is anonymous once that session was logged out, and for a forged token[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m34 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 153[2mms[22m[39m
+   [31m❯[39m wallet [2m(2)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 35[2mms[22m[39m
+[31m     [31m×[31m never lets a balance be stored by a cache (T116 W1)[39m[32m 8[2mms[22m[39m
+   [32m✓[39m match by id (T48): the event page reloads the same match [2m(2)[22m
+     [32m✓[39m forwards a valid matchId, so the id derives the same match[32m 6[2mms[22m[39m
+     [32m✓[39m without an id it asks for a new match, and an invalid id is refused[32m 2[2mms[22m[39m
+   [32m✓[39m bet [2m(1)[22m
+     [32m✓[39m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[32m 12[2mms[22m[39m
+   [32m✓[39m bet: rejections and refusals [2m(2)[22m
+     [32m✓[39m never debits a rejected bet[32m 6[2mms[22m[39m
+     [32m✓[39m refuses a body that names a player, odds or a payout, an unknown pick, or no session[32m 9[2mms[22m[39m
+   [32m✓[39m bet: a retried attempt is the same bet [2m(4)[22m
+     [32m✓[39m derives the reserveId from the key and the player[32m 6[2mms[22m[39m
+     [32m✓[39m reports a DEBITED bet after the price moved, with its ticket and no new money call[32m 4[2mms[22m[39m
+     [32m✓[39m reports a SETTLED bet after the price moved, with its ticket and no new money call[32m 3[2mms[22m[39m
+     [32m✓[39m debits a bet that was reserved but never debited[32m 3[2mms[22m[39m
+   [32m✓[39m bet: a retry that cannot simply report the bet [2m(7)[22m
+     [32m✓[39m answers 409 for a CANCELLED bet, moving nothing[32m 2[2mms[22m[39m
+     [32m✓[39m answers 409 for a EXPIRED bet, moving nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a key that already names a different bet[32m 2[2mms[22m[39m
+     [32m✓[39m reports the bet when the reserve answers 409 because the first attempt got there first[32m 3[2mms[22m[39m
+     [32m✓[39m keeps the 409 when no bet exists (the earlier attempt was rejected)[32m 2[2mms[22m[39m
+     [32m✓[39m asks again for a lost debit answer and keeps the ticket[32m 3[2mms[22m[39m
+     [32m✓[39m answers an error when the debit stays unanswered, and the retry recovers the ticket[32m 3[2mms[22m[39m
+   [32m✓[39m bet: a pick that is gone or moved [2m(3)[22m
+     [32m✓[39m rejects a selection the match no longer offers, with nothing reserved or debited[32m 1[2mms[22m[39m
+     [32m✓[39m rejects a market the match no longer offers, with nothing reserved or debited[32m 2[2mms[22m[39m
+     [32m✓[39m rejects a price other than the one on offer, with nothing reserved or debited[32m 2[2mms[22m[39m
+   [32m✓[39m bet: a suspended market [2m(1)[22m
+     [32m✓[39m reaches the API even when the price also moved[32m 2[2mms[22m[39m
+   [31m❯[39m settle [2m(2)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 3[2mms[22m[39m
+[31m     [31m×[31m asks for and settles a repeated ticket only once (T116 W2)[39m[32m 5[2mms[22m[39m
+   [32m✓[39m settle: the answer holds only the bettor own outcomes (T47a C1, T47b N1) [2m(1)[22m
+     [32m✓[39m never returns the outcomes of selections the player did not bet on, and names the bet, never a time[32m 1[2mms[22m[39m
+   [32m✓[39m tickets of earlier versions (T47c) [2m(2)[22m
+     [32m✓[39m accepts a ticket of T47a that carries a moment, ignores it, and still names only the bet[32m 1[2mms[22m[39m
+     [32m✓[39m settles a ticket of 18de93a (a minted match, old market names) through the same path[32m 1[2mms[22m[39m
+   [32m✓[39m the view of the match is the player own (T47b N2) [2m(1)[22m
+     [32m✓[39m passes the session player to the API on the match and the list, and none without a session[32m 2[2mms[22m[39m
+   [32m✓[39m match ids: only the catalogue (T47a M4) [2m(1)[22m
+     [32m✓[39m refuses made-up ids on the match route, and accepts the catalogue ones[32m 1[2mms[22m[39m
+   [32m✓[39m catalogue list (T47a) [2m(1)[22m
+     [32m✓[39m lists the catalogue without a session and asks the API only for the catalogue route[32m 1[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 3[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [32m✓[39m latest bets (T41b) [2m(2)[22m
+     [32m✓[39m lists only the session player's latest bets, asking the API for that one player[32m 1[2mms[22m[39m
+     [32m✓[39m defaults and clamps the limit, and needs a session[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m28 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 2151[2mms[22m[39m
+   [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+     [32m✓[39m shows the circular spinner while the matches load[32m 110[2mms[22m[39m
+     [32m✓[39m has the breadcrumb chips with the current page in blue[32m 142[2mms[22m[39m
+     [32m✓[39m featured carousel: a card with kickoff, league, two team lines, market label and three odds[32m 82[2mms[22m[39m
+   [31m❯[39m skip link to the bet slip (T118) [2m(3)[22m
+[31m     [31m×[31m comes before the matches and targets the desktop panel, which takes focus[39m[32m 63[2mms[22m[39m
+[31m     [31m×[31m on a phone targets the button that opens the slip[39m[32m 51[2mms[22m[39m
+[31m     [31m×[31m is offered again right after the picked odd, so the other cards are not tabbed through[39m[32m 84[2mms[22m[39m
+   [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+     [32m✓[39m featured carousel: the arrow buttons scroll the row[32m 91[2mms[22m[39m
+     [32m✓[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[32m 87[2mms[22m[39m
+   [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+     [32m✓[39m time tabs with counts and the by league / by time toggle[32m 80[2mms[22m[39m
+     [32m✓[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[32m 164[2mms[22m[39m
+   [32m✓[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+     [32m✓[39m market select works with the keyboard only[32m 106[2mms[22m[39m
+     [32m✓[39m the double chevron sits next to the market label on a card and on a row[32m 78[2mms[22m[39m
+     [32m✓[39m card width: about 255 px like the reference, the row scrolls[32m 45[2mms[22m[39m
+     [32m✓[39m league group header: star, flag, name and a collapse button; the star floats the league up[32m 90[2mms[22m[39m
+   [32m✓[39m match list: rows (T48b) [2m(3)[22m
+     [32m✓[39m a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match[32m 77[2mms[22m[39m
+     [32m✓[39m an upcoming row shows date and time instead of the badge, no score, and the league with its flag[32m 86[2mms[22m[39m
+     [32m✓[39m a live match from an older contract (no clock) still shows the badge and no score[32m 34[2mms[22m[39m
+   [32m✓[39m a finished match (T106) [2m(1)[22m
+     [32m✓[39m says full time without the live badge, even while the feed still marks it as live[32m 26[2mms[22m[39m
+   [32m✓[39m event page (T48) [2m(4)[22m
+     [32m✓[39m shows the teams header, the breadcrumb and one collapsible card per market[32m 23[2mms[22m[39m
+     [32m✓[39m lays selections in columns by count and collapses a market with the minus button[32m 33[2mms[22m[39m
+     [32m✓[39m marks the selected odds and puts the pick in the slip; picking it again removes it[32m 42[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 22[2mms[22m[39m
+   [32m✓[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(3)[22m
+     [32m✓[39m computes the potential payout and limits it to three selections[32m 93[2mms[22m[39m
+     [32m✓[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[32m 80[2mms[22m[39m
+     [32m✓[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[32m 67[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [32m✓[39m refuses an invalid stake before calling the API[32m 79[2mms[22m[39m
+     [32m✓[39m finishes the match from My bets, settles the open bets and refreshes the balance[32m 112[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 99[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m77 passed[39m[22m[90m (83)[39m
+[2m   Start at [22m 21:23:47
+[2m   Duration [22m 4.76s[2m (tests 36%, transform 30%, import 12%, setup 12%, environment 10%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/handlers.test.ts test/player/auth.test.ts test/sportsbook.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797715426858 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mskip link to the bet slip (T118)[2m > [22mcomes before the matches and targets the desktop panel, which takes focus
+[31m[1mAssertionError[22m: expected [ Array(3) ] to have a length of 1 but got 3[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m282:25[22m[39m
+    [90m280|[39m     const first = await screen.findByRole('article', { name: /Lions vs…
+    [90m281|[39m     [35mconst[39m [link] [33m=[39m [34mskipLinks[39m()[33m;[39m
+    [90m282|[39m     [34mexpect[39m([34mskipLinks[39m())[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m283|[39m     [34mexpect[39m(link)[33m.[39m[34mtoHaveAttribute[39m([32m'href'[39m[33m,[39m [32m'#bet-slip'[39m)[33m;[39m
+    [90m284|[39m     expect(link?.compareDocumentPosition(first)).toBe(Node.DOCUMENT_PO…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mskip link to the bet slip (T118)[2m > [22mon a phone targets the button that opens the slip
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveAttribute([22m[32m[32m"id"[32m[31m[2m, [22m[32m[32m"bet-slip"[32m[31m[2m) // element.getAttribute("id") === "bet-slip"[22m
+
+Expected the element to have attribute:
+[32m  id="bet-slip"[31m
+Received:
+[31m  null[31m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m294:62[22m[39m
+    [90m292|[39m     [34mrenderPage[39m([33m<[39m[33mMatchListPage[39m [33mscope[39m[33m=[39m[32m"all"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m293|[39m     [35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'article'[39m[33m,[39m { name[33m:[39m [36m/Lions vs Tigers/[39m })[33m;[39m
+    [90m294|[39m     expect(screen.getByRole('button', { name: /Bet slip/ })).toHaveAtt…
+    [90m   |[39m                                                              [31m^[39m
+    [90m295|[39m   })[33m;[39m
+    [90m296|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mskip link to the bet slip (T118)[2m > [22mis offered again right after the picked odd, so the other cards are not tabbed through
+[31m[1mAssertionError[22m: expected [ …(3) ] to have a length of 2 but got 3[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m305:25[22m[39m
+    [90m303|[39m     })[33m;[39m
+    [90m304|[39m     [35mawait[39m user[33m.[39m[34mclick[39m(odd)[33m;[39m
+    [90m305|[39m     [34mexpect[39m([34mskipLinks[39m())[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m306|[39m     [34mexpect[39m(odd[33m.[39mnextElementSibling)[33m.[39m[34mtoBe[39m([34mskipLinks[39m()[[34m1[39m])[33m;[39m
+    [90m307|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/login[2m > [22manswers 401 without a cookie for a wrong password and relays the rate limit with Retry-After
+[31m[1mAssertionError[22m: expected null to be 'no-store' // Object.is equality[39m
+
+[32m- Expected:[39m
+"no-store"
+
+[31m+ Received:[39m
+null
+
+[36m [2m❯[22m test/player/auth.test.ts:[2m262:53[22m[39m
+    [90m260|[39m     [90m// A refused login is as private as an accepted one (T116 W1)[39m
+    [90m261|[39m     [35mfor[39m ([35mconst[39m response [35mof[39m [wrong[33m,[39m limited]) {
+    [90m262|[39m       [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m   |[39m                                                     [31m^[39m
+    [90m263|[39m     }
+    [90m264|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mwallet[2m > [22mnever lets a balance be stored by a cache (T116 W1)
+[31m[1mAssertionError[22m: expected null to be 'no-store' // Object.is equality[39m
+
+[32m- Expected:[39m
+"no-store"
+
+[31m+ Received:[39m
+null
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m214:53[22m[39m
+    [90m212|[39m     [35mfor[39m ([35mconst[39m playerId [35mof[39m [[32m'web-abc'[39m[33m,[39m [35mnull[39m]) {
+    [90m213|[39m       const response = await handleWallet(request('/api/demo/wallet', …
+    [90m214|[39m       [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m   |[39m                                                     [31m^[39m
+    [90m215|[39m     }
+    [90m216|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22msettle[2m > [22masks for and settles a repeated ticket only once (T116 W2)
+[31m[1mAssertionError[22m: expected [ { method: 'POST', …(3) }, …(3) ] to have a length of 2 but got 4[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m536:83[22m[39m
+    [90m534|[39m     )[33m;[39m
+    [90m535|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m536|[39m     expect(sent.filter((call) => call.path === '/v1/demo/matches/LM-01…
+    [90m   |[39m                                                                                   [31m^[39m
+    [90m537|[39m     expect(sent.filter((call) => call.path === '/v1/wallet/settle')).t…
+    [90m538|[39m     const answered = (await response.json()) as { settled: { reserveId…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

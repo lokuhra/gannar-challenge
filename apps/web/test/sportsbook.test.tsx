@@ -271,6 +271,42 @@ describe('match list: the GANNAR list page (T48b)', () => {
   });
 });
 
+describe('skip link to the bet slip (T118)', () => {
+  const skipLinks = (): HTMLElement[] =>
+    screen.queryAllByRole('link', { name: messages.slip.skipTo });
+
+  it('comes before the matches and targets the desktop panel, which takes focus', async () => {
+    renderPage(<MatchListPage scope="all" />);
+    const first = await screen.findByRole('article', { name: /Lions vs Tigers/ });
+    const [link] = skipLinks();
+    expect(skipLinks()).toHaveLength(1);
+    expect(link).toHaveAttribute('href', '#bet-slip');
+    expect(link?.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const panel = screen.getByRole('complementary', { name: messages.slip.panel });
+    expect(panel).toHaveAttribute('id', 'bet-slip');
+    expect(panel).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('on a phone targets the button that opens the slip', async () => {
+    desktop = false;
+    renderPage(<MatchListPage scope="all" />);
+    await screen.findByRole('article', { name: /Lions vs Tigers/ });
+    expect(screen.getByRole('button', { name: /Bet slip/ })).toHaveAttribute('id', 'bet-slip');
+  });
+
+  it('is offered again right after the picked odd, so the other cards are not tabbed through', async () => {
+    const user = userEvent.setup();
+    renderPage(<EventPage matchId="E-1" />);
+    const odd = await screen.findByRole('button', { name: /Lions.*2\.30/ });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /player1|\$100\.00/ })).toBeInTheDocument();
+    });
+    await user.click(odd);
+    expect(skipLinks()).toHaveLength(2);
+    expect(odd.nextElementSibling).toBe(skipLinks()[1]);
+  });
+});
+
 describe('match list: featured carousel (T48b)', () => {
   it('featured carousel: the arrow buttons scroll the row', async () => {
     const scrollBy = vi.fn<(options: ScrollToOptions) => void>();

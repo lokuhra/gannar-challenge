@@ -257,6 +257,10 @@ describe('POST /api/player/login', () => {
     );
     expect(limited.status).toBe(429);
     expect(limited.headers.get('retry-after')).toBe('42');
+    // A refused login is as private as an accepted one (T116 W1)
+    for (const response of [wrong, limited]) {
+      expect(response.headers.get('cache-control')).toBe('no-store');
+    }
   });
 
   it('refuses a malformed body and fields it does not know, before calling the API', async () => {

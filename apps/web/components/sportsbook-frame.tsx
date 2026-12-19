@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
 import { Drawer, DrawerContent, DrawerTitle } from 'ui';
 import { SlipPanel } from '../features/betting/slip-panel';
+import { SLIP_ID, SlipSkipLink } from '../features/betting/slip-skip-link';
 import { useSlipStore } from '../features/betting/slip-store';
 
 const DESKTOP = '(min-width: 1101px)';
@@ -38,9 +39,14 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
   const [sheetOpen, setSheetOpen] = useState(false);
   return (
     <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_300px] min-[1101px]:pb-0">
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <SlipSkipLink />
+        {children}
+      </div>
       {desktop ? (
         <aside
+          id={SLIP_ID}
+          tabIndex={-1}
           aria-label={t('panel')}
           className="h-fit rounded-xl bg-card p-3 min-[1101px]:sticky min-[1101px]:top-[calc(var(--player-top)+12px)]"
         >
@@ -49,6 +55,7 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
       ) : (
         <>
           <button
+            id={SLIP_ID}
             type="button"
             aria-haspopup="dialog"
             className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-center gap-2 bg-primary text-sm font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
