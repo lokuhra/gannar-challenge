@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { LEAGUES, fixtureOf } from '../../src/demo/fixtures';
 import { configureLiveBudget, generateMatch } from '../../src/demo/match-generator';
 
-// T67: the catalogue is a fixture schedule. Two properties the owner saw broken on prod: a team
-// never plays twice inside 3 days, and every team belongs to the league of its match.
+// T67, T107 (D161): the catalogue is a fixture schedule. Two properties the owner saw broken on
+// prod: a team never plays twice inside 12 hours, and every team belongs to the league of its match.
 const FIRST_CYCLE = 100;
 const CYCLES = 8;
 
@@ -36,12 +36,21 @@ function schedule(): Played[] {
 }
 
 describe('the clubs and leagues', () => {
-  it('has 16 leagues of 18 distinct clubs, and no club name used twice anywhere', () => {
+  it('has 16 leagues of 30 distinct clubs, and no club name used twice anywhere', () => {
     expect(LEAGUES).toHaveLength(16);
     const names = LEAGUES.flatMap((league) => league.teams);
-    for (const league of LEAGUES) expect(new Set(league.teams).size, league.name).toBe(18);
+    for (const league of LEAGUES) expect(new Set(league.teams).size, league.name).toBe(30);
     expect(new Set(names).size).toBe(names.length);
-    expect(CATALOGUE_IDS).toHaveLength(LEAGUES.length * 9);
+    expect(CATALOGUE_IDS).toHaveLength(LEAGUES.length * 15);
+  });
+
+  it('keeps the clubs of the 144 first slots what they were', () => {
+    const teamsOf = (id: string): string[] => {
+      const fixture = fixtureOf(id, catalogueSlot(id), 0);
+      return [fixture.homeTeam, fixture.awayTeam];
+    };
+    expect(teamsOf('LM-01')).toEqual(['Deportivo Medellín Norte', 'Atlético Cali Valle']);
+    expect(teamsOf('LM-04')).toEqual(['Racing Quito Andino', 'Unión Barranquilla Mar']);
   });
 });
 
@@ -57,14 +66,14 @@ describe('the fixture schedule', () => {
     }
   });
 
-  it('no club plays twice inside 3 days, over several cycles', () => {
+  it('no club plays twice inside 12 hours, over several cycles', () => {
     const byClub = new Map<string, number[]>();
     for (const match of played) {
       for (const club of [match.home, match.away]) {
         byClub.set(club, [...(byClub.get(club) ?? []), match.kickoffMs]);
       }
     }
-    expect(byClub.size).toBe(LEAGUES.length * 18);
+    expect(byClub.size).toBe(LEAGUES.length * 30);
     for (const [club, kickoffs] of byClub) {
       const sorted = [...kickoffs].sort((a, b) => a - b);
       for (let index = 1; index < sorted.length; index += 1) {
@@ -74,7 +83,7 @@ describe('the fixture schedule', () => {
     }
   });
 
-  it('kicks off a match every half hour around the clock, and the same pair does not host twice in a row', () => {
+  it('kicks off a match every 3 minutes around the clock, and the same pair does not host twice in a row', () => {
     const cycle = played.filter(
       (match) => match.kickoffMs < (played[0]?.kickoffMs ?? 0) + FIXTURE_CYCLE_MS,
     );

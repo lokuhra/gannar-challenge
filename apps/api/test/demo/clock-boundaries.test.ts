@@ -24,7 +24,7 @@ describe('the markets of every catalogue match', { timeout: 300_000 }, () => {
   it('are all on offer before kickoff, through the whole pre-match window', () => {
     for (const id of CATALOGUE_IDS) {
       const kickoff = instanceStart(id, INSTANCE).getTime();
-      for (const before of [36 * 3_600_000, 12 * 3_600_000, 3_600_000, 1]) {
+      for (const before of [6 * 3_600_000, 3_600_000, 1]) {
         const match = generateMatch(id, new Date(kickoff - before), null, PLAYER);
         expect(match.phase, id).toBe('PRE');
         expect(match.markets, `${id} ${String(before)} ms before`).toHaveLength(MARKET_DEFS.length);

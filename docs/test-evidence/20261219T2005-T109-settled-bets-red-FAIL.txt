@@ -1,0 +1,240 @@
+command:   scripts\pnpm.cmd --filter api test live-schedule-upgrade
+timestamp: 2026-12-19T20:05:45.937Z
+commit:    b7dc6e8
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run live-schedule-upgrade
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 840[2mms[22m[39m
+   [31m❯[39m a bet finished before the live-schedule upgrade (T109) [2m(3)[22m
+[31m     [31m×[31m a results call gives the outcome it was settled with[39m[32m 48[2mms[22m[39m
+[31m     [31m×[31m a multi-ticket settle retry answers 200 on every ticket and moves nothing[39m[32m 28[2mms[22m[39m
+[31m     [31m×[31m every bet with a demo leg is marked, whatever its state[39m[32m 3[2mms[22m[39m
+   [32m✓[39m a bet open at the live-schedule upgrade [2m(5)[22m
+     [32m✓[39m is decided on the instance and the goal model it was priced on[32m 17[2mms[22m[39m
+     [32m✓[39m closes that previous instance when settled, and the new fixture stays open[32m 10[2mms[22m[39m
+     [32m✓[39m a bet placed after the upgrade, on a new slot, is decided and closed on its fixture[32m 8[2mms[22m[39m
+     [32m✓[39m the previous formula in SQL and TypeScript agree, at the boundaries too[32m 7[2mms[22m[39m
+     [32m✓[39m the API role cannot add to or change the mark[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 20:05:42
+[2m   Duration [22m 2.92s[2m (transform 51%, tests 32%, import 13%, setup 4%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run live-schedule-upgrade`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts[2m > [22ma bet finished before the live-schedule upgrade (T109)[2m > [22ma results call gives the outcome it was settled with
+[31m[1mAssertionError[22m: expected [ false, true, true, true, true, …(2) ] to deeply equal [ Array(7) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   false,[39m
+[2m    true,[22m
+[2m    true,[22m
+[32m-   false,[39m
+[32m-   false,[39m
+[31m+   true,[39m
+[2m    true,[22m
+[2m    false,[22m
+[2m    false,[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/live-schedule-upgrade.test.ts:[2m175:17[22m[39m
+    [90m173|[39m       got.push(await isWinning(bet.reserveId, matchId, SETTLED_PLAYER)…
+    [90m174|[39m     }
+    [90m175|[39m     expect(got).toEqual([...settled.values()].map(({ request }) => req…
+    [90m   |[39m                 [31m^[39m
+    [90m176|[39m   })[33m;[39m
+    [90m177|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts[2m > [22ma bet finished before the live-schedule upgrade (T109)[2m > [22ma multi-ticket settle retry answers 200 on every ticket and moves nothing
+[31m[1mAssertionError[22m: expected [ 409, 200, 409, 409, 200, 200, 200 ] to deeply equal [ 200, 200, 200, 200, 200, 200, 200 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   200,[39m
+[32m-   200,[39m
+[32m-   200,[39m
+[31m+   409,[39m
+[2m    200,[22m
+[31m+   409,[39m
+[31m+   409,[39m
+[2m    200,[22m
+[2m    200,[22m
+[2m    200,[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/live-schedule-upgrade.test.ts:[2m187:22[22m[39m
+    [90m185|[39m       statuses.push((await post('/v1/wallet/settle', request)).statusC…
+    [90m186|[39m     }
+    [90m187|[39m     [34mexpect[39m(statuses)[33m.[39m[34mtoEqual[39m([33mMATCHES[39m[33m.[39m[34mmap[39m(() [33m=>[39m [34m200[39m))[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m188|[39m     [34mexpect[39m([35mawait[39m [34mmoneyOfSettled[39m())[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+    [90m189|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts[2m > [22ma bet finished before the live-schedule upgrade (T109)[2m > [22mevery bet with a demo leg is marked, whatever its state
+[31m[1mAssertionError[22m: expected [ { …(6) }, { …(6) }, { …(6) }, …(5) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-8-1797710745068",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-01",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-9-1797710745081",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-05",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-10-1797710745090",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-42",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-11-1797710745097",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-99",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-12-1797710745105",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-100",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-13-1797710745113",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-144",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-14-1797710745120",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "M-0123456789ab",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+   {[39m
+[31m+     "currency": "USD",[39m
+[31m+     "playerId": "ls-2",[39m
+[31m+     "potentialPayout": "2.00",[39m
+[31m+     "reserveId": "R-15-1797710745127",[39m
+[31m+     "selections": [[39m
+[31m+       {[39m
+[31m+         "eventId": "LM-07",[39m
+[31m+         "isLive": false,[39m
+[31m+         "market": "total_goals_2_5",[39m
+[31m+         "odds": "2.00",[39m
+[31m+         "selectionId": "total_goals_2_5.over",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "stake": "1.00",[39m
+[31m+   },[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/demo/live-schedule-upgrade.test.ts:[2m201:66[22m[39m
+    [90m199|[39m       cancelled[33m,[39m
+    [90m200|[39m     ][33m;[39m
+    [90m201|[39m     expect(expected.filter((bet) => !marked.has(bet.reserveId))).toEqu…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m202|[39m   })[33m;[39m
+    [90m203|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

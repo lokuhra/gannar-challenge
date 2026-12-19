@@ -22,6 +22,7 @@ const EXPECTED_TABLES = [
   'player_risk',
   'players',
   'prefixture_bets',
+  'prelive_bets',
   'risk_outbox',
   'risk_outbox_dead',
   'rule_audit',

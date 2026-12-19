@@ -80,10 +80,36 @@ fi
 # replica after that marking would be decided on the new fixture. So the old replicas stop BEFORE the migration runs;
 # the new ones start after `migrate` through depends_on. Only these three services of the gannar-challenge project stop:
 # web and proxy stay up, so players see a few seconds of 503 on bets (never a bet decided twice). No-op on a first deploy.
-# If anything fails from here (the migration rolls back whole, so the schema is untouched), bring the api replicas
-# back instead of leaving the site answering 503 (review of 83900ef..main, M1).
-trap 'echo "deploy failed after stopping the api replicas: starting them again"; "${compose[@]}" start api-1 api-2 api-3 || true' ERR
+# If a later step fails and no migration was applied (a failed one rolls back whole), bring the api replicas back
+# instead of leaving the site answering 503 (review of 83900ef..main, M1). If one WAS applied, the old api must not
+# run on the new schema: they stay stopped and the deploy says what to do (T109).
+applied_migrations() {
+  "${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -tA \
+    -c "SELECT coalesce(string_agg(name, ',' ORDER BY id), '') FROM pgmigrations" </dev/null 2>/dev/null
+}
+migrations_before=$(applied_migrations) || migrations_before=unknown
+after_failed_up() {
+  local migrations_after
+  migrations_after=$(applied_migrations) || migrations_after=unknown
+  if [ "$migrations_before" != unknown ] && [ "$migrations_after" = "$migrations_before" ]; then
+    echo "deploy failed after stopping the api replicas, no migration was applied: starting them again"
+    "${compose[@]}" start api-1 api-2 api-3 || true
+    return
+  fi
+  if [ "$migrations_before" = unknown ] || [ "$migrations_after" = unknown ]; then
+    echo "deploy failed and could not read the applied migrations: the api replicas stay stopped."
+  else
+    echo "deploy failed after a new migration was applied: the old api must not run on the new schema, the replicas stay stopped."
+  fi
+  echo "Fix the error above and run the deploy of $COMMIT again, or start its new images:"
+  echo "  cd $APP_DIR && GANNAR_IMAGE_TAG=$COMMIT ${compose[*]} up -d --wait"
+}
+trap after_failed_up ERR
 "${compose[@]}" stop api-1 api-2 api-3
+# The migration runs on its own, before `up`: `up` removes every changed container before it starts any, so a
+# migration failing inside it would leave no old api replica to start again (T110). `up` runs `migrate` once more
+# through depends_on, with nothing left to apply.
+"${compose[@]}" run --rm -T migrate </dev/null
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 trap - ERR
 # T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more

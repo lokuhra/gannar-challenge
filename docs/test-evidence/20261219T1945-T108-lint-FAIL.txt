@@ -1,0 +1,21 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-19T19:45:37.249Z
+commit:    1485dcb
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+loadtest/k6 lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/api/src/demo/match-generator.ts
+. lint:   106:1  error  Missing return type on function                                             @typescript-eslint/explicit-function-return-type
+. lint:   635:8  error  Function 'drawFacts' has too many parameters (5). Maximum allowed is 4      max-params
+. lint:   652:8  error  Function 'decideResults' has too many parameters (5). Maximum allowed is 4  max-params
+. lint: ✖ 3 problems (3 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

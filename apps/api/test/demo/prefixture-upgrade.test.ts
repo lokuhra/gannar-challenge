@@ -7,7 +7,7 @@ import { MIGRATIONS_DIR, migrate } from '../../db/migrate';
 import { AppModule } from '../../src/app.module';
 import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
-import { decideResults } from '../../src/demo/match-generator';
+import { resultsOf } from '../../src/demo/match-generator';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
 import {
@@ -104,9 +104,14 @@ async function createdAt(reserveId: string): Promise<Date> {
   return rows[0]?.created_at ?? new Date(Number.NaN);
 }
 
-const expected = (matchId: string, instance: number): boolean | undefined =>
-  decideResults(matchId, SECRET, instance, PLAYER).outcomes.find((o) => o.selectionId === PICK)
-    ?.isWinning;
+const expected = (
+  matchId: string,
+  instance: number,
+  goalModel: 'current' | 'pre-goals',
+): boolean | undefined =>
+  resultsOf({ matchId, secret: SECRET, instance, playerId: PLAYER }, goalModel).outcomes.find(
+    (o) => o.selectionId === PICK,
+  )?.isWinning;
 
 async function closedInstance(matchId: string): Promise<number[]> {
   const { rows } = await db.pool.query<{ instance: string }>(
@@ -122,7 +127,8 @@ describe('a bet with an LM- leg open at the fixture-schedule upgrade', () => {
     const want: (boolean | undefined)[] = [];
     for (const [matchId, bet] of open) {
       got.push(await isWinning(bet.reserveId, matchId));
-      want.push(expected(matchId, previousInstance(matchId, await createdAt(bet.reserveId))));
+      const instance = previousInstance(matchId, await createdAt(bet.reserveId));
+      want.push(expected(matchId, instance, 'pre-goals'));
     }
     expect(got).toEqual(want);
   });
@@ -140,7 +146,7 @@ describe('a bet with an LM- leg open at the fixture-schedule upgrade', () => {
   it('a bet placed after the upgrade is decided and closed on its fixture', async () => {
     const bet = await place('LM-09');
     const fixture = instanceOf('LM-09', await createdAt(bet.reserveId));
-    expect(await isWinning(bet.reserveId, 'LM-09')).toBe(expected('LM-09', fixture));
+    expect(await isWinning(bet.reserveId, 'LM-09')).toBe(expected('LM-09', fixture, 'current'));
     answered(await operationsServiceFor(db.pool).settle(settleRequest(bet, 'LOST')));
     expect(await closedInstance('LM-09')).toEqual([fixture]);
   });

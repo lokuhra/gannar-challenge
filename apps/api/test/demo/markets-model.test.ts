@@ -47,9 +47,9 @@ describe('T47 match catalogue', () => {
     for (const match of catalogue) expect(generateMatch(match.matchId, NOW)).toEqual(match);
   });
 
-  it('spreads upcoming kickoffs over several days', () => {
-    const days = new Set(catalogue.filter((m) => !m.isLive).map((m) => m.startsAt.slice(0, 10)));
-    expect(days.size).toBeGreaterThanOrEqual(2);
+  it('spreads upcoming kickoffs over more than an hour', () => {
+    const kickoffs = catalogue.filter((m) => m.phase === 'PRE').map((m) => Date.parse(m.startsAt));
+    expect(Math.max(...kickoffs) - Math.min(...kickoffs)).toBeGreaterThan(3_600_000);
   });
 });
 
@@ -68,15 +68,15 @@ describe('T47 Colombian catalogue and live state', () => {
     ).toBe(true);
   });
 
-  it('kicks off a match every half hour, within the next 12 hours, never in the past', () => {
+  it('kicks off a match every 3 minutes, within the next 72 minutes, never in the past', () => {
     const ahead = catalogue.filter((m) => m.phase === 'PRE');
     expect(ahead.length).toBeGreaterThanOrEqual(20);
     const kickoffs = ahead.map((m) => new Date(m.startsAt).getTime());
     expect(new Set(kickoffs).size).toBe(kickoffs.length);
     for (const at of kickoffs) {
       expect(at).toBeGreaterThan(NOW.getTime());
-      expect(at - NOW.getTime()).toBeLessThanOrEqual(12 * 3_600_000);
-      expect(at % (30 * 60_000)).toBe(0);
+      expect(at - NOW.getTime()).toBeLessThanOrEqual(72 * 60_000);
+      expect(at % (3 * 60_000)).toBe(0);
     }
   });
 

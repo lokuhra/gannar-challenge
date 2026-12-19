@@ -1,0 +1,75 @@
+command:   scripts\pnpm.cmd --filter contracts test && scripts\pnpm.cmd --filter api exec vitest run test/demo/fixtures.test.ts test/demo/lifecycle.test.ts test/wallet/event-closing.test.ts test/demo/live-schedule-upgrade.test.ts
+timestamp: 2026-12-19T19:31:51.003Z
+commit:    ceb297c
+exit code: 1
+------------------------------------------------------------
+
+> contracts@0.0.0 test /work/packages/contracts
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+
+ [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [31m❯[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 12[2mms[22m[39m
+   [31m❯[39m demo event instances [2m(4)[22m
+     [32m✓[39m a minted event is played in instances of 90 minutes from a per-event offset[32m 2[2mms[22m[39m
+     [32m✓[39m the offset is the sum of the character codes modulo 90 (the SQL twin uses the same rule)[32m 0[2mms[22m[39m
+[31m     [31m×[31m a catalogue fixture is one instance: 6 hours before its kickoff to 6 hours after (D161)[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m classifies ids: catalogue, minted, invalid demo-namespace (any case), foreign[39m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 716[2mms[22m[39m
+   [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+     [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 535[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m42 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 19:31:49
+[2m   Duration [22m 980ms[2m (import 38%, tests 35%, transform 26%, worker 1%)[22m
+
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/demo-events.test.ts[2m > [22mdemo event instances[2m > [22ma catalogue fixture is one instance: 6 hours before its kickoff to 6 hours after (D161)
+[31m[1mAssertionError[22m: expected 1800000 to be 180000 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 180000[39m
+[31m+ 1800000[39m
+
+[36m [2m❯[22m test/demo-events.test.ts:[2m36:29[22m[39m
+    [90m 34|[39m
+    [90m 35|[39m   it('a catalogue fixture is one instance: 6 hours before its kickoff …
+    [90m 36|[39m     [34mexpect[39m([33mSLOT_STAGGER_MS[39m)[33m.[39m[34mtoBe[39m([34m3[39m [33m*[39m [34m60_000[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 37|[39m     [34mexpect[39m([33mFIXTURE_CYCLE_MS[39m)[33m.[39m[34mtoBe[39m([34m12[39m [33m*[39m [34m3_600_000[39m)[33m;[39m
+    [90m 38|[39m     expect(CATALOGUE_IDS.length * SLOT_STAGGER_MS).toBe(FIXTURE_CYCLE_…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/demo-events.test.ts[2m > [22mdemo event instances[2m > [22mclassifies ids: catalogue, minted, invalid demo-namespace (any case), foreign
+[31m[1mAssertionError[22m: expected [ 'LM-01', 'LM-02', 'LM-03', …(141) ] to have a length of 240 but got 144[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 240[39m
+[31m+ 144[39m
+
+[36m [2m❯[22m test/demo-events.test.ts:[2m51:27[22m[39m
+    [90m 49|[39m
+    [90m 50|[39m   it('classifies ids: catalogue, minted, invalid demo-namespace (any c…
+    [90m 51|[39m     [34mexpect[39m([33mCATALOGUE_IDS[39m)[33m.[39m[34mtoHaveLength[39m([34m240[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 52|[39m     [34mexpect[39m([34mclassifyDemoEvent[39m([32m'LM-01'[39m))[33m.[39m[34mtoBe[39m([32m'catalogue'[39m)[33m;[39m
+    [90m 53|[39m     [34mexpect[39m([34mclassifyDemoEvent[39m([32m'LM-99'[39m))[33m.[39m[34mtoBe[39m([32m'catalogue'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

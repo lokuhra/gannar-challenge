@@ -1,0 +1,21 @@
+command:   docker run --rm --network none -v "D:\dev\gannar - prueba tecnica\.worktrees\loop-a:/work:ro" -w /work gannar-node:1b0a4c102a64 bash infra/prod/bosgame/deploy.test.sh
+timestamp: 2026-12-19T20:06:30.522Z
+commit:    b7dc6e8
+exit code: 1
+------------------------------------------------------------
+case: ok
+  ok   the deploy succeeds
+  ok   nothing restarts the old replicas
+case: fails-before-migrating
+  ok   the deploy fails
+  ok   the old replicas start again: the schema is unchanged
+case: fails-after-migrating
+  ok   the deploy fails
+  FAIL the old replicas stay stopped: the schema is new
+  FAIL it says a migration was applied
+  FAIL it says what to do
+case: fails-and-database-is-gone
+  ok   the deploy fails
+  FAIL the old replicas stay stopped: the schema is unknown
+  FAIL it says it could not read the migrations
+failed checks: 5

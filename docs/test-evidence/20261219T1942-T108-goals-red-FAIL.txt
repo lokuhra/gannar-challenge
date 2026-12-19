@@ -1,0 +1,64 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/goals.test.ts
+timestamp: 2026-12-19T19:42:41.148Z
+commit:    1485dcb
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/goals.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 37[2mms[22m[39m
+   [31m❯[39m the goals of a match [2m(2)[22m
+[31m     [31m×[31m are about 4 a match on average[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m come in the second half too, in most matches[39m[32m 1[2mms[22m[39m
+   [31m❯[39m the pre-match prices against the model they are drawn from [2m(1)[22m
+[31m     [31m×[31m offer every market and no selection that pays more than it is worth[39m[32m 26[2mms[22m[39m
+   [32m✓[39m the goal model of the previous version [2m(1)[22m
+     [32m✓[39m draws byte for byte the same timeline[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 19:42:39
+[2m   Duration [22m 1.20s[2m (transform 54%, setup 22%, import 17%, tests 6%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/goals.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/goals.test.ts[2m > [22mthe goals of a match[2m > [22mare about 4 a match on average
+[31m[1mAssertionError[22m: expected 2.7303703703703706 to be greater than 3.8[39m
+[36m [2m❯[22m test/demo/goals.test.ts:[2m26:18[22m[39m
+    [90m 24|[39m   [34mit[39m([32m'are about 4 a match on average'[39m[33m,[39m () [33m=>[39m {
+    [90m 25|[39m     const mean = matches.reduce((sum, goals) => sum + goals.length, 0)…
+    [90m 26|[39m     [34mexpect[39m(mean)[33m.[39m[34mtoBeGreaterThan[39m([34m3.8[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 27|[39m     [34mexpect[39m(mean)[33m.[39m[34mtoBeLessThan[39m([34m4.2[39m)[33m;[39m
+    [90m 28|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/goals.test.ts[2m > [22mthe goals of a match[2m > [22mcome in the second half too, in most matches
+[31m[1mAssertionError[22m: expected 0.7711111111111111 to be greater than 0.85[39m
+[36m [2m❯[22m test/demo/goals.test.ts:[2m32:38[22m[39m
+    [90m 30|[39m   [34mit[39m([32m'come in the second half too, in most matches'[39m[33m,[39m () [33m=>[39m {
+    [90m 31|[39m     const withOne = matches.filter((goals) => goals.some((goal) => goa…
+    [90m 32|[39m     [34mexpect[39m(withOne [33m/[39m matches[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0.85[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m 33|[39m   })[33m;[39m
+    [90m 34|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/goals.test.ts[2m > [22mthe pre-match prices against the model they are drawn from[2m > [22moffer every market and no selection that pays more than it is worth
+[31m[1mAssertionError[22m: LM-02 away_total_goals_3_5 under @1.01: expected 1.000332564639177 to be less than or equal to 1[39m
+[36m [2m❯[22m test/demo/goals.test.ts:[2m52:42[22m[39m
+    [90m 50|[39m           [35mconst[39m odds [33m=[39m [33mNumber[39m([34mparseOdds[39m(selection[33m.[39modds)) [33m/[39m [34m100[39m[33m;[39m
+    [90m 51|[39m           const where = `${id} ${market.market} ${selection.label} @${…
+    [90m 52|[39m           [34mexpect[39m(odds [33m*[39m (p [33m??[39m [34m1[39m)[33m,[39m where)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                          [31m^[39m
+    [90m 53|[39m           implied [33m+=[39m [34m1[39m [33m/[39m odds[33m;[39m
+    [90m 54|[39m           real [33m+=[39m p [33m??[39m [34m0[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

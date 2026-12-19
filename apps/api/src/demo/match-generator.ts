@@ -55,8 +55,13 @@ const FIRST_SLOT_MINUTES = 12 * 60;
 const SLOTS_PER_DAY = 22;
 const SLOT_MINUTES = 30;
 const DAY_MS = 86_400_000;
-/** The list shows the fixtures that kick off within this window, besides the ones in play. */
-const LIST_AHEAD_MS = 12 * 3_600_000;
+/**
+ * The list shows the fixtures that kick off within this window, besides the ones in play: 24 of
+ * them, one every 3 minutes (D161). The list is polled every 5 s, so its size is what matters.
+ */
+const LIST_AHEAD_MS = 72 * 60_000;
+/** A minted match draws its clubs from the first ones of its league, as before D161 added more. */
+const MINTED_CLUB_POOL = 18;
 /** After a goal or a red card the markets stay locked this long, then they are repriced. */
 const SUSPENSION_MS = 8_000;
 /** Share of the cards that are red (a minority); drawn apart from the timeline. */
@@ -86,25 +91,49 @@ interface Seed {
 }
 
 /**
+ * The goal rates of a match. `pre-goals` is the model before D161 (about 2.75 goals a match),
+ * kept for the bets that were open at that upgrade; `current` raises it to about 4.
+ */
+export type GoalModel = 'current' | 'pre-goals';
+
+/**
+ * The most goals a match is expected to have. From 4.6 up, over 0.5 goals would be more likely
+ * than 99% and the lowest price, 1.01, would pay more than it is worth.
+ */
+const MAX_EXPECTED_GOALS = 4.6;
+
+/** Goal rates from the two draws of a match; both models use the same two draws. */
+function goalRates(homeDraw: number, awayDraw: number, goalModel: GoalModel): MatchModel['goals'] {
+  if (goalModel === 'pre-goals') return { home: 0.8 + homeDraw * 1.4, away: 0.6 + awayDraw * 1.3 };
+  const home = 1.55 + homeDraw * 1.4;
+  const away = 1.15 + awayDraw * 1.3;
+  const scale = Math.min(1, MAX_EXPECTED_GOALS / (home + away));
+  return { home: home * scale, away: away * scale };
+}
+
+/**
  * Every random choice of a match, drawn in a fixed order from one stream. The order and the number
  * of draws never change: the model (and so the odds and the outcomes of every match id) stays what
  * it was before the fixture schedule (T67). The league and the clubs of a catalogue match come
  * from its fixture, not from here; a minted match takes them from the draws.
  */
-function seedOf(matchId: string): Seed {
+function seedOf(matchId: string, goalModel: GoalModel = 'current'): Seed {
   const rng = rngFor(matchId, 'match');
   const homeDraw = rng();
   const awayDraw = rng();
   const leagueIndex = Math.floor(rng() * LEAGUES.length);
   rng(); // formerly the live flag
   rng(); // formerly the live minute
-  const goals = { home: 0.8 + rng() * 1.4, away: 0.6 + rng() * 1.3 };
-  const corners = { home: 3.6 + goals.home * 1.5, away: 3 + goals.away * 1.4 };
+  const [homeStrength, awayStrength] = [rng(), rng()];
+  const goals = goalRates(homeStrength, awayStrength, goalModel);
+  // Corners follow the rates of before D161, so only the goals changed.
+  const base = goalRates(homeStrength, awayStrength, 'pre-goals');
+  const corners = { home: 3.6 + base.home * 1.5, away: 3 + base.away * 1.4 };
   const cards = { home: 1.2 + rng() * 1.4, away: 1.2 + rng() * 1.4 };
   const upcomingMinutes = 5 + Math.floor(rng() * UPCOMING_WINDOW_MINUTES);
-  const clubs = LEAGUES[leagueIndex]?.teams.length ?? 18;
-  const homeIndex = Math.floor(homeDraw * clubs);
-  const awayIndex = (homeIndex + 1 + Math.floor(awayDraw * (clubs - 1))) % clubs;
+  const homeIndex = Math.floor(homeDraw * MINTED_CLUB_POOL);
+  const awayIndex =
+    (homeIndex + 1 + Math.floor(awayDraw * (MINTED_CLUB_POOL - 1))) % MINTED_CLUB_POOL;
   return {
     leagueIndex,
     homeIndex,
@@ -360,7 +389,7 @@ function offeredMarkets(
 }
 
 /** Whose view of which instance of which match: the timeline is drawn from all four. */
-interface Viewer {
+export interface Viewer {
   readonly matchId: string;
   readonly secret: string | null;
   readonly instance: number;
@@ -544,23 +573,47 @@ export function generateMatch(
 
 /**
  * The schedule as the list shows it: what is in play or just finished (full time, for two
- * minutes), and what kicks off in the next 12 hours; soonest first. A finished match is not here.
+ * minutes), and what kicks off in the next 72 minutes; soonest first. A finished match is not here.
  */
 export function generateCatalogue(
   now: Date,
   secret: string | null = null,
   playerId = ANONYMOUS,
 ): DemoMatch[] {
-  return CATALOGUE_IDS.flatMap((matchId) => {
-    const instance = instanceOf(matchId, now);
-    const fixture = fixtureOf(matchId, catalogueSlot(matchId), instance);
+  return listedIds(now)
+    .map((matchId) => generateMatch(matchId, now, secret, playerId))
+    .sort(byKickoff);
+}
+
+/**
+ * `generateCatalogue` for a request: pricing a match in play is tens of milliseconds of CPU and ten
+ * are played at once (D161), so bets waiting on the event loop get a turn after each match.
+ */
+export async function listCatalogue(
+  now: Date,
+  secret: string | null = null,
+  playerId = ANONYMOUS,
+): Promise<DemoMatch[]> {
+  const matches: DemoMatch[] = [];
+  for (const matchId of listedIds(now)) {
+    const match = generateMatch(matchId, now, secret, playerId);
+    matches.push(match);
+    if (match.isLive) await new Promise<void>((resolve) => setImmediate(resolve));
+  }
+  return matches.sort(byKickoff);
+}
+
+const byKickoff = (a: DemoMatch, b: DemoMatch): number => a.startsAt.localeCompare(b.startsAt);
+
+/** The catalogue matches the list holds at `now`. */
+function listedIds(now: Date): string[] {
+  return CATALOGUE_IDS.filter((matchId) => {
+    const fixture = fixtureOf(matchId, catalogueSlot(matchId), instanceOf(matchId, now));
     const clock = clockAt(fixture.kickoff.getTime(), now.getTime());
     const isAhead =
       clock.phase === 'PRE' && fixture.kickoff.getTime() - now.getTime() <= LIST_AHEAD_MS;
-    return isAhead || (clock.phase !== 'PRE' && !clock.isFinished)
-      ? [generateMatch(matchId, now, secret, playerId)]
-      : [];
-  }).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return isAhead || (clock.phase !== 'PRE' && !clock.isFinished);
+  });
 }
 
 function drawCount(rng: () => number, lambda: number): number {
@@ -603,13 +656,9 @@ function drawStream(
 }
 
 /** What happens in the match: goals, corners and cards drawn from the model the odds come from. */
-export function drawFacts(
-  matchId: string,
-  secret: string | null = null,
-  instance = 0,
-  playerId = ANONYMOUS,
-): MatchFacts {
-  const { model } = seedOf(matchId);
+export function factsOf(viewer: Viewer, goalModel: GoalModel): MatchFacts {
+  const { matchId, secret, instance, playerId } = viewer;
+  const { model } = seedOf(matchId, goalModel);
   const rng = rngFor(matchId, `timeline#${String(instance)}#${playerId}`, secret);
   return {
     goals: drawStream(rng, model.goals),
@@ -618,16 +667,21 @@ export function drawFacts(
   };
 }
 
-/** One outcome per selection of every market (D904), in the order of `generateMatch`. */
-export function decideResults(
+/** `factsOf` the current model. */
+export function drawFacts(
   matchId: string,
   secret: string | null = null,
   instance = 0,
   playerId = ANONYMOUS,
-): DemoMatchResults {
-  const facts = drawFacts(matchId, secret, instance, playerId);
+): MatchFacts {
+  return factsOf({ matchId, secret, instance, playerId }, 'current');
+}
+
+/** One outcome per selection of every market (D904), in the order of `generateMatch`. */
+export function resultsOf(viewer: Viewer, goalModel: GoalModel): DemoMatchResults {
+  const facts = factsOf(viewer, goalModel);
   return {
-    matchId,
+    matchId: viewer.matchId,
     outcomes: MARKET_DEFS.flatMap((def) => {
       const winning = new Set(settleMarket(def.id, facts));
       return def.selections.map((label) => ({
@@ -637,6 +691,16 @@ export function decideResults(
       }));
     }),
   };
+}
+
+/** `resultsOf` the current model. */
+export function decideResults(
+  matchId: string,
+  secret: string | null = null,
+  instance = 0,
+  playerId = ANONYMOUS,
+): DemoMatchResults {
+  return resultsOf({ matchId, secret, instance, playerId }, 'current');
 }
 
 /** A fresh, valid match id (`M-` plus 12 hex characters). */

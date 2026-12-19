@@ -621,3 +621,33 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: sticky banner plus header, full-height flat menu, shared content column, loader only on the first page (D944).
 - Discarded: dead icons and a Casino tab; a scrolling banner.
 - Verified: `*-T106-header-layout-red-FAIL.txt`, `*-T106-web-pass.txt`, `*-T106-e2e-pass.txt`, `*-T106-full-pass.txt`, `*-T106-quality-pass.txt`, side by side in `docs/test-evidence/T106-screens/`.
+## T107 (lane A): ten matches in play
+
+- Asked: at least 6 matches in play at any moment, of different leagues, in 1H, HT and 2H; no club twice within 12 hours; bets open at the deploy decided as placed.
+- Kept: 240 slots with a kickoff every 3 minutes on a 12-hour cycle, 30 clubs a league, a 72-minute upcoming window, a `prelive_bets` mark (D161).
+- Discarded: a kickoff every 5 minutes on the 144 slots (no match at half time 40% of the time); a 12-hour list (240 matches polled every 5 s).
+- Verified: `*-T107-schedule-red-FAIL.txt`, `*-T107-api-schedule-red-FAIL.txt`, `*-T107-api-tests-pass.txt`, `*-T107-rest-tests-pass.txt`, `*-T107-lint-pass.txt`, `*-T107-typecheck-pass.txt`, `*-T107-quality-pass.txt`; live pricing cost in `*-T107-bench-list-pass.txt`.
+
+## T108 (lane A): more goals
+
+- Asked: a mean of about 4 goals a match, most with a goal in the second half, no value bet for the player, open bets decided as placed; the list stays fast.
+- Kept: higher goal rates capped at 4.6 expected goals, the previous model frozen for marked bets, corners and cards unchanged, the list yielding between matches in play.
+- Discarded: dropping a market whose favourite passes 99% (the cap keeps every market on offer); fewer live simulations (less accurate prices).
+- Found: before this change one under line of a low-scoring side paid 1.0003 of its worth at the 1.01 floor; the new rates remove it.
+- Verified: `*-T108-goals-red-FAIL.txt`, `*-T108-list-yields-red-FAIL.txt`, `*-T108-api-tests-pass.txt`, `*-T108-rest-tests-pass.txt`, `*-T108-crash-mid-batch-pass.txt`, `*-T108-smoke-prod-pass.txt`, `*-T108-list-latency-pass.txt`, `*-T108-lint-pass.txt`, `*-T108-typecheck-pass.txt`, `*-T108-quality-pass.txt`.
+
+## T109 (lane A): NO-GO fix from the independent review of T107/T108
+
+- Asked: fix the two findings (bets finished before the upgrade left unmarked; a failed deploy restarting the old api on the new schema) and check D161's viewer estimate.
+- Kept: the mark covers every bet with a demo leg; the deploy compares `pgmigrations` before and after and stays stopped when in doubt (D162); the reviewer's estimate, verified (10 live matches, a state per 18 s, anonymous plus five demo accounts: about 3.3 simulations/s).
+- Discarded: down migrations on a failed deploy; restarting the old api when the migrations cannot be read.
+- Verified: `*-T109-settled-bets-red-FAIL.txt`, `*-T109-settled-bets-pass.txt`, `*-T109-deploy-trap-red-FAIL.txt`, `*-T109-deploy-trap-pass.txt`, `*-T109-full-static-pass.txt`, `*-T109-full-tests-pass.txt`, `*-T109-quality-pass.txt`.
+- Changed an earlier expectation: `prod-upgrade-data.test.ts` expected a settled bet to follow the new schedule, which is the fault the review found; it now expects the previous one.
+
+## T110 (lane A): a failed migration leaves the old API able to start again
+
+- Asked: fix the Medium of the second T109 review (`up` removes the old api containers before `migrate` runs) and prove it once on a throwaway compose project.
+- Kept: `run --rm -T migrate` on its own before `up`, inside the error trap (D163); the real `deploy.sh` run against project `gannar-t110` (only the project name rewritten, `cp` in place of `rsync`), with the previous script as a control under the same failing migration.
+- Discarded: `up --no-recreate` followed by a second `up`; renaming the old containers.
+- Verified: `*-T110-deploy-migrate-first-red-FAIL.txt`, `*-T110-deploy-migrate-first-pass.txt`, `*-T110-real-failed-migration-pass.txt` (same container ids, running, `/ready` 200; the control loses them), `*-T110-full-static-pass.txt`, `*-T110-full-tests-idle-pass.txt`, `*-T110-quality-pass.txt`, `*-T110-smoke-prod-pass.txt`.
+- Limit: `test/utf8-text-files.test.ts` takes about 4-5 s of its 5 s timeout on this bind mount and fails when builds or another test run share the machine (`*-T110-full-tests-FAIL.txt`).
