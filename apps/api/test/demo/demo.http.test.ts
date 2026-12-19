@@ -136,7 +136,8 @@ describe('T47a demo ids', () => {
  */
 async function preMatchIds(count: number): Promise<string[]> {
   const list = DemoMatchListSchema.parse((await call('GET', '/v1/demo/matches')).body);
-  const ids = list.filter((match) => !match.isLive).map((match) => match.matchId);
+  // `phase`, not `isLive`: a finished match is also not live and offers no market (T67).
+  const ids = list.filter((match) => match.phase === 'PRE').map((match) => match.matchId);
   expect(ids.length).toBeGreaterThanOrEqual(count);
   return ids.slice(0, count);
 }
