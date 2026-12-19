@@ -33,6 +33,7 @@ import { potentialPayout } from '../../features/betting/slip-math';
 import { ApiError, createApiClient, type ApiClient } from '../api-client';
 import type { ServerSettings } from '../env';
 import { errorResponse } from '../error-response';
+import { readLimitedJson } from '../request-body';
 import { betOutcome } from './bet-outcome';
 import { tooManyRequests } from './limits';
 import { clientAddress } from './rate-limit';
@@ -89,10 +90,6 @@ const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId
 const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no player session');
 const invalid = (message: string): Response => errorResponse(400, 'VALIDATION_FAILED', message);
 
-async function readBody(request: Request): Promise<unknown> {
-  return request.json().catch(() => null);
-}
-
 /**
  * The session's player: the token must be ours and unexpired and carry a version no lower than the stored one,
  * so a token dies at logout instead of at expiry (D924). Null when there is no valid session; an unreachable
@@ -140,7 +137,9 @@ const CLIENT_MAX = 64;
 
 /** `POST /api/player/login`: the API checks the demo account; the BFF issues the session cookie (T55). */
 export async function handleLogin(request: Request, deps: PlayerDeps): Promise<Response> {
-  const parsed = LoginBodySchema.safeParse(await readBody(request));
+  const body = await readLimitedJson(request);
+  if (body.response) return body.response;
+  const parsed = LoginBodySchema.safeParse(body.value);
   if (!parsed.success) return invalid('login needs a username and a password');
   const wait = deps.loginWait?.(request) ?? 0;
   if (wait > 0) return tooManyRequests(wait);
@@ -541,10 +540,12 @@ async function place(
 /** `POST /api/wallet/bet`: the bet of an attempt is made once; a retry reports it (T69). */
 export async function handleBet(request: Request, deps: PlayerDeps): Promise<Response> {
   const client = clientOf(deps);
+  const body = await readLimitedJson(request);
+  if (body.response) return body.response;
   try {
     const playerId = await authenticate(request, deps);
     if (playerId === null) return noSession();
-    const attempt = readAttempt(deps.secret, playerId, await readBody(request));
+    const attempt = readAttempt(deps.secret, playerId, body.value);
     if (attempt instanceof Response) return attempt;
     // Before the odds check: a retry after a price move must find the bet, not be refused (T69).
     const bet = await findAttempt(client, attempt);
@@ -578,6 +579,8 @@ function ownTickets(signed: readonly string[], secret: string, scope: Scope): Ti
  * come from the match results and the signed ticket (D913); a retry replays (same payload, spec 003).
  */
 export async function handleSettle(request: Request, deps: PlayerDeps): Promise<Response> {
+  const body = await readLimitedJson(request);
+  if (body.response) return body.response;
   let playerId: string | null;
   try {
     playerId = await authenticate(request, deps);
@@ -585,7 +588,7 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
     return fromUpstream(error);
   }
   if (playerId === null) return noSession();
-  const parsed = SettleMatchRequestSchema.safeParse(await readBody(request));
+  const parsed = SettleMatchRequestSchema.safeParse(body.value);
   if (!parsed.success) return invalid('settle needs a match id and the tickets of its bets');
   const { matchId } = parsed.data;
   const tickets = ownTickets(parsed.data.tickets, deps.secret, { playerId, matchId });

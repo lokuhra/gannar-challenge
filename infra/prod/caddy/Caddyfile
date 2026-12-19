@@ -57,6 +57,10 @@ http://:8081 {
 
 # The web pool, shared by both hostnames. Two replicas, round robin, a failed attempt retried on the other.
 (web_pool) {
+	# Same ceiling as the API (conventions/05, T40 finding S2). The web app checks it again (lib/request-body.ts).
+	request_body {
+		max_size 64KiB
+	}
 	reverse_proxy web-1:3000 web-2:3000 {
 		lb_policy round_robin
 		lb_try_duration 3s
@@ -90,11 +94,10 @@ http://:8081 {
 	@shared path /_next/* /api/locale /favicon.ico /icon.svg /apple-icon.png
 
 	handle @play {
-		# The API: provider routes, demo, health. (The back-office stream of the API is reached through the
-		# BFF on the back office host; this one stays for providers and the review traffic.)
-		handle /v1/backoffice/stream {
-			import api_pool flush_interval -1
-			header X-Content-Type-Options nosniff
+		# The API: provider routes, demo, health. The operator API, login included, does not answer here (T40
+		# finding S5): the console reaches it through its BFF on the back office host.
+		handle /v1/backoffice* {
+			respond 404
 		}
 		handle /v1/* {
 			encode zstd gzip
@@ -137,6 +140,9 @@ http://:8081 {
 		# /api/simulation* (start, status, the SSE stream) sticks to one replica by cookie. Cache off.
 		@simulation path /api/simulation /api/simulation/*
 		handle @simulation {
+			request_body {
+				max_size 64KiB
+			}
 			reverse_proxy web-1:3000 web-2:3000 {
 				lb_policy cookie gannar_web
 				lb_try_duration 3s

@@ -177,7 +177,6 @@ async function checkPlayerRoutes(): Promise<void> {
 
 /** Two hostnames (T41a, D914): each serves only its own routes, the other answers a bare 404 (no redirect). */
 async function checkHosts(): Promise<void> {
-  const bo = { host: BACKOFFICE_HOST };
   for (const route of [
     '/backoffice',
     '/backoffice/login',
@@ -192,6 +191,40 @@ async function checkHosts(): Promise<void> {
       response.headers.get('location') ?? '',
     );
   }
+  for (const route of [
+    '/v1/backoffice/auth/login',
+    '/v1/backoffice/stream',
+    '/v1/backoffice/rules',
+  ]) {
+    const response = await get(route);
+    check(`play host: ${route} is 404`, response.status === 404, String(response.status));
+  }
+  await checkOversizedBodies();
+  await checkBackofficeHost();
+}
+
+/** A body above 64 KiB is refused at the edge and does not mark a web replica as failed. */
+async function checkOversizedBodies(): Promise<void> {
+  // Three of them for two web replicas: refusing a body must not mark a replica as failed.
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const oversized = await get('/api/player/login', {
+      method: 'POST',
+      body: 'x'.repeat(64 * 1024 + 1),
+      headers: { 'content-type': 'application/json' },
+    });
+    check(
+      `play host: a body above 64KiB is 413 (${String(attempt)})`,
+      oversized.status === 413,
+      String(oversized.status),
+    );
+  }
+  const after = await get('/bets');
+  check('play host: the web pool serves after them', after.status === 200, String(after.status));
+}
+
+/** The back office host serves only its own routes; unknown and loopback hosts answer only the probes. */
+async function checkBackofficeHost(): Promise<void> {
+  const bo = { host: BACKOFFICE_HOST };
   const post = { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } };
   for (const route of [
     '/',

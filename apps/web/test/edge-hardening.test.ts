@@ -31,7 +31,10 @@ describe('the edge (infra/prod/caddy/Caddyfile)', () => {
 
   it('limits the body of every request to the web replicas to 64KiB (S2)', () => {
     const limit = 'request_body {\n\t\tmax_size 64KiB\n\t}';
-    const pool = caddy.slice(caddy.indexOf('(web_pool) {'), caddy.indexOf(':80 {\n\t# Operational'));
+    const pool = caddy.slice(
+      caddy.indexOf('(web_pool) {'),
+      caddy.indexOf(':80 {\n\t# Operational'),
+    );
     expect(pool).toContain(limit);
     const simulation = caddy.slice(caddy.indexOf('handle @simulation {'));
     expect(simulation.slice(0, simulation.indexOf('reverse_proxy'))).toContain('max_size 64KiB');

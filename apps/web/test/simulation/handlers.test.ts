@@ -109,7 +109,9 @@ describe('POST /api/simulation', () => {
     expect(response.status).toBe(400);
     expect(manager.start).not.toHaveBeenCalled();
   });
+});
 
+describe('POST /api/simulation when a run cannot start', () => {
   it('answers 409 when a run is already active', async () => {
     const { handlers, manager } = setup(OPERATOR);
     manager.start.mockImplementation(() => {

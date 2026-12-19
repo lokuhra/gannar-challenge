@@ -58,7 +58,9 @@ describe('request body limit of the web app (S2)', () => {
   });
 
   it('the BFF relay forwards a body of exactly the limit, unchanged', async () => {
-    const upstream = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 204 })));
+    const upstream = vi.fn<typeof fetch>(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    );
     const body = 'é'.repeat(LIMIT / 2);
     await forwardRequest(chunked(body), {
       upstreamPath: '/v1/backoffice/rules',

@@ -141,7 +141,9 @@ describe('SimulationManager progress and end states', () => {
       expect(manager.start(REQUEST).state).toBe('running');
     },
   );
+});
 
+describe('SimulationManager stop and failure', () => {
   it('stop aborts the run, reports stopping and then stopped', async () => {
     const { manager, runs } = harness();
     manager.start(REQUEST);
