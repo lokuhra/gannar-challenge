@@ -1043,3 +1043,13 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Context.** One match id plays a new fixture every cycle and pre-match odds depend only on the id, so a pick kept in an open tab passed the price guard on another fixture, maybe with home and away swapped (F1 of `docs/predeploy-review.md`).
 **Decision.** Each pick keeps `startsAt`. The BFF requires it and rejects with `MARKET_SUSPENDED`, moving no money, when the match it reads has another kickoff. The slip marks the pick and blocks Place bet until the player removes it; a click on an odd of the new fixture starts a new slip. A tab loaded before this change sends no kickoff and gets `VALIDATION_FAILED`: it cannot say what the player saw.
 **Discarded.** A check in the browser only (an old tab runs old code); a new reason code (the contract is frozen, and to the player that market is no longer offered); dropping the pick silently (the player would not know why the slip emptied); comparing team names (localized in the slip, and the kickoff already names the instance).
+
+## D167 - Full-rate runs on the current code fail by machine stalls; no change to the service or to the thresholds (2026-12-19, T125, lane A)
+
+**Decision.** The full-rate results of `db353d0` are published as they came out: `reserve-1000rps` fails (338 `503`, reserve p99 467.8 ms), `hot-event` fails `dropped_iterations` in 4 of 4 runs, `replica-down` fails. No service code, pool size, shed threshold, rate or k6 threshold changes.
+
+**Reason, measured.** (1) Not a regression found: alternating on the same machine, the image of `935299a` (which passed at p99 97.6 ms earlier) failed 2 of 2 runs of 170 s and the current one failed 1 of 2. (2) Not the disk alone: with PostgreSQL data on tmpfs the stalls still happen (1 of 2 runs failed, 0% I/O pressure). (3) In the seconds with p99 over 300 ms the CPU pressure of the Docker VM was 12-50% against 7-10% in the other seconds. What starts a stall was not identified, and CPU pressure may be partly its effect. `replica-down` shows the same shape: the first errors came 52 s after the kill, in bursts, and the shed (`LOAD_SHED_QUEUE` = 300) refused them; money was exact.
+
+**Discarded.** Changing the expiry job (the first suspicion, a burst at second 120 when holds start to expire, did not repeat, and the old expiry code stalls too); raising the shed threshold or the virtual users (would hide the stall); quoting the best run only.
+
+**Next step, not tried.** Run the load generator on another machine, so k6 does not share the CPU with the stack.

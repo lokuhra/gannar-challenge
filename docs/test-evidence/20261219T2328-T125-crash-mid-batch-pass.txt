@@ -1,0 +1,38 @@
+command:   node loadtest/chaos/crash-mid-batch.ts
+timestamp: 2026-12-19T23:28:34.160Z
+commit:    db353d0
+exit code: 0
+------------------------------------------------------------
+T15 crash-mid-batch: {"isNaive":false,"bets":20000,"players":4000,"durationSeconds":60,"keep":false,"up":true}
+bringing up the stack (infra/dev/docker-compose.stack.yml)
+run mxv1qyfr: rule set v3 active on every replica
+reserves: 20000 in 13.3 s (1508/s)
+debits: 14000 in 6.2 s (2258/s)
+crash batch: 20000 settles over 60 s, 30% before the debit
+  t=15.0 s: SIGKILL api-1, api-2, api-3 (5017 settles sent)
+  t=24.7 s: API replicas back
+  t=35.3 s: SIGKILL postgres (12012 settles sent)
+  t=44.3 s: postgres back, replicas ready
+batch: 20000 settles + 6000 late debits in 58.8 s (340 settles/s); 1707 calls needed a replay to be answered, 2 of them had been applied before their answer was lost (the replay returned the stored response)
+  kill all API replicas at 15.0 s after 5017 settles, back in 9.7 s
+  kill postgres at 35.3 s after 12012 settles, back in 9.0 s
+unanswered sends by reason: {"HTTP 503":1702,"HTTP 502":5}
+replay: {"rounds":1,"unansweredResent":1707,"answeredResent":1738,"stillUnanswered":0}
+
+ok   provider: every call answered: 0 unanswered
+ok   provider: no call refused: none
+ok   provider: re-sent answered calls get the stored response (idempotentReplay): 1738 re-sent, 0 not a replay
+ok   server reconciliation (GET /v1/backoffice/reconciliation) is clean: {"status":"OK","mismatches":0,"negativeBalances":0,"exposureBreaches":0}
+ok   wallet: balance = opening + sum(ledger), held = sum(ledger holds): 0 of 4000 wallets off the ledger
+ok   wallet: no negative balance, held or available: 0 negative
+ok   wallet: no money movement applied twice (one ledger row per bet and kind): 0 duplicated (bet, kind) pairs
+ok   wallet: every bet settled once with the provider result: open 0, settled {"WON":9252,"LOST":10044,"VOID":704}, expected WON 9252 LOST 10044 VOID 704
+ok   wallet: payouts paid exactly once (sum and per bet): paid 41535.30, expected 41535.30, 0 bets off
+ok   wallet: one stored answer per operation key (SETTLE and DEBIT): SETTLE 20000, DEBIT 20000, expected 20000 each
+ok   liability: player exposure, holds and event liability back to zero: 0 wallets with exposure or holds, event liability 0.00
+ok   risk counters: no event left in the outbox, every reserve and every WON/LOST settle counted once: pending 0, reserves counted 20000 of 20000, settles counted 19296 of 19296
+ok   nothing parked or dead-lettered: 0 rows
+ok   two-sided: every wallet equals the provider expectation and holds nothing: 0 of 4000 players differ; total expected 403046.30, wallets 403046.30
+stack down (volumes removed)
+
+CRASH TEST PASSED: nothing lost, nothing duplicated

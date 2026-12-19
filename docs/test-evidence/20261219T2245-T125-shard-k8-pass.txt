@@ -1,0 +1,11 @@
+command:   docker exec -i gannar-stack-postgres-1 psql -U gannar -d gannar -v ON_ERROR_STOP=1 -f - < apps/api/db/ops/shard-event-liability.sql && docker exec gannar-stack-postgres-1 psql -U gannar -d gannar -c "select version, rules->>'eventLiabilityShards' as shards from active_rule_set"
+timestamp: 2026-12-19T22:45:57.341Z
+commit:    db353d0
+exit code: 0
+------------------------------------------------------------
+DO
+ version | shards 
+---------+--------
+       2 | 8
+(1 row)
+
