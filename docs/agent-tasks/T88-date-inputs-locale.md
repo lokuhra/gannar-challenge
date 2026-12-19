@@ -1,0 +1,5 @@
+# T88 (lane B): date inputs follow the UI language
+
+First `git merge main`. Containers allowed for the e2e of the pages you touch (check `docker ps`; nobody runs k6 or crash now). Do not call the public URL.
+
+Known leftover from T71: the back office date pickers (Decisions, history filters) are native `<input type="date">` and show `mm/dd/yyyy` whatever the UI language (conventions/01 says dates follow the locale en/es/pt). Make the shown date follow the UI language (dd/mm/yyyy in es and pt) without breaking keyboard use, accessibility (axe clean in the three languages at 390 and 1280) or the value sent to the API (ISO). A localized text field with a native picker fallback, or the project's existing date component if there is one, are both acceptable; pick the smaller change and record it in decisions.md (next free D9xx). Test first (red run saved with `node scripts\evidence.ts T88 <name> -- <command>`), then e2e for the touched back office pages in en/es/pt. Run typecheck, `scripts\pnpm.cmd -r lint`, the web tests and `node scripts/check-quality.ts`, COMMIT and report the commit. Edit files only with Edit and Write.
