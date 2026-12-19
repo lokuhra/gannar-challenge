@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { potentialPayout, totalOdds, isValidStake } from '../features/betting/slip-math';
+import {
+  potentialPayout,
+  totalOdds,
+  isValidStake,
+  normalizeStake,
+} from '../features/betting/slip-math';
 import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from '../features/betting/slip-store';
 import { placeBet } from '../features/betting/place-bet';
 import { settleOpenBets, type OpenBet } from '../features/betting/settle-match';
@@ -32,6 +37,23 @@ describe('slip math (contract helpers, no float)', () => {
     expect(isValidStake('0.00')).toBe(false);
     expect(isValidStake('10')).toBe(false);
     expect(isValidStake('-1.00')).toBe(false);
+  });
+});
+
+describe('normalizeStake: what a player types becomes a Money string (T71)', () => {
+  it.each([
+    ['10', '10.00'],
+    ['10.5', '10.50'],
+    ['10,5', '10.50'],
+    ['10,25', '10.25'],
+    ['  7 ', '7.00'],
+    ['10.00', '10.00'],
+  ])('%j -> %j', (typed, money) => {
+    expect(normalizeStake(typed)).toBe(money);
+    expect(isValidStake(normalizeStake(typed))).toBe(true);
+  });
+  it.each(['', 'abc', '1.234', '1,2,3', '-5', '1e3', '.5'])('leaves %j invalid', (typed) => {
+    expect(isValidStake(normalizeStake(typed))).toBe(false);
   });
 });
 

@@ -20,6 +20,16 @@ export function totalOdds(odds: readonly string[]): string {
   return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
 }
 
+/**
+ * What a player types ("10", "10,5", "10.50") as the Money string the contract wants ("10.00"). Anything
+ * that is not a plain amount with at most two decimals comes back unchanged, so it stays invalid.
+ */
+export function normalizeStake(typed: string): string {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(typed.trim());
+  if (match === null) return typed;
+  return `${match[1] ?? ''}.${(match[2] ?? '').padEnd(2, '0')}`;
+}
+
 /** A stake is a Money string above zero. */
 export function isValidStake(stake: string): boolean {
   try {

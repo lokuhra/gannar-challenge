@@ -22,6 +22,7 @@ import {
   groupByLeague,
   groupByTime,
   sectionCounts,
+  defaultSection,
   sectionOf,
   sortFavorites,
   type Section,
@@ -211,9 +212,7 @@ function ListBody({ scope, matches }: { scope: Scope; matches: DemoMatch[] }): R
   const visible = VISIBLE[scope];
   const counts = sectionCounts(matches, now);
   const active =
-    chosen !== null && visible.includes(chosen)
-      ? chosen
-      : (visible.find((section) => counts[section] > 0) ?? visible[0] ?? 'live');
+    chosen !== null && visible.includes(chosen) ? chosen : defaultSection(visible, counts);
   return (
     <>
       <FeaturedCarousel matches={matches} />

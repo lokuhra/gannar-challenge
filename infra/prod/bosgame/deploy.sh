@@ -80,8 +80,12 @@ fi
 # replica after that marking would be decided on the new fixture. So the old replicas stop BEFORE the migration runs;
 # the new ones start after `migrate` through depends_on. Only these three services of the gannar-challenge project stop:
 # web and proxy stay up, so players see a few seconds of 503 on bets (never a bet decided twice). No-op on a first deploy.
+# If anything fails from here (the migration rolls back whole, so the schema is untouched), bring the api replicas
+# back instead of leaving the site answering 503 (review of 83900ef..main, M1).
+trap 'echo "deploy failed after stopping the api replicas: starting them again"; "${compose[@]}" start api-1 api-2 api-3 || true' ERR
 "${compose[@]}" stop api-1 api-2 api-3
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
+trap - ERR
 # T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more
 # than its new share it changes nothing: the deploy goes on with the current K and says so.
 "${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -q -f - < apps/api/db/ops/shard-event-liability.sql \

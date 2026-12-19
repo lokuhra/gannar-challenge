@@ -17,13 +17,15 @@ function count(summary: Summary, metric: string): number {
   return summary.metrics[metric]?.values['count'] ?? 0;
 }
 
-function note(
-  summary: Summary,
-  url: string,
-  rate: number,
-  duration: string,
-  startedAt: string,
-): string {
+interface RunInfo {
+  readonly url: string;
+  readonly rate: number;
+  readonly duration: string;
+  readonly startedAt: string;
+}
+
+function note(summary: Summary, run: RunInfo): string {
+  const { url, rate, duration, startedAt } = run;
   const failed = failedThresholds(summary);
   const requests = summary.metrics['http_reqs']?.values;
   const rows = Object.entries(summary.metrics)
@@ -94,7 +96,12 @@ if (code !== 0 && code !== THRESHOLDS_CROSSED) {
   ) as Summary;
   writeFileSync(
     path.join(evidenceDir, `${prefix}.md`),
-    note(summary, args.url, args.ratePerMinute, args.duration, startedAt),
+    note(summary, {
+      url: args.url,
+      rate: args.ratePerMinute,
+      duration: args.duration,
+      startedAt,
+    }),
   );
   console.log(`saved ${prefix}.md and ${prefix}-summary.json in docs/test-evidence/`);
   process.exitCode = failedThresholds(summary).length === 0 ? 0 : 1;

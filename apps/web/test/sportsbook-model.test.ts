@@ -4,6 +4,7 @@ import {
   cardMarkets,
   columnOptions,
   defaultColumns,
+  defaultSection,
   featuredMatches,
   lineOf,
   marketOf,
@@ -108,6 +109,35 @@ describe('sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming', () =
       match('U', next),
     ];
     expect(sectionCounts(matches, NOW)).toEqual({ live: 1, today: 2, tomorrow: 1, upcoming: 1 });
+  });
+});
+
+describe('defaultSection: where the list opens (D936)', () => {
+  const all = ['live', 'today', 'tomorrow', 'upcoming'] as const;
+  const counts = (
+    live: number,
+    today: number,
+    tomorrow: number,
+    upcoming: number,
+  ): Record<'live' | 'today' | 'tomorrow' | 'upcoming', number> => ({
+    live,
+    today,
+    tomorrow,
+    upcoming,
+  });
+  it('opens on Live when it has at least 3 cards', () => {
+    expect(defaultSection(all, counts(3, 5, 5, 5))).toBe('live');
+  });
+  it('opens on the first non-empty upcoming section when Live is thin', () => {
+    expect(defaultSection(all, counts(1, 0, 23, 4))).toBe('tomorrow');
+    expect(defaultSection(all, counts(2, 6, 23, 4))).toBe('today');
+  });
+  it('keeps Live when nothing else has cards, and on the Live-only page', () => {
+    expect(defaultSection(all, counts(1, 0, 0, 0))).toBe('live');
+    expect(defaultSection(['live'], counts(1, 9, 9, 9))).toBe('live');
+  });
+  it('falls back to the first visible section when everything is empty', () => {
+    expect(defaultSection(['today', 'tomorrow'], counts(0, 0, 0, 0))).toBe('today');
   });
 });
 

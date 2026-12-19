@@ -1,0 +1,91 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/betting-logic.test.ts
+timestamp: 2026-12-19T04:09:59.786Z
+commit:    ccb6496
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m25 tests[22m[2m | [22m[31m13 failed[39m[2m)[22m[32m 25[2mms[22m[39m
+   [32m✓[39m slip math (contract helpers, no float) [2m(3)[22m
+     [32m✓[39m multiplies the odds and rounds the payout once, half up[32m 2[2mms[22m[39m
+     [32m✓[39m returns null for an empty slip or an invalid stake[32m 0[2mms[22m[39m
+     [32m✓[39m validates the stake as a positive money string[32m 0[2mms[22m[39m
+   [31m❯[39m normalizeStake: what a player types becomes a Money string (T71) [2m(13)[22m
+[31m     [31m×[31m "10" -> "10.00"[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m "10.5" -> "10.50"[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m "10,5" -> "10.50"[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m "10,25" -> "10.25"[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m "  7 " -> "7.00"[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m "10.00" -> "10.00"[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "abc" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "1.234" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "1,2,3" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "-5" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves "1e3" invalid[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m leaves ".5" invalid[39m[32m 0[2mms[22m[39m
+   [32m✓[39m slip store [2m(3)[22m
+     [32m✓[39m adds up to three selections and refuses the fourth[32m 1[2mms[22m[39m
+     [32m✓[39m replaces the pick of the same market and removes on a second click[32m 1[2mms[22m[39m
+     [32m✓[39m holds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)[32m 0[2mms[22m[39m
+   [32m✓[39m placeBet (through the player BFF, D913) [2m(1)[22m
+     [32m✓[39m sends the match, the stake and the picks with the price shown: no player or payout[32m 5[2mms[22m[39m
+   [32m✓[39m placeBet: rejections and errors [2m(3)[22m
+     [32m✓[39m returns the reasons of a rejected bet with the unchanged balance[32m 1[2mms[22m[39m
+     [32m✓[39m reports an API error code[32m 1[2mms[22m[39m
+     [32m✓[39m refuses an invalid stake or an empty slip before calling the BFF[32m 1[2mms[22m[39m
+   [32m✓[39m settleOpenBets [2m(2)[22m
+     [32m✓[39m hands back only the match's tickets; the server decides result and payout[32m 1[2mms[22m[39m
+     [32m✓[39m splits a long list into calls the BFF accepts, and does nothing without bets[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m13 failed[39m[22m[2m | [22m[1m[32m12 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 04:09:58
+[2m   Duration [22m 1.15s[2m (environment 45%, transform 29%, setup 15%, import 8%, tests 3%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/betting-logic.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797653398053 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 13 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"10" -> "10.00"
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"10.5" -> "10.50"
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"10,5" -> "10.50"
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"10,25" -> "10.25"
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"  7 " -> "7.00"
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22m"10.00" -> "10.00"
+[31m[1mTypeError[22m: normalizeStake is not a function[39m
+[36m [2m❯[22m test/betting-logic.test.ts:[2m47:12[22m[39m
+    [90m 45|[39m     [[32m'10.00'[39m[33m,[39m [32m'10.00'[39m][33m,[39m
+    [90m 46|[39m   ])([32m'%j -> %j'[39m[33m,[39m (typed[33m,[39m money) [33m=>[39m {
+    [90m 47|[39m     [34mexpect[39m([34mnormalizeStake[39m(typed))[33m.[39m[34mtoBe[39m(money)[33m;[39m
+    [90m   |[39m            [31m^[39m
+    [90m 48|[39m     [34mexpect[39m([34misValidStake[39m([34mnormalizeStake[39m(typed)))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 49|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "abc" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "1.234" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "1,2,3" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "-5" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves "1e3" invalid
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mnormalizeStake: what a player types becomes a Money string (T71)[2m > [22mleaves ".5" invalid
+[31m[1mTypeError[22m: normalizeStake is not a function[39m
+[36m [2m❯[22m test/betting-logic.test.ts:[2m51:25[22m[39m
+    [90m 49|[39m   })[33m;[39m
+    [90m 50|[39m   it.each(['', 'abc', '1.234', '1,2,3', '-5', '1e3', '.5'])('leaves %j…
+    [90m 51|[39m     [34mexpect[39m([34misValidStake[39m([34mnormalizeStake[39m(typed)))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 52|[39m   })[33m;[39m
+    [90m 53|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

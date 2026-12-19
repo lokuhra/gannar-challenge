@@ -92,6 +92,22 @@ export function sectionCounts(matches: readonly DemoMatch[], now: Date): Record<
   return counts;
 }
 
+/** A Live tab with fewer cards than this is not worth opening on (D936). */
+const LIVE_MIN_CARDS = 3;
+
+/**
+ * The tab the list opens on: Live when it has a real crowd, otherwise the first upcoming section with
+ * matches (the demo clock keeps one match in play at a time, so Live is thin most of the time).
+ */
+export function defaultSection(
+  visible: readonly Section[],
+  counts: Record<Section, number>,
+): Section {
+  if (visible.includes('live') && counts.live >= LIVE_MIN_CARDS) return 'live';
+  const upcoming = visible.find((s) => s !== 'live' && counts[s] > 0);
+  return upcoming ?? visible.find((s) => counts[s] > 0) ?? visible[0] ?? 'live';
+}
+
 const pad = (n: number): string => String(n).padStart(2, '0');
 
 const byKickoff = (a: DemoMatch, b: DemoMatch): number =>

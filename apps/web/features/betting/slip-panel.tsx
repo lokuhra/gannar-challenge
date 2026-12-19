@@ -7,9 +7,10 @@ import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import type { ReasonCode } from 'contracts';
 import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger } from 'ui';
 import { marketText, selectionText } from '../sportsbook/labels';
+import { useOddsText } from './format-odds';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
-import { isValidStake, potentialPayout, totalOdds } from './slip-math';
+import { isValidStake, normalizeStake, potentialPayout, totalOdds } from './slip-math';
 import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from './slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import {
@@ -35,6 +36,7 @@ function useMoney(): (amount: string, currency: string) => string {
 
 function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] }): ReactElement {
   const t = useTranslations();
+  const oddsText = useOddsText();
   const selections = useSlipStore((state) => state.selections);
   const remove = useSlipStore((state) => state.remove);
   return (
@@ -56,7 +58,7 @@ function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] 
               )}
               {marketText(t, selection.market)} ·{' '}
               {selectionText(t, selection.market, selection.label)}{' '}
-              <strong className="text-success">{selection.odds}</strong>
+              <strong className="text-success">{oddsText(selection.odds)}</strong>
               {statuses[index] === undefined || statuses[index] === 'offered' ? null : (
                 <span role="status" className="block text-xs font-semibold text-warning">
                   {t(`slip.${statuses[index]}`)}
@@ -76,7 +78,7 @@ function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] 
         ))}
       </ul>
       <p>
-        {t('slip.totalOdds')}: <strong>{totalOdds(odds)}</strong>
+        {t('slip.totalOdds')}: <strong>{oddsText(totalOdds(odds))}</strong>
       </p>
     </>
   );
@@ -92,6 +94,7 @@ function OddsChanged({
   changes: { eventId: string; market: string; was: string; now: string }[];
 }): ReactElement | null {
   const t = useTranslations();
+  const oddsText = useOddsText();
   const acceptOdds = useSlipStore((state) => state.acceptOdds);
   if (changes.length === 0) return null;
   return (
@@ -100,7 +103,8 @@ function OddsChanged({
       <ul className="mt-1">
         {changes.map((change) => (
           <li key={`${change.eventId}-${change.market}`}>
-            {marketText(t, change.market)}: {change.was} → <strong>{change.now}</strong>
+            {marketText(t, change.market)}: {oddsText(change.was)} →{' '}
+            <strong>{oddsText(change.now)}</strong>
           </li>
         ))}
       </ul>
@@ -205,8 +209,10 @@ function BetSlip({
   const { statuses, changes } = useSlipCheck(matchId, selections);
   const offered = statuses.every((status) => status === 'offered');
   const odds = selections.map((selection) => selection.odds);
-  const payout = potentialPayout(stake, odds);
-  const stakeOk = isValidStake(stake);
+  // The field keeps what the player typed; everything below works on the Money string it means
+  const amount = normalizeStake(stake);
+  const payout = potentialPayout(amount, odds);
+  const stakeOk = isValidStake(amount);
   const canPlace =
     selections.length === 1 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
@@ -232,7 +238,7 @@ function BetSlip({
           // A session that ended meanwhile sends the player to log in and back here
           if (requireLogin()) {
             const key = useSlipStore.getState().attemptKey();
-            placing.mutate({ key, matchId, stake, selections });
+            placing.mutate({ key, matchId, stake: amount, selections });
           }
         }}
       >
