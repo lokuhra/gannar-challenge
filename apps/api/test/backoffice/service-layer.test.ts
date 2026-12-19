@@ -8,7 +8,7 @@ import type { DemoRepository } from '../../src/demo/demo.repository';
 
 // T41d: the controllers hold no branches; the HTTP mapping of every outcome lives in the services.
 const blockedLimiter = {
-  check: () => Promise.resolve({ isAllowed: false, retryAfterSeconds: 42 }),
+  admit: () => Promise.resolve({ isAllowed: false, retryAfterSeconds: 42 }),
 } as unknown as LoginRateLimiter;
 
 describe('AuthService.signIn', () => {

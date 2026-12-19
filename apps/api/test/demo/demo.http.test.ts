@@ -110,7 +110,8 @@ describe('T47 GET /v1/demo/matches', () => {
     expect(response.status).toBe(200);
     const matches = DemoMatchListSchema.parse(response.body);
     expect(matches.length).toBeGreaterThanOrEqual(20);
-    const first = matches[0];
+    // A pre-match fixture: a live one reprices when the match minute changes between the two calls.
+    const first = matches.find((match) => match.phase === 'PRE');
     const single = DemoMatchSchema.parse(
       (await call('GET', `/v1/demo/match?matchId=${first?.matchId ?? ''}`)).body,
     );

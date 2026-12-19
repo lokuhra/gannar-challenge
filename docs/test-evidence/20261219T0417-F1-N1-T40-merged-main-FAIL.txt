@@ -1,0 +1,1327 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test && node scripts/check-quality.ts
+timestamp: 2026-12-19T04:17:35.832Z
+commit:    2b4c4ab
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+loadtest/k6 test: [2m   Start at [22m 04:16:49
+loadtest/k6 test: [2m   Duration [22m 458ms[2m (transform 44%, import 43%, tests 8%, worker 4%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797653810535 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 287[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1376[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 401[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 959[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+packages/contracts test: [2m   Start at [22m 04:16:49
+packages/contracts test: [2m   Duration [22m 1.75s[2m (transform 35%, tests 32%, import 31%, worker 1%)[22m
+packages/contracts test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 387[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 386[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 143[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 228[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m30 passed[39m[22m[90m (30)[39m
+packages/ui test: [2m   Start at [22m 04:16:49
+packages/ui test: [2m   Duration [22m 2.17s[2m (environment 46%, import 24%, setup 12%, transform 9%, tests 8%, worker 1%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2909[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 2907[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+. test: [2m      Tests [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+. test: [2m   Start at [22m 04:16:50
+. test: [2m   Duration [22m 3.33s[2m (tests 83%, transform 11%, import 5%, worker 1%)[22m
+. test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/currency.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m35 passed[39m[22m[90m (35)[39m
+packages/i18n test: [2m   Start at [22m 04:16:54
+packages/i18n test: [2m   Duration [22m 632ms[2m (transform 50%, import 34%, tests 15%, worker 2%)[22m
+packages/i18n test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/prod-upgrade.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1934[2mms[22m[39m
+apps/api test:    [32m✓[39m upgrading the database of production [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m applies the rest on top of everything up to 1766016003100[33m 436[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5568[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[33m 703[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m K = 1: the event ends above the cap and the checks and reconciliation report it[33m 605[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5607[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[33m 1038[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2: the open exposure of one player never passes the cap[33m 561[2mms[22m[39m
+apps/api test:    [32m✓[39m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m the funds burst over-holds and the checks and reconciliation report it[33m 1862[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the exposure burst passes the cap and the checks and reconciliation report it[33m 1018[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 7315[2mms[22m[39m
+apps/simulator test:    [32m✓[39m match-end mode [2m(2)[22m
+apps/simulator test:      [33m[2m✓[22m[39m handles 20,000 results in 60 s (virtual time) and reconciles[33m 7220[2mms[22m[39m
+apps/simulator test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+apps/simulator test: [2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+apps/simulator test: [2m   Start at [22m 04:16:54
+apps/simulator test: [2m   Duration [22m 8.05s[2m (tests 81%, transform 13%, import 5%)[22m
+apps/simulator test: Done
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5345[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[33m 833[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event locks taken in request order (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m crossing bets deadlock and the checks report the 40P01 victims[33m 2282[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 7865[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 005 CA-6: graceful shutdown [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m answers the request in flight, stops taking new ones, then exits 0[33m 745[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3404[2mms[22m[39m
+apps/api test:    [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 1169[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 1006[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 1156[2mms[22m[39m
+apps/api test: [90mstdout[2m | test/demo/player-auth-latency.test.ts[2m > [22m[2mcost of the session check (T55a L4)[2m > [22m[2mthe auth-state call is a small fraction of the reserve it guards
+apps/api test: [22m[39mauth-state check: p50 0.83 ms, p95 1.14 ms, p99 1.45 ms (n=400)
+apps/api test: reserve (bet hot path): p50 6.09 ms, p95 9.39 ms, p99 12.23 ms (n=400)
+apps/api test: check p50 / reserve p50 = 13.6 %
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/lifecycle.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2906[2mms[22m[39m
+apps/api test:    [32m✓[39m the lifecycle of a match [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m is 1H with a clock that has seconds, then HT frozen, then 2H, then FT[33m 1036[2mms[22m[39m
+apps/api test:    [32m✓[39m a finished match [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m the list holds only what is in play, just ended, or kicks off in 12 hours; never a finished match[33m 1342[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth-latency.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 4078[2mms[22m[39m
+apps/api test:    [32m✓[39m cost of the session check (T55a L4) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m the auth-state call is a small fraction of the reserve it guards[33m 3106[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3333[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 836[2mms[22m[39m
+apps/api test:    [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 1529[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1999[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1280[2mms[22m[39m
+apps/api test:    [32m✓[39m the closing is serialised with the settle (N3) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m a reserve that races an uncommitted settle of the same player waits and is then rejected[33m 437[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/rules.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1162[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1142[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/operations.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 869[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1391[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 302[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 975[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1663[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 467[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2365[2mms[22m[39m
+apps/api test:    [32m✓[39m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m sends overview events every second and a decision event per new decision[33m 1020[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/access.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 962[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 781[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 752[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1102[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/override.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1004[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 858[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/signals.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 2017[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-4: a casual player stays LOW [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout[33m 413[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 812[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 842[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1351[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 344[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/levels.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1356[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/client-ip.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1405[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 947[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1428[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 454[2mms[22m[39m
+apps/api test: [90mstdout[2m | test/risk/profile-hit-table.test.ts[2m > [22m[2msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22m[2mprints the table: players per profile that hit each signal and level
+apps/api test: [22m[39m
+apps/api test: | Profile | Bets | Rejected | STAKE_SPIKE | SHARP_PROFIT | LIVE_HEAVY | BURST_CADENCE | LIMIT_PROBING | LONGSHOT_ACCA | HIGH_REJECT_RATIO | MEDIUM+ | HIGH+ | BLOCKED |
+apps/api test: |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+apps/api test: | casual | 167 | 0 | 0/6 | 3/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 |
+apps/api test: | high_roller | 140 | 37 | 0/6 | 2/6 | 1/6 | 0/6 | 5/6 | 0/6 | 0/6 | 2/6 | 2/6 | 0/6 |
+apps/api test: | sharp | 165 | 0 | 0/6 | 6/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 0/6 |
+apps/api test: | bot | 1018 | 0 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 0/6 | 6/6 | 4/6 | 0/6 |
+apps/api test: | prober | 166 | 133 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 5/6 | 5/6 | 0/6 | 0/6 |
+apps/api test: | chaser | 144 | 5 | 6/6 | 4/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 5/6 | 2/6 | 0/6 |
+apps/api test: Rejections by reason:
+apps/api test: - casual: none
+apps/api test: - high_roller: STAKE_ABOVE_MAX 37, PAYOUT_ABOVE_MAX 4, PLAYER_EXPOSURE_LIMIT 1
+apps/api test: - sharp: none
+apps/api test: - bot: none
+apps/api test: - prober: STAKE_ABOVE_MAX 130, PAYOUT_ABOVE_MAX 13, PLAYER_EXPOSURE_LIMIT 6
+apps/api test: - chaser: STAKE_ABOVE_MAX 5
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 22184[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1186[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1236[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1195[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1642[2mms[22m[39m
+apps/api test:    [32m✓[39m T08 seeded match generator [2m(6)[22m
+apps/api test:      [33m[2m✓[22m[39m keeps every odd valid, at least 1.01, with a bookmaker margin on each market[33m 371[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m marks live matches with live markets and upcoming ones without[33m 423[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/event-liability-markets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 723[2mms[22m[39m
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:19 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:19 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:19 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [33m1[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:19 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [33m2[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m4[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [33m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [33m   WARN[39m [38;5;3m[RuleSetCache] [39mObject(2) {
+apps/api test:   message: [32m'rule set listener lost; polling until it reconnects'[39m,
+apps/api test:   error: [32m'error: terminating connection due to administrator command'[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m5[39m,
+apps/api test:   previous: [33m4[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [33m5[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1144  - [39m12/19/2026, 4:17:20 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1462[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/cache.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1566[2mms[22m[39m
+apps/api test:    [32m✓[39m rule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback) [2m(5)[22m
+apps/api test:      [33m[2m✓[22m[39m does not refresh without NOTIFY before the poll interval[33m 305[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/auth.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1667[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-topup.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1876[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1948[2mms[22m[39m
+apps/api test:    [32m✓[39m POST /v1/backoffice/auth/login rate limit [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m after the allowed failures even the right password is answered 429 with Retry-After[33m 353[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 986[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/load-shedding.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1142[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/body-limits.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1725[2mms[22m[39m
+apps/api test:    [32m✓[39m per-route body limits [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m POST /v1/demo/players accepts the contract maximum of 1,000 players[33m 864[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 1968[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1207[2mms[22m[39m
+apps/api test:    [32m✓[39m migrations [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m are reversible and re-runnable[33m 378[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/t54-races.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1536[2mms[22m[39m
+apps/api test:    [32m✓[39m (1) a cancel that arrives before its reserve [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m a cancel that arrives while the reserve is uncommitted waits and then releases the hold[33m 326[2mms[22m[39m
+apps/api test:    [32m✓[39m (2) a settle that arrives while the reserve transaction has not committed [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m is never lost: the bet ends settled exactly once, paid once[33m 327[2mms[22m[39m
+apps/api test:  [31m❯[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1394[2mms[22m[39m
+apps/api test:    [32m✓[39m T08 GET /v1/demo/match [2m(4)[22m
+apps/api test:      [32m✓[39m requires the provider key[32m 21[2mms[22m[39m
+apps/api test:      [32m✓[39m returns a new valid match per call[32m 18[2mms[22m[39m
+apps/api test:      [32m✓[39m returns the same markets for the same matchId[32m 15[2mms[22m[39m
+apps/api test:      [32m✓[39m rejects a malformed matchId with 400[32m 5[2mms[22m[39m
+apps/api test:    [31m❯[39m T47 GET /v1/demo/matches [2m(2)[22m
+apps/api test:      [32m✓[39m requires the provider key[32m 3[2mms[22m[39m
+apps/api test: [31m     [31m×[31m lists the seeded catalogue, each match equal to GET match of its id[39m[32m 203[2mms[22m[39m
+apps/api test:    [32m✓[39m T47a demo ids [2m(1)[22m
+apps/api test:      [32m✓[39m refuses invented ids of the demo namespace, in any case, before pricing them[32m 9[2mms[22m[39m
+apps/api test:    [32m✓[39m POST /v1/demo/matches/{id}/results (T47b) [2m(4)[22m
+apps/api test:      [32m✓[39m returns only the outcome of the selection of the bet, for the instance stored with it[32m 44[2mms[22m[39m
+apps/api test:      [32m✓[39m takes no moment from the caller: the instance is the one of the bet (N1)[32m 16[2mms[22m[39m
+apps/api test:      [32m✓[39m refuses a bet that is not the player, not on that match, or unknown (N4)[32m 18[2mms[22m[39m
+apps/api test:      [32m✓[39m requires the provider key and a valid id[32m 5[2mms[22m[39m
+apps/api test:    [32m✓[39m T08 demo players [2m(3)[22m
+apps/api test:      [32m✓[39m creates players with wallets, idempotently[32m 11[2mms[22m[39m
+apps/api test:      [32m✓[39m survives concurrent creation of the same player[32m 87[2mms[22m[39m
+apps/api test:      [32m✓[39m lists players with their wallets and reads one wallet[32m 9[2mms[22m[39m
+apps/api test:    [32m✓[39m T08 demo players: errors [2m(2)[22m
+apps/api test:      [32m✓[39m returns 404 NOT_FOUND for an unknown wallet[32m 3[2mms[22m[39m
+apps/api test:      [32m✓[39m rejects invalid bodies with 400 and requires the provider key[32m 6[2mms[22m[39m
+apps/api test:    [32m✓[39m T41b GET /v1/demo/players/{playerId}/bets [2m(2)[22m
+apps/api test:      [32m✓[39m lists the latest bets of that player only, newest first, with state and result[32m 73[2mms[22m[39m
+apps/api test:      [32m✓[39m honours limit, is empty without bets, 404 for an unknown player, needs the key[32m 34[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/players.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1131[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 647[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 432[2mms[22m[39m
+apps/api test: [33m[Nest] 1308  - [39m12/19/2026, 4:17:26 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1308  - [39m12/19/2026, 4:17:26 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1308  - [39m12/19/2026, 4:17:26 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1308  - [39m12/19/2026, 4:17:26 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [31m[Nest] 1308  - [39m12/19/2026, 4:17:26 AM [31m  ERROR[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event parked in the dead letters'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/decisions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1271[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1275[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 870[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/metrics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 682[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1296[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 31643[2mms[22m[39m
+apps/api test:    [32m✓[39m the markets of every catalogue match [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m are never empty in play: only decided ones leave, and a lock suspends without removing[33m 31347[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/shard-event-liability.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1327[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1579[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1362[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1577[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 825[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1514[2mms[22m[39m
+apps/api test:    [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 337[2mms[22m[39m
+apps/api test: [32m[Nest] 1423  - [39m12/19/2026, 4:17:29 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/publish.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1524[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1215[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1710[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/currency-conversion.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1544[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1240[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/explain.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 817[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 954[2mms[22m[39m
+apps/api test:    [32m✓[39m T47 timeline drawn from the model the odds come from [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (M-2)[33m 369[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (LM-05)[33m 372[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1179[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1060[2mms[22m[39m
+apps/api test:    [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 369[2mms[22m[39m
+apps/api test:    [32m✓[39m low: no home bias in ties of the first and last events [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m a goal in the same minute is first for either team about equally often[33m 445[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 991[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1346[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/login-burst.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 955[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 854[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/fixtures.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 618[2mms[22m[39m
+apps/api test:    [32m✓[39m the fixture schedule [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m the matches the API serves carry their league and clubs, at any clock[33m 508[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/same-event-legs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 666[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 841[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 870[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/demo-price-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 479[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/password.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 335[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 354[2mms[22m[39m
+apps/api test:    [32m✓[39m per-player timelines [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 322[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/audit-trail-immutable.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/validation.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 229[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/diff.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/load-shed-default.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+apps/api test: [33m[Nest] 1726  - [39m12/19/2026, 4:17:35 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1726  - [39m12/19/2026, 4:17:35 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1726  - [39m12/19/2026, 4:17:35 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1726  - [39m12/19/2026, 4:17:35 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [31m[Nest] 1726  - [39m12/19/2026, 4:17:35 AM [31m  ERROR[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m3[39m,
+apps/api test:   error: [32m'Error: transient failure 3'[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/risk-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/service-layer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/api test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+apps/api test: [41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo.http.test.ts[2m > [22mT47 GET /v1/demo/matches[2m > [22mlists the seeded catalogue, each match equal to GET match of its id
+apps/api test: [31m[1mAssertionError[22m: expected [ …(34) ] to deeply equal [ …(36) ][39m
+apps/api test: [32m- Expected[39m
+apps/api test: [31m+ Received[39m
+apps/api test: [33m@@ -5,16 +5,16 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "match_winner",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "41.32",[39m
+apps/api test: [31m+         "odds": "52.12",[39m
+apps/api test: [2m          "selectionId": "match_winner.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "13.83",[39m
+apps/api test: [31m+         "odds": "15.44",[39m
+apps/api test: [2m          "selectionId": "match_winner.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [2m          "odds": "1.01",[22m
+apps/api test: [33m@@ -28,16 +28,16 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "both_teams_to_score",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "yes",[22m
+apps/api test: [32m-         "odds": "1.84",[39m
+apps/api test: [31m+         "odds": "1.82",[39m
+apps/api test: [2m          "selectionId": "both_teams_to_score.yes",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "no",[22m
+apps/api test: [32m-         "odds": "1.71",[39m
+apps/api test: [31m+         "odds": "1.73",[39m
+apps/api test: [2m          "selectionId": "both_teams_to_score.no",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -47,16 +47,16 @@[39m
+apps/api test: [2m      "line": "2.5",[22m
+apps/api test: [2m      "market": "total_goals_2_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "1.16",[39m
+apps/api test: [31m+         "odds": "1.19",[39m
+apps/api test: [2m          "selectionId": "total_goals_2_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "3.81",[39m
+apps/api test: [31m+         "odds": "3.55",[39m
+apps/api test: [2m          "selectionId": "total_goals_2_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -66,16 +66,16 @@[39m
+apps/api test: [2m      "line": "3.5",[22m
+apps/api test: [2m      "market": "total_goals_3_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "2.07",[39m
+apps/api test: [31m+         "odds": "2.17",[39m
+apps/api test: [2m          "selectionId": "total_goals_3_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.55",[39m
+apps/api test: [31m+         "odds": "1.50",[39m
+apps/api test: [2m          "selectionId": "total_goals_3_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -85,16 +85,16 @@[39m
+apps/api test: [2m      "line": "4.5",[22m
+apps/api test: [2m      "market": "total_goals_4_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "4.75",[39m
+apps/api test: [31m+         "odds": "5.02",[39m
+apps/api test: [2m          "selectionId": "total_goals_4_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.10",[39m
+apps/api test: [31m+         "odds": "1.08",[39m
+apps/api test: [2m          "selectionId": "total_goals_4_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -104,11 +104,11 @@[39m
+apps/api test: [2m      "line": "5.5",[22m
+apps/api test: [2m      "market": "total_goals_5_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "13.19",[39m
+apps/api test: [31m+         "odds": "15.30",[39m
+apps/api test: [2m          "selectionId": "total_goals_5_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [2m          "odds": "1.01",[22m
+apps/api test: [33m@@ -123,16 +123,16 @@[39m
+apps/api test: [2m      "line": "0.5",[22m
+apps/api test: [2m      "market": "home_total_goals_0_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "1.84",[39m
+apps/api test: [31m+         "odds": "1.82",[39m
+apps/api test: [2m          "selectionId": "home_total_goals_0_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.71",[39m
+apps/api test: [31m+         "odds": "1.73",[39m
+apps/api test: [2m          "selectionId": "home_total_goals_0_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -142,54 +142,35 @@[39m
+apps/api test: [2m      "line": "1.5",[22m
+apps/api test: [2m      "market": "home_total_goals_1_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "6.14",[39m
+apps/api test: [31m+         "odds": "6.99",[39m
+apps/api test: [2m          "selectionId": "home_total_goals_1_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.04",[39m
+apps/api test: [31m+         "odds": "1.02",[39m
+apps/api test: [2m          "selectionId": "home_total_goals_1_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [32m-   },[39m
+apps/api test: [32m-   {[39m
+apps/api test: [32m-     "group": "home_total_goals",[39m
+apps/api test: [32m-     "isLive": true,[39m
+apps/api test: [32m-     "isSuspended": false,[39m
+apps/api test: [32m-     "line": "2.5",[39m
+apps/api test: [32m-     "market": "home_total_goals_2_5",[39m
+apps/api test: [32m-     "selections": [[39m
+apps/api test: [32m-       {[39m
+apps/api test: [32m-         "label": "over",[39m
+apps/api test: [32m-         "odds": "24.27",[39m
+apps/api test: [32m-         "selectionId": "home_total_goals_2_5.over",[39m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [32m-         "label": "under",[39m
+apps/api test: [32m-         "odds": "1.01",[39m
+apps/api test: [32m-         "selectionId": "home_total_goals_2_5.under",[39m
+apps/api test: [32m-       },[39m
+apps/api test: [32m-     ],[39m
+apps/api test: [32m-   },[39m
+apps/api test: [32m-   {[39m
+apps/api test: [2m      "group": "away_total_goals",[22m
+apps/api test: [2m      "isLive": true,[22m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "line": "2.5",[22m
+apps/api test: [2m      "market": "away_total_goals_2_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "1.61",[39m
+apps/api test: [31m+         "odds": "1.67",[39m
+apps/api test: [2m          "selectionId": "away_total_goals_2_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.97",[39m
+apps/api test: [31m+         "odds": "1.89",[39m
+apps/api test: [2m          "selectionId": "away_total_goals_2_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -199,16 +180,16 @@[39m
+apps/api test: [2m      "line": "3.5",[22m
+apps/api test: [2m      "market": "away_total_goals_3_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "4.35",[39m
+apps/api test: [31m+         "odds": "4.68",[39m
+apps/api test: [2m          "selectionId": "away_total_goals_3_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.12",[39m
+apps/api test: [31m+         "odds": "1.10",[39m
+apps/api test: [2m          "selectionId": "away_total_goals_3_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -217,31 +198,31 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "exact_goals",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "2",[22m
+apps/api test: [32m-         "odds": "3.81",[39m
+apps/api test: [31m+         "odds": "3.55",[39m
+apps/api test: [2m          "selectionId": "exact_goals.2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "3",[22m
+apps/api test: [32m-         "odds": "2.52",[39m
+apps/api test: [31m+         "odds": "2.50",[39m
+apps/api test: [2m          "selectionId": "exact_goals.3",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "4",[22m
+apps/api test: [32m-         "odds": "3.51",[39m
+apps/api test: [31m+         "odds": "3.66",[39m
+apps/api test: [2m          "selectionId": "exact_goals.4",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "5",[22m
+apps/api test: [32m-         "odds": "7.02",[39m
+apps/api test: [31m+         "odds": "7.07",[39m
+apps/api test: [2m          "selectionId": "exact_goals.5",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "6_plus",[22m
+apps/api test: [32m-         "odds": "13.19",[39m
+apps/api test: [31m+         "odds": "15.30",[39m
+apps/api test: [2m          "selectionId": "exact_goals.6_plus",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -250,51 +231,51 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "correct_score",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "0_2",[22m
+apps/api test: [32m-         "odds": "3.81",[39m
+apps/api test: [31m+         "odds": "3.55",[39m
+apps/api test: [2m          "selectionId": "correct_score.0_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "0_3",[22m
+apps/api test: [32m-         "odds": "4.56",[39m
+apps/api test: [31m+         "odds": "4.63",[39m
+apps/api test: [2m          "selectionId": "correct_score.0_3",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "1_2",[22m
+apps/api test: [32m-         "odds": "5.30",[39m
+apps/api test: [31m+         "odds": "5.11",[39m
+apps/api test: [2m          "selectionId": "correct_score.1_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "1_3",[22m
+apps/api test: [32m-         "odds": "6.94",[39m
+apps/api test: [31m+         "odds": "6.65",[39m
+apps/api test: [2m          "selectionId": "correct_score.1_3",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "2_2",[22m
+apps/api test: [32m-         "odds": "16.32",[39m
+apps/api test: [31m+         "odds": "17.14",[39m
+apps/api test: [2m          "selectionId": "correct_score.2_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "2_3",[22m
+apps/api test: [32m-         "odds": "22.33",[39m
+apps/api test: [31m+         "odds": "22.94",[39m
+apps/api test: [2m          "selectionId": "correct_score.2_3",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "3_2",[22m
+apps/api test: [32m-         "odds": "50.46",[39m
+apps/api test: [31m+         "odds": "60.13",[39m
+apps/api test: [2m          "selectionId": "correct_score.3_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "3_3",[22m
+apps/api test: [32m-         "odds": "68.07",[39m
+apps/api test: [31m+         "odds": "107.00",[39m
+apps/api test: [2m          "selectionId": "correct_score.3_3",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "other",[22m
+apps/api test: [32m-         "odds": "4.28",[39m
+apps/api test: [31m+         "odds": "4.63",[39m
+apps/api test: [2m          "selectionId": "correct_score.other",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -303,36 +284,36 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "winning_margin",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home_by_1",[22m
+apps/api test: [32m-         "odds": "44.78",[39m
+apps/api test: [31m+         "odds": "57.89",[39m
+apps/api test: [2m          "selectionId": "winning_margin.home_by_1",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home_by_2",[22m
+apps/api test: [2m          "odds": "188.68",[22m
+apps/api test: [2m          "selectionId": "winning_margin.home_by_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "13.83",[39m
+apps/api test: [31m+         "odds": "15.44",[39m
+apps/api test: [2m          "selectionId": "winning_margin.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_by_1",[22m
+apps/api test: [32m-         "odds": "4.33",[39m
+apps/api test: [31m+         "odds": "4.21",[39m
+apps/api test: [2m          "selectionId": "winning_margin.away_by_1",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_by_2",[22m
+apps/api test: [32m-         "odds": "2.41",[39m
+apps/api test: [31m+         "odds": "2.29",[39m
+apps/api test: [2m          "selectionId": "winning_margin.away_by_2",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_by_3_plus",[22m
+apps/api test: [32m-         "odds": "2.42",[39m
+apps/api test: [31m+         "odds": "2.52",[39m
+apps/api test: [2m          "selectionId": "winning_margin.away_by_3_plus",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -342,21 +323,21 @@[39m
+apps/api test: [2m      "line": "+1",[22m
+apps/api test: [2m      "market": "handicap_3way_p1",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "10.88",[39m
+apps/api test: [31m+         "odds": "12.53",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p1.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "4.33",[39m
+apps/api test: [31m+         "odds": "4.21",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p1.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "1.23",[39m
+apps/api test: [31m+         "odds": "1.22",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p1.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -366,21 +347,21 @@[39m
+apps/api test: [2m      "line": "+2",[22m
+apps/api test: [2m      "market": "handicap_3way_p2",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "3.19",[39m
+apps/api test: [31m+         "odds": "3.24",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p2.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "2.41",[39m
+apps/api test: [31m+         "odds": "2.29",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p2.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "2.42",[39m
+apps/api test: [31m+         "odds": "2.52",[39m
+apps/api test: [2m          "selectionId": "handicap_3way_p2.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -389,21 +370,21 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "second_half_winner",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "3.19",[39m
+apps/api test: [31m+         "odds": "3.24",[39m
+apps/api test: [2m          "selectionId": "second_half_winner.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "2.41",[39m
+apps/api test: [31m+         "odds": "2.29",[39m
+apps/api test: [2m          "selectionId": "second_half_winner.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "2.42",[39m
+apps/api test: [31m+         "odds": "2.52",[39m
+apps/api test: [2m          "selectionId": "second_half_winner.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -412,16 +393,16 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "half_time_full_time",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_home",[22m
+apps/api test: [32m-         "odds": "41.32",[39m
+apps/api test: [31m+         "odds": "52.12",[39m
+apps/api test: [2m          "selectionId": "half_time_full_time.away_home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_draw",[22m
+apps/api test: [32m-         "odds": "13.83",[39m
+apps/api test: [31m+         "odds": "15.44",[39m
+apps/api test: [2m          "selectionId": "half_time_full_time.away_draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away_away",[22m
+apps/api test: [2m          "odds": "1.01",[22m
+apps/api test: [33m@@ -436,16 +417,16 @@[39m
+apps/api test: [2m      "line": "0.5",[22m
+apps/api test: [2m      "market": "second_half_total_goals_0_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "1.16",[39m
+apps/api test: [31m+         "odds": "1.19",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_0_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "3.81",[39m
+apps/api test: [31m+         "odds": "3.55",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_0_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -455,16 +436,16 @@[39m
+apps/api test: [2m      "line": "1.5",[22m
+apps/api test: [2m      "market": "second_half_total_goals_1_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "2.07",[39m
+apps/api test: [31m+         "odds": "2.17",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_1_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.55",[39m
+apps/api test: [31m+         "odds": "1.50",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_1_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -474,16 +455,16 @@[39m
+apps/api test: [2m      "line": "2.5",[22m
+apps/api test: [2m      "market": "second_half_total_goals_2_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "over",[22m
+apps/api test: [32m-         "odds": "4.75",[39m
+apps/api test: [31m+         "odds": "5.02",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_2_5.over",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "under",[22m
+apps/api test: [32m-         "odds": "1.10",[39m
+apps/api test: [31m+         "odds": "1.08",[39m
+apps/api test: [2m          "selectionId": "second_half_total_goals_2_5.under",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -492,16 +473,16 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "both_halves_over_0_5",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "yes",[22m
+apps/api test: [32m-         "odds": "1.16",[39m
+apps/api test: [31m+         "odds": "1.19",[39m
+apps/api test: [2m          "selectionId": "both_halves_over_0_5.yes",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "no",[22m
+apps/api test: [32m-         "odds": "3.81",[39m
+apps/api test: [31m+         "odds": "3.55",[39m
+apps/api test: [2m          "selectionId": "both_halves_over_0_5.no",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -511,21 +492,21 @@[39m
+apps/api test: [2m      "line": "45-60",[22m
+apps/api test: [2m      "market": "interval_result_45_60",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "6.12",[39m
+apps/api test: [31m+         "odds": "6.36",[39m
+apps/api test: [2m          "selectionId": "interval_result_45_60.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "1.30",[39m
+apps/api test: [31m+         "odds": "1.26",[39m
+apps/api test: [2m          "selectionId": "interval_result_45_60.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "4.87",[39m
+apps/api test: [31m+         "odds": "5.33",[39m
+apps/api test: [2m          "selectionId": "interval_result_45_60.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -535,21 +516,21 @@[39m
+apps/api test: [2m      "line": "60-75",[22m
+apps/api test: [2m      "market": "interval_result_60_75",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "5.01",[39m
+apps/api test: [31m+         "odds": "5.24",[39m
+apps/api test: [2m          "selectionId": "interval_result_60_75.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "1.42",[39m
+apps/api test: [31m+         "odds": "1.40",[39m
+apps/api test: [2m          "selectionId": "interval_result_60_75.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "4.26",[39m
+apps/api test: [31m+         "odds": "4.32",[39m
+apps/api test: [2m          "selectionId": "interval_result_60_75.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -559,63 +540,39 @@[39m
+apps/api test: [2m      "line": "75-90",[22m
+apps/api test: [2m      "market": "interval_result_75_90",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "5.29",[39m
+apps/api test: [31m+         "odds": "5.47",[39m
+apps/api test: [2m          "selectionId": "interval_result_75_90.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "1.42",[39m
+apps/api test: [31m+         "odds": "1.39",[39m
+apps/api test: [2m          "selectionId": "interval_result_75_90.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "4.09",[39m
+apps/api test: [31m+         "odds": "4.27",[39m
+apps/api test: [2m          "selectionId": "interval_result_75_90.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [32m-     "group": "result_at_minute",[39m
+apps/api test: [32m-     "isLive": true,[39m
+apps/api test: [32m-     "isSuspended": false,[39m
+apps/api test: [32m-     "line": "70",[39m
+apps/api test: [32m-     "market": "result_at_minute_70",[39m
+apps/api test: [32m-     "selections": [[39m
+apps/api test: [32m-       {[39m
+apps/api test: [32m-         "label": "home",[39m
+apps/api test: [32m-         "odds": "115.58",[39m
+apps/api test: [32m-         "selectionId": "result_at_minute_70.home",[39m
+apps/api test: [32m-       },[39m
+apps/api test: [32m-       {[39m
+apps/api test: [32m-         "label": "draw",[39m
+apps/api test: [32m-         "odds": "25.37",[39m
+apps/api test: [32m-         "selectionId": "result_at_minute_70.draw",[39m
+apps/api test: [32m-       },[39m
+apps/api test: [32m-       {[39m
+apps/api test: [32m-         "label": "away",[39m
+apps/api test: [32m-         "odds": "1.01",[39m
+apps/api test: [32m-         "selectionId": "result_at_minute_70.away",[39m
+apps/api test: [32m-       },[39m
+apps/api test: [32m-     ],[39m
+apps/api test: [32m-   },[39m
+apps/api test: [32m-   {[39m
+apps/api test: [2m      "group": "last_goal",[22m
+apps/api test: [2m      "isLive": true,[22m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "last_goal",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "2.51",[39m
+apps/api test: [31m+         "odds": "2.47",[39m
+apps/api test: [2m          "selectionId": "last_goal.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "1.37",[39m
+apps/api test: [31m+         "odds": "1.39",[39m
+apps/api test: [2m          "selectionId": "last_goal.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -624,21 +581,21 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "corners_1x2",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "1.45",[39m
+apps/api test: [31m+         "odds": "1.48",[39m
+apps/api test: [2m          "selectionId": "corners_1x2.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "5.53",[39m
+apps/api test: [31m+         "odds": "5.42",[39m
+apps/api test: [2m          "selectionId": "corners_1x2.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "3.74",[39m
+apps/api test: [31m+         "odds": "3.59",[39m
+apps/api test: [2m          "selectionId": "corners_1x2.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -648,21 +605,21 @@[39m
+apps/api test: [2m      "line": "-3",[22m
+apps/api test: [2m      "market": "corners_handicap_3way_m3",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "5.78",[39m
+apps/api test: [31m+         "odds": "5.77",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m3.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "6.48",[39m
+apps/api test: [31m+         "odds": "7.07",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m3.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "1.24",[39m
+apps/api test: [31m+         "odds": "1.22",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m3.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -672,21 +629,21 @@[39m
+apps/api test: [2m      "line": "-2",[22m
+apps/api test: [2m      "market": "corners_handicap_3way_m2",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "3.16",[39m
+apps/api test: [31m+         "odds": "3.28",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m2.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "5.17",[39m
+apps/api test: [31m+         "odds": "5.21",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m2.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "1.59",[39m
+apps/api test: [31m+         "odds": "1.56",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m2.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -696,21 +653,21 @@[39m
+apps/api test: [2m      "line": "-1",[22m
+apps/api test: [2m      "market": "corners_handicap_3way_m1",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "2.01",[39m
+apps/api test: [31m+         "odds": "2.07",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m1.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "4.83",[39m
+apps/api test: [31m+         "odds": "4.86",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m1.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "2.29",[39m
+apps/api test: [31m+         "odds": "2.22",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_m1.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -720,21 +677,21 @@[39m
+apps/api test: [2m      "line": "+1",[22m
+apps/api test: [2m      "market": "corners_handicap_3way_p1",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "1.17",[39m
+apps/api test: [31m+         "odds": "1.18",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p1.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "7.86",[39m
+apps/api test: [31m+         "odds": "7.43",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p1.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "6.70",[39m
+apps/api test: [31m+         "odds": "6.53",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p1.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -749,16 +706,16 @@[39m
+apps/api test: [2m          "odds": "1.03",[22m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p2.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "12.01",[39m
+apps/api test: [31m+         "odds": "11.76",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p2.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "13.72",[39m
+apps/api test: [31m+         "odds": "13.30",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p2.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -773,16 +730,16 @@[39m
+apps/api test: [2m          "odds": "1.01",[22m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p3.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "20.44",[39m
+apps/api test: [31m+         "odds": "21.21",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p3.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "35.07",[39m
+apps/api test: [31m+         "odds": "30.50",[39m
+apps/api test: [2m          "selectionId": "corners_handicap_3way_p3.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -791,16 +748,16 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "last_corner",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "1.71",[39m
+apps/api test: [31m+         "odds": "1.76",[39m
+apps/api test: [2m          "selectionId": "last_corner.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "1.85",[39m
+apps/api test: [31m+         "odds": "1.79",[39m
+apps/api test: [2m          "selectionId": "last_corner.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m    {[22m
+apps/api test: [33m@@ -809,21 +766,21 @@[39m
+apps/api test: [2m      "isSuspended": false,[22m
+apps/api test: [2m      "market": "cards_1x2",[22m
+apps/api test: [2m      "selections": [[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "home",[22m
+apps/api test: [32m-         "odds": "2.32",[39m
+apps/api test: [31m+         "odds": "2.30",[39m
+apps/api test: [2m          "selectionId": "cards_1x2.home",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "draw",[22m
+apps/api test: [32m-         "odds": "3.27",[39m
+apps/api test: [31m+         "odds": "3.32",[39m
+apps/api test: [2m          "selectionId": "cards_1x2.draw",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m        {[22m
+apps/api test: [2m          "label": "away",[22m
+apps/api test: [32m-         "odds": "2.47",[39m
+apps/api test: [31m+         "odds": "2.46",[39m
+apps/api test: [2m          "selectionId": "cards_1x2.away",[22m
+apps/api test: [2m        },[22m
+apps/api test: [2m      ],[22m
+apps/api test: [2m    },[22m
+apps/api test: [2m  ][22m
+apps/api test: [36m [2m❯[22m test/demo/demo.http.test.ts:[2m117:28[22m[39m
+apps/api test:     [90m115|[39m       (await call('GET', `/v1/demo/match?matchId=${first?.matchId ?? '…
+apps/api test:     [90m116|[39m     )[33m;[39m
+apps/api test:     [90m117|[39m     [34mexpect[39m(single[33m.[39mmarkets)[33m.[39m[34mtoEqual[39m(first[33m?.[39mmarkets)[33m;[39m
+apps/api test:     [90m   |[39m                            [31m^[39m
+apps/api test:     [90m118|[39m     [34mexpect[39m(single[33m.[39mhomeTeam)[33m.[39m[34mtoBe[39m(first[33m?.[39mhomeTeam)[33m;[39m
+apps/api test:     [90m119|[39m   })[33m;[39m
+apps/api test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+apps/api test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m95 passed[39m[22m[90m (96)[39m
+apps/api test: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m746 passed[39m[22m[90m (747)[39m
+apps/api test: [2m   Start at [22m 04:16:54
+apps/api test: [2m   Duration [22m 40.80s[2m (tests 80%, import 10%, setup 5%, transform 4%)[22m
+apps/api test: Failed
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run`
+Exit status 1

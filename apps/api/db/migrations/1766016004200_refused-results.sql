@@ -5,7 +5,8 @@
 -- nothing behind but an HTTP status. The API now keeps it in dead_letters with this reason, after
 -- the rollback and in its own statement: the money, the bet and the idempotency key stay exactly as
 -- the refusal left them, so a corrected request under the same key is still applied.
-ALTER TYPE dead_letter_reason ADD VALUE 'REFUSED_RESULT';
+-- IF NOT EXISTS: a label cannot be dropped, so the Down below cannot take it back and a later Up must not fail on it.
+ALTER TYPE dead_letter_reason ADD VALUE IF NOT EXISTS 'REFUSED_RESULT';
 
 -- A kept refusal is a record, not a verdict on the key (D120 answers "dead-lettered" only to a
 -- replay of a parked 202): it must not turn a later parked or applied result into a dead letter.
@@ -50,7 +51,10 @@ LANGUAGE sql AS $$
   ON CONFLICT ON CONSTRAINT dead_letters_once DO UPDATE
     SET payload = EXCLUDED.payload, payload_hash = EXCLUDED.payload_hash,
         reason = EXCLUDED.reason, received_at = EXCLUDED.received_at
-    WHERE dead_letters.reason = 'REFUSED_RESULT';
+    -- ::text on purpose: a LANGUAGE sql body is checked when the function is created, and the new enum
+    -- label cannot be used before the transaction that added it commits (the deploy applies every
+    -- pending migration in one transaction; prod-upgrade.test.ts runs exactly that).
+    WHERE dead_letters.reason::text = 'REFUSED_RESULT';
   DELETE FROM inbox_events WHERE operation = p_event.operation AND reserve_id = p_event.reserve_id;
 $$;
 
