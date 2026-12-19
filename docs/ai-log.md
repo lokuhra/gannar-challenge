@@ -711,3 +711,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `no-store` on the wallet and on every login answer; repeated tickets dropped by `reserveId`; skip link before the content and after the picked odd (D946).
 - Discarded: a keyboard shortcut; reordering the DOM. `check-diagram-exports.ts` was not used on diagram 1: it checks draw.io diagrams, and this one is mermaid (re-rendered, covered by `diagrams-consistency.test.ts`). The diagram and the comment have no red step (conventions/13: docs).
 - Verified: `*-T118-lows-red-FAIL.txt`, `*-T118-lows-pass-pass.txt`, `*-T118-diagram1-render-pass.txt`, `*-T118-static-pass.txt`, `*-T118-tests-pass.txt`, `*-T118-quality-pass.txt`, `*-T118-e2e-sportsbook-*.txt`.
+
+## T120 - lint green again on the risk analysis script (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: fix the 12 root lint errors of `apps/api/bench/risk-analysis.ts` (T117 was reported green without the root lint) by restructuring, with identical printed numbers.
+- Kept: `play` split into `place` and `settle` over a shared book; a `required` helper instead of non-null assertions; Prettier formatting applied.
+- Discarded: eslint-disable comments and rule changes.
+- Verified: `*-T120-risk-analysis-before-pass.txt` and `*-after-pass.txt` (output identical from the first script line on), `*-T120-lint-FAIL.txt` (one error left), `*-T120-lint-pass.txt`, `*-T120-typecheck-pass.txt`, `*-T120-full-pass.txt`.
