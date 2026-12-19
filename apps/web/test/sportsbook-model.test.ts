@@ -114,7 +114,12 @@ describe('sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming', () =
 
 describe('defaultSection: where the list opens (D936)', () => {
   const all = ['live', 'today', 'tomorrow', 'upcoming'] as const;
-  const counts = (live: number, today: number, tomorrow: number, upcoming: number) => ({
+  const counts = (
+    live: number,
+    today: number,
+    tomorrow: number,
+    upcoming: number,
+  ): Record<'live' | 'today' | 'tomorrow' | 'upcoming', number> => ({
     live,
     today,
     tomorrow,

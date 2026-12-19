@@ -15,6 +15,31 @@ export interface FormContext {
 
 const LEVELS = ['LOW', 'MEDIUM', 'HIGH'] as const;
 
+function Toggle({
+  path,
+  label,
+  checked,
+  form,
+}: {
+  path: string;
+  label: string;
+  checked: boolean;
+  form: FormContext;
+}): ReactElement {
+  return (
+    <label className="flex items-center gap-2 text-sm font-semibold">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => {
+          form.onChange(path, event.target.checked);
+        }}
+      />
+      {label}
+    </label>
+  );
+}
+
 function Field({
   path,
   label,
@@ -40,18 +65,7 @@ function Field({
     );
   }
   if (typeof value === 'boolean') {
-    return (
-      <label className="flex items-center gap-2 text-sm font-semibold">
-        <input
-          type="checkbox"
-          checked={value}
-          onChange={(event) => {
-            form.onChange(path, event.target.checked);
-          }}
-        />
-        {label}
-      </label>
-    );
+    return <Toggle path={path} label={label} checked={value} form={form} />;
   }
   return (
     <div className="space-y-1">
