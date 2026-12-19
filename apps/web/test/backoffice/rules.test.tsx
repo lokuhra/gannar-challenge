@@ -58,6 +58,11 @@ describe('RulesPage editor (CA-5)', () => {
     expect(group(t.limit.maxStake).getByLabelText(t.base)).toHaveValue('100.00');
     expect(group(t.limit.maxStake).getByLabelText(t.live)).toHaveValue('50.00');
     expect(group(t.limit.minStake).getByLabelText(t.live)).toHaveValue('');
+    // An empty live limit says what empty means instead of looking unfinished (T71)
+    expect(group(t.limit.minStake).getByLabelText(t.live)).toHaveAttribute(
+      'placeholder',
+      t.liveEmpty,
+    );
     expect(screen.getByLabelText(t.levelMultiplier.replace('{level}', 'Medium'))).toHaveValue(
       '0.5',
     );

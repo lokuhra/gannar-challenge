@@ -19,10 +19,12 @@ function Field({
   path,
   label,
   form,
+  placeholder,
 }: {
   path: string;
   label: string;
   form: FormContext;
+  placeholder?: string;
 }): ReactElement {
   const t = useTranslations();
   const id = useId();
@@ -59,6 +61,7 @@ function Field({
       <Input
         id={id}
         inputMode="decimal"
+        placeholder={placeholder}
         value={value}
         aria-invalid={error !== undefined}
         aria-describedby={error === undefined ? undefined : `${id}-error`}
@@ -117,7 +120,12 @@ function LimitsSection({ form }: { form: FormContext }): ReactElement {
         {LIMIT_KEYS.map((key) => (
           <Group key={key} legend={t(`limit.${key}`)} canEdit={form.canEdit}>
             <Field path={`limits.${key}.base`} label={t('base')} form={form} />
-            <Field path={`limits.${key}.live`} label={t('live')} form={form} />
+            <Field
+              path={`limits.${key}.live`}
+              label={t('live')}
+              form={form}
+              placeholder={t('liveEmpty')}
+            />
           </Group>
         ))}
       </div>
