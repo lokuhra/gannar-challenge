@@ -305,13 +305,13 @@ From the fresh-context security and spec reviews (2026-12-18):
 ### - [ ] T41 [S]: Deploy to BOSGAME (owner OK required)
 Domain/hostname on the owner's Cloudflare, its own tunnel (never the existing ones), WAF managed rules / Bot Fight / rate limiting off for the app and API hostnames, `/v1/*` not cached, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
 
-### - [ ] T42 [S]: README.md and README.es.md
+### - [x] T42 [S]: README.md and README.es.md
 How to run, demo credentials, architecture, risk rules and levels with rationale, p99 local vs public URL, money guarantees and how they are proved (links to evidence), decisions and alternatives, assumptions, AWS monthly cost, load test results, what is missing and how to solve it.
 
-### - [ ] T43 [S]: AI.md final pass
+### - [x] T43 [S]: AI.md final pass
 Tools, prompts that worked, answers discarded, how each was verified; consolidated from the per-task entries.
 
-### - [ ] T44 [S]: Demo video script
+### - [x] T44 [S]: Demo video script
 Under 5 minutes: a bet from the front, simulator activity, a rejection with the balance intact, back office explaining players' risk levels. Seed script for a reproducible demo.
 
 ### - [ ] T45 [S]: Final verification and rubric self-check
@@ -515,6 +515,7 @@ Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-sta
 **Acceptance:** `scripts/latency-public.ts` gives p99 < 300 ms on bet, settle and wallet, or the remaining gap is shown to be the network path, with per-stage evidence.
 **Verify:** before and after runs saved; redeploy only with the owner's OK.
 **Dep.:** redeploy after T47b · **Size:** M
+**State (2026-12-19, D148): measurement ready, not measured.** Waiting for two production runs (public, then origin through the loopback Caddy) and the API logs of the same window.
 
 ### - [ ] T60 [S]: Clean full-rate measurement
 Pause both agents. Run the whole k6 suite at full rate on main, then reconciliation, then the chaos suite. The README load numbers and their links are updated from these runs.
@@ -598,6 +599,7 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T12 | (this commit) | `20261218T0947-T12-backoffice-api-red-FAIL.txt`, `20261218T0954-T12-roles-naive-red-FAIL.txt`, `20261218T0956-T12-backoffice-api-pass.txt`, `20261218T0958-T12-full-pass.txt` | Back office API: argon2id login (built-in `crypto.argon2`), rate limit, `__Host-bo_session`, deny-by-default roles, players/decisions/rules/override/overview/SSE/reconciliation/dead letters, demo accounts by migration; every route tested for 401, writes for viewer 403 (D112). Opus subagent |
 | 2026-12-18 | T18 | (this commit) | `20261218T1147-T18-baseline-FAIL.txt`, `*-T18-measure-*.md`, `20261218T1149-T18-expiry-batches-red-FAIL.txt`, `20261218T1149-T18-expiry-batches-pass.txt`, `20261218T1155-T18-expiry-batch-25-pass.txt`, `20261218T1204-T18-k6-all-pass.txt`, `20261218T1216-T18-tuned-pass.txt`, `*-T18-full-*.txt` | Measured the full-rate failure: the expiry batch of 500 locked wallets and every event row; batches of 25 + drain loop. Reserve p99 837 -> 62-81 ms, 0 sheds, full k6 suite green at full rate; K/pool/Postgres unchanged; D118. Opus subagent |
 | 2026-12-18 | T47 | (this commit) | `20261218T1746-T47-markets-red-FAIL.txt`, `*-T47-markets-pass.txt`, `*-T47-api-markets-red-FAIL.txt`, `*-T47-api-markets-pass.txt`, `*-T47-labels-red-FAIL.txt`, `*-T47-bogota-red-FAIL.txt`, `*-T47-live-red-FAIL.txt`, `*-T47-live-pass.txt`, `*-T47-price-guard-red-FAIL.txt`, `*-T47-price-guard-pass.txt`, `*-T47-liability-markets-pass.txt`, `*-T47-test-all-pass.txt`, `*-T47-lint-pass.txt`, `*-T47-typecheck-pass.txt`, `*-T47-quality-pass.txt`, `*-T47-e2e-pass.txt`, `*-T47-smoke-prod-pass.txt`, `*-T47-crash-mid-batch-pass.txt`, `*-T47-k6-reserve-1000rps*-FAIL.txt`, `*-T47-baseline-1686015-reserve-1000rps.md` | 55 markets per match, one pure settlement function each (D130); catalogue with Colombian leagues and Bogota kickoffs, live clock and score with conditional repricing (D131); server price guard on reserve (D132). **k6 reserve-1000rps misses its thresholds at full rate on this machine and the parent commit 1686015 misses them the same way** (reserve p99 ~440 ms, 1.9% 5xx, reconciliation clean, 30% rate passes): not caused by T47. T15 crash test passes. Tests of i18n keys and the HTTP catalogue route were written with the code (no separate red run) |
+| 2026-12-19 | T45 F1 | (this commit) | `20261219T0341-T45-F1-demo-reset-baseline-red-FAIL.txt`, `*-T45-F1-demo-reset-baseline-pass.txt`, `*-T45-F1-demo-reset-db-pass.txt`, `*-T45-F1-lint-pass.txt` | D151: the hourly reset restores the baseline limits under the active K (8 on the deploy) and keeps a higher event cap; diagram 1 and README corrected. Single files, typecheck and lint only (no stack, k6, chaos, full suites) |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
@@ -659,3 +661,6 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-19 | T62 | (this commit) | `*-T62-cost-red-FAIL.txt`, `*-T62-cost-green-pass.txt`, `*-T62-cost-render-svg-pass.txt`, `*-T62-cost-render-png-pass.txt`, `*-T62-cost-full-*` | Diagram 2 carries the cost of the API replicas and of logs and metrics; ticked with 3 replicas (supervisor) while T58 stays open: if T58 changes the count, the consistency test fails until the diagrams follow |
 | 2026-12-18 | T67 renumber | (this commit) | `*-T67-prod-upgrade-order-red-FAIL.txt`, `*-T67-renumber-targeted-pass.txt`, `*-T67-renumber-api-static-pass.txt` | Migrations moved above what production applied (4000, 4100); upgrade test replays the production set then the rest; main merged |
 | 2026-12-18 | T58 (not met) | (this commit) | `*-T58-shed-default-red-FAIL.txt`, `*-T58-shed-default-green-pass.txt`, `*-T58-ab-kill-replica-*`, `*-T58-quiet-*`, `*-T58-warmwal-*` | D147: shed 300, chaos back to 1,000 req/s with `replica-down`; p99 < 300 ms and 0 errors do not hold in every run |
+| 2026-12-19 | T40 (security review), T65 | (this commit) | `20261219T0303-T40-login-burst-red-FAIL.txt`, `20261219T0304-T40-login-burst-pass.txt`; T65 is docs only (no red step) | `docs/security-review.md`: no High, one Medium fixed (parallel login guesses, D149), Low ones listed; `docs/reviewer-guide.md`. Single test files, typecheck and targeted lint only (supervisor measuring on this machine) |
+| 2026-12-19 | T59 (open) | (this commit) | `*-T59-latency-report-red-FAIL.txt`, `*-T59-latency-report-3-pass.txt` | D148: latency-public splits edge, tunnel and origin, 600 s, lists slow requests. No production run yet |
+| 2026-12-19 | T42, T43, T44 | (this commit) | `*-T42-docs-format-pass.txt`, `*-T59-merge-typecheck-pass.txt`, `*-T59-merge-lint-pass.txt` | Docs only (no red step): `AI.md` short with the per-task log moved to `docs/ai-log.md`, video script with a Spanish line per scene, both READMEs brought up to date and saying what was not re-run. Video not rehearsed against the running product |

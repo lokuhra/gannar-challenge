@@ -76,6 +76,11 @@ else
   echo "no tunnel token yet: the stack is reachable on 127.0.0.1 only"
 fi
 "${compose[@]}" build
+# T67 N1: migration 4000 marks the open catalogue bets in prefixture_bets. A reserve committed by an OLD-version api
+# replica after that marking would be decided on the new fixture. So the old replicas stop BEFORE the migration runs;
+# the new ones start after `migrate` through depends_on. Only these three services of the gannar-challenge project stop:
+# web and proxy stay up, so players see a few seconds of 503 on bets (never a bet decided twice). No-op on a first deploy.
+"${compose[@]}" stop api-1 api-2 api-3
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 # T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more
 # than its new share it changes nothing: the deploy goes on with the current K and says so.

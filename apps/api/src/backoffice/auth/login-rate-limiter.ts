@@ -62,12 +62,31 @@ export class LoginRateLimiter {
     return { isAllowed: false, retryAfterSeconds: Math.max(1, Math.ceil(retryMs / MS_PER_SECOND)) };
   }
 
-  async recordAttempt(client: string): Promise<void> {
-    await this.increment(this.scope + clientKey(client));
+  /**
+   * Takes one login slot before the password is verified (T40, D149). The guess is counted as a
+   * failure up front and {@link recordSuccess} clears it, so requests sent in parallel cannot all
+   * pass {@link check} before the first failure is written: each gets its own count back from the
+   * atomic increment, and those above the limit are refused without being verified.
+   */
+  async admit(client: string, username: string): Promise<RateDecision> {
+    const decision = await this.check(client, username);
+    if (!decision.isAllowed) return decision;
+    const attempts = await this.recordAttempt(client);
+    const failures = await this.recordFailure(client, username);
+    if (attempts <= MAX_ATTEMPTS_PER_CLIENT && failures <= MAX_FAILURES_PER_ACCOUNT) {
+      return decision;
+    }
+    return this.check(client, username);
   }
 
-  async recordFailure(client: string, username: string): Promise<void> {
-    await this.increment(this.scope + accountKey(client, username));
+  /** Counts one attempt of the client; returns the count of the current window. */
+  recordAttempt(client: string): Promise<number> {
+    return this.increment(this.scope + clientKey(client));
+  }
+
+  /** Counts one failure of the account on this client; returns the count of the current window. */
+  recordFailure(client: string, username: string): Promise<number> {
+    return this.increment(this.scope + accountKey(client, username));
   }
 
   async recordSuccess(client: string, username: string): Promise<void> {
@@ -76,14 +95,15 @@ export class LoginRateLimiter {
     ]);
   }
 
-  private async increment(key: string): Promise<void> {
+  private async increment(key: string): Promise<number> {
     const params = [key, RATE_WINDOW_MS, this.clockParam()];
     const expired = `login_rate_windows.started_at + $2 * interval '1 millisecond' <= ${clock('$3')}`;
-    await this.pool.query(
+    const { rows } = await this.pool.query<{ count: number }>(
       `INSERT INTO login_rate_windows (key, count, started_at) VALUES ($1, 1, ${clock('$3')})
        ON CONFLICT (key) DO UPDATE SET
          count = CASE WHEN ${expired} THEN 1 ELSE login_rate_windows.count + 1 END,
-         started_at = CASE WHEN ${expired} THEN ${clock('$3')} ELSE login_rate_windows.started_at END`,
+         started_at = CASE WHEN ${expired} THEN ${clock('$3')} ELSE login_rate_windows.started_at END
+       RETURNING count`,
       params,
     );
     await this.pool.query(
@@ -93,6 +113,7 @@ export class LoginRateLimiter {
           LIMIT ${String(SWEEP_BATCH)} FOR UPDATE SKIP LOCKED)`,
       [RATE_WINDOW_MS, this.clockParam()],
     );
+    return rows[0]?.count ?? 0;
   }
 
   private clockParam(): string | null {

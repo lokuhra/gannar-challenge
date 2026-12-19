@@ -131,6 +131,68 @@ describe('demo reset job, repeated and concurrent', () => {
   });
 });
 
+// F1: a deployment applies the owner script (K = 8), which the rule editor cannot do. The reset
+// must restore the baseline limits under that K instead of being refused by the K check.
+describe('demo reset job on a deployment with K = 8', () => {
+  async function applyShardScript(): Promise<void> {
+    const active = await rules.active();
+    await db.pool.query(
+      `INSERT INTO rule_sets (version, rules, published_by, reason)
+       VALUES ($1, $2::jsonb, 'system', 'test: event liability sharded 1 -> 8')`,
+      [active.version + 1, JSON.stringify({ ...active.rules, eventLiabilityShards: 8 })],
+    );
+  }
+
+  it('restores the baseline limits, keeps K = 8 and the raised event cap, and audits it', async () => {
+    await applyShardScript();
+    const active = await rules.active();
+    expect(active.rules.eventLiabilityShards).toBe(8);
+    const raised = {
+      ...active.rules,
+      limits: {
+        ...active.rules.limits,
+        maxStake: { base: '0.20', live: '0.20' },
+        eventLiability: { base: '9000000.00' },
+      },
+    };
+    const tampered = await rules.publish({
+      actor: OPERATOR,
+      baseVersion: active.version,
+      rules: raised,
+      reason: 'a visitor sets a tiny maximum stake and raises the event cap',
+    });
+    expect(tampered.kind).toBe('PUBLISHED');
+    const before = await activeVersion();
+    const audits = await auditCount('demo-reset');
+
+    const run = await job.runOnce();
+
+    expect(run).toEqual({ isRuleSetRestored: true, clearedOverrides: 0, isSkipped: false });
+    const baseline = RuleSetSchema.parse((await rules.version(1))?.rules);
+    const restored = await rules.active();
+    expect(restored.version).toBe(before + 1);
+    expect(restored.publishedBy).toBe('demo-reset');
+    expect(restored.rules.eventLiabilityShards).toBe(8);
+    expect(restored.rules.limits.eventLiability).toEqual({ base: '9000000.00' });
+    expect(restored.rules).toEqual({
+      ...baseline,
+      eventLiabilityShards: 8,
+      limits: { ...baseline.limits, eventLiability: { base: '9000000.00' } },
+    });
+    expect(await auditCount('demo-reset')).toBe(audits + 1);
+  });
+
+  it('a second run right after changes nothing', async () => {
+    const before = await activeVersion();
+    expect(await job.runOnce()).toEqual({
+      isRuleSetRestored: false,
+      clearedOverrides: 0,
+      isSkipped: false,
+    });
+    expect(await activeVersion()).toBe(before);
+  });
+});
+
 describe('DEMO_RESET_INTERVAL configuration', () => {
   const base = { DATABASE_URL: 'postgres://x' };
 

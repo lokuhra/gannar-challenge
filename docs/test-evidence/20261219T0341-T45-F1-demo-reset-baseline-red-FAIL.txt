@@ -1,0 +1,124 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/baseline-rules.test.ts
+timestamp: 2026-12-19T03:41:42.003Z
+commit:    804e5e0
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 28[2mms[22m[39m
+   [31m❯[39m baselineKeepingActive [2m(5)[22m
+     [32m✓[39m at K = 1 is the baseline itself, even with a lower active event cap[32m 8[2mms[22m[39m
+[31m     [31m×[31m at K = 8 keeps K and restores every other limit[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m at K = 8 keeps a raised event cap, because lowering it is refused[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m at K = 8 keeps only the part of the cap that is higher than the baseline[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m at K = 8 with the baseline cap already in place changes nothing else[39m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 03:41:40
+[2m   Duration [22m 826ms[2m (transform 68%, setup 23%, tests 6%, import 3%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/baseline-rules.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 8 keeps K and restores every other limit
+[31m[1mAssertionError[22m: expected { limits: { …(9) }, …(6) } to deeply equal { limits: { …(9) }, …(6) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,8 @@[39m
+[2m  {[22m
+[2m    "deEscalationCooldownSeconds": 900,[22m
+[32m-   "eventLiabilityShards": 8,[39m
+[31m+   "eventLiabilityShards": 1,[39m
+[2m    "holdTtlSeconds": 120,[22m
+[2m    "levelMultipliers": {[22m
+[2m      "HIGH": 0.2,[22m
+[2m      "LOW": 1,[22m
+[2m      "MEDIUM": 0.5,[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m33:20[22m[39m
+    [90m 31|[39m     })[33m;[39m
+    [90m 32|[39m     [35mconst[39m target [33m=[39m [34mbaselineKeepingActive[39m([34mruleSetV1[39m()[33m,[39m tampered)[33m;[39m
+    [90m 33|[39m     expect(target).toEqual({ ...ruleSetV1(), eventLiabilityShards: 8 }…
+    [90m   |[39m                    [31m^[39m
+    [90m 34|[39m     [34mexpect[39m([34mvalidateRuleSet[39m(target[33m,[39m tampered)[33m.[39misValid)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 35|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 8 keeps a raised event cap, because lowering it is refused
+[31m[1mAssertionError[22m: expected { base: '2000000.00' } to deeply equal { base: '9000000.00', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "base": "9000000.00",[39m
+[32m-   "live": "8000000.00",[39m
+[31m+   "base": "2000000.00",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m40:42[22m[39m
+    [90m 38|[39m     const tampered = active(8, { eventLiability: { base: '9000000.00',…
+    [90m 39|[39m     [35mconst[39m target [33m=[39m [34mbaselineKeepingActive[39m([34mruleSetV1[39m()[33m,[39m tampered)[33m;[39m
+    [90m 40|[39m     expect(target.limits.eventLiability).toEqual({ base: '9000000.00',…
+    [90m   |[39m                                          [31m^[39m
+    [90m 41|[39m     expect(target.limits.maxStake).toEqual(ruleSetV1().limits.maxStake…
+    [90m 42|[39m     [34mexpect[39m([34mvalidateRuleSet[39m(target[33m,[39m tampered)[33m.[39misValid)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 8 keeps only the part of the cap that is higher than the baseline
+[31m[1mAssertionError[22m: expected { base: '2000000.00' } to deeply equal { base: '2000000.00', …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "base": "2000000.00",[22m
+[32m-   "live": "3000000.00",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m48:42[22m[39m
+    [90m 46|[39m     const tampered = active(8, { eventLiability: { base: '1000000.00',…
+    [90m 47|[39m     [35mconst[39m target [33m=[39m [34mbaselineKeepingActive[39m([34mruleSetV1[39m()[33m,[39m tampered)[33m;[39m
+    [90m 48|[39m     expect(target.limits.eventLiability).toEqual({ base: '2000000.00',…
+    [90m   |[39m                                          [31m^[39m
+    [90m 49|[39m     [34mexpect[39m([34mvalidateRuleSet[39m(target[33m,[39m tampered)[33m.[39misValid)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 50|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 8 with the baseline cap already in place changes nothing else
+[31m[1mAssertionError[22m: expected { limits: { …(9) }, …(6) } to deeply equal { limits: { …(9) }, …(6) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,8 @@[39m
+[2m  {[22m
+[2m    "deEscalationCooldownSeconds": 900,[22m
+[32m-   "eventLiabilityShards": 8,[39m
+[31m+   "eventLiabilityShards": 1,[39m
+[2m    "holdTtlSeconds": 120,[22m
+[2m    "levelMultipliers": {[22m
+[2m      "HIGH": 0.2,[22m
+[2m      "LOW": 1,[22m
+[2m      "MEDIUM": 0.5,[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m55:20[22m[39m
+    [90m 53|[39m     [35mconst[39m tampered [33m=[39m [34mactive[39m([34m8[39m)[33m;[39m
+    [90m 54|[39m     [35mconst[39m target [33m=[39m [34mbaselineKeepingActive[39m([34mruleSetV1[39m()[33m,[39m tampered)[33m;[39m
+    [90m 55|[39m     expect(target).toEqual({ ...ruleSetV1(), eventLiabilityShards: 8 }…
+    [90m   |[39m                    [31m^[39m
+    [90m 56|[39m   })[33m;[39m
+    [90m 57|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

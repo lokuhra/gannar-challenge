@@ -1,134 +1,62 @@
 # AI usage
 
-Required deliverable (CA-15). Appended after every task: tools used, prompts that worked, answers discarded, and how each thing was verified.
-
-## How AI was used
-
-The whole repository was built with Claude Code, organised as three kinds of session (D011, D013, D014, D017; rules in `conventions/10` and `conventions/12`):
-
-| Role | What it did | Model |
-|---|---|---|
-| **Supervisor** (repo root, `main`) | Turned the brief into specs, the frozen OpenAPI contract and a two-lane plan; sent one task per message; read evidence files and diffs; merged; ran the phase reviews (T40); reported every finished ticket to the owner; wrote the final README and this file | Opus (`opusplan`) |
-| **Lane A** (`.worktrees/loop-a`): backend, database, contracts, load and chaos tests | One fresh session per task. Session on Sonnet; tasks where a bug is disqualifying (money, idempotency, concurrency, crash durability, risk rules, auth, tuning) were delegated whole to **one Opus subagent**, and the lane session re-ran the verification itself through `scripts/evidence.ts` before committing | Sonnet session, Opus for the tasks below |
-| **Lane B** (`.worktrees/loop-b`): web app, simulator, UI and i18n packages, diagrams, production compose, k6 suite | Same pattern; Opus only for the AWS design and cost (T29) and the player BFF session (T40b) | Sonnet, Opus for T29 and T40b |
-
-**Model per task** (the table is in `IMPLEMENTATION_PLAN.md`; each log entry below says what actually ran): Opus for T03, T04, T05, T06, T07, T09, T10, T11, T12, T15, T18, T29, T40a, T40b and the supervisor's own work (T00, T40); Sonnet for T01, T02, T04a, T08, T09a, T13, T14, T15a, T16, T16a, T17, T19, T20-T28; no task needed Haiku in practice.
-
-**Method that made the output checkable, not just plausible:**
-- **Specs first.** `specs/` hold the acceptance criteria, the contract is frozen, and every task points at a criterion. Chat is exploration; approved things live in files.
-- **TDD with saved evidence (D015).** Each criterion starts as a failing test whose run is saved (`*-red-FAIL.txt`) before the passing one. For races and crashes a **naive implementation** is also run to show the test can fail; the agents were not allowed to weaken a test, a money rule or a security rule. Failed runs are never deleted (one exception, recorded under T11: a red run that failed on setup and tested nothing was removed and rerun).
-- **Autonomous decisions are written down.** When the spec had a gap an agent decided the safest simple option and recorded it in `docs/decisions.md` (D100-D899 lane A, D900+ lane B) with the alternatives discarded.
-- **Reviews.** The supervisor read evidence and diffs per task; at T40 the phases were reviewed (security and code), and the findings became T40a and T40b, each fixed test-first (D913, D120-D127).
-- **Measure before tuning (T18).** The agent's first hypotheses about the slow tail were tested with a sampler and four of them were rejected with data before the real cause was fixed (D118).
-
-## What the AI got wrong and what caught it
-
-- T15: the API's own reconciliation said OK while 613 bets were paid twice. The test's verdict was widened to compare against what the provider expects (two-sided) because of it.
-- T17: the first chaos run lost 20-27% of requests per replica kill; the cause (Caddy retried POSTs with an empty body) was found in the proxy log, not guessed (D119). The kill-replica rate was then lowered to 700 req/s after repeated runs showed that 1,000 req/s measures capacity, not failover.
-- T16 to T18: the first full-rate run failed (reserve p99 1,113 ms); the cause was the hold-expiry job, not the bets (D118).
-- T40: the player BFF let any visitor move any player's money (D913); the API ran as the database owner (D124); a long-odds payout was a 500 (D123); a dead-lettered key answered 202 forever (D120); the level-lag claim in the spec was wrong (D121). Found by the reviews, then fixed test-first.
-- T24a: the first simulator run against the real API passed vacuously because wallets came back inconclusive; non-vacuous assertions were added.
-- T40b: a previous session died mid-task; its draft was reviewed file by file, and the rate limiter (unbounded memory) and a GET that created state were rewritten.
-- T01 and T09a: plan verification lines and a flaky suite were fixed rather than worked around (see entries).
-
-## What was verified, and by whom
-
-- **By tests, saved:** every task has its red and green runs in `docs/test-evidence/` (more than 400 files, about a third of them red or failed runs kept on purpose). The last full workspace run is 817 tests passing, with typecheck and lint (`20261218T1504-T45-workspace-test-final-pass.txt`).
-- **By load and chaos runs, saved:** the full-rate k6 suite (`20261218T1500-T16-k6-final-pass.txt`), the 20,000-result crash run with its naive red (T15) and chaos under load with its naive red (T17).
-- **By the supervisor:** evidence files and diffs of each task before merging, and the phase reviews of T40.
-- **By the owner:** the requirements, the stack, the deploy target (D004), the bilingual README, the TDD rule, the lane organisation and the token budget (D011, D013, D015, D016, D017). Implementation decisions inside the specs were made autonomously by the agents (see `PROMPT.md`) and are all listed in `docs/decisions.md` for the owner's review at the end.
-- **Not verified by a human or a test:** the es/pt translations by a native speaker; the `.drawio` file was never opened in draw.io (its XML structure and its exports were checked); the AWS design and cost are not deployed or load tested; latency over the public URL and on AWS is pending; host power loss; the production compose with its real `.env` on the BOSGAME host (T41).
+Required deliverable (CA-15). This file is the summary. The entry written after each task (asked, kept, discarded, verified, with its evidence files) is in [`docs/ai-log.md`](docs/ai-log.md).
 
 ## Tools
-- Claude Code with the models above; Ralph loop plugin conventions (D014: the supervisor drives the loops by message instead).
-- Skills: see `skills-lock.json` and the table in `CLAUDE.md`. Third-party skills were read before being installed and are pinned.
-- Tools the agents ran: Docker (the JS toolchain only in a container), k6 in a pinned image, Playwright with axe, mermaid-cli and draw.io XML for the diagrams, the AWS public price list for the cost.
 
-## Log
-<!-- one entry per task: Txx - what was asked - what was kept - what was discarded and why - how it was verified (evidence file) -->
+- **Claude Code** wrote almost all of the code, tests, diagrams and documents. Models: Claude Opus for the supervisor and for the tasks where a bug is disqualifying (money, idempotency, concurrency, crash durability, risk rules, auth, tuning, AWS design); Claude Sonnet for the rest.
+- **Skills** for NestJS, Fastify, PostgreSQL, React, k6, diagrams, TDD and review, listed in [`CLAUDE.md`](CLAUDE.md) and pinned in `skills-lock.json`.
+- **Checks the agents ran:** Vitest, Playwright with axe, k6 in a pinned image, react-doctor, nestjs-doctor, Redocly, mermaid-cli, `pnpm audit`, the public AWS price list.
 
-### T00 - specs, contract and plan (supervisor, Opus)
-- **Asked:** turn the brief into specs, a frozen OpenAPI contract and a two-lane plan; pull GANNAR's visual identity.
-- **Kept:** risk model with hard limits enforced under the wallet lock plus a behavioural score mapped to levels; PL/pgSQL hot path; implicit debit for settle-before-debit; sharded event liability.
-- **Discarded:** Redis locks and in-memory queues for money (second source of truth, lost on crash); parking early settles until the debit arrives (bets could hang forever); a first token extraction by fetching the site's text only (no CSS in it) replaced by the CSS sheets and the owner's scraping.
-- **Verified:** contract linted with Redocly (`docs/test-evidence/*-T00-openapi-lint-pass.txt`; the earlier FAIL runs are kept); scraped SVGs and CSS checked for scripts before use.
+## How the work was organised
 
-### T20 - diagram 1: components, bet journey, failures (lane B, Sonnet)
-- **Asked:** Mermaid diagrams for the component view, the reserve -> debit -> settle journey with retries, out-of-order cases and the failure scenarios, derived only from specs 002, 003 and 005.
-- **Kept:** 8 Mermaid blocks (components, API instance internals, bet journey, out-of-order events, instance death, Postgres restart, retry storm, crash mid-batch) plus a failure table that links each failure to the acceptance criterion that proves it.
-- **Discarded:** a first run of mermaid-cli with default settings (no Chromium in the container); fixed with a puppeteer config pointing to the image's Playwright Chromium (D900).
-- **Verified:** `docs/test-evidence/*-T20-diagram1-pass.txt` (8 charts rendered, no syntax errors in the SVGs); the earlier FAIL run is kept.
+Three kinds of session ([`conventions/10`](conventions/10-loop-and-autonomy.md), [`conventions/12`](conventions/12-models-and-orchestration.md), D011, D013, D014, D017):
 
-### T20a - diagram 1 follow-up (lane B)
-- **Asked:** align section 2.1 with the corrected spec 003 / contract (late debit `200 ALREADY_APPLIED`; cancel before reserve `202 PARKED`).
-- **Kept:** the two-line edit, done directly in this session instead of delegating to a haiku subagent (a subagent would cost more than the edit itself).
-- **Verified:** re-render through `scripts/evidence.ts` (`docs/test-evidence/*-T20a-diagram1-pass.txt`), SVG 4 contains the new text; no red step (docs exception, conventions/13).
-### T01 - monorepo scaffold and API skeleton (lane A, Sonnet)
-- **Asked:** pnpm workspace, strict TS, ESLint/Prettier/Vitest, NestJS on Fastify with zod config, `/health` and `/ready`, dev Postgres 17, API Dockerfile.
-- **Kept:** `typescript ~6.0` (typescript-eslint peers stop at <6.1; TS 7 installs with an unmet peer warning); swc plugin for Nest decorators in Vitest; `include-workspace-root=true` so `pnpm -r` also lints and tests the root; a repo test that fails on any `.js/.mjs/.cjs` source.
-- **Discarded:** the plan's verification line `pnpm -r typecheck lint test` (pnpm passes `lint test` as arguments to `typecheck`, so only typecheck ran; chained the three runs instead); ESLint on `scripts/` (supervisor's tooling, not product code); `no-unsafe-class-instance-assignment` rule (false positive on Nest option bags).
-- **Verified:** `docs/test-evidence/20261218T0020-T01-scaffold-pass.txt`; also built the Docker image and ran it against the compose Postgres: `/health` 200 and `/ready` 200, then removed container, volume and image.
+- **Supervisor** on `main`: specs, the frozen OpenAPI contract, the plan, one task at a time to each lane, review of evidence and diffs, merges.
+- **Lane A** (backend, database, load tests, infrastructure) and **lane B** (web, simulator, UI, diagrams), each in its own git worktree.
 
-### T02 - `packages/contracts` (lane A, Sonnet subagent driven by the Opus lane session)
-- **Asked:** zod schemas and types for the whole contract, enum parity and example validation against `contracts/openapi.yaml`, bigint money/odds helpers with property tests; revert the T01 exclusion of `scripts/` from lint/format.
-- **Kept:** hand-written zod per area with a schema/body registry; tests that walk the OpenAPI document so a new schema, enum or example without a zod counterpart fails; `toJSONSchema` shape parity; `fast-check` property tests; payout = exact bigint product rounded once half up to the cent (D101), mismatch when off by more than 1 cent.
-- **Discarded:** runtime codegen from OpenAPI (less control over money formats); query-parameter schemas and SSE/metrics bodies (not JSON bodies, left to the endpoints); split red runs per CA (one combined red run, 22/25 failing on stub exports).
-- **Verified:** red `docs/test-evidence/20261218T0024-T02-contracts-red-FAIL.txt`, green `docs/test-evidence/20261218T0028-T02-contracts-pass.txt` (re-run by the lane session); `-r typecheck` and `-r lint` green, including `scripts/`.
+The git history shows it: 300 commits by the time of this pass, with the model in each commit trailer.
 
-### T03 - database schema, migrations and constraints (lane A, Opus, done in the lane session)
-- **Asked:** node-pg-migrate SQL migrations for the 16 tables of the plan, constraint tests (negative balance, held > balance, duplicate operation key, immutable ledger), rule set v1 seed, operators from env hashes.
-- **Kept:** constraints as the last line of defence: money domain, named wallet CHECKs, per-kind ledger delta CHECK, append-only triggers (ledger, decisions, rule_audit, level history, rule_sets), write-once operation response, generated `net_liability` plus recorded shard for exact releases, DB enums checked against the `contracts` package, active rule set = highest version (D102). Tests create one migrated database per file on the dev Postgres and also check that the migrations reverse and re-apply.
-- **Discarded:** an `is_active` flag on rule sets (mutable row); seeding operators in SQL (hashes would end up in git); `pnpm deploy --legacy` in the API image (re-resolved without the lockfile, broke with a workspace dependency).
-- **Verified:** red `docs/test-evidence/20261218T0040-T03-schema-red-FAIL.txt` (tables missing), green `docs/test-evidence/20261218T0045-T03-schema-pass.txt` (74 tests); `-r typecheck`, `-r lint`, `-r test` green; API image built, `/ready` 200 against dev Postgres, container and image removed.
+The owner set the requirements, the stack, the deploy target, the UI reference screens and the working rules (TDD, quality gates, token budget, lanes), and reviewed the running product. Choices inside the specs were made by the agents and written down with the discarded options in [`docs/decisions.md`](docs/decisions.md).
 
+## Prompts that worked
 
-### T29 - diagram 2, AWS production and cost (lane B)
-- **Asked:** draw.io AWS diagram, per-service justification and discarded alternatives, guarantee-to-AWS mapping, monthly cost in us-east-1 and sa-east-1.
-- **Used:** one opus subagent (per the model table) with the public AWS price list JSON read on 2026-12-17; `docs/diagrams/02-aws-cost.ts` recomputes the cost.
-- **Discarded:** CloudFront on the provider API, NAT gateway, ElastiCache, SQS (D901).
-- **Verified:** `scripts/check-diagram-exports.ts` (red run first, then green). I fixed its regex, which matched mermaid's embedded CSS. Not verified: the `.drawio` was never opened (no draw.io CLI), only its XML structure was checked; p99 on AWS is unmeasured.
+- **A standing prompt in a file, not in chat** ([`PROMPT.md`](PROMPT.md)): "take the first unchecked task of your lane", "write the test of the acceptance criterion first and save its failing run", "never tick anything that is red", "decide with the safest simple option, record it, and continue".
+- **One fresh session per task** with a short message naming the task and the limits of the moment, for example: "single test files and typecheck only, the supervisor is measuring on this machine".
+- **Hard prohibitions stated once:** no push or deploy without permission, the JS toolchain only in a container, never weaken a test or a money rule.
+- **Asking for the test to be able to fail:** "show it against a naive implementation". This found more than any instruction to "be careful".
+- **Review with a fresh context** (spec and security), with each real finding turned into a test-first task.
 
+## Answers discarded
 
-### T21 - packages/ui (lane B)
-- **Asked:** GANNAR-themed shadcn/Radix components, tokens test (CA-10), components render in tests.
-- **Used:** radix-ui, sonner, lucide-react, cva-free thin wrappers over the `gnr-*` classes of design/gannar/tokens.css; Tailwind only through theme tokens in `src/styles.css`.
-- **Discarded:** running `shadcn init` (it would write default palette colors, violating CA-10); hand-written wrappers instead.
-- **Verified:** red `20261218T0041-T21-ui-red-FAIL.txt`, green `20261218T0043-T21-ui-pass.txt`, full workspace `20261218T0043-T21-full-pass.txt`. Not verified: visual rendering in a browser (no app yet; T23).
+| Proposed or first tried | Why it was discarded |
+|---|---|
+| Redis locks or in-memory queues for money | A second source of truth, lost on a crash (D007) |
+| Parking an early settle until its debit arrives | A bet could stay pending forever; implicit debit instead (D008) |
+| Trusting the API's own reconciliation in the crash test | It said OK while 613 bets had been paid twice (D116) |
+| Tuning pools and PostgreSQL, relaxing durability, for the p99 of 1.1 s | Measured and rejected; the cause was the hold-expiry batch (D118) |
+| Moving the decision row out of the wallet lock | Faster, but decision and money would no longer commit together |
+| `DB_POOL_MAX` changes and WAL warm-up to fix failover p99 | Inside the run-to-run spread; the target is reported as not met (D147) |
+| Changing code for the public p99 from 76 samples | The p99 was a single request; a measurement that splits the path came first (D148) |
 
-### T22 - packages/i18n (lane B)
-- **Asked:** next-intl messages en/es/pt for every UI text and contract code, key parity, ICU plurals, Intl helpers.
-- **Used:** next-intl `createTranslator` in the plural test; contract enums imported from `packages/contracts` so a new code without a message fails.
-- **Discarded:** hand-written number/date formatting; translating raw demo API labels (D902).
-- **Verified:** red `20261218T0048-T22-i18n-red-FAIL.txt` (28 assertion failures on stub exports), green `20261218T0049-T22-i18n-pass.txt`. Not verified: translation quality by a native speaker; es/pt wording is mine.
+## What the AI got wrong, and what caught it
 
-### T23 - apps/web shell (lane B)
-- **Asked:** Next.js 16 shell with layout, locale switcher, TanStack Query, Zustand folder, typed server API client, BFF handlers, CSP without `unsafe-inline` scripts, operator login, `/backoffice` guard, no-literal-strings test.
-- **Used:** Next 16 `proxy.ts` (renamed middleware) for nonce CSP and the guard; next-intl plugin with a cookie/Accept-Language resolver; TypeScript compiler API in the no-literals test; `postcss.config.ts` (Next 16 reads it).
-- **Discarded:** a generic forward-anything proxy (wallet writes need an allowlist); a `/me` call in the proxy on every page view; a `.mjs` PostCSS config (breaks the no-JS rule); `server-only` package (throws under Vitest).
-- **Verified:** red `20261218T0056-T23-web-red-FAIL.txt` (26 assertion failures on stubs), green `20261218T0058-T23-web-green-pass.txt`, `next build` `20261218T0059-T23-build-pass.txt`, full workspace `20261218T0104-T23-full-pass.txt`. Not verified: pages in a real browser, CSP nonce end to end with a live API (needs T08/T12 and T28 e2e); demo credentials must match what T12 seeds (D903).
-### T04 - reserve (lane A, Opus subagent driven by the lane session)
-- **Asked:** `wallet_reserve` PL/pgSQL (idempotent insert, wallet `FOR UPDATE`, hard limits against the stored level, event-liability shards, HOLD ledger row, bet, decision) and `POST /v1/wallet/reserve` (constant-time provider key, zod pipe with the `contracts` schemas, pure checks in TypeScript).
-- **Kept:** one PL/pgSQL round trip; pure checks in TS passed into the function, which writes the decision for accepted and rejected bets alike; event liability locked in ascending `event_id` and touched only when every other check passed; level multiplier on money caps and velocity only; canonical-JSON SHA-256 for idempotency; contract Error body for every failure, including Fastify's own parse errors (D103).
-- **Discarded:** a Fastify `setErrorHandler` (Nest already routes framework errors through its filters; overriding it triggered FSTWRN004); savepoints per event; scaling min stake by level.
-- **Verified:** red `docs/test-evidence/20261218T0055-T04-reserve-red-FAIL.txt` (44 of 47 failing on assertions against stubs); naive-implementation red `docs/test-evidence/20261218T0058-T04-reserve-naive-red-FAIL.txt` (no wallet `FOR UPDATE`, no event row lock, no conditional update: 13 bets accepted under a cap that fits 4, shards summing 65.00 over a 50.00 cap); green `docs/test-evidence/20261218T0101-T04-reserve-pass.txt` (55 tests); full workspace check `docs/test-evidence/20261218T0101-T04-full-pass.txt`. Not verified: the production image build (see the open issue in the T04 report about `contracts` at runtime).
+| Mistake | Caught by |
+|---|---|
+| The player web server let any visitor move any player's money | Security review (D913) |
+| The API connected to the database as its owner | Security review (D124) |
+| The login limit could be passed with parallel requests | Security review, reproduced by a failing test (D149) |
+| A very long accumulator answered `500` | Spec review (D123) |
+| Lost replicas cost 20-27% of requests: the proxy retried POSTs with an empty body | Chaos test and the proxy log (D119) |
+| A simulator run against the real API passed without checking anything | Reading the result; non-empty assertions added (T24a) |
+| The bet page could place at a price the player had not seen, and a retried bet could be placed twice | Using the live UI and review (D929, D930) |
 
-### T24 - player front (lane B, Sonnet, direct)
-- **Asked:** match and odds from the BFF, Zustand bet slip (3 selections), stake and payout with the contract money helpers, player picker, reserve then debit, localized rejection with unchanged balance, Finish match settles, balance through React Query with invalidation.
-- **Kept:** logic in `features/betting` (pure slip math, store, `placeBet`, `settleOpenBets`) tested apart from the component; one match per page load (`staleTime: Infinity`) so a reload is the new match; native `<select>` for the player picker (accessible, testable); new i18n keys in en/es/pt.
-- **Discarded:** Radix Select (jsdom friction, no gain); float math for payout (bigint helpers only); debiting after a rejection.
-- **Verified:** red `docs/test-evidence/20261218T0113-T24-logic-red-FAIL.txt` and `*-T24-page-red-FAIL.txt` (assertion failures against stubs); green `*-T24-player-front-pass.txt` (52 web tests); full workspace check `*-T24-full-pass.txt`. Not verified: against the real `/v1/demo/*` endpoints (T08 outcome shape is assumed per-selection `isWinning`); e2e is T28.
+## How each thing was verified
 
-### T25 - simulator (lane B, Sonnet, direct)
-- **Asked:** `apps/simulator` as CLI and library: seeded RNG, six profiles, rate/duration, duplicate and resend chaos, settle before debit, match-end mode (20,000 results in 60 s), summary with percentiles, final reconciliation.
-- **Kept:** the whole plan built from the seed (no API data in it) so sequences repeat; injected `Transport` and `Clock` with a virtual clock for tests; in-memory fake wallet in `test/support` with a `naive` switch; client-side wallet check next to the server reconciliation.
-- **Discarded:** real timers in tests; using the demo match and results endpoints for traffic; a VOID result (refund rules not in the contract).
-- **Verified:** red `*-T25-simulator-red-FAIL.txt` (17 assertion failures against stubs) and `*-T25-chaos-naive-red-FAIL.txt` (a wallet that charges twice breaks the chaos test: `expected 2 to be 1`); green `*-T25-simulator-pass.txt` (17 tests, including 20,000 results in 60 s virtual time); full workspace check `*-T25-full-pass.txt`. Not verified: against the real API and real undici sockets (T05/T08 not merged in this lane); no HTTP-level test of `createHttpTransport`.
-
-### T26 - back office UI (lane B, Sonnet, direct)
-- **Asked:** overview with SSE, players table and detail, decisions with filters and explanation drawer, rules editor with required reason, field errors and stale handling, history with diffs, level override dialog, viewer without edit controls; built against the contract before the real API exists.
-- **Kept:** typed client that parses every answer with the contract schemas; fetch mock that validates each canned body against `bodyRegistry`; form generated from the flattened RuleSet; role from `/auth/me`, deny by default; i18n keys added in en/es/pt.
-- **Discarded:** Radix Select (native labelled selects instead); waiting for T12; manual number formatting (Intl only).
-- **Verified:** reds `*-T26-{players,rules,decisions,overview}-red-FAIL.txt` (assertion failures against empty stubs); green `*-T26-backoffice-ui-pass.txt` and `*-T26-full-pass.txt` (web 80 tests, workspace typecheck/lint/test). One real bug found by the tests: remounting the editor after publish hid the success message (fixed by remounting only on reload). Not verified: the real API (T12) and browser behaviour (e2e is T28).
+- **Test first** for behaviour: the failing run is saved before the passing one (`docs/test-evidence/*-red-FAIL.txt`). Failed runs are never deleted. Exceptions, such as documents and some component tests, are said so in the log.
+- **Every money test ends in a reconciliation**, and the races and crashes are also run against a naive implementation to prove the test can fail.
+- **Load, chaos and crash runs** with k6 and `SIGKILL`, saved with their thresholds, including the ones that fail.
+- **The supervisor** read the evidence and the risky part of each diff before merging.
 
 ### T27 - simulator control in the back office (lane B, Sonnet, direct)
 - **Asked:** operator starts a bounded simulation (profile mix, rate, capped duration) from the overview, progress over SSE, stop button; only the operator role; cannot exceed the caps.
@@ -413,3 +341,11 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the reason codes and price guard of T47, the live match fixture of T67; tests written and seen failing first.
 - **Discarded:** new error codes in the frozen contract; forwarding the browser's odds to the API.
 - **Verified:** *-T68-web-red-FAIL.txt, then typecheck, lint, test (split by package), quality, smoke-prod and *-T68-e2e-2-pass.txt. The first full run stopped on a prettier warning, the first test run on a 5 s timeout with three suites in parallel, the first e2e on the login rate limit (429) because the new spec added two logins.
+
+## Not verified
+
+- The `es` and `pt` texts have no native-speaker review.
+- The AWS design and its cost are not deployed or load tested.
+- A host power loss was not tested.
+- The full-rate k6 suite was last run before the later money-path changes; after them only runs at 30% of the rate (see the README, "Known limitations").
+- The `.drawio` file was checked as XML and through its exports, not opened in draw.io.

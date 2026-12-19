@@ -9,6 +9,7 @@ import { APP_CONFIG, type AppConfig } from '../config/app-config';
 import { DatabaseService } from '../database/database.service';
 import { OverrideService } from '../risk/override.service';
 import { RulesService, type RuleActor } from '../rules/rules.service';
+import { baselineKeepingActive } from './baseline-rules';
 
 /** The version every reset restores: the rule set the first migration seeded (immutable). */
 const BASELINE_VERSION = 1;
@@ -35,7 +36,8 @@ export interface DemoResetRun {
  * rules and set player overrides, so on a public deployment a visitor could lock everyone out for
  * good. When `DEMO_RESET_INTERVAL` is set (production sets it to 3600 s), every replica runs this
  * job on that interval: it publishes the baseline rule set (version 1) as a new version when the
- * active rules differ, and clears every operator override. Both go through the normal services,
+ * active rules differ, keeping the active K (it cannot change at runtime) and the active event
+ * cap where lowering it is refused (F1, `baselineKeepingActive`), and clears every operator override. Both go through the normal services,
  * so they are validated and audited (`rule_audit`, actor `demo-reset`, plus the level history); a
  * run that finds nothing to change writes nothing. A session advisory lock keeps two replicas from
  * resetting at once. Player balances and the money ledger are never touched.
@@ -99,7 +101,7 @@ export class DemoResetJob implements OnApplicationBootstrap, OnModuleDestroy {
     const outcome = await this.rules.publish({
       actor: ACTOR,
       baseVersion: active.version,
-      rules: baseline.rules,
+      rules: baselineKeepingActive(baseline.rules, active.rules),
       reason: RULES_REASON,
     });
     if (outcome.kind === 'PUBLISHED') return true;
