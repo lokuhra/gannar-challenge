@@ -247,6 +247,15 @@ Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón
 - **Carpeta de evidencia:** [`docs/test-evidence/`](docs/test-evidence/) tiene más de 1.000 archivos guardados; cerca de un tercio son ejecuciones en rojo o fallidas conservadas a propósito.
 - Contrato: `contracts/openapi.yaml` pasa lint ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) y los schemas zod de `packages/contracts` se prueban contra sus ejemplos, así que la API y el contrato no pueden divergir.
 
+## Límites conocidos y números honestos
+
+- **El tope por evento no se puede bajar en caliente.** La responsabilidad por evento está repartida en K=8 shards, así que el editor de reglas no puede bajar el tope por evento mientras el stack corre (D142, D151).
+- **El objetivo de T58 no se cumplió en todas las ejecuciones.** El objetivo era 0% de errores y p99 de reserve menor a 300 ms con réplicas matadas bajo carga. Algunas ejecuciones no lo lograron (ver [D147](docs/decisions.md) y las ejecuciones fallidas, por ejemplo [`T58-kill-replica-1-shed300-FAIL`](docs/test-evidence/20261219T0124-T58-kill-replica-1-shed300-FAIL.txt)). El dinero fue exacto en todas.
+- **La prueba de carga pública no demuestra 1.000 req/s.** Corre a 5 req/s por el límite por IP del BFF ([docs/public-load-test.md](docs/public-load-test.md)). La prueba de 1.000 req/s es la corrida del stack local (T16, [`reserve-1000rps`](docs/test-evidence/20261218T0958-T16-reserve-1000rps.md)).
+- **Resultados hasta ahora.** T61 desde la PC del dueño pasó ([informe](docs/test-evidence/20261219T0534-T61-public-load.md): p99 de apuesta 114 ms, p99 de liquidación 78 ms, 0 errores inesperados), y la conciliación de producción posterior está limpia ([`T61-prod-reconciliation-pass`](docs/test-evidence/20261219T0538-T61-prod-reconciliation-pass.txt)). El test de caída ([`crash-mid-batch-pass`](docs/test-evidence/20261219T0244-T58-crash-mid-batch-pass.txt)) y k6 al 30% ([`k6-reserve-30pct-auth-pass`](docs/test-evidence/20261219T0257-T58-k6-reserve-30pct-auth-pass.txt)) pasan.
+- **Los inputs de fecha nativos muestran mm/dd/yyyy,** sea cual sea el idioma de la UI, porque el formato lo decide el navegador.
+- **`GET /api/player/me` anónimo responde 401** y el navegador registra una línea de consola por página. Es la sonda de sesión, no un error.
+
 ## Limitaciones conocidas
 
 - **Los números de carga son locales; los públicos son solo de latencia.** Las cifras de k6 salen del stack en una sola máquina de 16 núcleos. Sobre la URL pública hay un solo jugador de demo con ritmo controlado (76 rondas, [ejecución](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt)), no una prueba de carga: va por debajo del límite por IP, y el host de la demo y el túnel no son el diseño de producción. El diseño en AWS es un diseño más un modelo de costos, **no está desplegado ni probado con carga**.
