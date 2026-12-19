@@ -7,7 +7,7 @@ Three user-facing pieces in GANNAR style (`docs/design-tokens.md`), all i18n `en
 
 ## Player front (`/`)
 - Shows a generated match (teams, markets) with decimal odds from the demo API (`GET /demo/match`, new match and odds on reload); live flag per market.
-- Bet slip with up to 3 selections, stake input, potential payout; five fixed demo players `player1`..`player5` with no sign-up (D924): browsing is open, picking an odd or placing a bet needs a login (JWT in a `__Host-player_session` cookie), so a player acts only on their own wallet. Odds, payout and settle result are computed server-side, never taken from the browser.
+- Bet slip with one selection (singles only; bets with several selections reach the wallet through the provider API and the simulator), stake input, potential payout; five fixed demo players `player1`..`player5` with no sign-up (D924): browsing is open, picking an odd or placing a bet needs a login (JWT in a `__Host-player_session` cookie), so a player acts only on their own wallet. Odds, payout and settle result are computed server-side, never taken from the browser.
 - Placing a bet runs the **provider flow through server routes** (the API key never reaches the browser): `reserve` -> if accepted `debit` -> show accepted; if rejected show the localized reason and the **unchanged balance**. A "Finish match" action triggers `settle` for open bets (win/lose from the demo API).
 - Locale switcher (en/es/pt) persisted in a cookie; balance and odds formatted with `Intl`.
 
