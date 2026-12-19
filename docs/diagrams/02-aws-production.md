@@ -47,7 +47,7 @@ flowchart LR
             end
             subgraph App["Private app subnets x3"]
                 Web["ECS Fargate: web<br/>Next.js pages + player (login, player JWT)<br/>and operator BFF, 2-4 tasks"]
-                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper"]
+                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
             subgraph Data["Private data subnets x3"]
@@ -59,7 +59,7 @@ flowchart LR
         ECR["ECR<br/>api + web images"]
         SM["Secrets Manager<br/>DB creds (owner, app, back office),<br/>provider key, demo, ticket<br/>and player JWT secrets"]
         subgraph Aux["Auxiliary"]
-            CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"]
+            CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms<br/>with X-Ray: $180/month (us-east-1)"]
             XR["X-Ray<br/>1% sampled traces"]
         end
     end
@@ -101,6 +101,17 @@ flowchart LR
 7. Each provider operation is **one PL/pgSQL call** (D007) through **RDS Proxy** to the primary: `INSERT ... ON CONFLICT` on `(operation, reserveId)`, `SELECT ... FOR UPDATE` on the wallet row, hard limits, event liability (**one row per event by default, K = 1; sharded only if measured contention requires it**), append-only ledger, decision row, risk outbox row (D145), stored response. The back office uses a second, least-privilege database role that cannot move money (D144). 2xx only after `COMMIT`.
 8. **RDS Multi-AZ** replicates synchronously to a standby in another AZ; a committed transaction is on two AZs before the client sees 2xx. Failover is automatic.
 9. Tasks have no internet egress: ECR image pulls, Secrets Manager reads, CloudWatch Logs and X-Ray go through **VPC interface endpoints** (S3 layers through the free gateway endpoint).
+
+## Cost of the API replicas and of logs and metrics
+
+On-Demand, per month, summed from the rows of `docs/aws-cost.md` (total: about $1,743 us-east-1, $2,729 sa-east-1). The API runs 3 tasks always, the same count as the compose stack, and 6 at peak.
+
+| Part | us-east-1 | sa-east-1 |
+|---|---|---|
+| API tasks (Fargate vCPU and memory, 3-6 tasks) | $97 | $167 |
+| Logs, metrics, alarms and traces (CloudWatch, X-Ray) | $180 | $289 |
+
+A fourth always-on API task, if the one-replica-down target (T58, D147) ever asks for it, adds about a quarter to the API cost and no change to the diagram beyond the count.
 
 ## Services: why each one, and the alternative discarded
 

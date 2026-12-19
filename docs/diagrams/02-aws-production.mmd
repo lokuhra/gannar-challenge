@@ -22,7 +22,7 @@ flowchart LR
             end
             subgraph App["Private app subnets x3"]
                 Web["ECS Fargate: web<br/>Next.js pages + player (login, player JWT)<br/>and operator BFF, 2-4 tasks"]
-                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper"]
+                Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper<br/>cost: $97/month (us-east-1)"]
                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"]
             end
             subgraph Data["Private data subnets x3"]
@@ -34,7 +34,7 @@ flowchart LR
         ECR["ECR<br/>api + web images"]
         SM["Secrets Manager<br/>DB creds (owner, app, back office),<br/>provider key, demo, ticket<br/>and player JWT secrets"]
         subgraph Aux["Auxiliary"]
-            CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"]
+            CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms<br/>with X-Ray: $180/month (us-east-1)"]
             XR["X-Ray<br/>1% sampled traces"]
         end
     end

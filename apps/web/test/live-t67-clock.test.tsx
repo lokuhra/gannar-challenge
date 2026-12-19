@@ -45,7 +45,14 @@ describe('matchClock', () => {
 
   it('does not run past the end of the half, and does not tick at half time or full time', () => {
     const late = liveMatch({
-      live: { minute: 45, homeScore: 0, awayScore: 0, elapsedSeconds: 2695, running: true, events: [] },
+      live: {
+        minute: 45,
+        homeScore: 0,
+        awayScore: 0,
+        elapsedSeconds: 2695,
+        running: true,
+        events: [],
+      },
     });
     expect(matchClock(late, asOf + 60_000)?.text).toBe('45:00');
     expect(matchClock(halfTime(), asOf + 60_000)).toMatchObject({ phase: 'HT', text: 'HT' });

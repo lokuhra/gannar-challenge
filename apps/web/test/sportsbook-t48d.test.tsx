@@ -81,7 +81,10 @@ describe('live clock (T48d)', () => {
     ['es', '1M | 38:00'],
     ['pt', '1T | 38:00'],
   ] as const)('a live row shows period and clock in %s', (locale, text) => {
-    renderIn(locale, <MatchRow match={live} columns={['match_winner', 'total_goals']} />);
+    // a running clock advances 3.3 match seconds per real second, so a slow render would read 38:01:
+    // this test is about the label, so the clock is stopped
+    const now = { ...live, live: { ...live.live, running: false } } as DemoMatch;
+    renderIn(locale, <MatchRow match={now} columns={['match_winner', 'total_goals']} />);
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 });
