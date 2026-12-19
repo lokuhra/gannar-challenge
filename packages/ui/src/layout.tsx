@@ -44,21 +44,21 @@ export function Sidebar({
   className?: string;
 }): ReactElement {
   return (
-    <nav
-      aria-label={label}
-      className={cn('gnr-sidebar hidden flex-col gap-1 px-3 min-[1101px]:flex', className)}
-    >
-      {items.map((item) => (
-        <a
-          key={item.href}
-          href={item.href}
-          aria-current={item.current ? 'page' : undefined}
-          className="gnr-sidebar-item"
-        >
-          {item.icon}
-          {item.label}
-        </a>
-      ))}
+    <nav aria-label={label} className={cn('gnr-sidebar hidden px-3 min-[1101px]:block', className)}>
+      {/* Stuck below the header with its own scroll (T102); the padding keeps focus outlines unclipped. */}
+      <div className="sticky top-20 -mx-0.5 flex max-h-[calc(100dvh-6.5rem)] flex-col gap-1 overflow-y-auto overscroll-contain p-0.5">
+        {items.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            aria-current={item.current ? 'page' : undefined}
+            className="gnr-sidebar-item"
+          >
+            {item.icon}
+            {item.label}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }

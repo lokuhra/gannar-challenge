@@ -1,0 +1,457 @@
+command:   scripts\pnpm.cmd --filter web e2e side-menu
+timestamp: 2026-12-19T16:39:58.240Z
+commit:    990cc72
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test side-menu
+
+
+Running 12 tests using 1 worker
+
+  ✘   1 [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 (11.7s)
+  ✘   2 [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 (11.1s)
+  ✘   3 [en] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (11.1s)
+  ✘   4 [en] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too (11.1s)
+  ✘   5 [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 (11.1s)
+  ✘   6 [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 (11.0s)
+  ✘   7 [es] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (11.0s)
+  ✘   8 [es] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too (11.0s)
+  ✘   9 [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 (11.2s)
+  ✘  10 [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 (11.1s)
+  ✘  11 [pt] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (255ms)
+  ✘  12 [pt] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too (11.0s)
+
+
+  1) [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ─
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Football' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Football' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Football' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 ─
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Football' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Football' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Football' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+
+    Error: expect(locator).not.toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('button').last()
+    Expected: not in viewport
+    Received: in viewport
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "not toBeInViewport" locator('#side-rail > :first-child').getByRole('button').last() with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('button').last()
+        24 × locator resolved to <button type="button" data-state="closed" id="radix-_R_dibtb_" aria-haspopup="menu" aria-expanded="false" aria-label="Language: English" class="inline-flex items-center rounded-lg text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5">…</button>
+           - unexpected value "viewport ratio 1"
+
+
+      71 |   const last = menu.getByRole('button').last();
+      72 |   await scrollToEnd(app);
+    > 73 |   await expect(last).not.toBeInViewport();
+         |                          ^
+      74 |   const pageY = await app.evaluate(() => window.scrollY);
+      75 |
+      76 |   await menu.hover();
+        at /work/apps/web/e2e/side-menu.spec.ts:73:26
+
+    Error Context: e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [en] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ───────────────
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  getByRole('link', { name: 'Overview' }).first()
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('link', { name: 'Overview' }).first() with timeout 10000ms
+      - waiting for getByRole('link', { name: 'Overview' }).first()
+        24 × locator resolved to <a href="/backoffice" class="gnr-sidebar-item">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      94 |   await scrollToEnd(app);
+      95 |   const menu = app.locator(BACKOFFICE_MENU);
+    > 96 |   await expect(app.getByRole('link', { name: t('nav.overview') }).first()).toBeInViewport();
+         |                                                                            ^
+      97 |   expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      98 |   await expectNoViolations(app);
+      99 | });
+        at /work/apps/web/e2e/side-menu.spec.ts:96:76
+
+    Error Context: e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ─
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 ─
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Fútbol' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [es] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+
+    Error: expect(locator).not.toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('button').last()
+    Expected: not in viewport
+    Received: in viewport
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "not toBeInViewport" locator('#side-rail > :first-child').getByRole('button').last() with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('button').last()
+        24 × locator resolved to <button type="button" data-state="closed" id="radix-_R_dibtb_" aria-haspopup="menu" aria-expanded="false" aria-label="Idioma: Español" class="inline-flex items-center rounded-lg text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5">…</button>
+           - unexpected value "viewport ratio 1"
+
+
+      71 |   const last = menu.getByRole('button').last();
+      72 |   await scrollToEnd(app);
+    > 73 |   await expect(last).not.toBeInViewport();
+         |                          ^
+      74 |   const pageY = await app.evaluate(() => window.scrollY);
+      75 |
+      76 |   await menu.hover();
+        at /work/apps/web/e2e/side-menu.spec.ts:73:26
+
+    Error Context: e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [es] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ───────────────
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  getByRole('link', { name: 'Resumen' }).first()
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('link', { name: 'Resumen' }).first() with timeout 10000ms
+      - waiting for getByRole('link', { name: 'Resumen' }).first()
+        24 × locator resolved to <a href="/backoffice" class="gnr-sidebar-item">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      94 |   await scrollToEnd(app);
+      95 |   const menu = app.locator(BACKOFFICE_MENU);
+    > 96 |   await expect(app.getByRole('link', { name: t('nav.overview') }).first()).toBeInViewport();
+         |                                                                            ^
+      97 |   expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      98 |   await expectNoViolations(app);
+      99 | });
+        at /work/apps/web/e2e/side-menu.spec.ts:96:76
+
+    Error Context: e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ─
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-9f05f-ke-the-bet-slip-at-1920x900-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' })
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' }) with timeout 10000ms
+      - waiting for locator('#side-rail > :first-child').getByRole('link', { name: 'Futebol' })
+        24 × locator resolved to <a href="/" class="flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      45 |     const menu = app.locator(PLAYER_MENU);
+      46 |     await scrollToEnd(app);
+    > 47 |     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
+         |                                                                        ^
+      48 |     expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      49 |     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
+      50 |       STUCK_TOP,
+        at /work/apps/web/e2e/side-menu.spec.ts:47:72
+
+    Error Context: e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-side-menu-st-940e9-ke-the-bet-slip-at-1440x900-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [pt] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 401
+
+       at support.ts:67
+
+      65 |     data: { username, password: DEMO_PASSWORD },
+      66 |   });
+    > 67 |   expect(response.status()).toBe(200);
+         |                             ^
+      68 |   return username;
+      69 | }
+      70 |
+        at loginAsNewPlayer (/work/apps/web/e2e/support.ts:67:29)
+        at openBettableList (/work/apps/web/e2e/support.ts:85:20)
+        at /work/apps/web/e2e/side-menu.spec.ts:69:3
+
+    Error Context: e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-a-side-menu-tall-97176-wn-by-mouse-and-by-keyboard-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [pt] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ──────────────
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  getByRole('link', { name: 'Visão geral' }).first()
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" getByRole('link', { name: 'Visão geral' }).first() with timeout 10000ms
+      - waiting for getByRole('link', { name: 'Visão geral' }).first()
+        24 × locator resolved to <a href="/backoffice" class="gnr-sidebar-item">…</a>
+           - unexpected value "viewport ratio 0"
+
+
+      94 |   await scrollToEnd(app);
+      95 |   const menu = app.locator(BACKOFFICE_MENU);
+    > 96 |   await expect(app.getByRole('link', { name: t('nav.overview') }).first()).toBeInViewport();
+         |                                                                            ^
+      97 |   expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      98 |   await expectNoViolations(app);
+      99 | });
+        at /work/apps/web/e2e/side-menu.spec.ts:96:76
+
+    Error Context: e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/side-menu-the-back-office-side-menu-stays-in-view-too-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12 failed
+    [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ──
+    [en] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 ──
+    [en] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+    [en] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ────────────────
+    [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ──
+    [es] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 ──
+    [es] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+    [es] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ────────────────
+    [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1920x900 ──
+    [pt] › e2e/side-menu.spec.ts:39:3 › the side menu stays in view like the bet slip at 1440x900 ──
+    [pt] › e2e/side-menu.spec.ts:65:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard 
+    [pt] › e2e/side-menu.spec.ts:90:1 › the back office side menu stays in view too ────────────────
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test side-menu`
+Exit status 1
