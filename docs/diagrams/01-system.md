@@ -125,7 +125,7 @@ flowchart TB
     Sweeper["RiskOutboxJob, every replica, every 2 s<br/>picks up events older than 3 s"] --> Risk
 ```
 
-**Event liability shards** (D016, D142): the seeded rule set has `eventLiabilityShards: 1` (one counter row per event). For a hot event, the owner script `apps/api/db/ops/shard-event-liability.sql` publishes the same rules with K = 8 (each shard capped at floor(cap / 8)); `deploy.sh` does not run it, so a deployment has K = 1 until someone does.
+**Event liability shards** (D016, D142): the seeded rule set has `eventLiabilityShards: 1` (one counter row per event). For a hot event, the owner script `apps/api/db/ops/shard-event-liability.sql` publishes the same rules with K = 8 (each shard capped at floor(cap / 8)); `deploy.sh` runs it on every deploy (idempotent; it changes nothing if a counter already holds more than its new share), so the BOSGAME deployment has K = 8. K cannot change through the rule editor, so the hourly demo reset (D126) restores the baseline limits under the active K and keeps the active event cap where lowering it is refused (D151).
 
 **Risk counters** (D145): the money transaction writes one `risk_outbox` row, so an event exists exactly when the money committed; a crash delays the update by a few seconds, never loses it. An event that fails 5 times goes to `risk_outbox_dead`.
 

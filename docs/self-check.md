@@ -8,7 +8,7 @@ Written as a reviewer who wants to fail us. Read: the brief (PDF), [spec 001](..
 
 - **Today the delivery cannot be reviewed.** There is no public repository (`git remote -v` is empty, T46 open) and no video (`docs/video-script.md` only). Both are required deliverables.
 - **The public demo runs `83900ef`**, older than T67, T68, T69 and D149. The README describes features and fixes that are not there.
-- **One defect found in the running system:** the hourly demo reset cannot restore the rules (F1).
+- **One defect found in the running system:** the hourly demo reset cannot restore the rules (F1; fixed in the code afterwards, D151, takes effect on the next deploy).
 - Once published, redeployed and recorded, the estimate is **76/100** (pass mark 70). It is an estimate by the author's side, so treat it as optimistic.
 
 ## Automatic-fail rules
@@ -27,7 +27,10 @@ Arguable points on risk rules, none of them a hard limit passed by one cent:
 
 ## Findings
 
-### F1. The demo reset cannot restore the rules in production (new, not fixed)
+### F1. The demo reset cannot restore the rules in production (fixed in the code, D151; not redeployed)
+
+**Fixed (T45, D151):** `baselineKeepingActive` publishes the baseline limits with the active K and keeps an event cap that is above the baseline's. Tests: `apps/api/test/demo/baseline-rules.test.ts` (K = 1 and K = 8, red run `*-T45-F1-demo-reset-baseline-red-FAIL.txt`) and `demo-reset.test.ts` (starts at K = 8 on a real database, `*-T45-F1-demo-reset-db-pass.txt`). The public demo still has the defect until it is redeployed. What follows is the finding as it was written.
+
 
 - The deploy publishes rule set v2 with `eventLiabilityShards` 8 (`infra/prod/bosgame/deploy.sh`, D142). Confirmed live: `GET /api/backoffice/rules/active` answers version 2, K = 8.
 - `demo-reset.job.ts` republishes version 1, which has K = 1. `rule-set-validation.ts` (`checkTransition`) refuses any change of K, so the job logs a warning and restores nothing, every hour.
