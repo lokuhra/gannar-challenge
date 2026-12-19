@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXPIRY_BATCH_SIZE, EXPIRY_PAUSE_MS, ExpiryJob } from '../../src/wallet/expiry.job';
 import type { ExpiryRepository } from '../../src/wallet/expiry.repository';
 
@@ -73,5 +73,40 @@ describe('T18: expiry drains its backlog in short transactions', () => {
     const { repository, batches } = fakeRepository(1_000_000);
     await new ExpiryJob(repository).runOnce();
     expect(batches.length).toBeLessThanOrEqual(100);
+  });
+});
+
+/** The job ticks every 5 s (spec 003 "Expiry"). */
+const TICK_MS = 5_000;
+/** More holds than one run takes (80 batches), so draining them needs several runs. */
+const SEVERAL_RUNS = EXPIRY_BATCH_SIZE * 80 * 3 + 7;
+
+describe('T99: a backlog does not wait for the next tick, and does not hold a shutdown', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('one tick drains a backlog larger than several runs', async () => {
+    vi.useFakeTimers();
+    const { repository, batches } = fakeRepository(SEVERAL_RUNS);
+    const job = new ExpiryJob(repository, { sleep: () => Promise.resolve() });
+    job.onApplicationBootstrap();
+    await vi.advanceTimersByTimeAsync(TICK_MS);
+    expect(batches).toHaveLength(Math.ceil(SEVERAL_RUNS / EXPIRY_BATCH_SIZE));
+    await job.onModuleDestroy();
+  });
+
+  it('a shutdown stops the drain after the batch in flight', async () => {
+    vi.useFakeTimers();
+    const { repository, batches } = fakeRepository(SEVERAL_RUNS);
+    let resume: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (resume = resolve));
+    const job = new ExpiryJob(repository, { sleep: () => gate });
+    job.onApplicationBootstrap();
+    await vi.advanceTimersByTimeAsync(TICK_MS);
+    const stopped = job.onModuleDestroy();
+    resume();
+    await stopped;
+    expect(batches).toHaveLength(1);
   });
 });

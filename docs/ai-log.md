@@ -575,3 +575,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the figures of the saved run, with its limits (source on the server's public IP, fixed rate, no saturation point, 1,000 req/s not proven, `review-traffic.ts` and not k6).
 - Discarded: ticking T61 (its text is not met) and changing the self-check score.
 - Verified: figures compared by hand with the evidence file. Docs only, no red step and no tests or containers run.
+
+## T99 (lane A): follow-ups of the T97 review
+
+- Asked: drain a backlog without waiting for the next tick, document the real rate and the unbounded-backlog limit, stop the drain on shutdown.
+- Kept: run after run while the last batch is full, a stop flag checked between batches (D160); rates measured from `bets.expired_at`.
+- Discarded: removing the per-run bound; a second expirer.
+- Verified: `*-T99-drain-shutdown-red-FAIL.txt` and `-pass`, `*-T99-expiring-before-FAIL.txt` (only `dropped_iterations` fails) and `*-T99-expiring-after-pass.txt`, `*-T99-drain-rate-windows-pass.txt`, `*-T99-full-test-pass.txt`, `*-T99-typecheck-lint-pass.txt`, `*-T99-quality-pass.txt`, `*-T99-crash-mid-batch-pass.txt`.

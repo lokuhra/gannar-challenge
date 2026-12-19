@@ -956,3 +956,15 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Cost.** Holds are released later under a backlog: 60,000 abandoned holds in a minute were released at most 120 s after their TTL (p50 60 s), against 45 s before. The bound is `HOLD_TTL` + 5 s + backlog / drain rate (about 350 to 400 holds/s here). An expired hold is refused from its TTL on, so only the release of funds and liability waits. One pool connection of the expiring replica is held for the run.
 
 **Discarded.** Only a pause, every replica expiring (three paced jobs still lock the same event rows in turn); a transaction-level lock per batch (replicas would alternate inside each other's pauses, so the pause would not pace anything); smaller batches (not needed to meet the thresholds); raising the batches per run (a faster drain brings the contention back; not measured).
+
+## D160 - A backlog is drained run after run, and a shutdown stops it (2026-12-19, T99, lane A)
+
+**Context.** Review of T97: a run stops after 80 batches and then waited for the next 5 s tick, and a run longer than 5 s skipped a tick, so the drain could fall to about 200 holds/s. `onModuleDestroy` also waited for the whole run.
+
+**Decision.** While a run's last batch was full, the replica starts the next run at once (the lock is freed and taken again between runs; batch size, pause and batches per run unchanged). `onModuleDestroy` sets a flag checked between batches. This replaces D159's "about 350 to 400 holds/s".
+
+**Measured** (`node loadtest/expiring.ts`, same commit base, fresh stack each time). Before: reserve p99 225 ms, 78 dropped iterations (threshold 60 crossed), release delay p50 65 s / max 125 s after the TTL. After: 188 ms, 39 dropped, 14 s / 39 s, all thresholds pass, reconciliation clean. Drain rate after: about 490 holds/s under 1,000 req/s and 820 holds/s idle, all holds on one event.
+
+**Limit.** Never-debited holds arriving faster than that rate grow a backlog without bound; their funds and liability stay held, so limits reject more (fails closed).
+
+**Discarded.** Removing the per-run bound (the bound lets the stale inbox events be handled and the session be recycled during a long backlog); more than one expirer (brings back the contention of D158).
