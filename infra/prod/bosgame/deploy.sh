@@ -77,6 +77,10 @@ else
 fi
 "${compose[@]}" build
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
+# T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more
+# than its new share it changes nothing: the deploy goes on with the current K and says so.
+"${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -q -f - < apps/api/db/ops/shard-event-liability.sql \
+  || echo "warning: event liability not sharded (see the error above); run apps/api/db/ops/shard-event-liability.sql later"
 # Compose does not recreate the proxy when only the Caddyfile changed, and Caddy does not watch its file:
 # recreate it so every deploy serves the routes of this commit (a stale Caddyfile once hid new pages, T48).
 # `caddy reload` cannot be used: the Caddyfile sets `admin off`, so Caddy has no admin endpoint to reload through.
