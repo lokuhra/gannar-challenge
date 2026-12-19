@@ -1,0 +1,36 @@
+command:   scripts\pnpm.cmd --filter loadtest-k6 exec vitest run test/public-plan.test.ts && scripts\pnpm.cmd --filter loadtest-k6 typecheck && scripts\pnpm.cmd --filter loadtest-k6 lint
+timestamp: 2026-12-19T04:08:16.248Z
+commit:    d8c5cef
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 04:08:08
+[2m   Duration [22m 248ms[2m (transform 60%, import 26%, tests 11%, worker 3%)[22m
+
+
+> loadtest-k6@0.0.0 typecheck /work/loadtest/k6
+> tsc --noEmit -p tsconfig.json
+
+
+> loadtest-k6@0.0.0 lint /work/loadtest/k6
+> eslint . --max-warnings 0
+
+
+/work/loadtest/k6/src/public-load.ts
+  83:7   error  The value assigned to 'parsed' is not used in subsequent statements                                   no-useless-assignment
+  85:32  error  'response.body' may use Object's default stringification format ('[object Object]') when stringified  @typescript-eslint/no-base-to-string
+
+/work/loadtest/k6/test/public-plan.test.ts
+  18:68  error  Missing return type on function  @typescript-eslint/explicit-function-return-type
+
+✖ 3 problems (3 errors, 0 warnings)
+
+/work/loadtest/k6:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  loadtest-k6@0.0.0 lint: `eslint . --max-warnings 0`
+Exit status 1
