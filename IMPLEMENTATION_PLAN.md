@@ -358,7 +358,7 @@ Wider carousel cards with readable odds; Radix Select dropdowns; double chevron 
 GANNAR header, tokens, fonts, pointer cursor, focus rings and icons on login, overview, players, player detail (level, signals, analysed requests), decisions with the explanation, rules editor and change history. Screens at 1440 and 390 in `docs/test-evidence/T53-screens`; no sideways overflow, readable tables on mobile, empty / error / loading states like the front; axe zero violations on every page; i18n en/es/pt complete on those pages. No `apps/api`, no `lib/player`; data the API does not give is reported, not worked around.
 **Dep.:** T48e · **Folders:** `apps/web`, `packages/i18n` · **Size:** M
 
-### - [ ] T49 [A then B]: More sports (owner decision 2026-12-18)
+### ~~T49 [A then B]: More sports (owner decision 2026-12-18)~~ (dropped by the owner, 2026-12-19)
 Each sport with its own seeded model, its results drawn from the same model, the same "exactly one winner" property test: basketball (NBA-style points, moneyline, .5 spreads and totals), tennis (best of 3 sets, match winner, set betting, total games .5), ice hockey and baseball (Poisson, 3-way and moneyline, .5 totals), volleyball (sets), e-sports (best of 3 maps). The UI sport tabs and submenu list them with their icons. Lane A models and settlement, then lane B the screens.
 **Dep.:** T47, T48 · **Size:** L
 
@@ -381,7 +381,7 @@ N1 legacy tickets and a client-chosen time, N2 a global closing, N3 closing not 
 Live prices keyed by state with a work budget and a benchmark (`bench/live-pricing.ts`), `legacy_bets` so the bets 18de93a left open settle as it would have, `pricedAt` checked against the database instance, the anonymous view decided. Red tests first (`t47c-live-cost.test.ts`, `legacy-upgrade.test.ts`, `instance-boundary.test.ts`, `handlers.test.ts`). Decisions D139-D141.
 **Dep.:** T47b · **Size:** M
 
-### - [ ] T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)
+### ~~T51 [A+B]: Promotions and extras (owner decision 2026-12-18, lowest priority)~~ (dropped by the owner, 2026-12-19)
 Boosted odds cards ("+20% / Mega Boost": the boosted price is the one reserved, and liability and risk see the boosted payout), booking codes (save a slip, load it by code; no money effect), gamification panel (challenges computed from the player's real bet history; no money effect).
 **Dep.:** T48 · **Size:** M
 
