@@ -1,0 +1,5 @@
+# T82 (lane B): run the video rehearsal on the local stack
+
+First `git merge main`. Containers are allowed now: nobody else is running k6 or the crash test, but check `docker ps` first; do NOT call the public URL (the supervisor is measuring it).
+
+Start the local stack (`docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait`), run `apps/web/e2e/video-rehearsal.ts` against it (see docs/video-checklist.md for the command and URLs; the back office host path may differ locally), and fix what the run shows: wrong selectors, wrong back office paths, timing, so every scene passes and prints its seconds. The total must fit a 5 minute video with the owner's narration: report the seconds per scene and the total. Save the run with `node scripts\evidence.ts T82 rehearsal-local -- <command>` and keep the PNGs under docs/test-evidence/video-rehearsal/. Update docs/video-checklist.md with what you learned. Stop the stack with `down -v` when finished. Run `scripts\pnpm.cmd typecheck` and `scripts\pnpm.cmd -r lint` at the repo root, COMMIT and report the commit. Edit files only with Edit and Write.
