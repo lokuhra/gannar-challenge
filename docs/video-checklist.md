@@ -6,7 +6,7 @@ Companion to `docs/video-script.md` (lane A, the full English script and timelin
 
 | Item | What to do |
 |---|---|
-| URLs | Player front <https://gannar.sealwise.org>, back office <https://gannar-backoffice.sealwise.org>. Open <https://gannar.sealwise.org/health> and check the commit is the one you present. |
+| URLs | Player front <https://gannar.sealwise.org>, back office <https://gannar-backoffice.sealwise.org>. Open <https://gannar.sealwise.org/health> and check the commit is the one you present (at the time of writing `85a87d3`, with the player login, K = 8 and the single-key bet retry; if it shows another commit, rerun the rehearsal before recording). |
 | Rehearse first | Run the rehearsal against the public URL (see below). Green means the path works today; the screenshots show what you will see. |
 | Language | The UI language is the one picked in the language menu (cookie). Choose `en` or `es` once, on both sites, before recording. Record the voice in Spanish over an `es` UI, or the English script over `en`: do not mix. Odds show `1,56` in `es` and `1.56` in `en`; the saved numbers in the evidence files use a dot. |
 | Screen | 1080p, browser zoom 110 %, a clean window with only the tabs of the script, bookmarks bar hidden, notifications off. Page loads are cut in editing; never speed up a number. |

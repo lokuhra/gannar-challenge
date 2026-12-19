@@ -7,15 +7,16 @@ Written as a reviewer who wants to fail us. Read: the brief (PDF), [spec 001](..
 ## Verdict
 
 - **Today the delivery cannot be reviewed.** There is no public repository (`git remote -v` is empty, T46 open) and no video (`docs/video-script.md` only). Both are required deliverables.
-- **The public demo runs `83900ef`**, older than T67, T68, T69 and D149. The README describes features and fixes that are not there.
-- **One defect found in the running system:** the hourly demo reset cannot restore the rules (F1; fixed in the code afterwards, D151, takes effect on the next deploy).
+- **Update (T74):** the public demo now runs `85a87d3` (redeploy [`T59`](test-evidence/20261219T0507-T59-redeploy-bosgame-85a87d3-pass.txt)), which has the player login, K = 8, the T69 retry fix (F2) and D151 (F1). The text below was written when it ran `83900ef`; F1 and F2 are marked as fixed and deployed. `loop-a/phase-0` has one commit that `main` lacks (D153, simulator results follow the odds), not deployed.
+- **At the time of writing the public demo ran `83900ef`**, older than T67, T68, T69 and D149, so the README described features and fixes that were not there.
+- **One defect found in the running system:** the hourly demo reset could not restore the rules (F1; fixed in the code, D151, and deployed in `85a87d3`; the hourly job itself has not been observed live since).
 - Once published, redeployed and recorded, the estimate is **76/100** (pass mark 70). It is an estimate by the author's side, so treat it as optimistic.
 
 ## Automatic-fail rules
 
 | Rule | Found a path? | Evidence | What is missing or weak |
 |---|---|---|---|
-| Duplicated charge | **None in the provider API or SQL.** **Yes, a narrow one in the deployed web player** (F2) | Unique `(operation, reserveId)` claimed first, write-once answer, bet state machine under the wallet and bet locks. [`T06-idempotency-pass`](test-evidence/20261218T0218-T06-idempotency-pass.txt), [`T58-crash-mid-batch-pass`](test-evidence/20261219T0244-T58-crash-mid-batch-pass.txt), [`T17-kill-replica-pass`](test-evidence/20261219T0239-T17-kill-replica-pass.md) | Redeploy |
+| Duplicated charge | **None in the provider API or SQL.** **A narrow one in the web player at `83900ef`, fixed and deployed in `85a87d3`** (F2) | Unique `(operation, reserveId)` claimed first, write-once answer, bet state machine under the wallet and bet locks. [`T06-idempotency-pass`](test-evidence/20261218T0218-T06-idempotency-pass.txt), [`T58-crash-mid-batch-pass`](test-evidence/20261219T0244-T58-crash-mid-batch-pass.txt), [`T17-kill-replica-pass`](test-evidence/20261219T0239-T17-kill-replica-pass.md) | Redeploy |
 | Negative balance | **None found** | `CHECK (balance >= 0)`, `CHECK (held <= balance)`, `FOR UPDATE` on the wallet, ledger kinds constrained in one direction each; [`T11-same-player-naive-red`](test-evidence/20261218T1011-T11-same-player-naive-red-FAIL.txt) shows the test can fail | Nothing |
 | Broken risk rule (hard limits) | **None found** | Limits evaluated in `wallet_reserve` under the wallet lock; event rows locked and capped per shard; [`T11-concurrency-pass`](test-evidence/20261218T1013-T11-concurrency-pass.txt) | Three things a reviewer could argue (below) |
 
@@ -27,9 +28,9 @@ Arguable points on risk rules, none of them a hard limit passed by one cent:
 
 ## Findings
 
-### F1. The demo reset cannot restore the rules in production (fixed in the code, D151; not redeployed)
+### F1. The demo reset cannot restore the rules in production (fixed in the code, D151; deployed in `85a87d3`)
 
-**Fixed (T45, D151):** `baselineKeepingActive` publishes the baseline limits with the active K and keeps an event cap that is above the baseline's. Tests: `apps/api/test/demo/baseline-rules.test.ts` (K = 1 and K = 8, red run `*-T45-F1-demo-reset-baseline-red-FAIL.txt`) and `demo-reset.test.ts` (starts at K = 8 on a real database, `*-T45-F1-demo-reset-db-pass.txt`). The public demo still has the defect until it is redeployed. What follows is the finding as it was written.
+**Fixed (T45, D151):** `baselineKeepingActive` publishes the baseline limits with the active K and keeps an event cap that is above the baseline's. Tests: `apps/api/test/demo/baseline-rules.test.ts` (K = 1 and K = 8, red run `*-T45-F1-demo-reset-baseline-red-FAIL.txt`) and `demo-reset.test.ts` (starts at K = 8 on a real database, `*-T45-F1-demo-reset-db-pass.txt`). The public demo had the defect until the `85a87d3` deploy. What follows is the finding as it was written.
 
 
 - The deploy publishes rule set v2 with `eventLiabilityShards` 8 (`infra/prod/bosgame/deploy.sh`, D142). Confirmed live: `GET /api/backoffice/rules/active` answers version 2, K = 8.
@@ -41,7 +42,7 @@ Arguable points on risk rules, none of them a hard limit passed by one cent:
 
 ### F2. The deployed web player can place the same bet twice
 
-At `83900ef`, `apps/web/lib/player/handlers.ts` makes `W-${randomUUID()}` per request, so a retry after a lost answer is a second bet and a second charge. Fixed on `main` by T69 (D930) and not deployed. A reviewer who cuts the network while betting could call this a duplicated charge.
+At `83900ef`, `apps/web/lib/player/handlers.ts` makes `W-${randomUUID()}` per request, so a retry after a lost answer is a second bet and a second charge. **Fixed by T69 (D930) and deployed in `85a87d3`:** the BFF now derives the reserveId from one key per bet attempt, so a retry is the same bet. Before that fix a reviewer who cuts the network while betting could call this a duplicated charge.
 
 ### F3. A result for an expired hold is refused and not kept (fixed after this check, D150)
 
@@ -51,7 +52,7 @@ If the debit never arrives within 120 s, a later `settle` answers `409 RESERVE_E
 
 ### F4. Smaller
 
-- `loop-a/phase-0` and `main` have diverged: D149, the final README and `AI.md` are not on `main`.
+- ~~`loop-a/phase-0` and `main` have diverged~~ merged: D149, the README and `AI.md` are on `main` and deployed. Only D153 (`f1393bd`) is still on `loop-a/phase-0` alone.
 - The company's PDF brief is tracked in git and would become public with the repository (owner decision).
 - Review traffic needs the provider key: it is "sent privately", so it must be in the delivery message.
 - Open Low findings S2, S5-S9 in [`security-review.md`](security-review.md).
