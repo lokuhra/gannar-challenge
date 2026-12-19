@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXPIRY_BATCH_SIZE, ExpiryJob } from '../../src/wallet/expiry.job';
+import { EXPIRY_BATCH_SIZE, EXPIRY_PAUSE_MS, ExpiryJob } from '../../src/wallet/expiry.job';
 import type { ExpiryRepository } from '../../src/wallet/expiry.repository';
 
 // T18 (D118): one expiry transaction locks every wallet and event-liability row of its batch until
@@ -18,6 +18,10 @@ function fakeRepository(backlog: number): { repository: ExpiryRepository; batche
     },
     expireInbox(): Promise<number> {
       return Promise.resolve(0);
+    },
+    // T97: the job works through the single-expirer session; here this replica always holds it.
+    runAsExpirer<T>(_idleTimeoutMs: number, work: (batches: unknown) => Promise<T>): Promise<T> {
+      return work(repository);
     },
   } as unknown as ExpiryRepository;
   return { repository, batches };
@@ -42,6 +46,27 @@ describe('T18: expiry drains its backlog in short transactions', () => {
     const run = await new ExpiryJob(repository).runOnce();
     expect(run.expiredHolds).toBe(3);
     expect(batches).toHaveLength(1);
+  });
+
+  it('T97: pauses after each full batch and not after the short one', async () => {
+    const { repository } = fakeRepository(EXPIRY_BATCH_SIZE * 2 + 1);
+    const pauses: number[] = [];
+    const job = new ExpiryJob(repository, {
+      sleep: (milliseconds: number) => {
+        pauses.push(milliseconds);
+        return Promise.resolve();
+      },
+    });
+    await job.runOnce();
+    expect(pauses).toEqual([EXPIRY_PAUSE_MS, EXPIRY_PAUSE_MS]);
+  });
+
+  it('T97: a backlog larger than one run drains over the next runs', async () => {
+    const { repository } = fakeRepository(EXPIRY_BATCH_SIZE * 200);
+    const job = new ExpiryJob(repository, { sleep: () => Promise.resolve() });
+    let expired = 0;
+    for (let run = 0; run < 3; run += 1) expired += (await job.runOnce()).expiredHolds;
+    expect(expired).toBe(EXPIRY_BATCH_SIZE * 200);
   });
 
   it('bounds one run so a huge backlog cannot keep the job busy forever', async () => {

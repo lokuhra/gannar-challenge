@@ -946,3 +946,13 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 - **Context:** neither public host serves `/v1/backoffice*` (T40 S5, D933), so the documented k6 provider command could not read its end reconciliation and exited `1`.
 - **Decision:** optional `BACKOFFICE_URL` in `loadtest/run.ts`. When set, login and reconciliation go to `<url>/api/backoffice` with that origin, as `review-traffic` does; unset, they go to `<API_URL>/v1/backoffice` as before. The logic moved to `loadtest/k6/src/reconciliation.ts` to be testable.
 - **Discarded:** serving the operator API on the player host again (undoes S5); skipping the reconciliation check on a public run (a run that does not check money must not pass).
+
+## D159 - Hold expiry: one expirer at a time, with a 20 ms pause between batches (2026-12-19, T97, lane A)
+
+**Decision.** The expiry job takes a non-blocking advisory lock (`pg_try_advisory_lock`) on the connection its batches run on, so one replica expires at a time, and sleeps 20 ms after each full batch. Batch size (25), batches per run (80), the 5 s tick, `wallet_expire_holds`, `wallet_reserve`, lock order and what an expiry does to a hold are unchanged. The lock session sets `idle_session_timeout` = 10 s, so a hung expirer is cut off; a dead one frees the lock with its connection. `SKIP LOCKED` stays, so overlapping runs would still release each hold once.
+
+**Measured** (`node loadtest/expiring.ts`: two `hot-event` runs at 1,000 req/s, K = 8, the second while the first one's holds expire; fresh stack each time). Second run: before, reserve p99 748 ms and 339 dropped iterations (thresholds crossed); after, 212 and 163 ms, 46 and 41 dropped (all thresholds pass), reconciliation clean in every run.
+
+**Cost.** Holds are released later under a backlog: 60,000 abandoned holds in a minute were released at most 120 s after their TTL (p50 60 s), against 45 s before. The bound is `HOLD_TTL` + 5 s + backlog / drain rate (about 350 to 400 holds/s here). An expired hold is refused from its TTL on, so only the release of funds and liability waits. One pool connection of the expiring replica is held for the run.
+
+**Discarded.** Only a pause, every replica expiring (three paced jobs still lock the same event rows in turn); a transaction-level lock per batch (replicas would alternate inside each other's pauses, so the pause would not pace anything); smaller batches (not needed to meet the thresholds); raising the batches per run (a faster drain brings the contention back; not measured).

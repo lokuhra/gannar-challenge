@@ -52,6 +52,8 @@ Four idempotent operations that move simulated money correctly under concurrency
 ## Expiry
 A reserved bet not debited within `HOLD_TTL` (120 s) is expired by a job that releases the hold (ledger `RELEASE`); the job uses `FOR UPDATE SKIP LOCKED` so several instances can run it. `debit` after expiry returns `409 RESERVE_EXPIRED`.
 
+One replica expires at a time (advisory try-lock), in batches of 25 with a 20 ms pause between them (autonomous decision, see D159). Every replica ticks each 5 s, so when the expirer dies another takes over on its next tick (a hung one is cut off after 10 s idle). A hold is released within `HOLD_TTL` + 5 s + the backlog of due holds divided by the drain rate (about 350 to 400 holds/s on the test stack). Only the release of held funds and liability waits; debit, settle and cancel refuse an expired hold from the TTL on.
+
 ## Durability
 Every operation commits to PostgreSQL (`synchronous_commit = on`) before returning 2xx. No in-memory queue holds results. A crash after commit and before the response is safe: the retry hits the stored response. A crash before commit loses nothing the provider was told succeeded.
 

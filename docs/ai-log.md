@@ -561,3 +561,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: figures read from the saved runs and `git`; T59 ticked on the run from the demo server, with the thin settle sample and the 305 ms from the owner's PC stated; `BACKOFFICE_URL` through the back office BFF (D940).
 - Discarded: a `BACKOFFICE_URL` against `/v1/backoffice` (no public host serves it).
 - Verified: `*-T96-backoffice-url-host-red-FAIL.txt` and `*-T96-backoffice-url-host-pass.txt`, a temporary host `node` mirror of `loadtest/k6/test/reconciliation.test.ts`. The vitest file, typecheck and lint were **not** run (no containers), and nothing was run against the public URL.
+
+## T97 (lane A): gentler hold expiry
+
+- Asked: a pause and/or smaller batch and a single expirer across replicas, with no money, risk or lock order change, a bounded expiry time, and a before/after measurement; drop it without a clear gain.
+- Kept: advisory try-lock on the batches' connection, 20 ms pause, `idle_session_timeout` for a hung holder (D159).
+- Discarded: per-batch transaction lock; smaller batches.
+- Verified: `*-T97-single-expirer-red-FAIL.txt`, `*-T97-pause-red-FAIL.txt`, `*-T97-single-expirer-pass.txt`, `*-T97-expiring-before3-*`, `*-T97-expiring-after-*`, `*-T97-expiring-after2-*`, `*-T97-crash-mid-batch-*`, `*-T97-full-test-pass`, `*-T97-full-lint2-pass`, `*-T97-full-typecheck2-pass`, `*-T97-quality-pass`, `*-T97-smoke-prod-pass`. The first two "before" runs (`expiring-before`, `before2`) are invalid: the fresh stack had K = 1, which sheds most requests with or without expiry.
