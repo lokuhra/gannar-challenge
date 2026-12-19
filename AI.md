@@ -342,6 +342,12 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** new error codes in the frozen contract; forwarding the browser's odds to the API.
 - **Verified:** *-T68-web-red-FAIL.txt, then typecheck, lint, test (split by package), quality, smoke-prod and *-T68-e2e-2-pass.txt. The first full run stopped on a prettier warning, the first test run on a 5 s timeout with three suites in parallel, the first e2e on the login rate limit (429) because the new spec added two logins.
 
+## T61 tooling: public-URL load scenario (lane A, 2026-12-19)
+
+- **Used:** the BFF limits and routes of `apps/web` (read, not guessed), the bet body of `scripts/latency-public.ts`, the k6 style of the other scenarios (pure helpers in a file without k6 imports, one Vitest file).
+- **Discarded:** the 60 req/s of the brief (one address gets 600 requests a minute over two replicas, D152); the provider API (needs the key); raising the limits for the test.
+- **Verified:** *-T61-public-plan-pass.txt (17 tests, typecheck, lint, prettier of `loadtest`; the earlier *-FAIL.txt was three lint errors). Not run: k6 against any host, the stack, the full suites (the supervisor runs them).
+
 ## Not verified
 
 - The `es` and `pt` texts have no native-speaker review.

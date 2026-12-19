@@ -525,6 +525,7 @@ Pause both agents. Run the whole k6 suite at full rate on main, then reconciliat
 ### - [ ] T61 [S]: Load through the public URL
 k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
 **Owner decision 2026-12-18:** approved. The source machine and the time window still have to be agreed when the task starts.
+**Tooling done 2026-12-19 (D152):** `loadtest/k6/src/public-load.ts`, `node loadtest/run.ts public --url ...`, `docs/public-load-test.md`. The run itself (source machine, time window, evidence) is still pending, so the task stays open.
 **Dep.:** T59 · **Size:** S
 
 ### - [x] T62 [B]: Diagrams up to date
