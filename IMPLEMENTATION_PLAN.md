@@ -512,7 +512,7 @@ An IaC stack (CDK or Terraform) matching diagram 2: ALB, ECS Fargate, RDS Multi-
 **Owner decision 2026-12-18:** pending. Not started until the owner decides.
 **Dep.:** T60 · **Size:** L
 
-### - [ ] T64 [B]: Back office live operations view
+### - [x] T64 [B]: Back office live operations view
 A page with the last 5 minutes of req/s, p50/p95/p99 per stage, rejections by reason code, and the worst 10 decisions with their explanation. Data comes from `/metrics` and the decision log, with no new money path. It serves CA-17 and the video.
 **Dep.:** T53 · **Size:** M
 
@@ -618,6 +618,7 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T55 | (this commit) | `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, `*-T55-api-auth-green-pass.txt`, `*-T55-web-auth-green-pass.txt`, `*-T55-web-ui-green-pass.txt`, `*-T55-api-full-pass.txt`, `*-T55-full-pass.txt`, `*-T55-web-e2e-pass.txt`, `*-T55-quality-pass.txt`, `*-T55-smoke-prod-pass.txt` | D924: fixed demo accounts, JWT session with token_version, login UI, preview label, markets unavailable. Crash and k6: see the commit message (lane A's stack was up) |
 | 2026-12-18 | T55a | (this commit) | `*-T55a-api-red-FAIL.txt`, `*-T55a-api-green-pass.txt`, `*-T55a-web-red-FAIL.txt`, `*-T55a-web-green-pass.txt`, `*-T55a-web-ui-red-FAIL.txt`, `*-T55a-web-ui-green-pass.txt`, `*-T55a-auth-check-latency-pass.txt` | D925: demo top-up, per-session logout, loud seed, own-bet smoke, revoked viewer, session-check cost (no cache) |
 | 2026-12-18 | T55b | (this commit) | `*-T55b-api-green-FAIL.txt` (red), `*-T55b-api-full-pass.txt`, `*-T55b-web-full-pass.txt`, `*-T55b-smoke-prod-pass.txt` | D925 reworked: top-up as a ledger row (DEMO_TOPUP), anti-farming rule, revocation expiry floor, top-ups in the back office, migrations 3000/3100 |
+| 2026-12-19 | T64 | (this commit) | `*-T64-api-red-FAIL.txt`, `*-T64-api-green-pass.txt`, `*-T64-web-red-FAIL.txt`, `*-T64-web-green-pass.txt`, `*-T64-operations-e2e-pass.txt` | D928: operations view from the decision log (rate, p50/p95/p99 per stage, rejections, slowest 10) |
 | 2026-12-18 | T67 (B) | (this commit) | `*-T67b-live-green-pass.txt`, `*-T67b-clock-green-pass.txt`, `*-T67b-live-e2e-pass.txt` | D927: live refresh, ticking clock, odds flash, goal feed, lock, accept new odds, HT/FT; lane A part still open |
 | 2026-12-18 | T53a | (this commit) | `*-T53a-red-FAIL.txt`, `*-T53a-green-pass.txt`, `*-T53a-web-e2e-pass.txt` | D926: per-row currency, limit labels, stacked tables, Radix selects, skip link, MAX_TABS 80 |
 | 2026-12-18 | T47a | (this commit) | `*-T47a-review-api-red-FAIL.txt`, `*-T47a-review-red-FAIL.txt`, `*-T47a-bff-red-FAIL.txt`, `*-T47a-review-api-pass.txt`, `*-T47a-bff-pass.txt`, `*-T47a-full-pass.txt`, `*-T47a-quality-pass.txt`, `*-T47a-e2e-pass.txt`, `*-T47a-smoke-prod-pass.txt`, `*-T47a-crash-mid-batch-pass.txt`, `*-T47a-k6-reserve-30pct-pass.txt` | Review fixes C1, C2, H1, H2, M1-M4, lows (D134-D136). First e2e run caught that a settled match is now closed: the sportsbook spec settles its own card per locale |

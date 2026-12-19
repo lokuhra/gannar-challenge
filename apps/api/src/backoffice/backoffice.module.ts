@@ -17,6 +17,9 @@ import { DecisionsRepository } from './decisions/decisions.repository';
 import { DecisionsService } from './decisions/decisions.service';
 import { DeadLettersRepository } from './overview/dead-letters.repository';
 import { DeadLettersService } from './overview/dead-letters.service';
+import { OperationsController } from './operations/operations.controller';
+import { OperationsRepository } from './operations/operations.repository';
+import { OperationsService } from './operations/operations.service';
 import { OverviewController } from './overview/overview.controller';
 import { OverviewRepository } from './overview/overview.repository';
 import { OverviewService } from './overview/overview.service';
@@ -41,6 +44,7 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
   controllers: [
     AuthController,
     OverviewController,
+    OperationsController,
     StreamController,
     PlayersController,
     DecisionsController,
@@ -98,6 +102,16 @@ const poolOf = (database: DatabaseService): DatabaseService['pool'] => database.
         rules: RulesService,
         overrides: OverrideService,
       ) => new PlayersService(repository, rules, overrides),
+    },
+    {
+      provide: OperationsRepository,
+      inject: [DatabaseService],
+      useFactory: (database: DatabaseService) => new OperationsRepository(poolOf(database)),
+    },
+    {
+      provide: OperationsService,
+      inject: [OperationsRepository],
+      useFactory: (repository: OperationsRepository) => new OperationsService(repository),
     },
     {
       provide: OverviewRepository,

@@ -2,6 +2,7 @@ import {
   DecisionDetailSchema,
   ErrorSchema,
   OperatorSchema,
+  OperationsViewSchema,
   OverviewSchema,
   PlayerRiskDetailSchema,
   RuleSetVersionSchema,
@@ -14,6 +15,7 @@ import {
   type DecisionSummary,
   type LevelOverrideRequest,
   type Operator,
+  type OperationsView,
   type Overview,
   type PlayerRiskDetail,
   type PlayerRiskSummary,
@@ -99,6 +101,7 @@ export interface DecisionFilters {
 export const backofficeApi = {
   me: (): Promise<Operator> => call('/auth/me', OperatorSchema),
   overview: (): Promise<Overview> => call('/overview', OverviewSchema),
+  operations: (): Promise<OperationsView> => call('/operations', OperationsViewSchema),
   listPlayers: (filters: PlayerFilters, cursor?: string): Promise<Page<PlayerRiskSummary>> =>
     call(`/players${queryString({ ...filters, cursor })}`, pageOf(PlayerRiskSummarySchema)),
   getPlayer: (playerId: string): Promise<PlayerRiskDetail> =>

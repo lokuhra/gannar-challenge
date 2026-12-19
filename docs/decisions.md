@@ -713,3 +713,9 @@ Format:
 - **Merge note.** The contract additions and enum registrations (`MatchPhase`, `MatchEventType`, `MatchSide`, `SuspensionReason`) duplicate what lane A adds; on conflict keep lane A's file, the shapes are the ones it announced.
 - **Discarded:** polling with a service worker or SSE for this slice (the refetch is enough at demo scale and keeps the BFF the only door); animating with JS timers (CSS keyframes cost nothing while idle).
 
+## D928 - Live operations view reads the decision log, not `/metrics` (2026-12-19, T64, lane B)
+
+**Decision.** `GET /v1/backoffice/operations` (both roles, read only) answers the last 5 minutes from the append-only `decisions` table: requests per second in 30 buckets of 10 s, p50/p95/p99 of the four stages (`parse`, `risk`, `db`, `total`, stored in `decisions.timings`), accepted/rejected, rejections by reason code, and the 10 slowest decisions with level, score and top signals. The page polls every 5 s and pauses while the tab is hidden. It is a new sidebar entry in the back office only.
+**Why.** `/metrics` is per replica and a histogram since process start: it cannot give "the last 5 minutes" nor the same answer from every replica behind the load balancer, and it is not routed publicly. The decision log is shared, already holds the per-stage timings of every decision (D112) and the explanation, so one statement set gives a coherent view across replicas with no new state. No money path is touched: queries are `SELECT` only on indexed `created_at`.
+**Discarded.** Scraping `/metrics` from the back office (one replica, cumulative); a new Prometheus-style store in the API (new state to keep consistent); SSE for this page (the overview already streams; a 5 s poll is enough and simpler to keep alive behind the proxy).
+**Cost.** Five small queries per poll, each bounded by the 5-minute window on `decisions_created_idx`; if the window ever holds millions of rows, cache for 2 s per replica.
