@@ -616,3 +616,11 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: 240 slots with a kickoff every 3 minutes on a 12-hour cycle, 30 clubs a league, a 72-minute upcoming window, a `prelive_bets` mark (D161).
 - Discarded: a kickoff every 5 minutes on the 144 slots (no match at half time 40% of the time); a 12-hour list (240 matches polled every 5 s).
 - Verified: `*-T107-schedule-red-FAIL.txt`, `*-T107-api-schedule-red-FAIL.txt`, `*-T107-api-tests-pass.txt`, `*-T107-rest-tests-pass.txt`, `*-T107-lint-pass.txt`, `*-T107-typecheck-pass.txt`, `*-T107-quality-pass.txt`; live pricing cost in `*-T107-bench-list-pass.txt`.
+
+## T108 (lane A): more goals
+
+- Asked: a mean of about 4 goals a match, most with a goal in the second half, no value bet for the player, open bets decided as placed; the list stays fast.
+- Kept: higher goal rates capped at 4.6 expected goals, the previous model frozen for marked bets, corners and cards unchanged, the list yielding between matches in play.
+- Discarded: dropping a market whose favourite passes 99% (the cap keeps every market on offer); fewer live simulations (less accurate prices).
+- Found: before this change one under line of a low-scoring side paid 1.0003 of its worth at the 1.01 floor; the new rates remove it.
+- Verified: `*-T108-goals-red-FAIL.txt`, `*-T108-list-yields-red-FAIL.txt`, `*-T108-api-tests-pass.txt`, `*-T108-rest-tests-pass.txt`, `*-T108-crash-mid-batch-pass.txt`, `*-T108-smoke-prod-pass.txt`, `*-T108-list-latency-pass.txt`, `*-T108-lint-pass.txt`, `*-T108-typecheck-pass.txt`, `*-T108-quality-pass.txt`.

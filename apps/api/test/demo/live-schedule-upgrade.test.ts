@@ -8,7 +8,7 @@ import { AppModule } from '../../src/app.module';
 import { APP_CONFIG, loadAppConfig } from '../../src/config/app-config';
 import { configureApp, createFastifyAdapter } from '../../src/create-app';
 import { preliveInstanceOf } from '../../src/demo/legacy-results';
-import { decideResults } from '../../src/demo/match-generator';
+import { resultsOf } from '../../src/demo/match-generator';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
 import {
@@ -114,18 +114,23 @@ async function closedInstance(matchId: string): Promise<number[]> {
   return rows.map((row) => Number(row.instance));
 }
 
-const pick = (matchId: string, instance: number): boolean | undefined =>
-  decideResults(matchId, SECRET, instance, PLAYER).outcomes.find((o) => o.selectionId === PICK)
-    ?.isWinning;
+const pick = (
+  matchId: string,
+  instance: number,
+  goalModel: 'current' | 'pre-goals',
+): boolean | undefined =>
+  resultsOf({ matchId, secret: SECRET, instance, playerId: PLAYER }, goalModel).outcomes.find(
+    (o) => o.selectionId === PICK,
+  )?.isWinning;
 
 describe('a bet open at the live-schedule upgrade', () => {
-  it('is decided on the instance it was priced on', async () => {
+  it('is decided on the instance and the goal model it was priced on', async () => {
     const got: (boolean | undefined)[] = [];
     const want: (boolean | undefined)[] = [];
     for (const [matchId, bet] of open) {
       const instance = previousInstance(matchId, await createdAt(bet.reserveId));
       got.push(await isWinning(bet.reserveId, matchId));
-      want.push(pick(matchId, instance));
+      want.push(pick(matchId, instance, 'pre-goals'));
     }
     expect(got).toEqual(want);
   });
@@ -143,7 +148,7 @@ describe('a bet open at the live-schedule upgrade', () => {
   it('a bet placed after the upgrade, on a new slot, is decided and closed on its fixture', async () => {
     const bet = await place('LM-240');
     const fixture = instanceOf('LM-240', await createdAt(bet.reserveId));
-    expect(await isWinning(bet.reserveId, 'LM-240')).toBe(pick('LM-240', fixture));
+    expect(await isWinning(bet.reserveId, 'LM-240')).toBe(pick('LM-240', fixture, 'current'));
     answered(await operationsServiceFor(db.pool).settle(settleRequest(bet, 'LOST')));
     expect(await closedInstance('LM-240')).toEqual([fixture]);
   });

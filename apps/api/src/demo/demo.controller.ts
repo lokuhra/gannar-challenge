@@ -32,7 +32,13 @@ import { ZodValidationPipe } from '../http/zod-validation.pipe';
 import { ProviderKeyGuard } from '../wallet/provider-key.guard';
 import { DemoService } from './demo.service';
 import { decideLegacyResults, prefixtureInstanceOf, preliveInstanceOf } from './legacy-results';
-import { decideResults, generateCatalogue, generateMatch, newMatchId } from './match-generator';
+import {
+  generateMatch,
+  listCatalogue,
+  newMatchId,
+  resultsOf,
+  type GoalModel,
+} from './match-generator';
 
 /** A demo id must be exactly valid (catalogue or minted), in any case; other ids are not demo ids (T47a H2). */
 const DemoEventIdSchema = EventIdSchema.refine((id) => classifyDemoEvent(id) !== 'invalid', {
@@ -68,8 +74,8 @@ export class DemoController {
 
   /** The seeded catalogue: several leagues, live and upcoming (T47). */
   @Get('matches')
-  listMatches(@Query('playerId', viewerPipe) playerId?: string): DemoMatch[] {
-    return generateCatalogue(new Date(), this.config.demoResultSecret, playerId);
+  listMatches(@Query('playerId', viewerPipe) playerId?: string): Promise<DemoMatch[]> {
+    return listCatalogue(new Date(), this.config.demoResultSecret, playerId);
   }
 
   /**
@@ -93,8 +99,11 @@ export class DemoController {
     if (leg?.selectionId === undefined) {
       throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The bet has no selection here');
     }
-    const instance = await this.instanceOfBet(matchId, bet);
-    const decided = decideResults(matchId, this.config.demoResultSecret, instance, body.playerId);
+    const { instance, goalModel } = await this.pricedOn(matchId, bet);
+    const decided = resultsOf(
+      { matchId, secret: this.config.demoResultSecret, instance, playerId: body.playerId },
+      goalModel,
+    );
     const outcomes = decided.outcomes.filter(
       (item) => item.market === leg.market && item.selectionId === leg.selectionId,
     );
@@ -104,16 +113,22 @@ export class DemoController {
     return { matchId, outcomes };
   }
 
-  /** A bet open at a schedule upgrade keeps the instance it was priced on (D146, D161). */
-  private async instanceOfBet(matchId: string, bet: DemoBet): Promise<number> {
+  /**
+   * The instance and goal model a bet was priced on. A bet open at a schedule upgrade keeps its
+   * instance (D146, D161), and with it the goal model from before D161.
+   */
+  private async pricedOn(
+    matchId: string,
+    bet: DemoBet,
+  ): Promise<{ instance: number; goalModel: GoalModel }> {
     const createdAt = new Date(bet.createdAt);
     if (await this.players.isPrefixtureBet(bet.reserveId)) {
-      return prefixtureInstanceOf(matchId, createdAt);
+      return { instance: prefixtureInstanceOf(matchId, createdAt), goalModel: 'pre-goals' };
     }
     if (await this.players.isPreliveBet(bet.reserveId)) {
-      return preliveInstanceOf(matchId, createdAt);
+      return { instance: preliveInstanceOf(matchId, createdAt), goalModel: 'pre-goals' };
     }
-    return instanceOf(matchId, createdAt);
+    return { instance: instanceOf(matchId, createdAt), goalModel: 'current' };
   }
 
   @Get('players')

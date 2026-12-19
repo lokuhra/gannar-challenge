@@ -1,0 +1,35 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/list-yields.test.ts
+timestamp: 2026-12-19T19:54:13.936Z
+commit:    1485dcb
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/list-yields.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 5[2mms[22m[39m
+   [31m❯[39m the list the API serves [2m(1)[22m
+[31m     [31m×[31m is the catalogue, and gives the event loop a turn between matches[39m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 19:54:12
+[2m   Duration [22m 771ms[2m (transform 68%, setup 26%, import 3%, tests 1%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/list-yields.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/list-yields.test.ts[2m > [22mthe list the API serves[2m > [22mis the catalogue, and gives the event loop a turn between matches
+[31m[1mTypeError[22m: listCatalogue is not a function[39m
+[36m [2m❯[22m test/demo/list-yields.test.ts:[2m28:24[22m[39m
+    [90m 26|[39m     }[33m;[39m
+    [90m 27|[39m     [34msetImmediate[39m(count)[33m;[39m
+    [90m 28|[39m     [35mconst[39m list [33m=[39m [35mawait[39m [34mlistCatalogue[39m([33mNOW[39m[33m,[39m [33mSECRET[39m[33m,[39m [32m'p-a'[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 29|[39m     isDone [33m=[39m [35mtrue[39m[33m;[39m
+    [90m 30|[39m     [34mexpect[39m(list)[33m.[39m[34mtoEqual[39m([34mgenerateCatalogue[39m([33mNOW[39m[33m,[39m [33mSECRET[39m[33m,[39m [32m'p-a'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
