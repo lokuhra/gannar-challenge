@@ -547,7 +547,7 @@ An IaC stack (CDK or Terraform) matching diagram 2: ALB, ECS Fargate, RDS Multi-
 A page with the last 5 minutes of req/s, p50/p95/p99 per stage, rejections by reason code, and the worst 10 decisions with their explanation. Data comes from `/metrics` and the decision log, with no new money path. It serves CA-17 and the video.
 **Dep.:** T53 · **Size:** M
 
-### - [ ] T65 [S]: Reviewer guide
+### - [x] T65 [S]: Reviewer guide
 A README section, in en and es, for reviewers. It covers:
 - URLs and demo accounts;
 - how to see a rejection with the balance intact;
@@ -555,6 +555,7 @@ A README section, in en and es, for reviewers. It covers:
 - the per-IP limits and why they exist;
 - where every CA is proven.
 **Dep.:** T55, T60 · **Size:** S
+**Done (T94, 2026-12-19):** "For reviewers" section in both READMEs plus `docs/reviewer-guide.md`. The k6 provider command against the public URL is documented but has not been run. T60 stays open.
 
 ### - [x] T75 [B]: "Known limits and honest numbers" in the READMEs (2026-12-19)
 Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142, D151), the T58 target not met in every run (D147), the public load test at 5 req/s (`docs/public-load-test.md`), the T61 result from the owner's PC, native date inputs, the anonymous `GET /api/player/me` 401.
@@ -683,3 +684,4 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T91 | (this commit) | `*-T91-full-*` | Docs only (no red step): T60 figures in both READMEs, evidence index, CA traceability and the T58/T60 entries. T60 stays open (`hot-event` dropped iterations) |
 | 2026-12-19 | T92 | (this commit) | `*-T92-burst-*`, `*-T92-full-*` | Measurement only (no code change, no red step): `same-player-burst` p99 132-662 ms over 16 runs on current code, 149-403 ms over 7 runs on `f63a14c`; no regression, the 1,609.5 ms run not reproduced, cause not identified |
 | 2026-12-19 | T93 | (this commit) | `*-T93-traffic-tool-red-FAIL.txt`, `*-T93-traffic-tool-real-api-pass.txt`, `*-T93-walkthrough-real-api-pass.txt`, `*-T93-full-*` | D939: `scripts/review-traffic.ts` (13 scenarios) and the provider API walkthrough; run against a throwaway local production stack, 13/13 PASS |
+| 2026-12-19 | T94 (T65, T45 docs) | (this commit) | docs only, no run of its own | Reviewer documents closed: T65 ticked, self-check refreshed (estimate 80/100), evidence index, CA traceability and ai-log updated. T45 stays open (no full run on a final commit) |

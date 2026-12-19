@@ -541,3 +541,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `scripts/review-traffic.ts` and its parts, a fake provider API with faults (double payout, overdraw, ignored conflicts, 429/503, 500, mismatch), D939.
 - Discarded: testing against the fake only (its behaviour is our own reading of the contract); a load mode above 100 requests per second.
 - Verified: `docs/test-evidence/*-T93-traffic-tool-red-FAIL.txt` (14 red), `*-T93-full-*`; on a throwaway local production stack, removed afterwards, `*-T93-traffic-tool-real-api-pass.txt` (13/13, 865 load requests, 0 5xx) and `*-T93-walkthrough-real-api-pass.txt` (the guide's commands). The public URL was not called.
+
+## T94 (lane B): close the reviewer documents (T65, T45)
+
+- Asked: check the reviewer guide and READMEs against every T65 bullet in en and es; refresh the self-check against `main`; add the T92 and T93 results and fix what is stale in the evidence index, the CA traceability and this log.
+- Kept: a reviewer section in both READMEs (keys, k6 and traffic tool against the public URL, per-IP limits and why, where the CAs are proven); the public latency runs made after the probe fix, pass and fail, in place of "not run since"; security findings S2, S5, S9 marked as fixed; self-check rewritten (estimate 80/100, the author's side). After T93 was merged, the supervisor ran the traffic tool against production: 13/13 (`20261219T1256-T93-review-traffic-public-pass.txt`).
+- Discarded: claiming the k6 provider command works on the public URL (not run; from the code its final reconciliation cannot be read on the player host).
+- Verified: documents only, no containers and no tests run. Links checked to exist.
