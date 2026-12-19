@@ -1,0 +1,118 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/diagrams-consistency
+timestamp: 2026-12-19T02:55:17.860Z
+commit:    c83e2c8
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/diagrams-consistency.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 44[2mms[22m[39m
+   [31m❯[39m diagrams, README and compose agree (T62) [2m(8)[22m
+     [32m✓[39m diagram 1 draws every compose service and the right replica counts[32m 2[2mms[22m[39m
+     [32m✓[39m the README states the same API replica count[32m 1[2mms[22m[39m
+     [32m✓[39m diagram 1 names every player BFF route and no removed one[32m 15[2mms[22m[39m
+     [32m✓[39m both diagrams list every secret the compose file requires[32m 1[2mms[22m[39m
+     [32m✓[39m diagram 1 shows the behaviour added since it was drawn[32m 0[2mms[22m[39m
+     [32m✓[39m diagram 1 has one rendered SVG per mermaid block[32m 5[2mms[22m[39m
+     [32m✓[39m diagram 2 keeps the .md copy and the .mmd source identical, and the SVG is current[32m 5[2mms[22m[39m
+[31m     [31m×[31m diagram 2 carries the cost of the API replicas and of logs and metrics from the cost table[39m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 02:55:16
+[2m   Duration [22m 518ms[2m (setup 57%, transform 21%, tests 13%, import 8%, worker 2%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/diagrams-consistency
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797648916752 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/diagrams-consistency.test.ts[2m > [22mdiagrams, README and compose agree (T62)[2m > [22mdiagram 2 carries the cost of the API replicas and of logs and metrics from the cost table
+[31m[1mAssertionError[22m: expected 'flowchart LR\n    subgraph Outside["O…' to contain '97/month'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 97/month[39m
+[31m+ flowchart LR[39m
+[31m+     subgraph Outside["Outside AWS"][39m
+[31m+         Players["Players<br/>(sportsbook front)"][39m
+[31m+         Operators["Operators<br/>(back office)"][39m
+[31m+         Provider["Betting provider<br/>(server to server)"][39m
+[31m+     end[39m
+[31m+[39m
+[31m+     subgraph Edge["AWS global edge"][39m
+[31m+         R53["Route 53<br/>alias records: play, backoffice, api"][39m
+[31m+         CFP["CloudFront: play host<br/>player front"][39m
+[31m+         CFB["CloudFront: back office host"][39m
+[31m+         WAFP["WAF web ACL (play)<br/>managed rules, rate limit"][39m
+[31m+         WAFB["WAF web ACL (back office)<br/>IP allowlist, managed rules, rate limit"][39m
+[31m+         Cognito["Cognito user pool, SSO<br/>(optional, ALB authenticate-cognito)"][39m
+[31m+     end[39m
+[31m+[39m
+[31m+     subgraph Region["AWS Region: us-east-1 or sa-east-1"][39m
+[31m+         subgraph VPC["VPC, 3 Availability Zones, no NAT gateway"][39m
+[31m+             subgraph Public["Public subnets x3"][39m
+[31m+                 WAFR["WAF web ACL (regional)<br/>provider IP allowlist, rate rule"][39m
+[31m+                 ALB["Application Load Balancer<br/>host-based rules, cross-zone, health checks"][39m
+[31m+             end[39m
+[31m+             subgraph App["Private app subnets x3"][39m
+[31m+                 Web["ECS Fargate: web<br/>Next.js pages + player (login, player JWT)<br/>and operator BFF, 2-4 tasks"][39m
+[31m+                 Api["ECS Fargate: API<br/>NestJS, 3-6 tasks, autoscaling<br/>two pools: money and back office,<br/>risk outbox sweeper"][39m
+[31m+                 VPCE["VPC endpoints<br/>ecr, logs, secrets, xray, S3 gateway"][39m
+[31m+             end[39m
+[31m+             subgraph Data["Private data subnets x3"][39m
+[31m+                 Proxy["RDS Proxy<br/>pooled connections"][39m
+[31m+                 RDS[("RDS PostgreSQL primary, AZ a<br/>db.r7g.xlarge<br/>wallet row lock, append-only ledger,<br/>unique operation keys,<br/>event liability 1 row per event (K = 1,<br/>K = 8 by owner script)")][39m
+[31m+                 Standby[("RDS standby, AZ b<br/>synchronous replica,<br/>automatic failover")][39m
+[31m+             end[39m
+[31m+         end[39m
+[31m+         ECR["ECR<br/>api + web images"][39m
+[31m+         SM["Secrets Manager<br/>DB creds (owner, app, back office),<br/>provider key, demo, ticket<br/>and player JWT secrets"][39m
+[31m+         subgraph Aux["Auxiliary"][39m
+[31m+             CW["CloudWatch<br/>JSON decision logs, EMF metrics, alarms"][39m
+[31m+             XR["X-Ray<br/>1% sampled traces"][39m
+[31m+         end[39m
+[31m+     end[39m
+[31m+[39m
+[31m+     Players -->|"1a HTTPS, play host"| CFP[39m
+[31m+     Operators -->|"1b HTTPS, back office host"| CFB[39m
+[31m+     WAFP -.-|"attached"| CFP[39m
+[31m+     WAFB -.-|"attached"| CFB[39m
+[31m+     R53 -.-|"play alias"| CFP[39m
+[31m+     R53 -.-|"backoffice alias"| CFB[39m
+[31m+     R53 -.-|"api alias"| ALB[39m
+[31m+     CFP -->|"2 origin: secret header,<br/>CloudFront prefix list"| ALB[39m
+[31m+     CFB -->|"2 same origin rules"| ALB[39m
+[31m+     Cognito -.-|"optional login in front of<br/>the back office rule"| ALB[39m
+[31m+     Provider -->|"3 api.* HTTPS,<br/>X-Provider-Key"| WAFR[39m
+[31m+     WAFR --> ALB[39m
+[31m+     ALB -->|"4 play host (deny-list: no operator paths)<br/>back office host (allowlist)"| Web[39m
+[31m+     ALB -->|"5 api host: /v1/*"| Api[39m
+[31m+     Web -->|"6 BFF typed client<br/>(Service Connect)"| Api[39m
+[31m+     Api -->|"7 one PL/pgSQL call per operation"| Proxy[39m
+[31m+     Proxy --> RDS[39m
+[31m+     RDS ==>|"8 sync replication"| Standby[39m
+[31m+     Api --> VPCE[39m
+[31m+     Web --> VPCE[39m
+[31m+     VPCE -->|"9 image pull"| ECR[39m
+[31m+     VPCE -->|"secrets at task start"| SM[39m
+[31m+     VPCE -.->|"logs, metrics, traces"| CW[39m
+[31m+     VPCE -.-> XR[39m
+[31m+[39m
+
+[36m [2m❯[22m test/diagrams-consistency.test.ts:[2m134:26[22m[39m
+    [90m132|[39m     )) {
+    [90m133|[39m       [34mexpect[39m(us)[33m.[39mnot[33m.[39m[34mtoBe[39m([32m'$0'[39m)[33m;[39m
+    [90m134|[39m       [34mexpect[39m(awsMermaid)[33m.[39m[34mtoContain[39m([32m`[39m[36m${[39mus [33m??[39m [32m''[39m[36m}[39m[32m/month`[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m135|[39m       [34mexpect[39m(aws)[33m.[39m[34mtoContain[39m([32m`[39m[36m${[39mus [33m??[39m [32m''[39m[36m}[39m[32m | [39m[36m${[39msa [33m??[39m [32m''[39m[36m}[39m[32m`[39m)[33m;[39m
+    [90m136|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

@@ -81,7 +81,9 @@ describe('live clock (T48d)', () => {
     ['es', '1M | 38:00'],
     ['pt', '1T | 38:00'],
   ] as const)('a live row shows period and clock in %s', (locale, text) => {
-    renderIn(locale, <MatchRow match={live} columns={['match_winner', 'total_goals']} />);
+    // the clock ticks from `asOf`: stamp it now, not when the file was loaded
+    const now = { ...live, asOf: new Date().toISOString() };
+    renderIn(locale, <MatchRow match={now} columns={['match_winner', 'total_goals']} />);
     expect(screen.getByText(text)).toBeInTheDocument();
   });
 });
