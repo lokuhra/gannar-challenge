@@ -389,3 +389,5 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - T47c: third review. Live prices keyed by the elapsed state with a simulation budget (an earlier cache keyed by state alone still cost one simulation per player late in a match; the benchmark showed it), legacy bets of 18de93a settled by a ported function checked against that commit's own output, `pricedAt` instance check. Verified with the T47b battery plus the benchmark and the upgrade test.
 
 - T54: ran the hot-event experiment before changing anything; first tried the K = 8 change as a migration and discarded it when it broke the seeded-rule-set assumptions of ~40 tests, shipping it as a guarded owner script instead. The three race tests passed first time (behaviour already correct); one was checked against a mutation. The slow path for a full shard was not built, with the reason in D142.
+
+- T67 review fixes (lane A): used the reviewer's findings H1/M1/L1; verified with a red run first (8 failures) and a parity test of the SQL match minute against `clockAt`. Discarded: editing the already reviewed 2300 migration (added 2400 instead).
