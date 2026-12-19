@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
 import { useOddsText } from '../betting/format-odds';
+import { SlipSkipLink } from '../betting/slip-skip-link';
 import { useSlipStore } from '../betting/slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import { useLabels } from './labels';
@@ -105,7 +106,7 @@ export function OddsButton({
   const text = labels.selection(match, market.market, selection.label);
   const flash = useOddsFlash(selection.odds);
   const locked = useLocked(match, market);
-  return (
+  const button = (
     <button
       type="button"
       aria-pressed={active}
@@ -131,5 +132,12 @@ export function OddsButton({
         </>
       ) : null}
     </button>
+  );
+  // Right after the picked odd, so the rest of the list is not tabbed through to reach the slip (T118)
+  return (
+    <>
+      {button}
+      {active ? <SlipSkipLink /> : null}
+    </>
   );
 }

@@ -97,7 +97,7 @@ const LIVE_MIN_CARDS = 3;
 
 /**
  * The tab the list opens on: Live when it has a real crowd, otherwise the first upcoming section with
- * matches (the demo clock keeps one match in play at a time, so Live is thin most of the time).
+ * matches, so a Live tab thinned by a filter does not open nearly empty.
  */
 export function defaultSection(
   visible: readonly Section[],

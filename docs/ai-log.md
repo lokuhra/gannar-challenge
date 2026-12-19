@@ -705,3 +705,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: new gaps (casual and high-roller false positives, no daily loss limit, publication findings, web lows W1/W2); estimate 80 to 81.
 - Discarded: raising performance or front (nothing new was measured or inspected there).
 - Verified: by reading the saved runs and the code; no test, build or container run, so there is no new evidence file.
+## T118 (lane B): small web findings
+
+- Asked: fix W1 and W2 of the T116 review, give keyboard users a way to the bet slip, correct diagram 1 (single hold expirer) and a stale comment.
+- Kept: `no-store` on the wallet and on every login answer; repeated tickets dropped by `reserveId`; skip link before the content and after the picked odd (D946).
+- Discarded: a keyboard shortcut; reordering the DOM. `check-diagram-exports.ts` was not used on diagram 1: it checks draw.io diagrams, and this one is mermaid (re-rendered, covered by `diagrams-consistency.test.ts`). The diagram and the comment have no red step (conventions/13: docs).
+- Verified: `*-T118-lows-red-FAIL.txt`, `*-T118-lows-pass-pass.txt`, `*-T118-diagram1-render-pass.txt`, `*-T118-static-pass.txt`, `*-T118-tests-pass.txt`, `*-T118-quality-pass.txt`, `*-T118-e2e-sportsbook-*.txt`.

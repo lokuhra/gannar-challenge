@@ -87,6 +87,12 @@ function fromUpstream(error: unknown): Response {
  */
 const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId) === 'catalogue';
 
+/** For answers that hold a balance or a login: no cache may keep them (T116 W1). */
+function noStore(response: Response): Response {
+  response.headers.set('cache-control', 'no-store');
+  return response;
+}
+
 const noSession = (): Response => errorResponse(401, 'UNAUTHORIZED', 'no player session');
 const invalid = (message: string): Response => errorResponse(400, 'VALIDATION_FAILED', message);
 
@@ -137,6 +143,10 @@ const CLIENT_MAX = 64;
 
 /** `POST /api/player/login`: the API checks the demo account; the BFF issues the session cookie (T55). */
 export async function handleLogin(request: Request, deps: PlayerDeps): Promise<Response> {
+  return noStore(await login(request, deps));
+}
+
+async function login(request: Request, deps: PlayerDeps): Promise<Response> {
   const body = await readLimitedJson(request);
   if (body.response) return body.response;
   const parsed = LoginBodySchema.safeParse(body.value);
@@ -149,8 +159,7 @@ export async function handleLogin(request: Request, deps: PlayerDeps): Promise<R
       body: { ...parsed.data, client: clientAddress(request).slice(0, CLIENT_MAX) },
     });
     const token = await issueSessionToken(session.playerId, session.tokenVersion, deps.jwtSecret);
-    const headers = new Headers({ 'cache-control': 'no-store' });
-    headers.set('set-cookie', playerSessionCookie(token));
+    const headers = { 'set-cookie': playerSessionCookie(token) };
     return Response.json({ username: session.playerId, balance: session.balance }, { headers });
   } catch (error) {
     return fromUpstream(error);
@@ -237,6 +246,10 @@ export async function handleTopup(request: Request, deps: PlayerDeps): Promise<R
 
 /** `GET /api/demo/wallet`: the balance of the session's player, never of another one. */
 export async function handleWallet(request: Request, deps: PlayerDeps): Promise<Response> {
+  return noStore(await wallet(request, deps));
+}
+
+async function wallet(request: Request, deps: PlayerDeps): Promise<Response> {
   try {
     const playerId = await authenticate(request, deps);
     if (playerId === null) return noSession();
@@ -563,15 +576,18 @@ interface Scope {
   matchId: string;
 }
 
-/** Every ticket must be ours (signature), of this session's player and of this match; else null. */
+/**
+ * Every ticket must be ours (signature), of this session's player and of this match; else null. A bet
+ * named twice is kept once, so a request cannot multiply the calls to the API (T116 W2).
+ */
 function ownTickets(signed: readonly string[], secret: string, scope: Scope): Ticket[] | null {
-  const tickets: Ticket[] = [];
+  const tickets = new Map<string, Ticket>();
   for (const value of signed) {
     const ticket = readTicket(value, secret);
     if (ticket?.playerId !== scope.playerId || ticket.matchId !== scope.matchId) return null;
-    tickets.push(ticket);
+    tickets.set(ticket.reserveId, ticket);
   }
-  return tickets;
+  return [...tickets.values()];
 }
 
 /**

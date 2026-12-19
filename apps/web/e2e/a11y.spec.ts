@@ -3,14 +3,15 @@ import type { Locator, Page } from '@playwright/test';
 import { firstOdds, expect, open, openBettableList, signIn, test, walletTotal } from './support';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-// Measured (T53a/T55b): 75 presses to the first odds (the featured carousel comes first) and 88 on to the stake.
-// The bettable list is the fullest section (up to a dozen cards), so the stake is further on: 400 is a bound
-// that still fails if the stake cannot be reached at all.
+// Measured (T53a/T55b): 75 presses to the first odds (the featured carousel comes first). The bettable list is
+// the fullest section (up to a dozen cards): 400 is a bound that still fails if something cannot be reached.
 const MAX_TABS = 400;
+/** From the focused slip to its stake field: the two tabs and little else (T118). */
+const TABS_INSIDE_SLIP = 8;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
-async function tabTo(page: Page, target: Locator): Promise<void> {
-  for (let presses = 0; presses < MAX_TABS; presses++) {
+async function tabTo(page: Page, target: Locator, max = MAX_TABS): Promise<void> {
+  for (let presses = 0; presses < max; presses++) {
     await page.keyboard.press('Tab');
     if (await target.evaluate((node) => node === document.activeElement)) return;
   }
@@ -40,8 +41,15 @@ test('the bet slip works with the keyboard only', async ({ app, t }) => {
   await app.keyboard.press('Enter');
   await expect(firstSelection).toHaveAttribute('aria-pressed', 'true');
 
+  // The next stop after the picked odd skips the other cards and lands in the slip (T118).
+  await app.keyboard.press('Tab');
+  const skipToSlip = app.locator('a[href="#bet-slip"]:focus');
+  await expect(skipToSlip).toHaveText(t('slip.skipTo'));
+  await expect(skipToSlip).toBeVisible();
+  await app.keyboard.press('Enter');
+
   const stake = app.getByLabel(t('slip.stakeLabel'), { exact: true });
-  await tabTo(app, stake);
+  await tabTo(app, stake, TABS_INSIDE_SLIP);
   await app.keyboard.press('Control+A');
   await app.keyboard.type('15.00');
   await tabTo(app, app.getByRole('button', { name: t('slip.place') }));
