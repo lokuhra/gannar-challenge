@@ -595,3 +595,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: monotonic time since the state was fetched, 150 ms repaint while visible, 30-second jitter hold shared by list and event page (D941).
 - Discarded: browser-server clock offset estimation; 300 ms repaint.
 - Verified: `*-T100-smooth-clock-red-FAIL.txt`, `*-T100-web-tests-pass.txt`, `*-T100-e2e-pass.txt` (19 tests), `*-T100-quality-pass.txt`, `*-T100-full-install-pass.txt`, `*-T100-full-typecheck-pass.txt`, `*-T100-lint-pass.txt`, `*-T100-full-test-pass.txt` (web 511/511).
+
+## T102 (lane B): side menu stays in view
+
+- Asked: the owner saw the left menu scroll away while the bet slip stayed; keep it below the header like the slip, with its own scroll when taller than the screen.
+- Kept: sticky inner box (`top-20`) in the player rail and, for the same reason, in the back office sidebar; the mobile drawer is unchanged.
+- Discarded: a fixed-position rail; raising the login rate limit when the new specs pushed the e2e suite over it (the specs browse signed out instead).
+- Verified: `*-T102-side-menu-behaviour-red-FAIL.txt`, `*-T102-side-menu-pass.txt` (en/es/pt, axe), `*-T102-e2e-pass.txt` (102 tests), `*-T102-full-pass.txt`, `*-T102-quality-pass.txt`.

@@ -107,9 +107,14 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
         <aside
           id="side-rail"
           hidden={!railOpen}
-          className="gnr-sidebar hidden shrink-0 p-3 min-[1101px]:block"
+          className="gnr-sidebar hidden shrink-0 min-[1101px]:block"
         >
-          {railOpen ? <SideMenu /> : null}
+          {/* Stuck below the header like the bet slip (T102); its own scroll when the screen is short. The
+              height leaves out the banner, the header and the rail's top padding, so a short page does not
+              start to scroll. */}
+          <div className="sticky top-20 h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain px-3 py-0.5">
+            {railOpen ? <SideMenu /> : null}
+          </div>
         </aside>
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none">
           {children}
