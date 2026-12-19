@@ -1,7 +1,11 @@
 import type { SimulationConfig, SimulationReport } from 'simulator';
 import { describe, expect, it, vi } from 'vitest';
 import type { StartSimulationRequest } from '../../features/simulation/limits';
-import { SimulationBusyError, SimulationManager } from '../../features/simulation/manager';
+import {
+  SIMULATION_COOLDOWN_MS,
+  SimulationBusyError,
+  SimulationManager,
+} from '../../features/simulation/manager';
 
 const REQUEST: StartSimulationRequest = {
   ratePerSecond: 10,
@@ -96,8 +100,8 @@ describe('SimulationManager progress and end states', () => {
     expect(status.elapsedMs).toBe(5_000);
   });
 
-  it('finishes with the summary and reconciliation, and allows a new run afterwards', async () => {
-    const { manager, runs } = harness();
+  it('finishes with the summary and reconciliation, and allows a new run after the cooldown', async () => {
+    const { manager, runs, clock } = harness();
     manager.start(REQUEST);
     runs[0]?.resolve(REPORT);
     await vi.waitFor(() => {
@@ -113,9 +117,33 @@ describe('SimulationManager progress and end states', () => {
       p99Ms: 12.5,
       reconciliationOk: true,
     });
+    clock.now += SIMULATION_COOLDOWN_MS;
     expect(() => manager.start(REQUEST)).not.toThrow();
   });
 
+  it.each(['finished', 'stopped', 'failed'])(
+    'refuses a new run until the cooldown after a %s one is over (S3)',
+    async (end) => {
+      const { manager, runs, clock } = harness();
+      manager.start(REQUEST);
+      if (end === 'stopped') manager.stop();
+      if (end === 'failed') runs[0]?.reject(new Error('boom'));
+      else runs[0]?.resolve(REPORT);
+      await vi.waitFor(() => {
+        expect(manager.status().state).toBe(end);
+      });
+      clock.now += SIMULATION_COOLDOWN_MS - 1_500;
+      expect(() => manager.start(REQUEST)).toThrow(
+        expect.objectContaining({ name: 'SimulationCooldownError', retryAfterSeconds: 2 }),
+      );
+      expect(runs).toHaveLength(1);
+      clock.now += 1_500;
+      expect(manager.start(REQUEST).state).toBe('running');
+    },
+  );
+});
+
+describe('SimulationManager stop and failure', () => {
   it('stop aborts the run, reports stopping and then stopped', async () => {
     const { manager, runs } = harness();
     manager.start(REQUEST);
@@ -149,7 +177,7 @@ describe('SimulationManager progress and end states', () => {
 
 describe('SimulationManager subscriptions', () => {
   it('notifies subscribers on state changes and stops after unsubscribe', async () => {
-    const { manager, runs } = harness();
+    const { manager, runs, clock } = harness();
     const seen: string[] = [];
     const unsubscribe = manager.subscribe((status) => {
       seen.push(status.state);
@@ -161,6 +189,7 @@ describe('SimulationManager subscriptions', () => {
     });
     unsubscribe();
     const count = seen.length;
+    clock.now += SIMULATION_COOLDOWN_MS;
     manager.start(REQUEST);
     expect(seen).toHaveLength(count);
   });

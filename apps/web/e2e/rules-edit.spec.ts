@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import {
   expect,
-  openPlayerFront,
+  openBettableList,
   open,
   pickFirstSelection,
   placeBet,
@@ -34,8 +34,8 @@ async function publishMaxStake(page: Page, t: T, change: MaxStakeChange): Promis
 /** Bets as the context's demo player (the session cookie keeps it across visits, D913); returns its id. */
 async function tryBet(page: Page, t: T, stake: string, again?: string): Promise<string> {
   // The first bet logs a fresh account in; the second one keeps the session cookie of that account.
-  const playerId = again ?? (await openPlayerFront(page));
-  if (again !== undefined) await open(page, '/');
+  const playerId = again ?? (await openBettableList(page));
+  if (again !== undefined) await open(page, '/upcoming');
   await pickFirstSelection(page);
   await placeBet(page, t, stake);
   return playerId;

@@ -1,0 +1,396 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/body-limit.test.ts test/edge-hardening.test.ts test/simulation/manager.test.ts test/simulation/handlers.test.ts test/simulation/panel.test.tsx
+timestamp: 2026-12-19T03:11:48.221Z
+commit:    ff5be09
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/edge-hardening.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 28[2mms[22m[39m
+   [31m❯[39m the edge (infra/prod/caddy/Caddyfile) [2m(3)[22m
+[31m     [31m×[31m answers 404 to the back office API on the player host, the stream included (S5)[39m[32m 12[2mms[22m[39m
+     [32m✓[39m keeps the whole API, back office included, on the internal listener of the BFF (S5)[32m 1[2mms[22m[39m
+[31m     [31m×[31m limits the body of every request to the web replicas to 64KiB (S2)[39m[32m 4[2mms[22m[39m
+   [31m❯[39m the backups (infra/prod/backup/backup.sh) [2m(1)[22m
+[31m     [31m×[31m writes dumps readable by the backup user only (S9)[39m[32m 6[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/body-limit.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 34[2mms[22m[39m
+   [31m❯[39m request body limit of the web app (S2) [2m(6)[22m
+[31m     [31m×[31m the BFF relay answers 413 to a declared oversized body and calls nothing[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m the BFF relay answers 413 to a chunked oversized body and calls nothing[39m[32m 3[2mms[22m[39m
+     [32m✓[39m the BFF relay forwards a body of exactly the limit, unchanged[32m 1[2mms[22m[39m
+[31m     [31m×[31m player login answers 413 and calls nothing[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m player settle answers 413 and calls nothing[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m the simulator answers 413 and starts nothing[39m[32m 4[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 36[2mms[22m[39m
+   [31m❯[39m POST /api/simulation [2m(7)[22m
+     [32m✓[39m answers 401 without an operator session and starts nothing[32m 6[2mms[22m[39m
+     [32m✓[39m answers 403 to the viewer role and starts nothing[32m 3[2mms[22m[39m
+     [32m✓[39m starts a run for the operator and answers 202 with the status[32m 5[2mms[22m[39m
+     [32m✓[39m rejects a request above the caps with 400 and field details[32m 3[2mms[22m[39m
+     [32m✓[39m rejects malformed JSON with 400[32m 1[2mms[22m[39m
+     [32m✓[39m answers 409 when a run is already active[32m 1[2mms[22m[39m
+[31m     [31m×[31m answers 429 with Retry-After during the cooldown (S3)[39m[32m 5[2mms[22m[39m
+   [32m✓[39m DELETE /api/simulation [2m(1)[22m
+     [32m✓[39m only the operator can stop[32m 1[2mms[22m[39m
+   [32m✓[39m GET /api/simulation [2m(1)[22m
+     [32m✓[39m needs a session and returns the current status[32m 1[2mms[22m[39m
+   [32m✓[39m GET /api/simulation/stream [2m(3)[22m
+     [32m✓[39m needs a session[32m 1[2mms[22m[39m
+     [32m✓[39m sends the current status as an SSE progress event and closes when the run is over[32m 1[2mms[22m[39m
+     [32m✓[39m keeps streaming updates while running and closes after the final one[32m 3[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 379[2mms[22m[39m
+   [32m✓[39m SimulationManager [2m(3)[22m
+     [32m✓[39m starts idle[32m 2[2mms[22m[39m
+     [32m✓[39m starts a run with the capped config and reports it as running[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a second run while one is active (one at a time)[32m 1[2mms[22m[39m
+   [31m❯[39m SimulationManager progress and end states [2m(8)[22m
+     [32m✓[39m tracks requests sent and elapsed time while running[32m 0[2mms[22m[39m
+[31m     [31m×[31m finishes with the summary and reconciliation, and allows a new run after the cooldown[39m[32m 58[2mms[22m[39m
+[31m     [31m×[31m refuses a new run until the cooldown after a finished one is over (S3)[39m[32m 55[2mms[22m[39m
+[31m     [31m×[31m refuses a new run until the cooldown after a stopped one is over (S3)[39m[32m 52[2mms[22m[39m
+[31m     [31m×[31m refuses a new run until the cooldown after a failed one is over (S3)[39m[32m 52[2mms[22m[39m
+     [32m✓[39m stop aborts the run, reports stopping and then stopped[32m 52[2mms[22m[39m
+     [32m✓[39m stop on an idle manager changes nothing[32m 1[2mms[22m[39m
+     [32m✓[39m a failing run ends as failed with a generic code and no internal message[32m 51[2mms[22m[39m
+   [31m❯[39m SimulationManager subscriptions [2m(2)[22m
+[31m     [31m×[31m notifies subscribers on state changes and stops after unsubscribe[39m[32m 52[2mms[22m[39m
+     [32m✓[39m throttles progress notifications[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 462[2mms[22m[39m
+   [32m✓[39m SimulationPanel [2m(3)[22m
+     [32m✓[39m is not rendered for the viewer role[32m 31[2mms[22m[39m
+     [32m✓[39m shows the form with the caps as input limits for the operator[32m 98[2mms[22m[39m
+     [32m✓[39m starts a run with the values of the form[32m 140[2mms[22m[39m
+   [32m✓[39m SimulationPanel while running [2m(2)[22m
+     [32m✓[39m shows progress while running, follows the SSE stream and can stop[32m 48[2mms[22m[39m
+     [32m✓[39m shows the result with the reconciliation verdict in words once finished[32m 26[2mms[22m[39m
+   [31m❯[39m SimulationPanel errors [2m(3)[22m
+     [32m✓[39m shows a clear message when a run is already active (409) and when the API refuses the values[32m 36[2mms[22m[39m
+[31m     [31m×[31m asks to wait when a run is refused by the cooldown (429, S3)[39m[32m 27[2mms[22m[39m
+     [32m✓[39m does not send values above the caps[32m 53[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m5 failed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m15 failed[39m[22m[2m | [22m[1m[32m28 passed[39m[22m[90m (43)[39m
+[2m   Start at [22m 03:11:45
+[2m   Duration [22m 2.62s[2m (transform 39%, environment 22%, import 14%, setup 13%, tests 12%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/body-limit.test.ts test/edge-hardening.test.ts test/simulation/manager.test.ts test/simulation/handlers.test.ts test/simulation/panel.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797649905013 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | test/simulation/handlers.test.ts[2m > [22m[2mPOST /api/simulation[2m > [22m[2manswers 429 with Retry-After during the cooldown (S3)
+[22m[39m[vitest] The vi.fn() mock did not use 'function' or 'class' in its implementation, see https://vitest.dev/api/vi#vi-spyon for examples.
+
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 15 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/body-limit.test.ts[2m > [22mrequest body limit of the web app (S2)[2m > [22mthe BFF relay answers 413 to a declared oversized body and calls nothing
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/body-limit.test.ts[2m > [22mrequest body limit of the web app (S2)[2m > [22mthe BFF relay answers 413 to a chunked oversized body and calls nothing
+[31m[1mAssertionError[22m: expected 502 to be 413 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 413[39m
+[31m+ 502[39m
+
+[36m [2m❯[22m test/body-limit.test.ts:[2m56:29[22m[39m
+    [90m 54|[39m       fetchImpl[33m:[39m upstream[33m,[39m
+    [90m 55|[39m     })[33m;[39m
+    [90m 56|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m413[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 57|[39m     [34mexpect[39m(upstream)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 58|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/body-limit.test.ts[2m > [22mrequest body limit of the web app (S2)[2m > [22mplayer login answers 413 and calls nothing
+[31m[1mAssertionError[22m: expected 400 to be 413 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 413[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/body-limit.test.ts:[2m78:29[22m[39m
+    [90m 76|[39m     [35mconst[39m upstream [33m=[39m vi[33m.[39mfn[33m<[39m[35mtypeof[39m fetch[33m>[39m()[33m;[39m
+    [90m 77|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mhandler[39m([34mchunked[39m(oversized)[33m,[39m [34mdeps[39m(upstream))[33m;[39m
+    [90m 78|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m413[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 79|[39m     [34mexpect[39m(upstream)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 80|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/body-limit.test.ts[2m > [22mrequest body limit of the web app (S2)[2m > [22mplayer settle answers 413 and calls nothing
+[31m[1mAssertionError[22m: expected 401 to be 413 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 413[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m test/body-limit.test.ts:[2m78:29[22m[39m
+    [90m 76|[39m     [35mconst[39m upstream [33m=[39m vi[33m.[39mfn[33m<[39m[35mtypeof[39m fetch[33m>[39m()[33m;[39m
+    [90m 77|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mhandler[39m([34mchunked[39m(oversized)[33m,[39m [34mdeps[39m(upstream))[33m;[39m
+    [90m 78|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m413[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 79|[39m     [34mexpect[39m(upstream)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 80|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/body-limit.test.ts[2m > [22mrequest body limit of the web app (S2)[2m > [22mthe simulator answers 413 and starts nothing
+[31m[1mAssertionError[22m: expected 400 to be 413 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 413[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/body-limit.test.ts:[2m89:29[22m[39m
+    [90m 87|[39m     })[33m;[39m
+    [90m 88|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m(oversized))[33m;[39m
+    [90m 89|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m413[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m 90|[39m     [34mexpect[39m(start)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 91|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/edge-hardening.test.ts[2m > [22mthe edge (infra/prod/caddy/Caddyfile)[2m > [22manswers 404 to the back office API on the player host, the stream included (S5)
+[31m[1mAssertionError[22m: expected 'handle @play {\n\t\t# The API: provid…' to contain 'handle /v1/backoffice* {\n\t\t\trespo…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- handle [7m/v1/backoffice* {[27m[39m
+[32m- 			respond 404[39m
+[32m- 		}[39m
+[31m+ handle [7m@play {[27m[39m
+[31m+ 		# The API: provider routes, demo, health. (The back-office stream of the API is reached through the[39m
+[31m+ 		# BFF on the back office host; this one stays for providers and the review traffic.)[39m
+[31m+ 		handle /v1/backoffice/stream {[39m
+[31m+ 			import api_pool flush_interval -1[39m
+[31m+ 			header X-Content-Type-Options nosniff[39m
+[31m+ 		}[39m
+[31m+ 		handle /v1/* {[39m
+[31m+ 			encode zstd gzip[39m
+[31m+ 			import api_pool header_up X-Forwarded-For {client_ip}[39m
+[31m+ 			header X-Content-Type-Options nosniff[39m
+[31m+ 		}[39m
+[31m+ 		handle /health {[39m
+[31m+ 			import api_pool header_up X-Forwarded-For {client_ip}[39m
+[31m+ 		}[39m
+[31m+ 		handle /ready {[39m
+[31m+ 			import api_pool header_up X-Forwarded-For {client_ip}[39m
+[31m+ 		}[39m
+[31m+[39m
+[31m+ 		# The player front is a deny-list (T41f, D916): every page, BFF route and Next metadata file of the player[39m
+[31m+ 		# is served by the web pool; only the operator surface is refused here (and again by apps/web/proxy.ts).[39m
+[31m+ 		# Keep this matcher equal to HOST_ROUTES.operatorPrefixes in apps/web/lib/host-routing.ts (a test checks it).[39m
+[31m+ 		@operator path /backoffice /backoffice/* /api/backoffice /api/backoffice/* /api/simulation /api/simulation/*[39m
+[31m+ 		handle @operator {[39m
+[31m+ 			respond 404[39m
+[31m+ 		}[39m
+[31m+ 		handle @shared {[39m
+[31m+ 			encode zstd gzip[39m
+[31m+ 			import web_pool[39m
+[31m+ 		}[39m
+[31m+ 		handle {[39m
+[31m+ 			encode zstd gzip[39m
+[31m+ 			import web_pool[39m
+[31m+ 		}[39m
+[31m+ 	}[39m
+[31m+[39m
+[31m+ 	[39m
+
+[36m [2m❯[22m test/edge-hardening.test.ts:[2m21:23[22m[39m
+    [90m 19|[39m [34mdescribe[39m([32m'the edge (infra/prod/caddy/Caddyfile)'[39m[33m,[39m () [33m=>[39m {
+    [90m 20|[39m   it('answers 404 to the back office API on the player host, the strea…
+    [90m 21|[39m     expect(playBlock).toContain('handle /v1/backoffice* {\n\t\t\trespo…
+    [90m   |[39m                       [31m^[39m
+    [90m 22|[39m     [34mexpect[39m(playBlock)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'handle /v1/backoffice/stream'[39m)[33m;[39m
+    [90m 23|[39m     [90m// Provider and demo routes stay.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/edge-hardening.test.ts[2m > [22mthe edge (infra/prod/caddy/Caddyfile)[2m > [22mlimits the body of every request to the web replicas to 64KiB (S2)
+[31m[1mAssertionError[22m: expected '(web_pool) {\n\treverse_proxy web-1:3…' to contain 'request_body {\n\t\tmax_size 64KiB\n\…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- request_body {[39m
+[32m- 		max_size 64KiB[39m
+[31m+ (web_pool) {[39m
+[31m+ 	reverse_proxy web-1:3000 web-2:3000 {[39m
+[31m+ 		lb_policy round_robin[39m
+[31m+ 		lb_try_duration 3s[39m
+[31m+ 		lb_try_interval 250ms[39m
+[31m+ 		health_uri /[39m
+[31m+ 		health_interval 2s[39m
+[31m+ 		health_timeout 2s[39m
+[31m+ 		health_fails 1[39m
+[31m+ 		health_passes 2[39m
+[31m+ 		fail_duration 10s[39m
+[31m+ 		max_fails 1[39m
+[31m+ 		header_up X-Forwarded-For {client_ip}[39m
+[2m  	}[22m
+[31m+ }[39m
+[31m+[39m
+[31m+ # Two hostnames, one deployment (T41a, D914). Caddy routes by Host and the app checks it again (apps/web/proxy.ts):[39m
+[31m+ #   PLAY_HOST        the player front: every route except the operator surface (a deny-list), plus the provider API (/v1/*)[39m
+[31m+ #   BACKOFFICE_HOST  the operator surface: /backoffice*, /api/backoffice/*, /api/simulation*[39m
+[31m+ # A route of the other host is a bare 404 (no redirect). An unknown Host is a 404 too; the loopback Host[39m
+[31m+ # (deploy.sh and the compose health check run on the machine) answers /health and /ready only.[39m
+[31m+[39m
+
+[36m [2m❯[22m test/edge-hardening.test.ts:[2m35:18[22m[39m
+    [90m 33|[39m     [35mconst[39m limit [33m=[39m [32m'request_body {\n\t\tmax_size 64KiB\n\t}'[39m[33m;[39m
+    [90m 34|[39m     const pool = caddy.slice(caddy.indexOf('(web_pool) {'), caddy.inde…
+    [90m 35|[39m     [34mexpect[39m(pool)[33m.[39m[34mtoContain[39m(limit)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 36|[39m     const simulation = caddy.slice(caddy.indexOf('handle @simulation {…
+    [90m 37|[39m     expect(simulation.slice(0, simulation.indexOf('reverse_proxy'))).t…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/edge-hardening.test.ts[2m > [22mthe backups (infra/prod/backup/backup.sh)[2m > [22mwrites dumps readable by the backup user only (S9)
+[31m[1mAssertionError[22m: expected '#!/usr/bin/env bash\n# Nightly logica…' to match /^umask 077$/m[39m
+
+[32m- Expected:[39m
+/^umask 077$/m
+
+[31m+ Received:[39m
+"#!/usr/bin/env bash
+# Nightly logical backup loop for the `backup` service (infra/prod/docker-compose.yml).
+# Dumps at BACKUP_HOUR_UTC every day into /backups/gannar-<UTC stamp>.dump and prunes files older than
+# BACKUP_KEEP_DAYS. Also dumps once at start-up when /backups has no dump yet, so a fresh deploy has one.
+set -euo pipefail
+hour=${BACKUP_HOUR_UTC:-6}
+keep=${BACKUP_KEEP_DAYS:-14}
+
+dump() {
+  local file=\"/backups/gannar-$(date -u +%Y%m%dT%H%M%SZ).dump\"
+  pg_dump --format=custom --file \"$file.partial\" && mv \"$file.partial\" \"$file\"
+  echo \"backup written: $file\"
+  find /backups -name 'gannar-*.dump' -mtime +\"$keep\" -delete
+}
+
+if ! ls /backups/gannar-*.dump >/dev/null 2>&1; then dump; fi
+while true; do
+  now=$(date -u +%s)
+  next=$(date -u -d \"$(date -u +%Y-%m-%d) ${hour}:00:00\" +%s)
+  [ \"$next\" -le \"$now\" ] && next=$((next + 86400))
+  sleep $((next - now))
+  dump || echo \"backup failed\" >&2
+done
+"
+
+[36m [2m❯[22m test/edge-hardening.test.ts:[2m44:20[22m[39m
+    [90m 42|[39m   [34mit[39m([32m'writes dumps readable by the backup user only (S9)'[39m[33m,[39m () [33m=>[39m {
+    [90m 43|[39m     [35mconst[39m script [33m=[39m [34mread[39m([32m'backup'[39m[33m,[39m [32m'backup.sh'[39m)[33m;[39m
+    [90m 44|[39m     [34mexpect[39m(script)[33m.[39m[34mtoMatch[39m([36m/^umask 077$/m[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 45|[39m     expect(script.indexOf('umask 077')).toBeLessThan(script.indexOf('p…
+    [90m 46|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/handlers.test.ts[2m > [22mPOST /api/simulation[2m > [22manswers 429 with Retry-After during the cooldown (S3)
+[31m[1mTypeError[22m: SimulationCooldownError is not a constructor[39m
+[36m [2m❯[22m Object.<anonymous> test/simulation/handlers.test.ts:[2m126:13[22m[39m
+    [90m124|[39m     [35mconst[39m { handlers[33m,[39m manager } [33m=[39m [34msetup[39m([33mOPERATOR[39m)[33m;[39m
+    [90m125|[39m     manager[33m.[39mstart[33m.[39m[34mmockImplementation[39m(() [33m=>[39m {
+    [90m126|[39m       [35mthrow[39m [35mnew[39m [33mSimulationCooldownError[39m([34m12[39m)[33m;[39m
+    [90m   |[39m             [31m^[39m
+    [90m127|[39m     })[33m;[39m
+    [90m128|[39m     [35mconst[39m response [33m=[39m [35mawait[39m handlers[33m.[39m[34mstart[39m([34mpost[39m([33mBODY[39m))[33m;[39m
+[90m [2m❯[22m startRun features/simulation/handlers.ts:[2m68:34[22m[39m
+[90m [2m❯[22m Object.start features/simulation/handlers.ts:[2m121:46[22m[39m
+[90m [2m❯[22m test/simulation/handlers.test.ts:[2m128:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager progress and end states[2m > [22mfinishes with the summary and reconciliation, and allows a new run after the cooldown
+[31m[1mAssertionError[22m: expected [Function] to not throw an error but 'RangeError: Invalid time value' was thrown[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"RangeError: Invalid time value"
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m121:46[22m[39m
+    [90m119|[39m     })[33m;[39m
+    [90m120|[39m     clock[33m.[39mnow [33m+=[39m [33mSIMULATION_COOLDOWN_MS[39m[33m;[39m
+    [90m121|[39m     [34mexpect[39m(() [33m=>[39m manager[33m.[39m[34mstart[39m([33mREQUEST[39m))[33m.[39mnot[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m122|[39m   })[33m;[39m
+    [90m123|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager progress and end states[2m > [22mrefuses a new run until the cooldown after a finished one is over (S3)
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager progress and end states[2m > [22mrefuses a new run until the cooldown after a stopped one is over (S3)
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager progress and end states[2m > [22mrefuses a new run until the cooldown after a failed one is over (S3)
+[31m[1mAssertionError[22m: expected error to match asymmetric matcher[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- ObjectContaining {[39m
+[32m-   "name": "SimulationCooldownError",[39m
+[32m-   "retryAfterSeconds": 2,[39m
+[31m+ RangeError {[39m
+[31m+   "message": "Invalid time value",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/simulation/manager.test.ts:[2m136:44[22m[39m
+    [90m134|[39m       })[33m;[39m
+    [90m135|[39m       clock[33m.[39mnow [33m+=[39m [33mSIMULATION_COOLDOWN_MS[39m [33m-[39m [34m1_500[39m[33m;[39m
+    [90m136|[39m       [34mexpect[39m(() [33m=>[39m manager[33m.[39m[34mstart[39m([33mREQUEST[39m))[33m.[39m[34mtoThrow[39m(
+    [90m   |[39m                                            [31m^[39m
+    [90m137|[39m         expect.objectContaining({ name: 'SimulationCooldownError', ret…
+    [90m138|[39m       )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/manager.test.ts[2m > [22mSimulationManager subscriptions[2m > [22mnotifies subscribers on state changes and stops after unsubscribe
+[31m[1mRangeError[22m: Invalid time value[39m
+[36m [2m❯[22m SimulationManager.status features/simulation/manager.ts:[2m135:77[22m[39m
+    [90m133|[39m       state[33m:[39m [35mthis[39m[33m.[39mstate[33m,[39m
+    [90m134|[39m       sent[33m:[39m [35mthis[39m[33m.[39msent[33m,[39m
+    [90m135|[39m       startedAt: this.startedAtMs === 0 ? null : new Date(this.started…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m136|[39m       durationMs[33m:[39m [35mthis[39m[33m.[39mdurationMs[33m,[39m
+    [90m137|[39m       elapsedMs: this.startedAtMs === 0 ? 0 : Math.max(0, end - this.s…
+[90m [2m❯[22m SimulationManager.notify features/simulation/manager.ts:[2m159:25[22m[39m
+[90m [2m❯[22m SimulationManager.start features/simulation/manager.ts:[2m116:10[22m[39m
+[90m [2m❯[22m test/simulation/manager.test.ts:[2m191:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/simulation/panel.test.tsx[2m > [22mSimulationPanel errors[2m > [22masks to wait when a run is refused by the cooldown (429, S3)
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  undefined[31m
+Received:
+[31m  Unexpected server error[31m[39m
+[36m [2m❯[22m test/simulation/panel.test.tsx:[2m208:46[22m[39m
+    [90m206|[39m     [34mrenderPage[39m([33m<[39m[33mSimulationPanel[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m207|[39m     await user.click(await screen.findByRole('button', { name: t.start…
+    [90m208|[39m     expect(await screen.findByRole('alert')).toHaveTextContent(t.error…
+    [90m   |[39m                                              [31m^[39m
+    [90m209|[39m   })[33m;[39m
+    [90m210|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯[22m[39m
+

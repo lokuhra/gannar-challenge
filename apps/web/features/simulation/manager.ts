@@ -34,6 +34,16 @@ export class SimulationBusyError extends Error {
   }
 }
 
+/** Pause between the end of a run and the next one (T40 finding S3): anyone with the demo operator can start one. */
+export const SIMULATION_COOLDOWN_MS = 30_000;
+
+export class SimulationCooldownError extends Error {
+  override readonly name = 'SimulationCooldownError';
+  constructor(readonly retryAfterSeconds: number) {
+    super('A simulation has just ended');
+  }
+}
+
 export interface SimulationManagerOptions {
   run: (
     config: SimulationConfig,
@@ -83,6 +93,9 @@ export class SimulationManager {
 
   start(request: StartSimulationRequest): SimulationStatus {
     if (this.state === 'running' || this.state === 'stopping') throw new SimulationBusyError();
+    const wait =
+      this.state === 'idle' ? 0 : this.finishedAtMs + SIMULATION_COOLDOWN_MS - this.now();
+    if (wait > 0) throw new SimulationCooldownError(Math.ceil(wait / 1000));
     const config = toSimulationConfig(request, this.seed());
     const controller = new AbortController();
     this.controller = controller;

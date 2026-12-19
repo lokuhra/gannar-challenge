@@ -1,6 +1,7 @@
 import { buildAuthHeaders } from './api-client';
 import { OPERATOR_SESSION_COOKIE } from './constants';
 import type { ServerSettings } from './env';
+import { bodyTooLarge, readLimitedText } from './request-body';
 
 export interface ForwardOptions {
   upstreamPath: string;
@@ -50,7 +51,11 @@ export async function forwardRequest(request: Request, options: ForwardOptions):
   if (requestId) headers.set('x-request-id', requestId);
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const init: RequestInit = { method: request.method, headers, cache: 'no-store' };
-  if (hasBody) init.body = await request.text();
+  if (hasBody) {
+    const body = await readLimitedText(request);
+    if (body === null) return bodyTooLarge();
+    init.body = body;
+  }
   try {
     const upstream = await fetchImpl(`${settings.apiBaseUrl}${upstreamPath}${search}`, init);
     return sanitizeResponse(upstream);

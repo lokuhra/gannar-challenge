@@ -11,7 +11,7 @@ import { useSignIn } from './use-sign-in';
 export function LoginForm(): ReactElement {
   const t = useTranslations('backoffice.login');
   const common = useTranslations('common');
-  const { signIn, hasError, isPending } = useSignIn();
+  const { signIn, error, isPending } = useSignIn();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
@@ -46,9 +46,9 @@ export function LoginForm(): ReactElement {
             }}
           />
         </label>
-        {hasError ? (
+        {error !== null ? (
           <p role="alert" className="text-sm text-destructive-text">
-            {t('invalid')}
+            {t(error)}
           </p>
         ) : null}
         <Button type="submit" disabled={isPending} className="w-full">

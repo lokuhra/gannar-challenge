@@ -143,14 +143,14 @@ function ErrorLine({ error }: { error: Error | null }): ReactElement | null {
   const tError = useTranslations('error');
   if (error === null) return null;
   const code = error instanceof BackofficeApiError ? error.code : 'INTERNAL';
-  const message =
-    code === 'INVALID_STATE'
-      ? t('errors.busy')
-      : tError(
-          (['VALIDATION_FAILED', 'UNAUTHORIZED', 'FORBIDDEN'] as string[]).includes(code)
-            ? (code as ErrorKey)
-            : 'INTERNAL',
-        );
+  const generic = (): string =>
+    tError(
+      (['VALIDATION_FAILED', 'UNAUTHORIZED', 'FORBIDDEN'] as string[]).includes(code)
+        ? (code as ErrorKey)
+        : 'INTERNAL',
+    );
+  const own = { INVALID_STATE: 'errors.busy', RATE_LIMITED: 'errors.cooldown' } as const;
+  const message = code === 'INVALID_STATE' || code === 'RATE_LIMITED' ? t(own[code]) : generic();
   return (
     <p role="alert" className="text-sm text-destructive-text">
       {message}

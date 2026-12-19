@@ -75,6 +75,18 @@ export async function openPlayerFront(page: Page): Promise<string> {
   return playerId;
 }
 
+/**
+ * Opens the list a spec bets from, as a signed-in player with a fresh account, and returns its id. It is the
+ * Upcoming page (no live match): the home list holds a single match in play for most of the time, and that
+ * one can be at full time, without markets or locked for a goal. The page opens on the first section with
+ * matches, and the generator always has some kicking off within 12 h.
+ */
+export async function openBettableList(page: Page): Promise<string> {
+  const playerId = await loginAsNewPlayer(page);
+  await open(page, '/upcoming');
+  return playerId;
+}
+
 /** Every demo account starts with this balance (the migration and global-setup seed 1000.00 USD). */
 export const OPENING_BALANCE = '1000.00';
 
@@ -103,13 +115,14 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
  * dependent. Works on the list, whatever element a card is (article or group), and on the event page.
  */
 export function firstOdds(page: Page): Locator {
-  const odds = page.locator('button[aria-pressed]').filter({ hasText: /\d\.\d\d$/ });
+  // A locked price is disabled (Tab skips it) and carries the "locked" text after the number.
+  const odds = page.locator('button[aria-pressed]:enabled').filter({ hasText: /\d\.\d\d$/ });
   // A card is an article (list rows) or a group; the featured carousel is skipped (its slides scroll sideways).
   const cards = page.locator('main :is(article, [role="group"]):not(section[aria-label] *)');
   return cards
     .filter({ has: odds })
     .first()
-    .locator('button[aria-pressed]')
+    .locator('button[aria-pressed]:enabled')
     .filter({ hasText: /\d\.\d\d$/ })
     .first();
 }

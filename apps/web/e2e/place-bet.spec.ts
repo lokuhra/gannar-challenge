@@ -1,7 +1,7 @@
 import {
   balanceOf,
   expect,
-  openPlayerFront,
+  openBettableList,
   pickFirstSelection,
   placeBet,
   test,
@@ -10,7 +10,7 @@ import {
 
 // CA-2: an accepted bet end to end; runs once per locale (smoke path). The visitor's own demo player (D913).
 test('places an accepted bet and the balance drops by the stake', async ({ app, t }) => {
-  const playerId = await openPlayerFront(app);
+  const playerId = await openBettableList(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
   await pickFirstSelection(app);
   await placeBet(app, t, '25.00');

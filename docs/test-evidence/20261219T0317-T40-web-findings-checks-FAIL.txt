@@ -1,0 +1,40 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd exec tsc --noEmit -p . && scripts\pnpm.cmd exec eslint scripts/smoke-prod.ts apps/web infra && scripts\pnpm.cmd exec prettier --check apps/web scripts/smoke-prod.ts packages/i18n
+timestamp: 2026-12-19T03:17:13.844Z
+commit:    7a1cdda
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: [[33mwarn[39m] apps/web/test/body-limit.test.ts
+. lint: [[33mwarn[39m] apps/web/test/edge-hardening.test.ts
+. lint: [[33mwarn[39m] apps/web/test/simulation/handlers.test.ts
+. lint: [[33mwarn[39m] apps/web/test/simulation/manager.test.ts
+. lint: [[33mwarn[39m] scripts/smoke-prod.ts
+. lint: [[33mwarn[39m] Code style issues found in 5 files. Run Prettier with --write to fix.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

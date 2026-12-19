@@ -197,6 +197,17 @@ describe('SimulationPanel errors', () => {
     });
   });
 
+  it('asks to wait when a run is refused by the cooldown (429, S3)', async () => {
+    const user = userEvent.setup();
+    operatorRoutes(IDLE, {
+      'POST /api/simulation': () =>
+        json({ code: 'RATE_LIMITED', message: 'x', requestId: 'r' }, 429),
+    });
+    renderPage(<SimulationPanel />);
+    await user.click(await screen.findByRole('button', { name: t.start }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.errors.cooldown);
+  });
+
   it('does not send values above the caps', async () => {
     const user = userEvent.setup();
     const api = operatorRoutes(IDLE, { 'POST /api/simulation': () => json(RUNNING, 202) });
