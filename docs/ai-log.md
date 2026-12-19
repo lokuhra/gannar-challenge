@@ -541,3 +541,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `scripts/review-traffic.ts` and its parts, a fake provider API with faults (double payout, overdraw, ignored conflicts, 429/503, 500, mismatch), D939.
 - Discarded: testing against the fake only (its behaviour is our own reading of the contract); a load mode above 100 requests per second.
 - Verified: `docs/test-evidence/*-T93-traffic-tool-red-FAIL.txt` (14 red), `*-T93-full-*`; on a throwaway local production stack, removed afterwards, `*-T93-traffic-tool-real-api-pass.txt` (13/13, 865 load requests, 0 5xx) and `*-T93-walkthrough-real-api-pass.txt` (the guide's commands). The public URL was not called.
+
+## T95 (lane A): why `hot-event` drops iterations
+
+- Asked: find out with measurements why K = 8 drops more than 60 iterations at 1,000 req/s; fix in the service if money, risk and lock order stay intact, otherwise state it in the README.
+- Kept: `loadtest/timeline.ts` (per-second timeline) and `loadtest/cold-start.ts` (fresh-stack cycles), D158, README known limits (en, es). The expiry contention is reported to the supervisor, not changed.
+- Discarded: more k6 VUs or a warm-up stage (the drops come from service latency); pre-opening the database pool (spike reverted, not reliable).
+- Verified: `docs/test-evidence/*-T95-cold-start-before-*`, `*-T95-cold-start-all-seconds-*`, `*-T95-cold-start-pool-warm-*`, `*-T95-hot-official-fresh-FAIL.txt`, `*-T95-hot-official-expiring-FAIL.txt` (reconciliation clean after both), `*-T95-full-*`.

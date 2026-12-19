@@ -932,3 +932,11 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 
 **Discarded.** Counting a 429 or 503 as a failure (documented behaviour); taking the provider key as a flag (it would stay in the shell history); opening the operator API on the player host for the tool.
 
+## D158 - `hot-event` dropped iterations: measured, no change to the service or to k6 (2026-12-19, T95, lane A)
+
+**Decision.** `dropped_iterations` <= 60 is reported as not reliably met on the test machine (README, known limits). The threshold, the k6 VU pre-allocation and the service stay as they are.
+
+**Reason.** A per-second timeline shows two causes. (1) The first second of a run on a cold stack is slow in the service (p99 about 450 ms against 11 ms later), so the 200 VUs run out: 68-157 dropped, all in that second, in 4 of 4 fresh stacks (76-108 in an earlier series). The drops do not come from the load generator: they need a service latency above 200 ms, and a warm run had none. (2) Holds that `hot-event` never debits expire after 120 s; `wallet_expire_holds` then holds event liability shard rows while it releases a batch, and every reserve on that event waits (252 dropped, p99 713 ms, money clean; 5xx in one timeline run).
+
+**Discarded.** Raising `preAllocatedVUs` (would hide a real service latency); a k6 warm-up stage (would hide the cold start); opening the whole `pg` pool at boot with no idle timeout (36, 53, 114, 49 dropped against 91, 91, 108, 76: helps a little at best, not enough to pass reliably). Changing the expiry job (smaller batches, a pause between batches, a single expirer) touches lock hold times: proposed to the supervisor, not done.
+
