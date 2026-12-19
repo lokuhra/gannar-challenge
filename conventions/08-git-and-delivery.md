@@ -6,4 +6,4 @@
 - Branch per task from `main` (`task/Txx-slug`); a worktree under `.worktrees/` only if two loops run in parallel (max two).
 - **Push, deploy, creating the remote repo or publishing anything requires the owner's explicit OK each time.**
 - Final deliverables checklist lives in `IMPLEMENTATION_PLAN.md` (public HTTPS URL, public repo, two diagrams, README, load test, AI.md, 5 minute video).
-- `AI.md` is kept up to date as we go (tools used, prompts that worked, answers discarded, how each was verified): append to it at the end of each task.
+- `AI.md` is the summary for the reviewers (tools, delegation, where the AI was wrong, limits); the per-task entry (asked, kept, discarded, verified) is appended at the end of each task to `docs/ai-log.md`.

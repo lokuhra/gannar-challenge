@@ -428,3 +428,25 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Discarded:** letting the job change K, lowering the cap, skipping the restore when the cap differs, a SQL path around the validation (D151).
 - **Verified:** `*-T45-F1-demo-reset-baseline-red-FAIL.txt` then `*-T45-F1-demo-reset-baseline-pass.txt`; `*-T45-F1-demo-reset-db-pass.txt` (9 tests, real database); api typecheck, eslint and prettier on the touched folders. My first version of one test case used a live cap above the base cap, which the validation rightly refuses: the test was wrong, not the code. Not run: the full workspace check, the stack, k6, chaos, e2e.
 - **Verified:** `T45-f3-refused-results-pass.txt` (11 files, 71 tests around dead letters, expiry, state machine, migrations), `T45-signal-hits-per-profile-pass.txt` (deterministic, same table twice), api typecheck, eslint and prettier on the new files. Not run: the full workspace check, the stack, k6, chaos (supervisor was using the machine).
+
+## T61 tooling: public-URL load scenario (lane A, 2026-12-19)
+
+- **Used:** the BFF limits and routes of `apps/web` (read, not guessed), the bet body of `scripts/latency-public.ts`, the k6 style of the other scenarios (pure helpers in a file without k6 imports, one Vitest file).
+- **Discarded:** the 60 req/s of the brief (one address gets 600 requests a minute over two replicas, D152); the provider API (needs the key); raising the limits for the test.
+- **Verified:** `*-T61-public-plan-pass.txt` (17 tests, typecheck, lint, prettier of `loadtest`; the earlier `*-FAIL.txt` was three lint errors). Not run here: k6 against any host (the owner runs it, D152).
+
+## T59 probe, T75, T76: public latency and load measurements that were wrong first (lane A, 2026-12-19)
+
+- **T59 run before T75:** `20261219T0518-T59-latency-public-before-FAIL.txt` says origin p99 under 60 ms and slow requests are new connections, but its statuses are `"bet 400":605` and `decisions: {"undefined":605}`: the bet probe never placed a bet. I read the status line before trusting the table.
+- **T75:** the probe lists the catalogue, picks an upcoming match, reads it fresh and places a real bet with a new key; connection time is reported apart from origin time. Red `*-T75-latency-probe-red-FAIL.txt` (3 of 9 report tests and the probe file failing), green `*-T75-latency-probe-green-pass.txt`, typecheck and lint. Not run: the probe against production after the fix.
+- **T76:** the first public load run from the owner PC showed `401` on every second iteration. The cause was the script (k6 empties the cookie jar every iteration), not the product: `noCookiesReset: true` (D155). Discarded: logging in every iteration (hides it and spends the login limit). First run kept as `*-T61-public-load-from-owner-pc-FAIL.txt`, re-run `*-T61-public-load-from-owner-pc-2-pass.txt`.
+
+## T77: decisions audit (lane A, 2026-12-19)
+
+- **Used:** a read of every numbered decision against its alternatives; **kept:** a numbering note and the discarded options added where a section recorded only a fix (D136, D142-D144, D934, D937). **Verified:** by reading only (docs, no red step).
+
+## T43: AI.md for the reviewers (lane A, 2026-12-19)
+
+- **Asked:** rewrite `AI.md` as one reviewer document: use of AI, delegation vs owner decisions, where the AI was wrong, method, limits. Fix `PROMPT.md` so the per-task entry goes to this file and `AI.md` stays the summary (it had grown a second copy of the log).
+- **Kept:** facts and links to saved evidence only. The T67 H1 review text is not saved as a file, so `AI.md` cites the plan conditions and D146 and says so. The words "NO-GO" appear in no file of the repository and were not used.
+- **Verified:** links checked against `docs/test-evidence/`; typecheck and lint at the root. Docs only, no red step (conventions/13).
