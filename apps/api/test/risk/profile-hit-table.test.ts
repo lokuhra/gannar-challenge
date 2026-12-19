@@ -247,6 +247,13 @@ describe('signal hits per simulator profile: tuning checks (D153)', () => {
     }
   });
 
+  it('the bot profile is HIGH on most of its players (D154, spec 002)', () => {
+    const high = new Set(
+      ['HIGH', 'BLOCKED'].flatMap((l) => [...(statsOf('bot').levelPlayers.get(l) ?? [])]),
+    );
+    expect(high.size).toBeGreaterThanOrEqual(4);
+  });
+
   it('each targeted profile hits its signal on at least half of its players', () => {
     const half = PLAYERS_PER_PROFILE / 2;
     const targets: ReadonlyArray<readonly [DemoProfile, SignalCode]> = [

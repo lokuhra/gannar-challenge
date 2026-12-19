@@ -878,3 +878,10 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Cost.** The bot no longer scores `SHARP_PROFIT` (its win rate was above the fair price), so it tops out at MEDIUM (was HIGH on 4/6); a bot with latency edge would take `edge` above 1 (for example 1.5). One casual player still reaches MEDIUM on luck: that is a true variance false positive, not removable without weakening the rule. Still one seed; not a rate with an interval.
 **Discarded.** Raising `SHARP_PROFIT` thresholds or `minSample` (blunts the real sharp rule); lowering the `LONGSHOT_ACCA` threshold (fires on casual accas); a new demo profile (contracts are frozen).
 **Process.** `plan.ts` belongs to lane B. The edit is in the same commit so the new tests are green; the supervisor routes or accepts it. Red run: `T73-casual-false-positives-red`.
+
+## D154 - The bot profile has a latency edge of 1.5, so it stays HIGH (2026-12-19, T74, lane A; touches lane B's `apps/simulator/src/plan.ts`)
+
+**Decision.** In `plan.ts` the `bot` profile's `edge` goes from 0.9 to 1.5 (win probability = 1.5 / combined odds, capped at 0.95). Nothing else changes: no rule, threshold or minimum sample. A test pins it: the bot reaches HIGH on at least 4 of 6 players (`profile-hit-table.test.ts`, red run `T74-bot-high-red`).
+**Why.** D153 made results follow the odds; the bot's edge of 0.9 then removed its `SHARP_PROFIT` signal and it topped out at MEDIUM. Spec 002 expects an automated, high-frequency bettor to end at HIGH. A bot that reacts faster than the price moves does win above the fair price, so an edge above 1 is realistic, not a fitted number.
+**Measured** (seed 7, 6 players per profile, run `T74-bot-high`): bot HIGH+ 0/6 -> 6/6 (`BURST_CADENCE`, `LIVE_HEAVY`, `SHARP_PROFIT` all 6/6); casual MEDIUM+ stays 1/6, HIGH 0/6; sharp 6/6 MEDIUM+; other profiles' rows unchanged in the signals they target. `docs/risk-signal-hits.md` regenerated.
+**Discarded.** 1.2 (not tried: the owner asked for near 1.5; 1.5 passes with the whole population HIGH); changing `SHARP_PROFIT` thresholds (blunts the real rule). One seed, as before.
