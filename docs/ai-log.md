@@ -609,3 +609,15 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: one base-layer cursor rule, per-component hover states, removal of icons and boxes that did nothing (D942).
 - Discarded: a global brightness filter as hover state; wiring decorative icons to pages that do not exist.
 - Verified: `*-T103-pointer-red-FAIL.txt`, `*-T103-pointer-pass-pass.txt` (en/es/pt, axe), `*-T103-e2e-pass.txt` (111 tests), `*-T103-full-pass.txt`, `*-T103-quality-pass.txt`.
+
+## T105 - Balance menu like gannar.com (2026-12-19, lane B)
+- Asked: restyle the header balance dropdown as close as possible to the reference currency menu, honestly (USD demo only).
+- Kept: popover dialog, search, selected USD row with the old total/held/available, disabled currencies, top-up from Cashier and footer (D943).
+- Discarded: clickable or funded fake currencies; the site's low-contrast green; a wallet settings button.
+- Verified: `*-T105-balance-menu-red-FAIL.txt`, `*-T105-web-pass.txt`, `*-T105-e2e-pass.txt` (en/es/pt, axe at 390 and 1280), `*-T105-full-pass.txt`, `*-T105-quality-pass.txt`, side by side in `docs/test-evidence/T105-screens/`.
+
+## T106 - Header, side menu and loading screen like gannar.com (2026-12-19, lane B)
+- Asked: match the reference layout; no live badge on a finished match; full-screen first load.
+- Kept: sticky banner plus header, full-height flat menu, shared content column, loader only on the first page (D944).
+- Discarded: dead icons and a Casino tab; a scrolling banner.
+- Verified: `*-T106-header-layout-red-FAIL.txt`, `*-T106-web-pass.txt`, `*-T106-e2e-pass.txt`, `*-T106-full-pass.txt`, `*-T106-quality-pass.txt`, side by side in `docs/test-evidence/T106-screens/`.

@@ -8,8 +8,10 @@ const DESKTOPS = [
   { width: 1920, height: 900 },
   { width: 1440, height: 900 },
 ];
-/** `top-20`: the offset of the bet slip, 12 px below the 68 px header. */
-const STUCK_TOP = 80;
+/** Back office: `top-20`. Player front (T106): the menu starts under banner + header, the slip 12 px lower. */
+const BACKOFFICE_TOP = 80;
+const PLAYER_TOP = 87;
+const SLIP_TOP = PLAYER_TOP + 12;
 
 async function expectNoViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -46,9 +48,9 @@ for (const viewport of DESKTOPS) {
     const menu = app.locator(PLAYER_MENU);
     await scrollToEnd(app);
     await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
-    expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+    expect(await topOf(menu)).toBeCloseTo(PLAYER_TOP, 0);
     expect(await topOf(app.getByRole('complementary', { name: t('slip.panel') }))).toBeCloseTo(
-      STUCK_TOP,
+      SLIP_TOP,
       0,
     );
     await expectNoViolations(app);
@@ -57,7 +59,7 @@ for (const viewport of DESKTOPS) {
       await open(app, path);
       await scrollToEnd(app);
       await expect(menu.getByRole('link', { name: t('menu.football') })).toBeInViewport();
-      expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+      expect(await topOf(menu)).toBeCloseTo(PLAYER_TOP, 0);
       await expectNoViolations(app);
     }
   });
@@ -66,7 +68,7 @@ for (const viewport of DESKTOPS) {
 test('a side menu taller than the screen scrolls on its own, by mouse and by keyboard', async ({
   app,
 }) => {
-  await app.setViewportSize({ width: 1440, height: 380 });
+  await app.setViewportSize({ width: 1440, height: 320 });
   await open(app, '/upcoming');
   const menu = app.locator(PLAYER_MENU);
   const last = menu.getByRole('button').last();
@@ -95,6 +97,6 @@ test('the back office side menu stays in view too', async ({ app, t }) => {
   await scrollToEnd(app);
   const menu = app.locator(BACKOFFICE_MENU);
   await expect(app.getByRole('link', { name: t('nav.overview') }).first()).toBeInViewport();
-  expect(await topOf(menu)).toBeCloseTo(STUCK_TOP, 0);
+  expect(await topOf(menu)).toBeCloseTo(BACKOFFICE_TOP, 0);
   await expectNoViolations(app);
 });

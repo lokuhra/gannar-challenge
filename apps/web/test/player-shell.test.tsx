@@ -108,7 +108,7 @@ describe('player header (T41b)', () => {
       expect(pill).toHaveTextContent('$990.00');
     });
     await user.click(pill);
-    const details = await screen.findByRole('menu');
+    const details = await screen.findByRole('dialog');
     expect(within(details).getByText(en.account.total).nextSibling).toHaveTextContent('$1,000.00');
     expect(within(details).getByText(en.account.held).nextSibling).toHaveTextContent('$10.00');
     expect(within(details).getByText(en.account.available).nextSibling).toHaveTextContent(
@@ -126,9 +126,10 @@ describe('player header (T41b)', () => {
     });
   });
 
-  it('has no cashier, search, bell or chat control (nothing is behind them)', () => {
+  // The cashier button exists since T105: it does the demo top-up (D943)
+  it('has no search, bell or chat control (nothing is behind them)', () => {
     renderShell();
-    for (const name of [/cashier|deposit/i, /search/i, /notification|bell/i, /chat/i]) {
+    for (const name of [/deposit/i, /search/i, /notification|bell/i, /chat/i]) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     }
   });

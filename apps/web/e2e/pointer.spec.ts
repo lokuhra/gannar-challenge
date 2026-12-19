@@ -168,7 +168,8 @@ test('the player front: lists, slip, menus and event page', async ({ app, t }) =
   await app.keyboard.press('Escape');
 
   await app.locator('header [aria-live="polite"]').click();
-  await expect(app.getByRole('menu')).toBeVisible();
+  // The balance opens the currency menu, a dialog (T105)
+  await expectClickable(app, 'currency menu', '[role="dialog"]');
   await app.keyboard.press('Escape');
 
   await app

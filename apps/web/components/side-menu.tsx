@@ -9,12 +9,13 @@ import { cn } from 'ui';
 import { LocaleSwitcher } from './locale-switcher';
 import { FootballMenuIcon, SportsMenuIcon } from './menu-icons';
 
+// Flat rows from edge to edge, like gannar.com's (T106); the focus ring stays inside the scrolling column
 const ROW =
-  'flex h-11 items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-semibold text-text-100 outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-brand-300 aria-[current=page]:hover:brightness-125';
+  'mr-2 flex h-[42px] shrink-0 items-center gap-3 rounded-r-md border border-transparent px-2 focus-visible:-outline-offset-2text-sm font-semibold text-text-100 outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-brand-300 aria-[current=page]:hover:brightness-125';
 const ICON = 'size-5 shrink-0';
 // Sub items of the Sports group (design/gannar/reference/sidebar-items.md)
 const SUB =
-  'flex h-[38px] items-center gap-2 rounded-md border border-transparent px-[10px] text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white aria-[current=page]:hover:brightness-125';
+  'mr-2 flex h-[42px] shrink-0 items-center gap-2 rounded-r-md border border-transparent px-2 focus-visible:-outline-offset-2text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white aria-[current=page]:hover:brightness-125';
 const SUB_ICON = 'size-[18px] shrink-0';
 
 function Row({
@@ -105,7 +106,7 @@ function SportsGroup({
   const t = useTranslations('menu');
   const [sportsOpen, setSportsOpen] = useState(true);
   return (
-    <div className="rounded-xl border border-border bg-box/60 p-1">
+    <div className="bg-box/60 pb-1">
       <button
         type="button"
         aria-expanded={sportsOpen}
@@ -113,7 +114,7 @@ function SportsGroup({
         onClick={() => {
           setSportsOpen((open) => !open);
         }}
-        className="group relative mb-1 flex h-[38px] w-full items-center gap-2 overflow-hidden rounded-md bg-[var(--gnr-overlay-tinted-10)] pr-2 pl-4 text-[13px] font-medium text-white outline outline-1 outline-[var(--gnr-foundation-200)] hover:bg-[var(--gnr-overlay-tinted-15)] focus-visible:outline-2 focus-visible:outline-ring"
+        className="group relative mb-1 flex h-[42px] w-full items-center gap-2 overflow-hidden border-y border-[var(--gnr-foundation-200)] bg-[var(--gnr-overlay-tinted-10)] px-2 text-[13px] font-medium text-white outline-none hover:bg-[var(--gnr-overlay-tinted-15)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <span
           data-shine
@@ -143,7 +144,7 @@ function SportsGroup({
           </svg>
         </span>
       </button>
-      <div id="side-menu-sports" hidden={!sportsOpen} className="flex flex-col gap-1">
+      <div id="side-menu-sports" hidden={!sportsOpen} className="flex flex-col">
         <SportsRows pathname={pathname} onNavigate={onNavigate} />
       </div>
     </div>
@@ -159,10 +160,10 @@ export function SideMenu({ onNavigate }: { onNavigate?: (() => void) | undefined
   const nav = useTranslations('nav');
   const pathname = usePathname();
   return (
-    <div className="flex h-full flex-col gap-2">
-      <nav aria-label={nav('mainNavigation')} className="flex flex-1 flex-col gap-1">
+    <div className="flex h-full flex-col">
+      <nav aria-label={nav('mainNavigation')} className="flex flex-1 flex-col">
         <SportsGroup pathname={pathname} onNavigate={onNavigate} />
-        <hr className="my-1 border-border" />
+        <hr className="mb-1 border-border" />
         <Row
           href="/responsible-gaming"
           current={pathname === '/responsible-gaming'}

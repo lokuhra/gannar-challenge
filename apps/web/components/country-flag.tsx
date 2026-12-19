@@ -60,6 +60,13 @@ function Portugal(): ReactElement[] {
   ];
 }
 
+function Mexico(): ReactElement[] {
+  return [
+    ...stripes(['v', '#006847', '#ffffff', '#ce1126']),
+    <circle key="emblem" cx="12" cy="12" r="2.6" fill="#8c5a2b" />,
+  ];
+}
+
 /**
  * Flags of the countries of the catalogue, drawn as SVG (never emoji, D128). `GB` is the Premier League
  * in the catalogue and is shown as England, like GANNAR does; anything else (CONMEBOL...) shows a globe.
@@ -72,6 +79,8 @@ const FLAGS: Record<string, () => ReactElement[]> = {
   NL: () => stripes(['h', '#ae1c28', '#ffffff', '#21468b']),
   AR: () => stripes(['h', '#74acdf', '#ffffff', '#74acdf']),
   CO: () => stripes(['h', '#fcd116', '#fcd116', '#003893', '#ce1126']),
+  BO: () => stripes(['h', '#d52b1e', '#f9e300', '#007934']),
+  MX: Mexico,
   GB: England,
   'GB-ENG': England,
   US: UnitedStates,
@@ -80,7 +89,13 @@ const FLAGS: Record<string, () => ReactElement[]> = {
 };
 
 /** Round inline flag for an ISO 3166 alpha-2 code (or `GB-ENG`); decorative, the country is always written next to it. */
-export function CountryFlag({ code }: { code?: string | undefined }): ReactElement {
+export function CountryFlag({
+  code,
+  className = 'size-4',
+}: {
+  code?: string | undefined;
+  className?: string;
+}): ReactElement {
   const key = code?.toUpperCase();
   const draw = key === undefined || !Object.hasOwn(FLAGS, key) ? undefined : FLAGS[key];
   if (draw === undefined) {
@@ -92,7 +107,7 @@ export function CountryFlag({ code }: { code?: string | undefined }): ReactEleme
       focusable="false"
       data-flag={key}
       viewBox="0 0 24 24"
-      className="size-4 shrink-0 rounded-full"
+      className={`${className} shrink-0 rounded-full`}
     >
       {draw()}
     </svg>

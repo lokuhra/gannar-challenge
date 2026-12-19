@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 import { Card, CardBody } from 'ui';
+import { PageLoader } from '../../components/page-loader';
 import { useSessionPlayer } from '../betting/use-betting';
 import { BetList } from './bet-list';
 import { useBets } from './use-account';
@@ -14,6 +15,9 @@ export function BetsPage(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
   const bets = useBets(PAGE_SIZE, session.data != null);
+  // A visitor has no bets to wait for (the query never runs), so only a session that may exist blocks the page
+  const loading = session.data !== null && !bets.isError && bets.data === undefined;
+  if (loading) return <PageLoader first={bets.errorUpdateCount === 0} />;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div>

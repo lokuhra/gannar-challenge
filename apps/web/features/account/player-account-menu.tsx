@@ -16,7 +16,7 @@ import { UserAvatar } from '../../components/gannar-icons';
 import { useSessionPlayer } from '../betting/use-betting';
 import { LoginLink } from '../player-auth/login-link';
 import { BetList } from './bet-list';
-import { useBets, useMoney, useResetDemoBalance, useSignOutPlayer } from './use-account';
+import { useBets, useResetDemoBalance, useResetNote, useSignOutPlayer } from './use-account';
 
 /** The latest bets of the account, or why there are none to show. */
 function LatestBets({ bets }: { bets: ReturnType<typeof useBets> }): ReactElement {
@@ -41,20 +41,8 @@ function LatestBets({ bets }: { bets: ReturnType<typeof useBets> }): ReactElemen
 /** "Reset demo balance" and what the server answered, in a status line under it (T55a). */
 function ResetBalanceItem(): ReactElement {
   const t = useTranslations();
-  const money = useMoney();
   const reset = useResetDemoBalance();
-  const note = ((): string | null => {
-    if (reset.isError) return t('account.resetFailed');
-    const result = reset.data;
-    if (result === undefined) return null;
-    if (result.outcome === 'TOPPED_UP')
-      return t('account.resetDone', {
-        balance: money(result.balance.total, result.balance.currency),
-      });
-    if (result.outcome === 'COOLDOWN')
-      return t('account.resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
-    return t('account.resetNotNeeded');
-  })();
+  const note = useResetNote(reset);
   return (
     <>
       <DropdownMenuItem
@@ -89,7 +77,7 @@ export function PlayerAccountMenu(): ReactElement {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         aria-label={t('account.menuLabel')}
-        className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-box px-2 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+        className="inline-flex h-12 items-center gap-1.5 rounded-lg bg-box px-2text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
       >
         <UserAvatar />
         <ChevronDown aria-hidden={true} className="size-4 text-foreground-alt" />

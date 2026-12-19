@@ -469,6 +469,16 @@ describe('match list: rows (T48b)', () => {
   });
 });
 
+describe('a finished match (T106)', () => {
+  it('says full time without the live badge, even while the feed still marks it as live', async () => {
+    withCatalogue([{ ...liveMatch, phase: 'FT', isLive: true }]);
+    renderPage(<MatchListPage scope="all" />);
+    const finished = await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    expect(within(finished).getByText(messages.sportsbook.fullTime)).toBeInTheDocument();
+    expect(within(finished).queryByText(messages.sportsbook.liveBadge)).not.toBeInTheDocument();
+  });
+});
+
 describe('event page (T48)', () => {
   it('shows the teams header, the breadcrumb and one collapsible card per market', async () => {
     renderPage(<EventPage matchId="E-1" />);

@@ -9,7 +9,7 @@ import { LiveDot } from 'ui';
 import { BallIcon } from '../../components/ball-icon';
 import { CountryFlag } from '../../components/country-flag';
 import { useLabels } from './labels';
-import { cardMarkets, cycleIndex, formatKickoff } from './model';
+import { cardMarkets, cycleIndex, formatKickoff, isInPlay } from './model';
 import { OddsButton } from './odds-button';
 
 const ARROW =
@@ -28,7 +28,7 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
         <time dateTime={match.startsAt} className="whitespace-nowrap">
           {formatKickoff(match.startsAt)}
         </time>
-        {match.isLive ? <LiveDot label={t('liveBadge')} className="ml-auto" /> : null}
+        {isInPlay(match) ? <LiveDot label={t('liveBadge')} className="ml-auto" /> : null}
       </span>
       {match.competition === undefined ? null : (
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
