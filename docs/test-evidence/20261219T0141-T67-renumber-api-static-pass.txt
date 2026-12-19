@@ -1,0 +1,14 @@
+command:   scripts\pnpm.cmd exec prettier --write apps/api/test/db/prod-upgrade.test.ts loadtest/chaos/chaos-load.ts && scripts\pnpm.cmd --filter api --filter contracts typecheck && scripts\pnpm.cmd exec eslint apps/api packages/contracts loadtest/chaos --max-warnings 0 && scripts\pnpm.cmd exec prettier --check apps/api packages/contracts loadtest/chaos
+timestamp: 2026-12-19T01:41:12.649Z
+commit:    a9ea96d
+exit code: 0
+------------------------------------------------------------
+apps/api/test/db/prod-upgrade.test.ts 93ms
+loadtest/chaos/chaos-load.ts 131ms
+Scope: 2 of 8 workspace projects
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck: Done
+Checking formatting...
+All matched files use Prettier code style!

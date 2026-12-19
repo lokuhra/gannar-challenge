@@ -36,6 +36,7 @@ writeFileSync(
     `BACKOFFICE_DB_PASSWORD=${randomBytes(18).toString('hex')}`,
     `DEMO_RESULT_SECRET=${randomBytes(18).toString('hex')}`,
     `DEMO_SESSION_SECRET=${randomBytes(24).toString('hex')}`,
+    `PLAYER_JWT_SECRET=${randomBytes(24).toString('hex')}`,
     `PROVIDER_API_KEY=${providerKey}`,
     `GANNAR_HTTP_PORT=${HTTP_PORT}`,
     `PLAY_HOST=${PLAY_HOST}`,
@@ -195,7 +196,7 @@ async function checkHosts(): Promise<void> {
   for (const route of [
     '/',
     '/api/demo/match',
-    '/api/demo/session',
+    '/api/player/login',
     '/api/wallet/bet',
     '/v1/wallet/reserve',
   ]) {

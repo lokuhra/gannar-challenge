@@ -32,12 +32,14 @@ export class LoginRateLimiter {
   constructor(
     private readonly pool: Pool,
     private readonly now?: () => Date,
+    /** Prefix of every key: the player login keeps its own counters apart from the operators' (T55). */
+    private readonly scope = '',
   ) {}
 
   /** Whether a login of `username` from `client` may be tried now. */
   async check(client: string, username: string): Promise<RateDecision> {
-    const failureKey = accountKey(client, username);
-    const attemptKey = clientKey(client);
+    const failureKey = this.scope + accountKey(client, username);
+    const attemptKey = this.scope + clientKey(client);
     const { rows } = await this.pool.query<BlockRow>(
       `SELECT key, count,
               floor(extract(epoch FROM (started_at + $2 * interval '1 millisecond' - ${clock('$3')})) * 1000)::int AS retry_ms
@@ -61,16 +63,16 @@ export class LoginRateLimiter {
   }
 
   async recordAttempt(client: string): Promise<void> {
-    await this.increment(clientKey(client));
+    await this.increment(this.scope + clientKey(client));
   }
 
   async recordFailure(client: string, username: string): Promise<void> {
-    await this.increment(accountKey(client, username));
+    await this.increment(this.scope + accountKey(client, username));
   }
 
   async recordSuccess(client: string, username: string): Promise<void> {
     await this.pool.query('DELETE FROM login_rate_windows WHERE key = $1', [
-      accountKey(client, username),
+      this.scope + accountKey(client, username),
     ]);
   }
 

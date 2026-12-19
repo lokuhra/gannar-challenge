@@ -1,0 +1,296 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd typecheck && scripts\pnpm.cmd lint && scripts\pnpm.cmd test && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-18T21:36:39.494Z
+commit:    b93162e
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.7s using pnpm v10.6.4
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> gannar-challenge@0.0.0 test /work
+> vitest run --project repo
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2407[2mms[22m[39m
+   [32m✓[39m repository hygiene [2m(1)[22m
+     [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 2405[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 21:35:02
+[2m   Duration [22m 2.67s[2m (tests 84%, import 7%, transform 7%, worker 1%)[22m
+
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/ui test$ vitest run
+packages/contracts test$ vitest run
+loadtest/k6 test$ vitest run
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+loadtest/k6 test: [2m   Start at [22m 21:36:37
+loadtest/k6 test: [2m   Duration [22m 479ms[2m (transform 58%, import 33%, tests 6%, worker 3%)[22m
+loadtest/k6 test: Done
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797629798281 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+packages/contracts test:  [31m❯[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 69[2mms[22m[39m
+packages/contracts test:    [31m❯[39m schema coverage [2m(3)[22m
+packages/contracts test:      [32m✓[39m every components.schemas entry has a zod counterpart, and no extras exist[32m 5[2mms[22m[39m
+packages/contracts test: [31m     [31m×[31m every JSON request/response body of every operation has a zod schema[39m[32m 15[2mms[22m[39m
+packages/contracts test: [31m     [31m×[31m bodies that reference a component use that component schema[39m[32m 7[2mms[22m[39m
+packages/contracts test:    [32m✓[39m schema shape parity [2m(2)[22m
+packages/contracts test:      [32m✓[39m object schemas have the same property names and required set as the OpenAPI schema[32m 31[2mms[22m[39m
+packages/contracts test:      [32m✓[39m string patterns of the primitives are identical to the OpenAPI ones[32m 1[2mms[22m[39m
+packages/contracts test:    [32m✓[39m OpenAPI examples validate against the zod schemas [2m(1)[22m
+packages/contracts test:      [32m✓[39m every example/examples entry is mapped to a schema and passes it[32m 6[2mms[22m[39m
+packages/contracts test:    [32m✓[39m behaviour of the money and request schemas [2m(1)[22m
+packages/contracts test:      [32m✓[39m rejects malformed money, odds and unknown keys[32m 1[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1293[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 328[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 953[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 257[2mms[22m[39m
+packages/contracts test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+packages/contracts test: [41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema coverage[2m > [22mevery JSON request/response body of every operation has a zod schema
+packages/contracts test: [31m[1mAssertionError[22m: expected [ 'cancel.200', 'cancel.202', …(81) ] to deeply equal [ 'cancel.200', 'cancel.202', …(88) ][39m
+packages/contracts test: [32m- Expected[39m
+packages/contracts test: [31m+ Received[39m
+packages/contracts test: [33m@@ -23,12 +23,10 @@[39m
+packages/contracts test: [2m    "getActiveRuleSet.401",[22m
+packages/contracts test: [2m    "getDecision.200",[22m
+packages/contracts test: [2m    "getDecision.401",[22m
+packages/contracts test: [2m    "getDecision.404",[22m
+packages/contracts test: [2m    "getDemoMatch.200",[22m
+packages/contracts test: [32m-   "getDemoPlayerAuth.200",[39m
+packages/contracts test: [32m-   "getDemoPlayerAuth.404",[39m
+packages/contracts test: [2m    "getDemoWallet.200",[22m
+packages/contracts test: [2m    "getDemoWallet.404",[22m
+packages/contracts test: [2m    "getOverview.200",[22m
+packages/contracts test: [2m    "getOverview.401",[22m
+packages/contracts test: [2m    "getPlayer.200",[22m
+packages/contracts test: [33m@@ -53,14 +51,10 @@[39m
+packages/contracts test: [2m    "listRuleChanges.401",[22m
+packages/contracts test: [2m    "login.200",[22m
+packages/contracts test: [2m    "login.401",[22m
+packages/contracts test: [2m    "login.429",[22m
+packages/contracts test: [2m    "login.request",[22m
+packages/contracts test: [32m-   "loginDemoPlayer.200",[39m
+packages/contracts test: [32m-   "loginDemoPlayer.401",[39m
+packages/contracts test: [32m-   "loginDemoPlayer.429",[39m
+packages/contracts test: [32m-   "loginDemoPlayer.request",[39m
+packages/contracts test: [2m    "me.200",[22m
+packages/contracts test: [2m    "me.401",[22m
+packages/contracts test: [2m    "publishRuleSet.201",[22m
+packages/contracts test: [2m    "publishRuleSet.400",[22m
+packages/contracts test: [2m    "publishRuleSet.401",[22m
+packages/contracts test: [33m@@ -71,11 +65,10 @@[39m
+packages/contracts test: [2m    "reserve.400",[22m
+packages/contracts test: [2m    "reserve.401",[22m
+packages/contracts test: [2m    "reserve.409",[22m
+packages/contracts test: [2m    "reserve.503",[22m
+packages/contracts test: [2m    "reserve.request",[22m
+packages/contracts test: [32m-   "revokeDemoPlayerSessions.404",[39m
+packages/contracts test: [2m    "setLevelOverride.200",[22m
+packages/contracts test: [2m    "setLevelOverride.400",[22m
+packages/contracts test: [2m    "setLevelOverride.401",[22m
+packages/contracts test: [2m    "setLevelOverride.403",[22m
+packages/contracts test: [2m    "setLevelOverride.404",[22m
+packages/contracts test: [36m [2m❯[22m test/schemas.test.ts:[2m24:46[22m[39m
+packages/contracts test:     [90m 22|[39m     [35mconst[39m expected [33m=[39m [34mjsonBodies[39m()[33m.[39m[34mmap[39m((entry) [33m=>[39m entry[33m.[39mkey)[33m;[39m
+packages/contracts test:     [90m 23|[39m     [34mexpect[39m(expected[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m25[39m)[33m;[39m
+packages/contracts test:     [90m 24|[39m     [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(bodyRegistry)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m(expected[33m.[39m[34msort[39m())[33m;[39m
+packages/contracts test:     [90m   |[39m                                              [31m^[39m
+packages/contracts test:     [90m 25|[39m   })[33m;[39m
+packages/contracts test:     [90m 26|[39m
+packages/contracts test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+packages/contracts test: [41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/schemas.test.ts[2m > [22mschema coverage[2m > [22mbodies that reference a component use that component schema
+packages/contracts test: [31m[1mAssertionError[22m: loginDemoPlayer.401: expected undefined to be ZodObject{ _zod: { …(9) }, …(2) } // Object.is equality[39m
+packages/contracts test: [32m- Expected:[39m
+packages/contracts test: ZodObject {
+packages/contracts test:   "def": {
+packages/contracts test:     "shape": {
+packages/contracts test:       "code": ZodEnum {
+packages/contracts test:         "def": {
+packages/contracts test:           "entries": {
+packages/contracts test:             "FORBIDDEN": "FORBIDDEN",
+packages/contracts test:             "IDEMPOTENCY_CONFLICT": "IDEMPOTENCY_CONFLICT",
+packages/contracts test:             "INTERNAL": "INTERNAL",
+packages/contracts test:             "INVALID_STATE": "INVALID_STATE",
+packages/contracts test:             "NOT_FOUND": "NOT_FOUND",
+packages/contracts test:             "OVERLOADED": "OVERLOADED",
+packages/contracts test:             "PAYOUT_EXCEEDS_POTENTIAL": "PAYOUT_EXCEEDS_POTENTIAL",
+packages/contracts test:             "RATE_LIMITED": "RATE_LIMITED",
+packages/contracts test:             "RESERVE_EXPIRED": "RESERVE_EXPIRED",
+packages/contracts test:             "RULESET_INVALID": "RULESET_INVALID",
+packages/contracts test:             "RULESET_STALE": "RULESET_STALE",
+packages/contracts test:             "UNAUTHORIZED": "UNAUTHORIZED",
+packages/contracts test:             "VALIDATION_FAILED": "VALIDATION_FAILED",
+packages/contracts test:           },
+packages/contracts test:           "type": "enum",
+packages/contracts test:         },
+packages/contracts test:         "enum": {
+packages/contracts test:           "FORBIDDEN": "FORBIDDEN",
+packages/contracts test:           "IDEMPOTENCY_CONFLICT": "IDEMPOTENCY_CONFLICT",
+packages/contracts test:           "INTERNAL": "INTERNAL",
+packages/contracts test:           "INVALID_STATE": "INVALID_STATE",
+packages/contracts test:           "NOT_FOUND": "NOT_FOUND",
+packages/contracts test:           "OVERLOADED": "OVERLOADED",
+packages/contracts test:           "PAYOUT_EXCEEDS_POTENTIAL": "PAYOUT_EXCEEDS_POTENTIAL",
+packages/contracts test:           "RATE_LIMITED": "RATE_LIMITED",
+packages/contracts test:           "RESERVE_EXPIRED": "RESERVE_EXPIRED",
+packages/contracts test:           "RULESET_INVALID": "RULESET_INVALID",
+packages/contracts test:           "RULESET_STALE": "RULESET_STALE",
+packages/contracts test:           "UNAUTHORIZED": "UNAUTHORIZED",
+packages/contracts test:           "VALIDATION_FAILED": "VALIDATION_FAILED",
+packages/contracts test:         },
+packages/contracts test:         "exclude": [Function anonymous],
+packages/contracts test:         "extract": [Function anonymous],
+packages/contracts test:         "options": [
+packages/contracts test:           "VALIDATION_FAILED",
+packages/contracts test:           "UNAUTHORIZED",
+packages/contracts test:           "FORBIDDEN",
+packages/contracts test:           "NOT_FOUND",
+packages/contracts test:           "IDEMPOTENCY_CONFLICT",
+packages/contracts test:           "INVALID_STATE",
+packages/contracts test:           "RESERVE_EXPIRED",
+packages/contracts test:           "PAYOUT_EXCEEDS_POTENTIAL",
+packages/contracts test:           "RULESET_STALE",
+packages/contracts test:           "RULESET_INVALID",
+packages/contracts test:           "RATE_LIMITED",
+packages/contracts test:           "OVERLOADED",
+packages/contracts test:           "INTERNAL",
+packages/contracts test:         ],
+packages/contracts test:         "type": "enum",
+packages/contracts test:       },
+packages/contracts test:       "details": ZodOptional {
+packages/contracts test:         "def": {
+packages/contracts test:           "innerType": ZodArray {
+packages/contracts test:             "def": {
+packages/contracts test:               "element": ZodObject {
+packages/contracts test:                 "def": [Object],
+packages/contracts test:                 "type": "object",
+packages/contracts test:               },
+packages/contracts test:               "type": "array",
+packages/contracts test:             },
+packages/contracts test:             "element": ZodObject {
+packages/contracts test:               "def": {
+packages/contracts test:                 "shape": [Object],
+packages/contracts test:                 "type": "object",
+packages/contracts test:               },
+packages/contracts test:               "type": "object",
+packages/contracts test:             },
+packages/contracts test:             "optional": [Function bound optional],
+packages/contracts test:             "type": "array",
+packages/contracts test:           },
+packages/contracts test:           "type": "optional",
+packages/contracts test:         },
+packages/contracts test:         "type": "optional",
+packages/contracts test:         "unwrap": [Function anonymous],
+packages/contracts test:       },
+packages/contracts test:       "message": ZodString {
+packages/contracts test:         "def": {
+packages/contracts test:           "type": "string",
+packages/contracts test:         },
+packages/contracts test:         "type": "string",
+packages/contracts test:       },
+packages/contracts test:       "requestId": ZodString {
+packages/contracts test:         "def": {
+packages/contracts test:           "type": "string",
+packages/contracts test:         },
+packages/contracts test:         "type": "string",
+packages/contracts test:       },
+packages/contracts test:     },
+packages/contracts test:     "type": "object",
+packages/contracts test:   },
+packages/contracts test:   "type": "object",
+packages/contracts test: }
+packages/contracts test: [31m+ Received:[39m
+packages/contracts test: undefined
+packages/contracts test: [36m [2m❯[22m test/schemas.test.ts:[2m30:52[22m[39m
+packages/contracts test:     [90m 28|[39m     [35mfor[39m ([35mconst[39m entry [35mof[39m [34mjsonBodies[39m()) {
+packages/contracts test:     [90m 29|[39m       [35mif[39m (entry[33m.[39mschemaName [33m!==[39m undefined) {
+packages/contracts test:     [90m 30|[39m         expect(bodyRegistry[entry.key], entry.key).toBe(schemaRegistry…
+packages/contracts test:     [90m   |[39m                                                    [31m^[39m
+packages/contracts test:     [90m 31|[39m       }
+packages/contracts test:     [90m 32|[39m     }
+packages/contracts test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+packages/contracts test: [2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m36 passed[39m[22m[90m (38)[39m
+packages/contracts test: [2m   Start at [22m 21:36:37
+packages/contracts test: [2m   Duration [22m 1.83s[2m (transform 55%, tests 25%, import 20%, worker 1%)[22m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 467[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 465[2mms[22m[39m
+packages/contracts test: Failed
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797629702353 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

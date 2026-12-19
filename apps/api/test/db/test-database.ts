@@ -51,11 +51,17 @@ async function runAdmin(sql: string): Promise<void> {
   }
 }
 
+export interface TestDatabaseOptions {
+  /** Keep the fixed demo accounts `player1`..`player5` the migrations seed (T55). Default: start without players. */
+  readonly keepDemoAccounts?: boolean;
+}
+
 /**
  * Gives the calling test file its own freshly migrated database (created in `beforeAll`,
- * dropped in `afterAll`), so files never share state and can run in parallel.
+ * dropped in `afterAll`), so files never share state and can run in parallel. It starts with no
+ * players, as every test before T55 assumes, unless `keepDemoAccounts` is set.
  */
-export function useTestDatabase(): TestDatabase {
+export function useTestDatabase(options: TestDatabaseOptions = {}): TestDatabase {
   const name = `${TEST_DB_PREFIX}${String(Math.floor(Date.now() / 1000))}_${randomBytes(6).toString('hex')}`;
   const url = databaseUrl(name);
   let pool: Pool | undefined;
@@ -64,6 +70,12 @@ export function useTestDatabase(): TestDatabase {
     await runAdmin(`CREATE DATABASE ${name}`);
     await migrate(url);
     pool = createTestPool(url, 10);
+    if (options.keepDemoAccounts !== true) {
+      await pool.query(
+        `DELETE FROM wallets WHERE player_id IN (SELECT player_id FROM players WHERE password_hash IS NOT NULL);
+         DELETE FROM players WHERE password_hash IS NOT NULL;`,
+      );
+    }
   }, SETUP_TIMEOUT_MS);
 
   afterAll(async () => {

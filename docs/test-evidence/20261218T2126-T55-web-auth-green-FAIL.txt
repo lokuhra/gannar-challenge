@@ -1,0 +1,61 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player
+timestamp: 2026-12-18T21:26:26.807Z
+commit:    b93162e
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 69[2mms[22m[39m
+   [31m❯[39m the session token [2m(5)[22m
+[31m     [31m×[31m carries sub, jti, ver, issuer, audience and 8 h of life, signed HS256[39m[32m 11[2mms[22m[39m
+     [32m✓[39m gives each token its own jti[32m 2[2mms[22m[39m
+     [32m✓[39m refuses another key, another algorithm, none, another issuer or audience, an expired or malformed token[32m 7[2mms[22m[39m
+     [32m✓[39m travels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h[32m 1[2mms[22m[39m
+     [32m✓[39m needs its own secret: required in production, 32+ characters[32m 1[2mms[22m[39m
+   [32m✓[39m POST /api/player/login [2m(3)[22m
+     [32m✓[39m sets the session cookie with the version the API answered and returns the username and balance[32m 30[2mms[22m[39m
+     [32m✓[39m answers 401 without a cookie for a wrong password and relays the rate limit with Retry-After[32m 3[2mms[22m[39m
+     [32m✓[39m refuses a malformed body and fields it does not know, before calling the API[32m 2[2mms[22m[39m
+   [32m✓[39m GET /api/player/me [2m(3)[22m
+     [32m✓[39m answers the username and balance of a session at the current version[32m 2[2mms[22m[39m
+     [32m✓[39m is 401 with no cookie, a forged one, and a token whose version logout has passed[32m 2[2mms[22m[39m
+     [32m✓[39m is 401 for a token of a player the API no longer knows[32m 1[2mms[22m[39m
+   [32m✓[39m POST /api/player/logout [2m(2)[22m
+     [32m✓[39m raises the token version, clears the cookie, and kills the old token[32m 2[2mms[22m[39m
+     [32m✓[39m without a session, or with an already revoked token, only clears the cookie and revokes nobody[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 639[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-login.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 770[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m74 passed[39m[22m[90m (75)[39m
+[2m   Start at [22m 21:26:20
+[2m   Duration [22m 6.39s[2m (transform 64%, import 10%, setup 10%, tests 9%, environment 7%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797629179918 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe session token[2m > [22mcarries sub, jti, ver, issuer, audience and 8 h of life, signed HS256
+[31m[1mSyntaxError[22m: Unexpected token '%', "%e���;���"... is not valid JSON[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m84:67[22m[39m
+    [90m 82|[39m   it('carries sub, jti, ver, issuer, audience and 8 h of life, signed …
+    [90m 83|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m3[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m 84|[39m     const [header, payload] = token.split('.').map((part) => JSON.pars…
+    [90m   |[39m                                                                   [31m^[39m
+    [90m 85|[39m     [34mexpect[39m(header)[33m.[39m[34mtoMatchObject[39m({ alg[33m:[39m [32m'HS256'[39m })[33m;[39m
+    [90m 86|[39m     expect(payload).toMatchObject({ sub: 'player1', ver: 3, iss: 'gann…
+[90m [2m❯[22m test/player/auth.test.ts:[2m84:48[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

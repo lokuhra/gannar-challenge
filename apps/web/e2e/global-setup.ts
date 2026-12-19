@@ -21,9 +21,17 @@ const ADMIN_URL =
   process.env['TEST_DATABASE_ADMIN_URL'] ??
   'postgres://gannar:gannar_dev@host.docker.internal:5440/postgres';
 const READY_TIMEOUT_MS = 90_000;
+/** `e2e-<worker>-<n>`: ten worker processes of one hundred accounts each (see `loginAsNewPlayer` in support.ts). */
+const E2E_ACCOUNTS_SQL = `
+  INSERT INTO players (player_id, display_name, profile, password_hash)
+  SELECT 'e2e-' || w || '-' || n, 'E2E ' || w || '-' || n, 'casual',
+         (SELECT password_hash FROM players WHERE player_id = 'player1')
+    FROM generate_series(0, 9) w, generate_series(0, 99) n;
+  INSERT INTO wallets (player_id, currency, opening_balance, balance)
+  SELECT player_id, 'USD', 100000, 100000 FROM players WHERE player_id LIKE 'e2e-%';`;
 
-async function admin(sql: string): Promise<void> {
-  const client = new pg.Client({ connectionString: ADMIN_URL });
+async function admin(sql: string, url: string = ADMIN_URL): Promise<void> {
+  const client = new pg.Client({ connectionString: url });
   await client.connect();
   try {
     await client.query(sql);
@@ -84,6 +92,9 @@ async function createDatabase(): Promise<{ name: string; url: string }> {
     DATABASE_URL: url.toString(),
     NODE_OPTIONS: '--conditions=source',
   });
+  // Accounts of the tests: every test logs in as its own copy of player1 (same demo password), so the
+  // balances of one test never leak into another (T55). The migration seeds only player1..player5.
+  await admin(E2E_ACCOUNTS_SQL, url.toString());
   return { name, url: url.toString() };
 }
 
@@ -95,6 +106,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     API_BASE_URL: API_URL,
     PROVIDER_API_KEY: PROVIDER_KEY,
     DEMO_SESSION_SECRET: randomBytes(32).toString('hex'),
+    PLAYER_JWT_SECRET: randomBytes(32).toString('hex'),
   };
   if (process.env['E2E_REUSE_BUILD'] !== '1') run(WEB_DIR, ['exec', 'next', 'build'], webEnv);
   const db = await createDatabase();

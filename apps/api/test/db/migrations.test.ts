@@ -18,6 +18,7 @@ const EXPECTED_TABLES = [
   'operations',
   'operators',
   'player_level_history',
+  'player_revoked_tokens',
   'player_risk',
   'players',
   'prefixture_bets',

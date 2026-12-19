@@ -170,4 +170,134 @@ export class DemoRepository {
     ]);
     return (rowCount ?? 0) > 0;
   }
+
+  /** The fixed demo account of this username (only players with a password hash can log in), or null. */
+  async findLoginAccount(username: string): Promise<LoginAccount | null> {
+    const { rows } = await this.pool.query<{
+      player_id: string;
+      display_name: string;
+      password_hash: string;
+      token_version: number;
+    }>(
+      `SELECT player_id, display_name, password_hash, token_version
+         FROM players WHERE player_id = $1 AND password_hash IS NOT NULL`,
+      [username.toLowerCase()],
+    );
+    const row = rows[0];
+    if (row === undefined) return null;
+    return {
+      playerId: row.player_id,
+      displayName: row.display_name,
+      passwordHash: row.password_hash,
+      tokenVersion: row.token_version,
+    };
+  }
+
+  /**
+   * The version a session token must carry now, and whether this very token (`jti`) was revoked; null when the
+   * player does not exist. One query, so the check costs the same with or without the revocation list.
+   */
+  async authState(
+    playerId: string,
+    jti: string | undefined,
+  ): Promise<{ tokenVersion: number; isRevoked: boolean } | null> {
+    const { rows } = await this.pool.query<{ token_version: number; is_revoked: boolean }>(
+      `SELECT p.token_version,
+              coalesce($2::text IS NOT NULL AND EXISTS (
+                SELECT 1 FROM player_revoked_tokens r
+                 WHERE r.player_id = p.player_id AND r.jti = $2 AND r.expires_at > now()), false) AS is_revoked
+         FROM players p WHERE p.player_id = $1`,
+      [playerId, jti ?? null],
+    );
+    const row = rows[0];
+    return row === undefined
+      ? null
+      : { tokenVersion: row.token_version, isRevoked: row.is_revoked };
+  }
+
+  /** Revokes one session token until it would have expired; also forgets the expired ones. False for an unknown player. */
+  async revokeToken(
+    playerId: string,
+    jti: string,
+    expiresAt: Date,
+    minimumSeconds: number,
+  ): Promise<boolean> {
+    if (!(await this.tokenExists(playerId))) return false;
+    // The expiry is the later of what the caller says and now + the longest a token can live (plus skew), by
+    // the database clock: a wrong or hostile value can never make a revocation shorter than the token.
+    await this.pool.query(
+      `INSERT INTO player_revoked_tokens (player_id, jti, expires_at)
+       VALUES ($1, $2, greatest($3::timestamptz, now() + $4 * interval '1 second'))
+       ON CONFLICT (player_id, jti) DO NOTHING`,
+      [playerId, jti, expiresAt, minimumSeconds],
+    );
+    await this.pool.query(
+      `DELETE FROM player_revoked_tokens WHERE (player_id, jti) IN (
+         SELECT player_id, jti FROM player_revoked_tokens WHERE expires_at <= now()
+          LIMIT 100 FOR UPDATE SKIP LOCKED)`,
+    );
+    return true;
+  }
+
+  private async tokenExists(playerId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query('SELECT 1 FROM players WHERE player_id = $1', [
+      playerId,
+    ]);
+    return (rowCount ?? 0) > 0;
+  }
+
+  /** `demo_topup` (migration 1766016003100): the decision and the ledger credit happen under the wallet lock. */
+  async topUp(
+    playerId: string,
+    key: string,
+    rules: { thresholdMinor: bigint; targetMinor: bigint; cooldownSeconds: number },
+  ): Promise<{
+    outcome: string;
+    amount: bigint;
+    balance: bigint;
+    held: bigint;
+    retryAfterSeconds: number;
+  } | null> {
+    const { rows } = await this.pool.query<{
+      outcome: string;
+      amount: string;
+      balance: string;
+      held: string;
+      retry_after_seconds: number;
+    }>(
+      'SELECT outcome, amount::text, balance::text, held::text, retry_after_seconds FROM demo_topup($1, $2, $3::bigint, $4::bigint, $5::int)',
+      [
+        playerId,
+        key,
+        rules.thresholdMinor.toString(),
+        rules.targetMinor.toString(),
+        rules.cooldownSeconds,
+      ],
+    );
+    const row = rows[0];
+    if (row === undefined || row.outcome === 'UNKNOWN') return null;
+    return {
+      outcome: row.outcome,
+      amount: BigInt(row.amount),
+      balance: BigInt(row.balance),
+      held: BigInt(row.held),
+      retryAfterSeconds: row.retry_after_seconds,
+    };
+  }
+
+  /** Raises the version by one (logout): atomic, so two logouts never share a number. False when unknown. */
+  async bumpTokenVersion(playerId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query(
+      'UPDATE players SET token_version = token_version + 1 WHERE player_id = $1',
+      [playerId],
+    );
+    return (rowCount ?? 0) > 0;
+  }
+}
+
+export interface LoginAccount {
+  playerId: string;
+  displayName: string;
+  passwordHash: string;
+  tokenVersion: number;
 }

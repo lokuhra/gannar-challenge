@@ -1,0 +1,190 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/player-auth.test.ts
+timestamp: 2026-12-18T21:20:44.906Z
+commit:    b93162e
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/player-auth.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[33m 610[2mms[22m[39m
+   [32m✓[39m the seeded demo accounts [2m(1)[22m
+     [32m✓[39m are five players with argon2id hashes and their own USD wallet[32m 12[2mms[22m[39m
+   [31m❯[39m POST /v1/demo/players/login [2m(7)[22m
+[31m     [31m×[31m accepts the demo password and returns the account, its balance and the token version[39m[32m 24[2mms[22m[39m
+[31m     [31m×[31m answers a wrong password and an unknown user with the same 401 and message[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m does not let a player made by the simulator (no hash) log in[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m needs the provider key[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m refuses a body with extra fields[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m backs off one account from one client after repeated failures, with Retry-After, and not other clients[39m[32m 2[2mms[22m[39m
+     [32m✓[39m does not share its counters with the operator login of the same name[32m 51[2mms[22m[39m
+   [31m❯[39m token version and logout [2m(2)[22m
+[31m     [31m×[31m starts at 0 and logout raises it, every time[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m answers 404 for a player that does not exist and needs the provider key[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 21:20:31
+[2m   Duration [22m 12.89s[2m (transform 88%, tests 5%, import 4%, setup 2%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/player-auth.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22maccepts the demo password and returns the account, its balance and the token version
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m77:27[22m[39m
+    [90m 75|[39m   it('accepts the demo password and returns the account, its balance a…
+    [90m 76|[39m     [35mconst[39m answer [33m=[39m [35mawait[39m [34mlogin[39m([32m'player3'[39m[33m,[39m [33mPASSWORD[39m[33m,[39m [32m'10.0.0.3'[39m)[33m;[39m
+    [90m 77|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 78|[39m     [34mexpect[39m(answer[33m.[39mbody)[33m.[39m[34mtoMatchObject[39m({
+    [90m 79|[39m       playerId[33m:[39m [32m'player3'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22manswers a wrong password and an unknown user with the same 401 and message
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m89:26[22m[39m
+    [90m 87|[39m     const wrong = await login('player1', 'not-the-password', '10.0.0.4…
+    [90m 88|[39m     const unknown = await login('nobody', 'not-the-password', '10.0.0.…
+    [90m 89|[39m     [34mexpect[39m(wrong[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 90|[39m     [34mexpect[39m(unknown[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m 91|[39m     expect(wrong.body).toEqual({ ...unknown.body, requestId: wrong.bod…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22mdoes not let a player made by the simulator (no hash) log in
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m98:65[22m[39m
+    [90m 96|[39m       players: [{ playerId: 'sim-1', displayName: 'Sim', openingBalanc…
+    [90m 97|[39m     })[33m;[39m
+    [90m 98|[39m     expect((await login('sim-1', PASSWORD, '10.0.0.6')).status).toBe(4…
+    [90m   |[39m                                                                 [31m^[39m
+    [90m 99|[39m   })[33m;[39m
+    [90m100|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22mneeds the provider key
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m108:27[22m[39m
+    [90m106|[39m       undefined[33m,[39m
+    [90m107|[39m     )[33m;[39m
+    [90m108|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m401[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m109|[39m   })[33m;[39m
+    [90m110|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22mrefuses a body with extra fields
+[31m[1mAssertionError[22m: expected 404 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m118:27[22m[39m
+    [90m116|[39m       isAdmin[33m:[39m [35mtrue[39m[33m,[39m
+    [90m117|[39m     })[33m;[39m
+    [90m118|[39m     [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m119|[39m   })[33m;[39m
+    [90m120|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mPOST /v1/demo/players/login[2m > [22mbacks off one account from one client after repeated failures, with Retry-After, and not other clients
+[31m[1mAssertionError[22m: expected 404 to be 401 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m123:68[22m[39m
+    [90m121|[39m   it('backs off one account from one client after repeated failures, w…
+    [90m122|[39m     [35mfor[39m ([35mlet[39m attempt [33m=[39m [34m0[39m[33m;[39m attempt [33m<[39m [34m5[39m[33m;[39m attempt [33m+=[39m [34m1[39m) {
+    [90m123|[39m       expect((await login('player2', 'wrong', '10.9.9.9')).status).toB…
+    [90m   |[39m                                                                    [31m^[39m
+    [90m124|[39m     }
+    [90m125|[39m     [35mconst[39m blocked [33m=[39m [35mawait[39m [34mlogin[39m([32m'player2'[39m[33m,[39m [33mPASSWORD[39m[33m,[39m [32m'10.9.9.9'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mtoken version and logout[2m > [22mstarts at 0 and logout raises it, every time
+[31m[1mAssertionError[22m: expected { code: 'NOT_FOUND', …(2) } to deeply equal { tokenVersion: +0 }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "tokenVersion": 0,[39m
+[31m+   "code": "NOT_FOUND",[39m
+[31m+   "message": "Cannot GET /v1/demo/players/player4/auth",[39m
+[31m+   "requestId": "bdbf8421-6a4e-47d4-a304-45d3ee2fdae6",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m147:24[22m[39m
+    [90m145|[39m   [34mit[39m([32m'starts at 0 and logout raises it, every time'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m146|[39m     const first = await request('GET', '/v1/demo/players/player4/auth'…
+    [90m147|[39m     [34mexpect[39m(first[33m.[39mbody)[33m.[39m[34mtoEqual[39m({ tokenVersion[33m:[39m [34m0[39m })[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m148|[39m     expect((await request('DELETE', '/v1/demo/players/player4/auth')).…
+    [90m149|[39m     expect((await request('GET', '/v1/demo/players/player4/auth')).bod…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/player-auth.test.ts[2m > [22mtoken version and logout[2m > [22manswers 404 for a player that does not exist and needs the provider key
+[31m[1mAssertionError[22m: expected 400 to be 404 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/demo/player-auth.test.ts:[2m161:77[22m[39m
+    [90m159|[39m   it('answers 404 for a player that does not exist and needs the provi…
+    [90m160|[39m     expect((await request('GET', '/v1/demo/players/ghost/auth')).statu…
+    [90m161|[39m     expect((await request('DELETE', '/v1/demo/players/ghost/auth')).st…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m162|[39m     expect((await request('GET', '/v1/demo/players/player1/auth', unde…
+    [90m163|[39m     expect((await request('DELETE', '/v1/demo/players/player1/auth', u…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

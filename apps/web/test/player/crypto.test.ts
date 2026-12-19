@@ -1,23 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseSessionSecret } from '../../lib/env';
-import {
-  PLAYER_SESSION_COOKIE,
-  newPlayerId,
-  playerSessionCookie,
-  readPlayerSession,
-} from '../../lib/player/session';
 import { sign, verify } from '../../lib/player/signing';
 import { issueTicket, readTicket, type Ticket } from '../../lib/player/ticket';
 
 const SECRET = 's'.repeat(32);
 const OTHER_SECRET = 'o'.repeat(32);
-
-function withCookie(value: string): Request {
-  return new Request('http://web.test/api/demo/wallet', {
-    headers: { cookie: `other=1; ${PLAYER_SESSION_COOKIE}=${value}` },
-  });
-}
 
 describe('signing (T40b, D913)', () => {
   it('returns the data of a value it signed', () => {
@@ -32,38 +20,6 @@ describe('signing (T40b, D913)', () => {
     expect(verify(SECRET, 'player', `${signed}x`)).toBeNull();
     expect(verify(SECRET, 'player', 'no-signature')).toBeNull();
     expect(verify(SECRET, 'player', '.only-signature')).toBeNull();
-  });
-});
-
-describe('player session cookie', () => {
-  it('is HttpOnly, Secure, SameSite=Strict, host-only and binds one player id', () => {
-    const playerId = newPlayerId();
-    const cookie = playerSessionCookie(playerId, SECRET);
-    expect(cookie.startsWith(`${PLAYER_SESSION_COOKIE}=`)).toBe(true);
-    expect(PLAYER_SESSION_COOKIE.startsWith('__Host-')).toBe(true);
-    expect(cookie).toMatch(/; HttpOnly/);
-    expect(cookie).toMatch(/; Secure/);
-    expect(cookie).toMatch(/; SameSite=Strict/);
-    expect(cookie).toMatch(/; Path=\//);
-    expect(cookie).not.toMatch(/Domain=/i);
-    const value = cookie.slice(PLAYER_SESSION_COOKIE.length + 1, cookie.indexOf(';'));
-    expect(readPlayerSession(withCookie(value), SECRET)).toBe(playerId);
-  });
-
-  it('gives each new visitor a different id', () => {
-    expect(newPlayerId()).not.toBe(newPlayerId());
-  });
-
-  it('reads no session from a missing, unsigned, re-signed or edited cookie', () => {
-    const signed = sign(SECRET, 'player', 'web-victim');
-    expect(readPlayerSession(new Request('http://web.test/'), SECRET)).toBeNull();
-    expect(readPlayerSession(withCookie('web-victim'), SECRET)).toBeNull();
-    expect(
-      readPlayerSession(withCookie(sign(OTHER_SECRET, 'player', 'web-victim')), SECRET),
-    ).toBeNull();
-    expect(readPlayerSession(withCookie(signed.replace('victim', 'mallory')), SECRET)).toBeNull();
-    // A bet ticket signed by us is not a session (purpose is part of the signature).
-    expect(readPlayerSession(withCookie(sign(SECRET, 'ticket', 'web-victim')), SECRET)).toBeNull();
   });
 });
 

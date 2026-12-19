@@ -7,6 +7,7 @@ CREATE TABLE prefixture_bets (
   reserve_id external_id PRIMARY KEY REFERENCES bets (reserve_id)
 );
 REVOKE INSERT, UPDATE, DELETE ON prefixture_bets FROM gannar_app;
+SELECT apply_backoffice_grants();
 
 INSERT INTO prefixture_bets (reserve_id)
 SELECT reserve_id FROM bets

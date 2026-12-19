@@ -30,6 +30,7 @@ if [ ! -f "$PROD/.env" ]; then
     echo "BACKOFFICE_DB_PASSWORD=$(openssl rand -hex 24)"
     echo "DEMO_RESULT_SECRET=$(openssl rand -hex 24)"
     echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)"
+    echo "PLAYER_JWT_SECRET=$(openssl rand -hex 32)"
     echo "PROVIDER_API_KEY=$(openssl rand -hex 24)"
     echo "GANNAR_HTTP_PORT=${GANNAR_HTTP_PORT:-8580}"
   } > "$PROD/.env"
@@ -48,6 +49,10 @@ if ! grep -q '^DEMO_RESULT_SECRET=.' "$PROD/.env"; then
 fi
 if ! grep -q '^DEMO_SESSION_SECRET=.' "$PROD/.env"; then
   echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
+fi
+# T55 (D924): signs the player session JWT; generated here, never committed, the same on both web replicas.
+if ! grep -q '^PLAYER_JWT_SECRET=.' "$PROD/.env"; then
+  echo "PLAYER_JWT_SECRET=$(openssl rand -hex 32)" >> "$PROD/.env"
 fi
 mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"
@@ -77,7 +82,8 @@ fi
 # `caddy reload` cannot be used: the Caddyfile sets `admin off`, so Caddy has no admin endpoint to reload through.
 "${compose[@]}" up -d --force-recreate --no-deps --wait --wait-timeout 120 proxy
 "${compose[@]}" ps
-env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2; }
+# A key the .env does not set is not an error (set -e + pipefail would end the script): the default applies.
+env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2 || true; }
 port=$(env_value GANNAR_HTTP_PORT); port=${port:-8580}
 play_host=$(env_value PLAY_HOST); play_host=${play_host:-gannar.sealwise.org}
 backoffice_host=$(env_value BACKOFFICE_HOST); backoffice_host=${backoffice_host:-gannar-backoffice.sealwise.org}

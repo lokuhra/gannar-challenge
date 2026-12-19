@@ -54,7 +54,9 @@ const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 const percentile = (sorted: number[], p: number): number =>
   sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] ?? 0;
 
-await call('session', 'POST', '/api/demo/session', {});
+await call('login', 'POST', '/api/player/login', { username: 'player1', password: 'player-demo' });
+// The demo wallet is shared and can be drained by anyone: top it up first (a no-op above 500.00) (T55a).
+await call('topup', 'POST', '/api/player/topup', {});
 const gap = 1000 / rps;
 const end = Date.now() + seconds * 1000;
 const decisions = new Map<string, number>();

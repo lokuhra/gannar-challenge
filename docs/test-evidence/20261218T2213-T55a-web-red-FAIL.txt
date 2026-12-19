@@ -1,0 +1,132 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/auth.test.ts
+timestamp: 2026-12-18T22:13:17.756Z
+commit:    140fa45
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 93[2mms[22m[39m
+   [32m✓[39m the session token [2m(5)[22m
+     [32m✓[39m carries sub, jti, ver, issuer, audience and 8 h of life, signed HS256[32m 13[2mms[22m[39m
+     [32m✓[39m gives each token its own jti[32m 2[2mms[22m[39m
+     [32m✓[39m accepts the reference token the refusals below are variations of[32m 2[2mms[22m[39m
+     [32m✓[39m refuses another key, another algorithm, another issuer or audience, and an expired token[32m 4[2mms[22m[39m
+     [32m✓[39m refuses alg none, garbage, a token without exp, and a missing or non-integer version[32m 3[2mms[22m[39m
+   [32m✓[39m the session cookie and its key [2m(2)[22m
+     [32m✓[39m travels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h[32m 1[2mms[22m[39m
+     [32m✓[39m needs its own secret: required in production, 32+ characters[32m 2[2mms[22m[39m
+   [32m✓[39m POST /api/player/login [2m(3)[22m
+     [32m✓[39m sets the session cookie with the version the API answered and returns the username and balance[32m 31[2mms[22m[39m
+     [32m✓[39m answers 401 without a cookie for a wrong password and relays the rate limit with Retry-After[32m 4[2mms[22m[39m
+     [32m✓[39m refuses a malformed body and fields it does not know, before calling the API[32m 2[2mms[22m[39m
+   [32m✓[39m GET /api/player/me [2m(3)[22m
+     [32m✓[39m answers the username and balance of a session at the current version[32m 3[2mms[22m[39m
+     [32m✓[39m is 401 with no cookie, a forged one, and a token whose version logout has passed[32m 2[2mms[22m[39m
+     [32m✓[39m is 401 for a token of a player the API no longer knows[32m 1[2mms[22m[39m
+   [31m❯[39m POST /api/player/logout [2m(2)[22m
+[31m     [31m×[31m revokes only the presented token: the other session of the account keeps working (T55a)[39m[32m 7[2mms[22m[39m
+     [32m✓[39m without a session, or with an already revoked token, only clears the cookie and revokes nobody[32m 2[2mms[22m[39m
+   [31m❯[39m POST /api/player/logout-all [2m(2)[22m
+[31m     [31m×[31m raises the token version, so every session of the account ends[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m without a valid session revokes nobody[39m[32m 1[2mms[22m[39m
+   [31m❯[39m POST /api/player/topup [2m(2)[22m
+[31m     [31m×[31m needs a session[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m asks the API for the session player with a fresh key per click and relays the result[39m[32m 1[2mms[22m[39m
+   [31m❯[39m the viewer of a public page (T55a L1) [2m(2)[22m
+     [32m✓[39m is the token player while the session is live[32m 2[2mms[22m[39m
+[31m     [31m×[31m is anonymous once that session was logged out, and for a forged token[39m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 22:13:16
+[2m   Duration [22m 1.25s[2m (transform 58%, setup 20%, import 13%, tests 9%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/auth.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797631995853 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout[2m > [22mrevokes only the presented token: the other session of the account keeps working (T55a)
+[31m[1mTypeError[22m: .toMatch() expects to receive a string, but got undefined[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m312:23[22m[39m
+    [90m310|[39m     expect(response.headers.get('set-cookie')).toBe(clearedPlayerSessi…
+    [90m311|[39m     [35mconst[39m put [33m=[39m sent[33m.[39m[34mfind[39m((call) [33m=>[39m call[33m.[39mmethod [33m===[39m [32m'PUT'[39m)[33m;[39m
+    [90m312|[39m     expect(put?.path).toMatch(/^\/v1\/demo\/players\/player1\/revoked-…
+    [90m   |[39m                       [31m^[39m
+    [90m313|[39m     [34mexpect[39m([35mtypeof[39m put[33m?.[39mbody[33m?.[39m[[32m'expiresAt'[39m])[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m314|[39m     [34mexpect[39m(sent[33m.[39m[34msome[39m((call) [33m=>[39m call[33m.[39mmethod [33m===[39m [32m'DELETE'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout-all[2m > [22mraises the token version, so every session of the account ends
+[31m[1mTypeError[22m: handleLogoutAll is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m337:28[22m[39m
+    [90m335|[39m     [35mconst[39m first [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m336|[39m     [35mconst[39m second [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m337|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mhandleLogoutAll[39m(
+    [90m   |[39m                            [31m^[39m
+    [90m338|[39m       [34mreq[39m([32m'POST'[39m[33m,[39m [32m'/api/player/logout-all'[39m[33m,[39m [34mcookieOf[39m(first)[33m,[39m {})[33m,[39m
+    [90m339|[39m       deps[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout-all[2m > [22mwithout a valid session revokes nobody
+[31m[1mTypeError[22m: handleLogoutAll is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m348:28[22m[39m
+    [90m346|[39m
+    [90m347|[39m   [34mit[39m([32m'without a valid session revokes nobody'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m348|[39m     const response = await handleLogoutAll(req('POST', '/api/player/lo…
+    [90m   |[39m                            [31m^[39m
+    [90m349|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m204[39m)[33m;[39m
+    [90m350|[39m     [34mexpect[39m(tokenVersion)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/topup[2m > [22mneeds a session
+[31m[1mTypeError[22m: handleTopup is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m356:19[22m[39m
+    [90m354|[39m [34mdescribe[39m([32m'POST /api/player/topup'[39m[33m,[39m () [33m=>[39m {
+    [90m355|[39m   [34mit[39m([32m'needs a session'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m356|[39m     expect((await handleTopup(req('POST', '/api/player/topup', undefin…
+    [90m   |[39m                   [31m^[39m
+    [90m357|[39m     expect(sent.some((call) => call.path.endsWith('/topup'))).toBe(fal…
+    [90m358|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/topup[2m > [22masks the API for the session player with a fresh key per click and relays the result
+[31m[1mTypeError[22m: handleTopup is not a function[39m
+[36m [2m❯[22m test/player/auth.test.ts:[2m363:25[22m[39m
+    [90m361|[39m     topupAnswer [33m=[39m { outcome[33m:[39m [32m'TOPPED_UP'[39m[33m,[39m amount[33m:[39m [32m'800.00'[39m }[33m;[39m
+    [90m362|[39m     [35mconst[39m token [33m=[39m [35mawait[39m [34missueSessionToken[39m([32m'player1'[39m[33m,[39m [34m0[39m[33m,[39m [33mJWT_SECRET[39m)[33m;[39m
+    [90m363|[39m     const first = await handleTopup(req('POST', '/api/player/topup', c…
+    [90m   |[39m                         [31m^[39m
+    [90m364|[39m     [34mexpect[39m(first[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m365|[39m     expect(await first.json()).toMatchObject({ outcome: 'TOPPED_UP', a…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mthe viewer of a public page (T55a L1)[2m > [22mis anonymous once that session was logged out, and for a forged token
+[31m[1mAssertionError[22m: expected '?playerId=player1' to be '' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[31m+ ?playerId=player1[39m
+
+[36m [2m❯[22m test/player/auth.test.ts:[2m389:22[22m[39m
+    [90m387|[39m     sent [33m=[39m [][33m;[39m
+    [90m388|[39m     await handleMatches(req('GET', '/api/demo/matches', cookieOf(token…
+    [90m389|[39m     [34mexpect[39m([34mviewed[39m())[33m.[39m[34mtoBe[39m([32m''[39m)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m390|[39m     sent [33m=[39m [][33m;[39m
+    [90m391|[39m     await handleMatches(req('GET', '/api/demo/matches', cookieOf('forg…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

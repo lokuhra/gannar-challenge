@@ -551,6 +551,128 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/DemoPlayer' } }
         '400': { $ref: '#/components/responses/BadRequest' }
 
+  /v1/demo/players/login:
+    post:
+      tags: [demo]
+      operationId: loginDemoPlayer
+      summary: Check the credentials of one of the fixed demo accounts (the player BFF issues the session token)
+      security: [{ providerKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username, password, client]
+              properties:
+                username: { type: string, minLength: 1, maxLength: 64 }
+                password: { type: string, minLength: 1, maxLength: 256 }
+                client: { type: string, minLength: 1, maxLength: 64, description: 'Address of the caller, for the rate limiter' }
+      responses:
+        '200':
+          description: The account and the token version a session must carry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [playerId, displayName, tokenVersion, balance]
+                properties:
+                  playerId: { $ref: '#/components/schemas/PlayerId' }
+                  displayName: { type: string }
+                  tokenVersion: { type: integer, minimum: 0 }
+                  balance: { $ref: '#/components/schemas/Balance' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+
+  /v1/demo/players/{playerId}/auth:
+    get:
+      tags: [demo]
+      operationId: getDemoPlayerAuth
+      summary: The token version a session of this player must carry now, and whether this very token was revoked
+      security: [{ providerKey: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PlayerId' }
+        - { name: jti, in: query, required: false, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }, description: 'Id of the session token to check' }
+      responses:
+        '200':
+          description: Current token version and the revocation state of the token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tokenVersion, isRevoked]
+                properties:
+                  tokenVersion: { type: integer, minimum: 0 }
+                  isRevoked: { type: boolean }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [demo]
+      operationId: revokeDemoPlayerSessions
+      summary: Log out everywhere; raises the token version so every earlier session token is refused
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      responses:
+        '204': { description: Revoked }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/demo/players/{playerId}/revoked-tokens/{jti}:
+    put:
+      tags: [demo]
+      operationId: revokeDemoPlayerToken
+      summary: Revoke one session token until it would have expired (logout of one session)
+      security: [{ providerKey: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PlayerId' }
+        - { name: jti, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expiresAt]
+              properties:
+                expiresAt: { type: string, format: date-time }
+      responses:
+        '204': { description: Revoked (idempotent) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /v1/demo/players/{playerId}/topup:
+    post:
+      tags: [demo]
+      operationId: topUpDemoPlayer
+      summary: Put the wallet of a demo account back to 1,000.00 when its available balance is below 500.00 (audited, once a minute per account)
+      security: [{ providerKey: [] }]
+      parameters: [{ $ref: '#/components/parameters/PlayerId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [key]
+              properties:
+                key: { type: string, minLength: 1, maxLength: 64, description: 'Idempotency key: the same key never credits twice' }
+      responses:
+        '200':
+          description: What happened and the wallet afterwards
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [outcome, amount, balance]
+                properties:
+                  outcome: { type: string, enum: [TOPPED_UP, NOT_NEEDED, COOLDOWN] }
+                  amount: { $ref: '#/components/schemas/Money' }
+                  balance: { $ref: '#/components/schemas/Balance' }
+                  retryAfterSeconds: { type: integer, minimum: 1 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /v1/demo/players/{playerId}/wallet:
     get:
       tags: [demo]
@@ -970,7 +1092,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/PlayerRiskSummary'
         - type: object
-          required: [signals, effectiveLimits, levelHistory, recentDecisions]
+          required: [signals, effectiveLimits, levelHistory, recentDecisions, topups]
           properties:
             signals: { type: array, items: { $ref: '#/components/schemas/SignalValue' } }
             effectiveLimits:
@@ -994,6 +1116,16 @@ components:
                   score: { type: integer }
                   changedAt: { type: string, format: date-time }
             recentDecisions: { type: array, items: { $ref: '#/components/schemas/DecisionSummary' } }
+            topups:
+              type: array
+              description: Demo top-ups (ledger kind DEMO_TOPUP), newest first
+              items:
+                type: object
+                required: [amount, balanceAfter, createdAt]
+                properties:
+                  amount: { $ref: '#/components/schemas/Money' }
+                  balanceAfter: { $ref: '#/components/schemas/Money' }
+                  createdAt: { type: string, format: date-time }
 
     LimitValue:
       type: object

@@ -82,6 +82,12 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
   const [drawerOpen, setDrawerOpen] = useState(false);
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"
+      >
+        {t('menu.skipToMain')}
+      </a>
       <p
         role="note"
         className="bg-demo-banner px-3 py-1 text-center text-xs font-semibold text-demo-banner-text"
@@ -105,7 +111,9 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
         >
           {railOpen ? <SideMenu /> : null}
         </aside>
-        <main className="min-w-0 flex-1 p-4">{children}</main>
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none">
+          {children}
+        </main>
       </div>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerContent closeLabel={t('menu.close')}>

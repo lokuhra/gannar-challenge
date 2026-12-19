@@ -2,11 +2,7 @@
 import { BalanceSchema, formatMoney, parseMoney, type DemoMatch, type Selection } from 'contracts';
 import { createHttpTransport, FULL_CHAOS, runSimulation, withDefaults } from 'simulator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  PlaceBetResponseSchema,
-  SessionPlayerSchema,
-  type PlaceBetRequest,
-} from '../../features/betting/bff-schemas';
+import { PlaceBetResponseSchema, type PlaceBetRequest } from '../../features/betting/bff-schemas';
 import { potentialPayout } from '../../features/betting/slip-math';
 import type { PlaceBetInput } from '../../features/betting/place-bet';
 import { PROVIDER_KEY, startRealApi, type RealApi } from './real-api-stack';
@@ -66,9 +62,13 @@ async function bff(path: string, init?: RequestInit): Promise<Response> {
     const route = await import('../../app/api/wallet/[action]/route');
     return route.POST(request, { params: Promise.resolve({ action: rest[0] ?? '' }) });
   }
+  if (area === 'player') {
+    const route = await import('../../app/api/player/[action]/route');
+    const handler = request.method === 'GET' ? route.GET : route.POST;
+    return handler(request, { params: Promise.resolve({ action: rest[0] ?? '' }) });
+  }
   const route = await import('../../app/api/demo/[...path]/route');
-  const handler = request.method === 'GET' ? route.GET : route.POST;
-  return handler(request, { params: Promise.resolve({ path: rest }) });
+  return route.GET(request, { params: Promise.resolve({ path: rest }) });
 }
 
 /** A browser tab: same-origin fetches that keep the cookies the BFF sets (one demo player per jar). */
@@ -127,15 +127,18 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   };
 }
 
-describe('player front BFF flow against the real API (T24 + T05 + T08, T40b session)', () => {
+describe('player front BFF flow against the real API (T24 + T05 + T08, T55 login)', () => {
   it('session -> bet -> finish match -> settle keeps the wallet reconciled', async () => {
     routeApiCallsThroughTheBff();
     const { bettingApi } = await import('../../features/betting/betting-api');
     const { placeBet } = await import('../../features/betting/place-bet');
     const { settleOpenBets } = await import('../../features/betting/settle-match');
-    const player = await bettingApi.startSession();
+    const { playerAuthApi } = await import('../../features/player-auth/player-auth-api');
+    // No session yet: the fixed demo account logs in (T55) and `me` then answers the same player.
+    expect(await playerAuthApi.me()).toBeNull();
+    const player = await playerAuthApi.login({ username: 'player1', password: 'player-demo' });
     expect(player.balance.total).toBe('1000.00');
-    expect((await bettingApi.startSession()).playerId).toBe(player.playerId);
+    expect((await playerAuthApi.me())?.displayName).toBe('player1');
     const match = await bettingApi.getMatch(nextCatalogueId());
 
     const input = betOn(match, '10.00');
@@ -324,9 +327,11 @@ function postJson(tab: Tab, path: string, body: unknown, site = 'same-origin'): 
   });
 }
 
-async function sessionOf(tab: Tab): Promise<string> {
-  const response = await postJson(tab, '/api/demo/session', {});
-  return SessionPlayerSchema.parse(await response.json()).playerId;
+/** Logs the tab in as one of the fixed demo accounts and returns its player id. */
+async function sessionOf(tab: Tab, username: string): Promise<string> {
+  const response = await postJson(tab, '/api/player/login', { username, password: 'player-demo' });
+  expect(response.status).toBe(200);
+  return ((await response.json()) as { username: string }).username;
 }
 
 /** Alice's accepted bet: its match, picks and signed ticket. */
@@ -362,8 +367,8 @@ describe('a session player stays inside its own wallet (T40b H1, D913)', () => {
   it("cannot name another player, settle or tamper with another's ticket, or write cross-site", async () => {
     vi.unstubAllGlobals();
     const [alice, mallory] = [browserJar(), browserJar()];
-    const aliceId = await sessionOf(alice);
-    const malloryId = await sessionOf(mallory);
+    const aliceId = await sessionOf(alice, 'player2');
+    const malloryId = await sessionOf(mallory, 'player3');
     expect(malloryId).not.toBe(aliceId);
     const { bet, ticket } = await aliceBets(alice);
     const { matchId } = bet;
@@ -392,6 +397,57 @@ describe('a session player stays inside its own wallet (T40b H1, D913)', () => {
     expect(aliceWallet).toMatchObject({ playerId: aliceId, total: '990.00', held: '0.00' });
     const malloryWallet = BalanceSchema.parse(await (await mallory('/api/demo/wallet')).json());
     expect(malloryWallet).toMatchObject({ playerId: malloryId, total: '1000.00' });
+    expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
+  }, 60_000);
+});
+
+describe('player login and logout against the real API (T55, D924)', () => {
+  const asBrowser = (cookie: string | null, init: RequestInit = {}): RequestInit => ({
+    ...init,
+    headers: {
+      'content-type': 'application/json',
+      'sec-fetch-site': 'same-origin',
+      ...(cookie === null ? {} : { cookie }),
+    },
+  });
+
+  it('refuses a wrong password, serves the right one, and a stolen token dies at logout', async () => {
+    vi.unstubAllGlobals();
+    const body = (password: string): string => JSON.stringify({ username: 'player4', password });
+    const wrong = await bff(
+      '/api/player/login',
+      asBrowser(null, { method: 'POST', body: body('nope') }),
+    );
+    expect(wrong.status).toBe(401);
+    expect(wrong.headers.get('set-cookie')).toBeNull();
+
+    const ok = await bff(
+      '/api/player/login',
+      asBrowser(null, { method: 'POST', body: body('player-demo') }),
+    );
+    expect(ok.status).toBe(200);
+    const cookie = (ok.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+    expect(cookie.startsWith('__Host-player_session=')).toBe(true);
+    expect((await bff('/api/demo/wallet', asBrowser(cookie))).status).toBe(200);
+
+    const out = await bff('/api/player/logout', asBrowser(cookie, { method: 'POST', body: '{}' }));
+    expect(out.status).toBe(204);
+    // The token has not expired, but its version is behind the stored one: every session route says 401.
+    for (const path of ['/api/demo/wallet', '/api/demo/bets', '/api/player/me']) {
+      expect((await bff(path, asBrowser(cookie))).status).toBe(401);
+    }
+    const bet = await bff(
+      '/api/wallet/bet',
+      asBrowser(cookie, {
+        method: 'POST',
+        body: JSON.stringify({
+          matchId: 'LM-01',
+          stake: '1.00',
+          picks: [{ market: 'match_winner', selectionId: 'home' }],
+        }),
+      }),
+    );
+    expect(bet.status).toBe(401);
     expect(await api.reconcile()).toMatchObject({ status: 'OK', mismatches: 0 });
   }, 60_000);
 });

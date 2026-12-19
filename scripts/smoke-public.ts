@@ -3,8 +3,8 @@
 //
 //   node scripts/smoke-public.ts --url https://gannar.sealwise.org [--backoffice-url https://gannar-backoffice.sealwise.org]
 //
-// session -> match -> bet (stake held) -> settle (balance moves once) -> same settle again (replay, balance
-// unchanged) -> wallet never negative; plus /health, /ready, and /metrics not public. With --backoffice-url it also
+// session -> match -> bet (stake held) -> settle (this bet pays once) -> same settle again (replay, the
+// bet's payout unchanged) -> wallet never negative; plus /health, /ready, and /metrics not public. With --backoffice-url it also
 // checks the two-host split (T41a, D914): each host answers 404 to the other one's routes. Exit 1 on any failure.
 const args = process.argv.slice(2);
 const urlIndex = args.indexOf('--url');
@@ -89,10 +89,31 @@ for (const route of ['/bets', '/responsible-gaming', '/icon.svg', '/apple-icon.p
 const metrics = await call('GET', '/metrics');
 check('GET /metrics is not public', metrics.status !== 200, String(metrics.status));
 
-const session = await call('POST', '/api/demo/session', {});
-const player = session.json as { playerId?: string; balance?: Balance };
-check('demo session', session.status === 200 && Boolean(player.playerId), String(session.status));
-const start = player.balance as Balance;
+// Anonymous visitors cannot bet (T55); the fixed demo account logs in and the cookie jar keeps the session.
+const anonymous = await call('GET', '/api/player/me');
+check('no session without login', anonymous.status === 401, String(anonymous.status));
+const session = await call('POST', '/api/player/login', {
+  username: 'player1',
+  password: 'player-demo',
+});
+const player = session.json as { username?: string; balance?: Balance };
+check(
+  'player login',
+  session.status === 200 && player.username === 'player1',
+  String(session.status),
+);
+// player1 is shared with whoever else is using the public demo (reviewers, other smokes), so no check here may
+// depend on the whole wallet staying still: every assertion is about this run's own bet (T55a).
+// Top up first when the account is low; the answer says NOT_NEEDED when it is not.
+const topup = await call('POST', '/api/player/topup', {});
+check(
+  'demo balance reset answers',
+  topup.status === 200 &&
+    ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'].includes(
+      (topup.json as { outcome?: string }).outcome ?? '',
+    ),
+  `${String(topup.status)} ${String((topup.json as { outcome?: string }).outcome)}`,
+);
 
 // Bets are taken only on catalogue matches (T47); a pre-match one, so no live market is suspended.
 interface SmokeMatch {
@@ -116,33 +137,61 @@ const pick = { market: market.market, selectionId: selection.selectionId };
 
 const stake = '10.00';
 const bet = await call('POST', '/api/wallet/bet', { matchId: match.matchId, stake, picks: [pick] });
-const placed = bet.json as { decision?: string; ticket?: string };
+const placed = bet.json as { decision?: string; ticket?: string; reserveId?: string };
 check(
   'bet accepted',
   bet.status === 200 && placed.decision === 'ACCEPTED',
   `${String(bet.status)} ${String(placed.decision)}, ${String(bet.ms)} ms`,
 );
 
-const afterBet = (await call('GET', '/api/demo/wallet')).json as Balance;
+interface OwnBet {
+  reserveId: string;
+  state: string;
+  stake: string;
+  payout: string | null;
+  settleResult: string | null;
+}
+const ownBet = async (): Promise<OwnBet | undefined> =>
+  ((await call('GET', '/api/demo/bets?limit=50')).json as OwnBet[]).find(
+    (item) => item.reserveId === placed.reserveId,
+  );
+const afterBet = await ownBet();
 check(
-  'stake left the available balance',
-  cents(afterBet.available) === cents(start.available) - cents(stake),
-  `${start.available} -> ${afterBet.available}`,
+  'this bet holds exactly its stake',
+  afterBet !== undefined && cents(afterBet.stake) === cents(stake) && afterBet.state === 'DEBITED',
+  `${String(afterBet?.state)} ${String(afterBet?.stake)}`,
 );
 
 const settleBody = { matchId: match.matchId, tickets: [placed.ticket] };
 const settle = await call('POST', '/api/wallet/settle', settleBody);
+const settled = settle.json as {
+  settled?: { reserveId: string; payout: string }[];
+  balance?: Balance;
+};
 check('settle', settle.status === 200, `${String(settle.status)}, ${String(settle.ms)} ms`);
-const afterSettle = (await call('GET', '/api/demo/wallet')).json as Balance;
-check('nothing held after settle', cents(afterSettle.held) === 0, afterSettle.held);
-check('balance never negative', cents(afterSettle.available) >= 0, afterSettle.available);
+const mine = settled.settled?.find((item) => item.reserveId === placed.reserveId);
+check(
+  'this bet settled once, with its payout',
+  mine !== undefined,
+  JSON.stringify(settled.settled),
+);
+const afterSettle = await ownBet();
+check(
+  'this bet is settled and no longer holds its stake',
+  afterSettle?.state === 'SETTLED' && afterSettle.payout === (mine?.payout ?? null),
+  `${String(afterSettle?.state)} payout ${String(afterSettle?.payout)}`,
+);
+const wallet = (await call('GET', '/api/demo/wallet')).json as Balance;
+check('balance never negative', cents(wallet.available) >= 0, wallet.available);
 
 const again = await call('POST', '/api/wallet/settle', settleBody);
-const afterReplay = (await call('GET', '/api/demo/wallet')).json as Balance;
+const afterReplay = await ownBet();
 check(
-  'settle replay does not move money twice',
-  again.status === 200 && afterReplay.total === afterSettle.total,
-  `${String(again.status)}, total ${afterSettle.total} -> ${afterReplay.total}`,
+  'settle replay does not pay this bet twice',
+  again.status === 200 &&
+    afterReplay?.payout === afterSettle?.payout &&
+    afterReplay?.state === 'SETTLED',
+  `${String(again.status)}, payout ${String(afterSettle?.payout)} -> ${String(afterReplay?.payout)}`,
 );
 
 if (backofficeBase) {
@@ -172,7 +221,7 @@ if (backofficeBase) {
     '/responsible-gaming',
     '/api/demo/match',
     '/api/wallet/bet',
-    '/api/demo/session',
+    '/api/player/me',
     '/metrics',
   ]) {
     const { status, location } = await call('GET', route, undefined, bo);

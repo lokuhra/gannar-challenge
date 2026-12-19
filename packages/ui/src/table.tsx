@@ -14,8 +14,13 @@ export function TablePanel({ className, ...props }: HTMLAttributes<HTMLDivElemen
     />
   );
 }
-export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>): ReactElement {
-  return <table className={cn('gnr-table', className)} {...props} />;
+/** `stacked`: under 48rem each row becomes a card, every cell led by its `label` (see `.ui-stacked`). */
+export function Table({
+  className,
+  stacked = false,
+  ...props
+}: HTMLAttributes<HTMLTableElement> & { stacked?: boolean }): ReactElement {
+  return <table className={cn('gnr-table', stacked && 'ui-stacked', className)} {...props} />;
 }
 export function TableHeader(props: HTMLAttributes<HTMLTableSectionElement>): ReactElement {
   return <thead {...props} />;
@@ -32,6 +37,10 @@ export function TableHead({
 }: ThHTMLAttributes<HTMLTableCellElement>): ReactElement {
   return <th className={cn('text-left', className)} {...props} />;
 }
-export function TableCell(props: TdHTMLAttributes<HTMLTableCellElement>): ReactElement {
-  return <td {...props} />;
+/** `label` names the column; a stacked table shows it before the value on a phone. */
+export function TableCell({
+  label,
+  ...props
+}: TdHTMLAttributes<HTMLTableCellElement> & { label?: string }): ReactElement {
+  return <td {...(label === undefined ? {} : { 'data-label': label })} {...props} />;
 }
