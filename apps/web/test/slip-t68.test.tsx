@@ -60,6 +60,7 @@ function renderSlip(): QueryClient {
     label: 'home',
     odds: '1.80',
     isLive: true,
+    startsAt: liveMatch().startsAt,
   });
   const client = new QueryClient();
   client.setQueryData(bettingKeys.match('LM-05'), offered);
@@ -95,6 +96,11 @@ describe('slip: a pick that is no longer offered', () => {
       'its market is suspended',
       liveMatch({ markets: liveMatch().markets.map((m) => ({ ...m, isSuspended: true })) }),
       'suspended',
+    ],
+    [
+      'its id now plays another fixture at the same price (T124)',
+      liveMatch({ startsAt: '2026-12-19T07:55:00.000Z', homeTeam: 'Tigers', awayTeam: 'Lions' }),
+      'otherFixture',
     ],
   ] as const)(
     'says so when %s, disables Place bet and lets the player remove it',
@@ -132,6 +138,7 @@ describe('slip: a pick that is no longer offered', () => {
       const { slip } = getMessages(locale);
       expect(slip.notOffered).toBeTruthy();
       expect(slip.suspended).toBeTruthy();
+      expect(slip.otherFixture).toBeTruthy();
     }
   });
 });

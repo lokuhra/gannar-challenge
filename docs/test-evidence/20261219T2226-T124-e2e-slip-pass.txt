@@ -1,0 +1,19 @@
+command:   scripts\pnpm.cmd --filter web exec env E2E_REUSE_BUILD=1 playwright test slip-gone-pick rejected-bet live sportsbook --output=e2e/.results/t124-a
+timestamp: 2026-12-19T22:26:37.697Z
+commit:    5a2ded8
+exit code: 0
+------------------------------------------------------------
+
+Running 9 tests using 1 worker
+
+  ✓  1 [en] › e2e/live-schedule.spec.ts:32:3 › home, live and history with ten live matches at 1280px (7.9s)
+  ✓  2 [en] › e2e/live-schedule.spec.ts:32:3 › home, live and history with ten live matches at 390px (6.6s)
+  ✓  3 [en] › e2e/live.spec.ts:84:1 › a match goes from kickoff to full time: clock, score, odds, lock, HT and FT (1.2s)
+  ✓  4 [en] › e2e/rejected-bet.spec.ts:13:1 › rejects a stake above the maximum with a localized reason and no debit (1.2s)
+  ✓  5 [en] › e2e/slip-gone-pick.spec.ts:19:1 › a pick that is no longer offered blocks Place bet and can be removed (6.3s)
+  ✓  6 [en] › e2e/slip-gone-pick.spec.ts:41:1 › a pick whose id now plays another fixture blocks Place bet (T124) (6.2s)
+  ✓  7 [en] › e2e/slip-gone-pick.spec.ts:64:1 › the BFF refuses a gone pick, another fixture and an unseen price, and moves no money (592ms)
+  ✓  8 [en] › e2e/sportsbook.spec.ts:13:1 › opens a match from the list, bets on its event page and settles from My bets (1.9s)
+  ✓  9 [en] › e2e/sportsbook.spec.ts:53:1 › the sports menu lists only real entries and Live / Upcoming open their lists (860ms)
+
+  9 passed (40.8s)

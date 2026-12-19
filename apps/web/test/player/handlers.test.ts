@@ -238,7 +238,14 @@ const slip = {
   key: 'attempt-0000000000000001',
   matchId: 'LM-01',
   stake: '10.00',
-  picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],
+  picks: [
+    {
+      market: 'match_winner',
+      selectionId: 'home',
+      odds: '2.30',
+      startsAt: '2026-12-17T20:00:00.000Z',
+    },
+  ],
 };
 
 describe('bet', () => {
@@ -316,6 +323,8 @@ describe('bet: rejections and refusals', () => {
       { ...slip, matchId: 'lm-01' },
       { matchId: slip.matchId, stake: slip.stake, picks: slip.picks },
       { ...slip, key: 'short' },
+      // T124: a tab from before this change names no kickoff: refused, it cannot say what the player saw
+      { ...slip, picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }] },
     ]) {
       expect((await handleBet(request('/api/wallet/bet', 'web-abc', body), deps)).status).toBe(400);
     }
@@ -463,6 +472,12 @@ describe('bet: a pick that is gone or moved', () => {
     ['a selection the match no longer offers', { selectionId: 'nobody' }, 'MARKET_SUSPENDED'],
     ['a market the match no longer offers', { market: 'total_goals_9_5' }, 'MARKET_SUSPENDED'],
     ['a price other than the one on offer', { odds: '2.40' }, 'ODDS_CHANGED'],
+    // T124: another instance of the match id (other kickoff, home and away may have swapped), same price
+    [
+      'a pick of another instance of the match',
+      { startsAt: '2026-12-17T08:00:00.000Z' },
+      'MARKET_SUSPENDED',
+    ],
   ])('rejects %s, with nothing reserved or debited', async (_name, change, reason) => {
     const response = await place({ ...slip.picks[0], ...change });
     expect(response.status).toBe(200);

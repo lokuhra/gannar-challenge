@@ -1,5 +1,6 @@
 import {
   BalanceSchema,
+  DateTimeSchema,
   DemoMatchResultsSchema,
   EventIdSchema,
   MoneySchema,
@@ -26,8 +27,14 @@ export const PickSchema = z.strictObject({
 });
 export type Pick = z.infer<typeof PickSchema>;
 
-/** A pick of a new bet carries the price the player saw: the bet is made at that price or not at all (T68). */
-export const PlaceBetPickSchema = PickSchema.extend({ odds: OddsSchema });
+/**
+ * A pick of a new bet carries the price the player saw (T68) and the kickoff of the fixture they saw (T124):
+ * one match id plays many instances. The bet is made on that fixture at that price or not at all.
+ */
+export const PlaceBetPickSchema = PickSchema.extend({
+  odds: OddsSchema,
+  startsAt: DateTimeSchema,
+});
 export type PlaceBetPick = z.infer<typeof PlaceBetPickSchema>;
 
 /** Names one bet attempt: the browser sends the same key when it retries it (T69). */

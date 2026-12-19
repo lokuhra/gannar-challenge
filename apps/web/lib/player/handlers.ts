@@ -339,13 +339,15 @@ export async function handleMatches(request: Request, deps: PlayerDeps): Promise
 }
 
 /**
- * The contract selection of a pick as the match offers it now, or why it cannot be bet: the match no longer
- * offers it, or its price is not the one the player saw (T68).
+ * The contract selection of a pick as the match offers it now, or why it cannot be bet: the id now plays
+ * another fixture than the one the player saw (T124), the match no longer offers it, or its price is not
+ * the one the player saw (T68).
  */
 function resolvePick(
   match: DemoMatch,
   pick: PlaceBetPick,
 ): Selection | 'MARKET_SUSPENDED' | 'ODDS_CHANGED' {
+  if (match.startsAt !== pick.startsAt) return 'MARKET_SUSPENDED';
   const market = match.markets.find((item) => item.market === pick.market);
   const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
   if (!market || !choice) return 'MARKET_SUSPENDED';

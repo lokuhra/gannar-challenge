@@ -10,6 +10,7 @@ import {
 const match = (matchId: string, phase: string, suspended = false): ProbeMatch => ({
   matchId,
   phase,
+  startsAt: '2026-12-19T20:00:00.000Z',
   markets: [
     {
       market: 'match_winner',
@@ -37,6 +38,7 @@ describe('public latency probe: the bet it places (T75)', () => {
     const empty: ProbeMatch = {
       matchId: 'LM-04',
       phase: 'PRE',
+      startsAt: '2026-12-19T20:00:00.000Z',
       markets: [{ market: 'x', isSuspended: false, selections: [] }],
     };
     expect(findBettable([empty, match('LM-05', 'PRE')])?.matchId).toBe('LM-05');
@@ -48,7 +50,14 @@ describe('public latency probe: the bet it places (T75)', () => {
       key: 'a1b2c3d4-e5f6-4789-a012-3456789abcde',
       matchId: 'LM-03',
       stake: '1.00',
-      picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.10' }],
+      picks: [
+        {
+          market: 'match_winner',
+          selectionId: 'home',
+          odds: '2.10',
+          startsAt: '2026-12-19T20:00:00.000Z',
+        },
+      ],
     });
     expect(slip.key).toMatch(/^[A-Za-z0-9-]{16,64}$/);
   });

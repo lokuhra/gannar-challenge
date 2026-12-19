@@ -132,6 +132,7 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
         label: pick.label,
         odds: pick.odds,
         isLive: market.isLive,
+        startsAt: match.startsAt,
       },
     ],
   };
@@ -356,7 +357,14 @@ async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: st
     key: crypto.randomUUID(),
     matchId: match.matchId,
     stake: '10.00',
-    picks: [{ market: market.market, selectionId: pick.selectionId, odds: pick.odds }],
+    picks: [
+      {
+        market: market.market,
+        selectionId: pick.selectionId,
+        odds: pick.odds,
+        startsAt: match.startsAt,
+      },
+    ],
   };
   const placed = PlaceBetResponseSchema.parse(
     await (await postJson(alice, '/api/wallet/bet', bet)).json(),

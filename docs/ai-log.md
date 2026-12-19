@@ -739,3 +739,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: two product fixes found in the run (the decision drawer hid value, limit and result off screen; odds were shown as money, "$1.61"); test fixes for a locator made ambiguous by the skip link; screenshots in an ignored folder by default (D947); the suite in three shards.
 - Discarded: waiting for a quiet network on the back office (it polls); running shards that each build the app.
 - Verified: `*-T121-screens-dir-red-FAIL.txt`, `*-T121-e2e-full-FAIL.txt` (128 pass, 4 fail), `*-T121-drawer-tables-red-FAIL.txt`, `*-T121-odds-money-red-FAIL.txt`, `*-T121-e2e-shard1-pass.txt` to `shard3` (132 pass, before the odds fix, which its component test and the refreshed screens cover), `*-T121-merged-*`, `*-T121-quality-*`.
+
+## T124 (lane B): a slip left open must not bet on another fixture
+
+- Asked: F1 of the pre-deploy review; keep the kickoff with each pick, and refuse in the server too.
+- Kept: `startsAt` required in the BFF bet body, checked against the match before reserving; slip status in en/es/pt; the public load script and smoke/latency probes send it (D948).
+- Discarded: browser-only check; new reason code; silent removal of the pick.
+- Verified: `*-T124-stale-slip-red-FAIL.txt`, `*-T124-load-scripts-red-FAIL.txt`, `*-T124-k6-plan-red-FAIL.txt`, a run with old tests still lacking the kickoff (`*-T124-stale-slip-FAIL.txt`), `*-T124-stale-slip-pass.txt`, `*-T124-e2e-*`, `*-T124-full-*`.

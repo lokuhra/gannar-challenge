@@ -15,7 +15,8 @@ function selection(
   odds = '2.00',
   eventId = 'E-1',
 ): SlipSelection {
-  return { eventId, market, selectionId, label: 'home', odds, isLive: false };
+  const startsAt = '2026-12-18T20:00:00.000Z';
+  return { eventId, market, selectionId, label: 'home', odds, isLive: false, startsAt };
 }
 
 describe('slip math (contract helpers, no float)', () => {
@@ -89,6 +90,15 @@ describe('slip store', () => {
       'E-2:away',
     ]);
   });
+
+  it('starts a new slip on another fixture of the same id, instead of removing the old pick (T124)', () => {
+    const { toggle } = useSlipStore.getState();
+    toggle(selection('match_winner', 'home'));
+    toggle(selection('total_goals', 'over'));
+    const later = { ...selection('match_winner', 'home'), startsAt: '2026-12-19T08:00:00.000Z' };
+    expect(toggle(later)).toBe('added');
+    expect(useSlipStore.getState().selections).toEqual([later]);
+  });
 });
 
 const balance = {
@@ -133,8 +143,18 @@ describe('placeBet (through the player BFF, D913)', () => {
           matchId: 'E-1',
           stake: '20.00',
           picks: [
-            { market: 'match_winner', selectionId: 'home', odds: '2.30' },
-            { market: 'total_goals', selectionId: 'over', odds: '4.00' },
+            {
+              market: 'match_winner',
+              selectionId: 'home',
+              odds: '2.30',
+              startsAt: '2026-12-18T20:00:00.000Z',
+            },
+            {
+              market: 'total_goals',
+              selectionId: 'over',
+              odds: '4.00',
+              startsAt: '2026-12-18T20:00:00.000Z',
+            },
           ],
         },
       },

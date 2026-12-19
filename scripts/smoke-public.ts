@@ -118,6 +118,7 @@ check(
 // Bets are taken only on catalogue matches (T47); a pre-match one, so no live market is suspended.
 interface SmokeMatch {
   matchId: string;
+  startsAt: string;
   live?: unknown;
   markets: { market: string; selections: { selectionId: string; odds: string }[] }[];
 }
@@ -139,6 +140,7 @@ const pick = {
   market: market.market,
   selectionId: selection.selectionId,
   odds: selection.odds,
+  startsAt: match.startsAt,
 };
 
 const stake = '10.00';

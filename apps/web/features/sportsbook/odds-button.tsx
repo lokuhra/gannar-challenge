@@ -65,6 +65,7 @@ function useSlipPick(
     state.selections.some(
       (item) =>
         item.eventId === match.matchId &&
+        item.startsAt === match.startsAt &&
         item.market === market.market &&
         item.selectionId === selection.selectionId,
     ),
@@ -78,6 +79,7 @@ function useSlipPick(
       label: selection.label,
       odds: selection.odds,
       isLive: market.isLive,
+      startsAt: match.startsAt,
       eventName: t('sportsbook.vs', { home: match.homeTeam, away: match.awayTeam }),
     });
   };

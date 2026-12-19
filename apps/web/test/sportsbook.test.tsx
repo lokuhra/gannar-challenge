@@ -580,6 +580,13 @@ async function pickOnCard(label: RegExp): Promise<void> {
   await user.click(within(row()).getByRole('button', { name: label }));
 }
 
+const SENT_PICK = {
+  market: 'match_winner',
+  selectionId: 'home',
+  odds: '2.30',
+  startsAt: match.startsAt,
+};
+
 describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T48)', () => {
   it('computes the potential payout and limits it to three selections', async () => {
     const user = userEvent.setup();
@@ -620,7 +627,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
           key: expect.any(String) as string,
           matchId: 'E-1',
           stake: '10.00',
-          picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],
+          picks: [SENT_PICK],
         },
       },
     ]);

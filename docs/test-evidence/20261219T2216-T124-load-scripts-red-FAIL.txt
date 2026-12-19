@@ -1,0 +1,61 @@
+command:   scripts\pnpm.cmd exec vitest run test/latency-probe.test.ts && scripts\pnpm.cmd --filter ./loadtest/k6 test
+timestamp: 2026-12-19T22:16:57.606Z
+commit:    5a2ded8
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 13[2mms[22m[39m
+   [31m❯[39m public latency probe: the bet it places (T75) [2m(4)[22m
+     [32m✓[39m takes the first PRE match of the catalogue with an open market[32m 2[2mms[22m[39m
+     [32m✓[39m finds nothing when every match is live, finished or locked[32m 0[2mms[22m[39m
+     [32m✓[39m skips a market without selections[32m 0[2mms[22m[39m
+[31m     [31m×[31m builds the slip the BFF accepts: a fresh key, stake 1.00 and the price as the match offers it[39m[32m 7[2mms[22m[39m
+   [32m✓[39m public latency probe: pairs of (player, match) that are still open (T83) [2m(3)[22m
+     [32m✓[39m rotates the players over the matches so consecutive bets do not repeat a pair[32m 0[2mms[22m[39m
+     [32m✓[39m never offers a burnt pair again, but the same match stays open for the other players[32m 1[2mms[22m[39m
+     [32m✓[39m answers undefined when every pair is burnt[32m 0[2mms[22m[39m
+   [32m✓[39m public latency probe: decisions tally (T83) [2m(1)[22m
+     [32m✓[39m counts accepted and rejected by reason, and says how many were accepted[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 22:16:57
+[2m   Duration [22m 207ms[2m (transform 56%, import 25%, tests 14%, worker 5%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797718616711 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m > [22mpublic latency probe: the bet it places (T75)[2m > [22mbuilds the slip the BFF accepts: a fresh key, stake 1.00 and the price as the match offers it
+[31m[1mAssertionError[22m: expected { …(4) } to deeply equal { …(4) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -4,10 +4,9 @@[39m
+[2m    "picks": [[22m
+[2m      {[22m
+[2m        "market": "match_winner",[22m
+[2m        "odds": "2.10",[22m
+[2m        "selectionId": "home",[22m
+[32m-       "startsAt": "2026-12-19T20:00:00.000Z",[39m
+[2m      },[22m
+[2m    ],[22m
+[2m    "stake": "1.00",[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/latency-probe.test.ts:[2m49:18[22m[39m
+    [90m 47|[39m   it('builds the slip the BFF accepts: a fresh key, stake 1.00 and the…
+    [90m 48|[39m     const slip = betSlipOf(match('LM-03', 'PRE'), 'a1b2c3d4-e5f6-4789-…
+    [90m 49|[39m     [34mexpect[39m(slip)[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                  [31m^[39m
+    [90m 50|[39m       key[33m:[39m [32m'a1b2c3d4-e5f6-4789-a012-3456789abcde'[39m[33m,[39m
+    [90m 51|[39m       matchId[33m:[39m [32m'LM-03'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

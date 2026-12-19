@@ -35,10 +35,11 @@ export async function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
       key: input.key,
       matchId: input.matchId,
       stake: input.stake,
-      picks: input.selections.map(({ market, selectionId, odds }) => ({
+      picks: input.selections.map(({ market, selectionId, odds, startsAt }) => ({
         market,
         selectionId,
         odds,
+        startsAt,
       })),
     });
     if (answer.decision === 'REJECTED') {

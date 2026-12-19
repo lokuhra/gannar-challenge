@@ -1,0 +1,706 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd --filter web exec vitest run test/player/handlers.test.ts test/slip-t68.test.tsx test/betting-logic.test.ts
+timestamp: 2026-12-19T22:13:58.227Z
+commit:    5a2ded8
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.6s using pnpm v10.6.4
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m35 tests[22m[2m | [22m[31m19 failed[39m[2m)[22m[32m 119[2mms[22m[39m
+   [32m✓[39m wallet [2m(2)[22m
+     [32m✓[39m reads only the session player's wallet; no session is 401[32m 27[2mms[22m[39m
+     [32m✓[39m never lets a balance be stored by a cache (T116 W1)[32m 2[2mms[22m[39m
+   [32m✓[39m match by id (T48): the event page reloads the same match [2m(2)[22m
+     [32m✓[39m forwards a valid matchId, so the id derives the same match[32m 4[2mms[22m[39m
+     [32m✓[39m without an id it asks for a new match, and an invalid id is refused[32m 2[2mms[22m[39m
+   [31m❯[39m bet [2m(1)[22m
+[31m     [31m×[31m reserves for the session player with the match's odds and payout, then debits, and signs a ticket[39m[32m 12[2mms[22m[39m
+   [31m❯[39m bet: rejections and refusals [2m(2)[22m
+[31m     [31m×[31m never debits a rejected bet[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m refuses a body that names a player, odds or a payout, an unknown pick, or no session[39m[32m 16[2mms[22m[39m
+   [31m❯[39m bet: a retried attempt is the same bet [2m(4)[22m
+[31m     [31m×[31m derives the reserveId from the key and the player[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m reports a DEBITED bet after the price moved, with its ticket and no new money call[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m reports a SETTLED bet after the price moved, with its ticket and no new money call[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m debits a bet that was reserved but never debited[39m[32m 2[2mms[22m[39m
+   [31m❯[39m bet: a retry that cannot simply report the bet [2m(7)[22m
+[31m     [31m×[31m answers 409 for a CANCELLED bet, moving nothing[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m answers 409 for a EXPIRED bet, moving nothing[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m refuses a key that already names a different bet[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m reports the bet when the reserve answers 409 because the first attempt got there first[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m keeps the 409 when no bet exists (the earlier attempt was rejected)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m asks again for a lost debit answer and keeps the ticket[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m answers an error when the debit stays unanswered, and the retry recovers the ticket[39m[32m 1[2mms[22m[39m
+   [31m❯[39m bet: a pick that is gone or moved [2m(4)[22m
+[31m     [31m×[31m rejects a selection the match no longer offers, with nothing reserved or debited[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a market the match no longer offers, with nothing reserved or debited[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a price other than the one on offer, with nothing reserved or debited[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m rejects a pick of another instance of the match, with nothing reserved or debited[39m[32m 1[2mms[22m[39m
+   [31m❯[39m bet: a suspended market [2m(1)[22m
+[31m     [31m×[31m reaches the API even when the price also moved[39m[32m 1[2mms[22m[39m
+   [32m✓[39m settle [2m(2)[22m
+     [32m✓[39m settles each ticket from the match results: WON pays the signed payout, LOST pays 0.00[32m 4[2mms[22m[39m
+     [32m✓[39m asks for and settles a repeated ticket only once (T116 W2)[32m 3[2mms[22m[39m
+   [32m✓[39m settle: the answer holds only the bettor own outcomes (T47a C1, T47b N1) [2m(1)[22m
+     [32m✓[39m never returns the outcomes of selections the player did not bet on, and names the bet, never a time[32m 1[2mms[22m[39m
+   [32m✓[39m tickets of earlier versions (T47c) [2m(2)[22m
+     [32m✓[39m accepts a ticket of T47a that carries a moment, ignores it, and still names only the bet[32m 1[2mms[22m[39m
+     [32m✓[39m settles a ticket of 18de93a (a minted match, old market names) through the same path[32m 2[2mms[22m[39m
+   [32m✓[39m the view of the match is the player own (T47b N2) [2m(1)[22m
+     [32m✓[39m passes the session player to the API on the match and the list, and none without a session[32m 2[2mms[22m[39m
+   [32m✓[39m match ids: only the catalogue (T47a M4) [2m(1)[22m
+     [32m✓[39m refuses made-up ids on the match route, and accepts the catalogue ones[32m 1[2mms[22m[39m
+   [32m✓[39m catalogue list (T47a) [2m(1)[22m
+     [32m✓[39m lists the catalogue without a session and asks the API only for the catalogue route[32m 0[2mms[22m[39m
+   [32m✓[39m settle: refusals [2m(1)[22m
+     [32m✓[39m refuses another player's ticket, another match's ticket, a forged ticket or no session[32m 3[2mms[22m[39m
+   [32m✓[39m betOutcome [2m(1)[22m
+     [32m✓[39m wins only when every pick is a winning selection[32m 0[2mms[22m[39m
+   [32m✓[39m latest bets (T41b) [2m(2)[22m
+     [32m✓[39m lists only the session player's latest bets, asking the API for that one player[32m 1[2mms[22m[39m
+     [32m✓[39m defaults and clamps the limit, and needs a session[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m26 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 27[2mms[22m[39m
+   [32m✓[39m slip math (contract helpers, no float) [2m(3)[22m
+     [32m✓[39m multiplies the odds and rounds the payout once, half up[32m 2[2mms[22m[39m
+     [32m✓[39m returns null for an empty slip or an invalid stake[32m 0[2mms[22m[39m
+     [32m✓[39m validates the stake as a positive money string[32m 0[2mms[22m[39m
+   [32m✓[39m normalizeStake: what a player types becomes a Money string (T71) [2m(13)[22m
+     [32m✓[39m "10" -> "10.00"[32m 0[2mms[22m[39m
+     [32m✓[39m "10.5" -> "10.50"[32m 0[2mms[22m[39m
+     [32m✓[39m "10,5" -> "10.50"[32m 0[2mms[22m[39m
+     [32m✓[39m "10,25" -> "10.25"[32m 0[2mms[22m[39m
+     [32m✓[39m "  7 " -> "7.00"[32m 0[2mms[22m[39m
+     [32m✓[39m "10.00" -> "10.00"[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "abc" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "1.234" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "1,2,3" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "-5" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves "1e3" invalid[32m 0[2mms[22m[39m
+     [32m✓[39m leaves ".5" invalid[32m 0[2mms[22m[39m
+   [31m❯[39m slip store [2m(4)[22m
+     [32m✓[39m adds up to three selections and refuses the fourth[32m 1[2mms[22m[39m
+     [32m✓[39m replaces the pick of the same market and removes on a second click[32m 1[2mms[22m[39m
+     [32m✓[39m holds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)[32m 0[2mms[22m[39m
+[31m     [31m×[31m starts a new slip on another fixture of the same id, instead of removing the old pick (T124)[39m[32m 5[2mms[22m[39m
+   [32m✓[39m placeBet (through the player BFF, D913) [2m(1)[22m
+     [32m✓[39m sends the match, the stake and the picks with the price shown: no player or payout[32m 6[2mms[22m[39m
+   [32m✓[39m placeBet: rejections and errors [2m(3)[22m
+     [32m✓[39m returns the reasons of a rejected bet with the unchanged balance[32m 1[2mms[22m[39m
+     [32m✓[39m reports an API error code[32m 1[2mms[22m[39m
+     [32m✓[39m refuses an invalid stake or an empty slip before calling the BFF[32m 1[2mms[22m[39m
+   [32m✓[39m settleOpenBets [2m(2)[22m
+     [32m✓[39m hands back only the match's tickets; the server decides result and payout[32m 1[2mms[22m[39m
+     [32m✓[39m splits a long list into calls the BFF accepts, and does nothing without bets[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/slip-t68.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1277[2mms[22m[39m
+   [31m❯[39m slip: a pick that is no longer offered [2m(5)[22m
+     [32m✓[39m says so when the match stopped offering its market, disables Place bet and lets the player remove it[32m 170[2mms[22m[39m
+     [32m✓[39m says so when its market is suspended, disables Place bet and lets the player remove it[32m 39[2mms[22m[39m
+[31m     [31m×[31m says so when its id now plays another fixture at the same price (T124), disables Place bet and lets the player remove it[39m[33m 1022[2mms[22m[39m
+     [32m✓[39m reads the match again after a rejected price, so the new one is there to accept[32m 40[2mms[22m[39m
+[31m     [31m×[31m has the labels in every language[39m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m22 failed[39m[22m[2m | [22m[1m[32m44 passed[39m[22m[90m (66)[39m
+[2m   Start at [22m 22:13:54
+[2m   Duration [22m 3.01s[2m (tests 30%, transform 26%, environment 19%, import 14%, setup 10%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/handlers.test.ts test/slip-t68.test.tsx test/betting-logic.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797718434654 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 22 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/betting-logic.test.ts[2m > [22mslip store[2m > [22mstarts a new slip on another fixture of the same id, instead of removing the old pick (T124)
+[31m[1mAssertionError[22m: expected 'removed' to be 'added' // Object.is equality[39m
+
+Expected: [32m"[7madd[27med"[39m
+Received: [31m"[7mremov[27med"[39m
+
+[36m [2m❯[22m test/betting-logic.test.ts:[2m99:27[22m[39m
+    [90m 97|[39m     [34mtoggle[39m([34mselection[39m([32m'total_goals'[39m[33m,[39m [32m'over'[39m))[33m;[39m
+    [90m 98|[39m     const later = { ...selection('match_winner', 'home'), startsAt: '2…
+    [90m 99|[39m     [34mexpect[39m([34mtoggle[39m(later))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m100|[39m     [34mexpect[39m(useSlipStore[33m.[39m[34mgetState[39m()[33m.[39mselections)[33m.[39m[34mtoEqual[39m([later])[33m;[39m
+    [90m101|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-t68.test.tsx[2m > [22mslip: a pick that is no longer offered[2m > [22msays so when its id now plays another fixture at the same price (T124), disables Place bet and lets the player remove it
+[31m[1mError[22m[39m: It looks like undefined was passed instead of a matcher. Did you do something like getByText(undefined)?
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"space-y-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mdir[39m=[32m"ltr"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-orientation[39m=[32m"horizontal"[39m
+          [33mclass[39m=[32m"inline-flex gap-1 rounded-md bg-secondary p-1 w-full"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mrole[39m=[32m"tablist"[39m
+          [33mstyle[39m=[32m"outline: medium;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_6_-content-slip"[39m
+            [33maria-selected[39m=[32m"true"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"active"[39m
+            [33mid[39m=[32m"radix-_r_6_-trigger-slip"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSlip[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_6_-content-bets"[39m
+            [33maria-selected[39m=[32m"false"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"inactive"[39m
+            [33mid[39m=[32m"radix-_r_6_-trigger-bets"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMy bets[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_6_-trigger-slip"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"active"[39m
+          [33mid[39m=[32m"radix-_r_6_-content-slip"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mstyle[39m=[32m""[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+            [36m>[39m
+              [0m1 selection[0m
+            [36m</p>[39m
+            [36m<ul[39m
+              [33maria-label[39m=[32m"Bet slip"[39m
+              [33mclass[39m=[32m"my-2 space-y-2"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"min-w-0"[39m
+                [36m>[39m
+                  [0mMatch winner[0m
+                  [0m ·[0m
+                  [0m [0m
+                  [0mHome[0m
+                  [0m [0m
+                  [36m<strong[39m
+                    [33mclass[39m=[32m"text-success"[39m
+                  [36m>[39m
+                    [0m1.80[0m
+                  [36m</strong>[39m
+                [36m</span>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove selection"[39m
+                  [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-ghost"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-trash lucide-trash-2 size-4"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"24"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"24"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M10 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M14 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M3 6h18"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+            [36m<p>[39m
+              [0mTotal odds[0m
+              [0m: [0m
+              [36m<strong>[39m
+                [0m1.80[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"mt-3 block text-sm font-semibold"[39m
+              [33mfor[39m=[32m"stake"[39m
+            [36m>[39m
+              [0mStake[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"gnr-input"[39m
+              [33mid[39m=[32m"stake"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mvalue[39m=[32m"10.00"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mt-2"[39m
+            [36m>[39m
+              [0mPotential payout[0m
+              [0m:[0m
+              [0m [0m
+              [36m<strong>[39m
+                [0m$18.00[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-primary gnr-btn-lg mt-3 w-full"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPlace bet[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_6_-trigger-bets"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"inactive"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"radix-_r_6_-content-bets"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m assertNotNullOrUndefined ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/matches.js:[2m12:11[22m[39m
+[90m [2m❯[22m matches ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/matches.js:[2m35:3[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/queries/text.js:[2m31:68[22m[39m
+[90m [2m❯[22m queryAllByText ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/queries/text.js:[2m31:53[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m74:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[90m [2m❯[22m container.container ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m87:14[22m[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-t68.test.tsx[2m > [22mslip: a pick that is no longer offered[2m > [22mhas the labels in every language
+[31m[1mAssertionError[22m: expected undefined to be truthy[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/slip-t68.test.tsx:[2m141:33[22m[39m
+    [90m139|[39m       [34mexpect[39m(slip[33m.[39mnotOffered)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m140|[39m       [34mexpect[39m(slip[33m.[39msuspended)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m141|[39m       [34mexpect[39m(slip[33m.[39motherFixture)[33m.[39m[34mtoBeTruthy[39m()[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m142|[39m }
+    [90m143|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet[2m > [22mreserves for the session player with the match's odds and payout, then debits, and signs a ticket
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'ACCEPTED', …(1) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "ACCEPTED",[39m
+[32m-   "potentialPayout": "23.00",[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "21b1d6ed-00a1-4cb8-9db0-9851497df77e",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m259:18[22m[39m
+    [90m257|[39m       potentialPayout[33m:[39m string[33m;[39m
+    [90m258|[39m     }[33m;[39m
+    [90m259|[39m     expect(body).toMatchObject({ decision: 'ACCEPTED', potentialPayout…
+    [90m   |[39m                  [31m^[39m
+    [90m260|[39m     [34mexpect[39m(sent[33m.[39m[34mmap[39m((call) [33m=>[39m call[33m.[39mpath))[33m.[39m[34mtoEqual[39m([
+    [90m261|[39m       [33mBETS_PATH[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: rejections and refusals[2m > [22mnever debits a rejected bet
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'REJECTED', …(1) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "REJECTED",[39m
+[32m-   "reasonCodes": [[39m
+[32m-     "STAKE_ABOVE_MAX",[39m
+[32m-   ],[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "c09ae691-082a-4553-bee4-bb86f30b3a6e",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m300:35[22m[39m
+    [90m298|[39m     reserveDecision [33m=[39m [32m'REJECTED'[39m[33m;[39m
+    [90m299|[39m     const response = await handleBet(request('/api/wallet/bet', 'web-a…
+    [90m300|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                   [31m^[39m
+    [90m301|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+    [90m302|[39m       reasonCodes[33m:[39m [[32m'STAKE_ABOVE_MAX'[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: rejections and refusals[2m > [22mrefuses a body that names a player, odds or a payout, an unknown pick, or no session
+[31m[1mAssertionError[22m: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m329:91[22m[39m
+    [90m327|[39m       { ...slip, picks: [{ market: 'match_winner', selectionId: 'home'…
+    [90m328|[39m     ]) {
+    [90m329|[39m       expect((await handleBet(request('/api/wallet/bet', 'web-abc', bo…
+    [90m   |[39m                                                                                           [31m^[39m
+    [90m330|[39m     }
+    [90m331|[39m     expect((await handleBet(request('/api/wallet/bet', null, slip), de…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retried attempt is the same bet[2m > [22mderives the reserveId from the key and the player
+[31m[1mAssertionError[22m: expected undefined not to be undefined // Object.is equality[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m388:56[22m[39m
+    [90m386|[39m     [34mexpect[39m(([35mawait[39m [34mpress[39m())[33m.[39mjson[33m.[39mreserveId)[33m.[39m[34mtoBe[39m(first)[33m;[39m
+    [90m387|[39m     [35mconst[39m otherKey [33m=[39m { [33m...[39mslip[33m,[39m key[33m:[39m [32m'attempt-0000000000000002'[39m }[33m;[39m
+    [90m388|[39m     [34mexpect[39m(([35mawait[39m [34mpress[39m(otherKey))[33m.[39mjson[33m.[39mreserveId)[33m.[39mnot[33m.[39m[34mtoBe[39m(first)[33m;[39m
+    [90m   |[39m                                                        [31m^[39m
+    [90m389|[39m     expect((await press(slip, 'web-victim')).json.reserveId).not.toBe(…
+    [90m390|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retried attempt is the same bet[2m > [22mreports a DEBITED bet after the price moved, with its ticket and no new money call
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'ACCEPTED', …(2) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "ACCEPTED",[39m
+[32m-   "potentialPayout": "23.00",[39m
+[32m-   "reserveId": "",[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "b6d1a31f-9efb-4195-9201-273da071e61e",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m398:20[22m[39m
+    [90m396|[39m       currentMatch [33m=[39m moved[33m;[39m
+    [90m397|[39m       [35mconst[39m { json } [33m=[39m [35mawait[39m [34mpress[39m()[33m;[39m
+    [90m398|[39m       expect(json).toMatchObject({ decision: 'ACCEPTED', reserveId, po…
+    [90m   |[39m                    [31m^[39m
+    [90m399|[39m       expect(readTicket(json.ticket ?? '', SECRET)).toMatchObject({ re…
+    [90m400|[39m       [34mexpect[39m([34mpaths[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/v1/wallet/reserve'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retried attempt is the same bet[2m > [22mreports a SETTLED bet after the price moved, with its ticket and no new money call
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'ACCEPTED', …(2) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "ACCEPTED",[39m
+[32m-   "potentialPayout": "23.00",[39m
+[32m-   "reserveId": "",[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "fd45c23b-c226-417e-8d60-31aba4c9dd27",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m398:20[22m[39m
+    [90m396|[39m       currentMatch [33m=[39m moved[33m;[39m
+    [90m397|[39m       [35mconst[39m { json } [33m=[39m [35mawait[39m [34mpress[39m()[33m;[39m
+    [90m398|[39m       expect(json).toMatchObject({ decision: 'ACCEPTED', reserveId, po…
+    [90m   |[39m                    [31m^[39m
+    [90m399|[39m       expect(readTicket(json.ticket ?? '', SECRET)).toMatchObject({ re…
+    [90m400|[39m       [34mexpect[39m([34mpaths[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/v1/wallet/reserve'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retried attempt is the same bet[2m > [22mdebits a bet that was reserved but never debited
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'ACCEPTED', reserveId: '' }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "ACCEPTED",[39m
+[32m-   "reserveId": "",[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "ffb7e671-84a6-4d8f-bb0c-63adfc476232",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m408:34[22m[39m
+    [90m406|[39m     [35mconst[39m reserveId [33m=[39m [35mawait[39m [34mplacedIn[39m([32m'RESERVED'[39m)[33m;[39m
+    [90m407|[39m     currentMatch [33m=[39m moved[33m;[39m
+    [90m408|[39m     expect((await press()).json).toMatchObject({ decision: 'ACCEPTED',…
+    [90m   |[39m                                  [31m^[39m
+    [90m409|[39m     [34mexpect[39m([34mpaths[39m())[33m.[39m[34mtoContain[39m([32m'/v1/wallet/debit'[39m)[33m;[39m
+    [90m410|[39m     [34mexpect[39m([34mpaths[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/v1/wallet/reserve'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22manswers 409 for a CANCELLED bet, moving nothing
+[31m[1mAssertionError[22m: expected { status: 400, json: { …(3) } } to match object { status: 409, …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "json": {[22m
+[32m-     "code": "INVALID_STATE",[39m
+[31m+     "code": "VALIDATION_FAILED",[39m
+[2m    },[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 400,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m420:27[22m[39m
+    [90m418|[39m   ])('answers 409 for a %s bet, moving nothing', async (state, code) =…
+    [90m419|[39m     [35mawait[39m [34mplacedIn[39m(state)[33m;[39m
+    [90m420|[39m     expect(await press()).toMatchObject({ status: 409, json: { code } …
+    [90m   |[39m                           [31m^[39m
+    [90m421|[39m     [34mexpect[39m([34mpaths[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/v1/wallet/debit'[39m)[33m;[39m
+    [90m422|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22manswers 409 for a EXPIRED bet, moving nothing
+[31m[1mAssertionError[22m: expected { status: 400, json: { …(3) } } to match object { status: 409, …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "json": {[22m
+[32m-     "code": "RESERVE_EXPIRED",[39m
+[31m+     "code": "VALIDATION_FAILED",[39m
+[2m    },[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 400,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m420:27[22m[39m
+    [90m418|[39m   ])('answers 409 for a %s bet, moving nothing', async (state, code) =…
+    [90m419|[39m     [35mawait[39m [34mplacedIn[39m(state)[33m;[39m
+    [90m420|[39m     expect(await press()).toMatchObject({ status: 409, json: { code } …
+    [90m   |[39m                           [31m^[39m
+    [90m421|[39m     [34mexpect[39m([34mpaths[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'/v1/wallet/debit'[39m)[33m;[39m
+    [90m422|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22mrefuses a key that already names a different bet
+[31m[1mAssertionError[22m: expected { status: 400, json: { …(3) } } to match object { status: 409, …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "json": {[22m
+[32m-     "code": "IDEMPOTENCY_CONFLICT",[39m
+[31m+     "code": "VALIDATION_FAILED",[39m
+[2m    },[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 400,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m426:54[22m[39m
+    [90m424|[39m   [34mit[39m([32m'refuses a key that already names a different bet'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m425|[39m     [35mawait[39m [34mplacedIn[39m([32m'DEBITED'[39m)[33m;[39m
+    [90m426|[39m     [34mexpect[39m([35mawait[39m [34mpress[39m({ [33m...[39mslip[33m,[39m stake[33m:[39m [32m'20.00'[39m }))[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                                      [31m^[39m
+    [90m427|[39m       status[33m:[39m [34m409[39m[33m,[39m
+    [90m428|[39m       json[33m:[39m { code[33m:[39m [32m'IDEMPOTENCY_CONFLICT'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22mreports the bet when the reserve answers 409 because the first attempt got there first
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'ACCEPTED', reserveId: '' }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "ACCEPTED",[39m
+[32m-   "reserveId": "",[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "a708466a-2ae5-485b-ae81-4292a520f3f4",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m440:34[22m[39m
+    [90m438|[39m       listed [33m=[39m hidden[33m;[39m
+    [90m439|[39m     }[33m;[39m
+    [90m440|[39m     expect((await press()).json).toMatchObject({ decision: 'ACCEPTED',…
+    [90m   |[39m                                  [31m^[39m
+    [90m441|[39m   })[33m;[39m
+    [90m442|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22mkeeps the 409 when no bet exists (the earlier attempt was rejected)
+[31m[1mAssertionError[22m: expected { status: 400, json: { …(3) } } to match object { status: 409, …(1) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "json": {[22m
+[32m-     "code": "IDEMPOTENCY_CONFLICT",[39m
+[31m+     "code": "VALIDATION_FAILED",[39m
+[2m    },[22m
+[32m-   "status": 409,[39m
+[31m+   "status": 400,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m445:27[22m[39m
+    [90m443|[39m   it('keeps the 409 when no bet exists (the earlier attempt was reject…
+    [90m444|[39m     reserveConflict [33m=[39m () [33m=>[39m undefined[33m;[39m
+    [90m445|[39m     expect(await press()).toMatchObject({ status: 409, json: { code: '…
+    [90m   |[39m                           [31m^[39m
+    [90m446|[39m   })[33m;[39m
+    [90m447|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22masks again for a lost debit answer and keeps the ticket
+[31m[1mAssertionError[22m: expected undefined to be 'ACCEPTED' // Object.is equality[39m
+
+[32m- Expected:[39m
+"ACCEPTED"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m451:27[22m[39m
+    [90m449|[39m     lostDebits [33m=[39m [34m1[39m[33m;[39m
+    [90m450|[39m     [35mconst[39m { json } [33m=[39m [35mawait[39m [34mpress[39m()[33m;[39m
+    [90m451|[39m     [34mexpect[39m(json[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m452|[39m     [34mexpect[39m([34mreadTicket[39m(json[33m.[39mticket [33m??[39m [32m''[39m[33m,[39m [33mSECRET[39m))[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m453|[39m     expect(paths().filter((path) => path === '/v1/wallet/debit')).toHa…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a retry that cannot simply report the bet[2m > [22manswers an error when the debit stays unanswered, and the retry recovers the ticket
+[31m[1mAssertionError[22m: expected 400 to be 502 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 502[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m458:36[22m[39m
+    [90m456|[39m   it('answers an error when the debit stays unanswered, and the retry …
+    [90m457|[39m     lostDebits [33m=[39m [34m2[39m[33m;[39m
+    [90m458|[39m     [34mexpect[39m(([35mawait[39m [34mpress[39m())[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m502[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m459|[39m     const reserve = sent.find((call) => call.path === '/v1/wallet/rese…
+    [90m460|[39m     [35mconst[39m reserveId [33m=[39m reserve[33m?.[39mbody[33m?.[39m[[32m'reserveId'[39m] [35mas[39m string[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a pick that is gone or moved[2m > [22mrejects a selection the match no longer offers, with nothing reserved or debited
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a pick that is gone or moved[2m > [22mrejects a market the match no longer offers, with nothing reserved or debited
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a pick that is gone or moved[2m > [22mrejects a price other than the one on offer, with nothing reserved or debited
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a pick that is gone or moved[2m > [22mrejects a pick of another instance of the match, with nothing reserved or debited
+[31m[1mAssertionError[22m: expected 400 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/player/handlers.test.ts:[2m483:29[22m[39m
+    [90m481|[39m   ])('rejects %s, with nothing reserved or debited', async (_name, cha…
+    [90m482|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mplace[39m({ [33m...[39mslip[33m.[39mpicks[[34m0[39m][33m,[39m [33m...[39mchange })[33m;[39m
+    [90m483|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m484|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m485|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/handlers.test.ts[2m > [22mbet: a suspended market[2m > [22mreaches the API even when the price also moved
+[31m[1mAssertionError[22m: expected [] to include '/v1/wallet/reserve'[39m
+[36m [2m❯[22m test/player/handlers.test.ts:[2m504:43[22m[39m
+    [90m502|[39m     const moved = { ...slip, picks: [{ ...slip.picks[0], odds: '2.40' …
+    [90m503|[39m     await handleBet(request('/api/wallet/bet', 'web-abc', moved), deps…
+    [90m504|[39m     expect(sent.map((call) => call.path)).toContain('/v1/wallet/reserv…
+    [90m   |[39m                                           [31m^[39m
+    [90m505|[39m     expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/de…
+    [90m506|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯[22m[39m
+

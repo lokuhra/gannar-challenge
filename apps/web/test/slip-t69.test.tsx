@@ -54,6 +54,7 @@ function pick(market: string, selectionId: string, odds: string): void {
     label: selectionId,
     odds,
     isLive: true,
+    startsAt: liveMatch().startsAt,
   });
 }
 
