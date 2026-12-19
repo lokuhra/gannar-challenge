@@ -5,6 +5,7 @@ import { Lock } from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
+import { useOddsText } from '../betting/format-odds';
 import { useSlipStore } from '../betting/slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import { useLabels } from './labels';
@@ -99,6 +100,7 @@ export function OddsButton({
 }): ReactElement {
   const t = useTranslations();
   const labels = useLabels();
+  const oddsText = useOddsText();
   const { active, pick } = useSlipPick(match, market, selection);
   const text = labels.selection(match, market.market, selection.label);
   const flash = useOddsFlash(selection.odds);
@@ -121,7 +123,7 @@ export function OddsButton({
           : 'flex h-10 items-center justify-between gap-3 px-3 text-left text-sm',
       )}
     >
-      <Face variant={variant} active={active} text={text} odds={selection.odds} />
+      <Face variant={variant} active={active} text={text} odds={oddsText(selection.odds)} />
       {locked ? (
         <>
           <Lock aria-hidden={true} className="size-3.5 shrink-0" />

@@ -57,7 +57,7 @@ export function DecisionsTable({
               <TableCell label={t('common.reason')}>
                 {decision.reasonCodes.length === 0
                   ? t('common.none')
-                  : decision.reasonCodes.map((code) => t(`reason.${code}`)).join(', ')}
+                  : decision.reasonCodes.map((code) => t(`reason.${code}`)).join(' · ')}
               </TableCell>
               <TableCell label={t('common.level')}>
                 <LevelBadge level={decision.riskLevel} />

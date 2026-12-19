@@ -10,6 +10,8 @@
 /* AA (CA-9, D911): the brand's text-400 (#7d7e97) gives ~4.0:1 on the card surfaces; descriptions use text-300. */
 :root {
   --gnr-muted-foreground: var(--gnr-text-300);
+  /* The UI is dark only: native scrollbars and date pickers must not be white (T71) */
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -85,22 +87,33 @@
   .ui-stacked tr {
     margin-bottom: 0.75rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--gnr-border, rgb(255 255 255 / 0.12));
+    border: 1px solid var(--gnr-table-border);
     border-radius: 0.75rem;
+    background: var(--gnr-table-stripe);
   }
-  .ui-stacked td {
+  /* The desktop pill rows (stripe, rounded ends, nowrap, fixed height) must not leak into the cards:
+     they hid the labels behind a second background and pushed long text past the panel (T71). */
+  .gnr-table.ui-stacked tbody tr:nth-child(n) td {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 1rem;
+    height: auto;
+    min-height: 2rem;
     padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .ui-stacked td[data-label]::before {
     content: attr(data-label);
     flex: none;
     font-weight: 600;
     text-align: left;
-    color: var(--gnr-muted, inherit);
+    color: var(--gnr-table-heading);
   }
 }
 .gnr-sidebar-item:focus-visible {

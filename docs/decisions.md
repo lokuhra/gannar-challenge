@@ -842,3 +842,30 @@ No pair had more errors at 300. The price is a deeper queue, so a worse tail in 
 **Decision.** `loadtest/k6/src/public-load.ts` (`node loadtest/run.ts public --url https://host`) drives the browser routes only, from one source address, at 60 iterations a minute of 5 requests (5 req/s, 53% of the per-replica limit) for 3 minutes; the runner refuses above 80% of the limit (92 iterations a minute). 429 is counted apart (`rate_limited`, share under 1%), every other non-200 is an error (`unexpected_errors` == 0), bet and settle p99 < 300 ms.
 **Why.** The brief example of 60 req/s cannot be met from one address: 300 requests a minute per web replica and two replicas give 600 a minute, 10 req/s at the very most (`limits.ts`, D913), and the login limit (20 a minute per replica, D149) caps the virtual users at one login each. Above the limit the run would measure the limiter. More load means more source addresses, not a higher rate.
 **Discarded.** Raising or bypassing the limits for the test (it must exercise the production configuration); a scenario through the provider API (needs the key, which a browser cannot reach, and is T16's job); one login per iteration (blows the login limit).
+
+## D936 - The home list opens on Live only when Live has at least 3 cards (2026-12-19, T71 QA pass, lane B)
+
+**Problem.** `docs/e2e-live-list-findings.md` section 4. The demo clock keeps one match in play (two for the 2 minutes of full time), so for about 93 % of the time the home opened on a Live tab with one card, often a finished match showing "Match finished", and a reviewer had to find the next click to see any odds. Seen in the QA pass at 1280 px: first screen = one FT card, no prices.
+**Decision.** Recommended and implemented (reverses the D935 "owner's call" discard, now that the owner asked for the QA decision): `defaultSection` (`features/sportsbook/model.ts`) opens on Live when it has 3 or more cards, otherwise on the first non-Live section with matches (Today, Tomorrow, Upcoming), and on Live when nothing else has cards. The Live tab stays one click away with its count; the `/live` page is unchanged (Live only); a tab the player picks always wins. Unit tests in `test/sportsbook-model.test.ts` (red first), list tests open Live explicitly.
+**Discarded.** Keeping Live-first: honest for a real book with dozens of live matches, but here it shows the worst first screen. Hiding the Live tab when it is thin: loses the "live" signal that the product has.
+
+## D937 - QA pass: what a reviewer would click, and the faults it found (2026-12-19, T71, lane B)
+
+Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/pt, 390 and 1280 px, player and back office, signed out and in. Before/after screenshots of the real problems are in `docs/test-evidence/T71-qa/`; red/green runs are saved by task `T71`.
+
+| Fault | Fix |
+|---|---|
+| Home opens on one finished live card (D936) | opens on the first upcoming section when Live has < 3 cards |
+| Stake `10` or `10,5` refused; only `10.00` worked | `normalizeStake` (accepts `10`, `10.5`, `10,5`); the API still gets `10.00` |
+| Odds showed `1.56` next to `US$ 1.000,00` in es/pt (conventions/01 says Intl, `formatOddsForLocale` existed unused) | `useOddsText`: `1,56` in es/pt on buttons, slip, total and changed-odds notice; e2e price regex takes `.` or `,` |
+| Empty slip said "pick up to 3" but only one selection can be placed; es mixed voseo ("Elegí", "Podés") with tú | slip empty text says "a selection"; es is tú only; `packages/i18n/test/tone.test.ts` guards both |
+| pt decisions table pushed the whole page 48 px sideways (a `sr-only` cell label escaped the scroll box) | `TablePanel` is `relative`; `color-scheme: dark` so native scrollbars and date pickers are not white |
+| Stacked table cards on a phone: labels unreadable behind the stripe, long reasons clipped | stacked cells reset the pill-row styles and wrap |
+| Rules form: empty Live limits looked unfinished | placeholder "Same as base" |
+| Back office reasons read "A, B" with a capital B | joined with " · " |
+| Simulator profile weights misaligned when a label takes two lines | inputs align at the bottom of the cell |
+| Live row: the PREVIEW tag ran under the stat icons in the narrow column | the time/badge group wraps |
+
+**Checked and fine:** no sideways scroll anywhere else (30 player and 30 back-office page/locale/width combinations), every empty state has a sentence, wrong login and rejected bets read as sentences in all three languages (all 19 reason and 13 error codes have a text in en/es/pt; no raw code can show), account menu and reset (disabled with the reason when not needed), event page, my bets, simulator, players, rules, operations, responsible gaming.
+**Left as is (noted):** the anonymous `GET /api/player/me` returns 401 on every page, which shows as one red line in the browser console; it is how the session probe works and the page handles it. Date inputs show the browser's `mm/dd/yyyy` placeholder whatever the language (native control).
+EOF

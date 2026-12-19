@@ -351,7 +351,8 @@ function ProfileWeight({
 }): ReactElement {
   const tProfile = useTranslations('profile');
   return (
-    <label className="space-y-1">
+    // Labels of one or two lines share a row: the inputs line up at the bottom of the cell
+    <label className="flex flex-col justify-end gap-1">
       <span className="block text-sm">{tProfile(profile)}</span>
       <Input
         type="number"

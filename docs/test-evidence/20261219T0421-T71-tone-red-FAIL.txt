@@ -1,0 +1,105 @@
+command:   scripts\pnpm.cmd --filter i18n exec vitest run test/tone.test.ts
+timestamp: 2026-12-19T04:21:19.057Z
+commit:    b1dc9f3
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+
+ [31m❯[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 14[2mms[22m[39m
+   [31m❯[39m Spanish uses one register [2m(1)[22m
+[31m     [31m×[31m has no voseo forms[39m[32m 8[2mms[22m[39m
+   [31m❯[39m the slip does not promise what it cannot place [2m(3)[22m
+[31m     [31m×[31m en: the empty slip does not say "3 selections"[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m es: the empty slip does not say "3 selections"[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m pt: the empty slip does not say "3 selections"[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 04:21:18
+[2m   Duration [22m 287ms[2m (transform 65%, import 23%, tests 9%, worker 3%)[22m
+
+undefined
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/tone.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mSpanish uses one register[2m > [22mhas no voseo forms
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Podés agregar hasta {max, plural, one {# selección} other {# selecciones}}",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/tone.test.ts:[2m16:19[22m[39m
+    [90m 14|[39m   [34mit[39m([32m'has no voseo forms'[39m[33m,[39m () [33m=>[39m {
+    [90m 15|[39m     const found = strings(getMessages('es')).filter((text) => VOSEO.te…
+    [90m 16|[39m     [34mexpect[39m(found)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 17|[39m   })[33m;[39m
+    [90m 18|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mthe slip does not promise what it cannot place[2m > [22men: the empty slip does not say "3 selections"
+[31m[1mAssertionError[22m: expected 'Pick up to 3 selections to build your…' not to match /\b3\b/[39m
+
+[32m- Expected:[39m
+/\b3\b/
+
+[31m+ Received:[39m
+"Pick up to 3 selections to build your bet"
+
+[36m [2m❯[22m test/tone.test.ts:[2m22:48[22m[39m
+    [90m 20|[39m [34mdescribe[39m([32m'the slip does not promise what it cannot place'[39m[33m,[39m () [33m=>[39m {
+    [90m 21|[39m   it.each(['en', 'es', 'pt'] as const)('%s: the empty slip does not sa…
+    [90m 22|[39m     [34mexpect[39m([34mgetMessages[39m(locale)[33m.[39mslip[33m.[39mempty)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/\b3\b/[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 23|[39m   })[33m;[39m
+    [90m 24|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mthe slip does not promise what it cannot place[2m > [22mes: the empty slip does not say "3 selections"
+[31m[1mAssertionError[22m: expected 'Elegí hasta 3 selecciones para armar …' not to match /\b3\b/[39m
+
+[32m- Expected:[39m
+/\b3\b/
+
+[31m+ Received:[39m
+"Elegí hasta 3 selecciones para armar tu apuesta"
+
+[36m [2m❯[22m test/tone.test.ts:[2m22:48[22m[39m
+    [90m 20|[39m [34mdescribe[39m([32m'the slip does not promise what it cannot place'[39m[33m,[39m () [33m=>[39m {
+    [90m 21|[39m   it.each(['en', 'es', 'pt'] as const)('%s: the empty slip does not sa…
+    [90m 22|[39m     [34mexpect[39m([34mgetMessages[39m(locale)[33m.[39mslip[33m.[39mempty)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/\b3\b/[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 23|[39m   })[33m;[39m
+    [90m 24|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mthe slip does not promise what it cannot place[2m > [22mpt: the empty slip does not say "3 selections"
+[31m[1mAssertionError[22m: expected 'Escolha até 3 seleções para montar su…' not to match /\b3\b/[39m
+
+[32m- Expected:[39m
+/\b3\b/
+
+[31m+ Received:[39m
+"Escolha até 3 seleções para montar sua aposta"
+
+[36m [2m❯[22m test/tone.test.ts:[2m22:48[22m[39m
+    [90m 20|[39m [34mdescribe[39m([32m'the slip does not promise what it cannot place'[39m[33m,[39m () [33m=>[39m {
+    [90m 21|[39m   it.each(['en', 'es', 'pt'] as const)('%s: the empty slip does not sa…
+    [90m 22|[39m     [34mexpect[39m([34mgetMessages[39m(locale)[33m.[39mslip[33m.[39mempty)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/\b3\b/[39m)[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m 23|[39m   })[33m;[39m
+    [90m 24|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
