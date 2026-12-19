@@ -1,0 +1,69 @@
+command:   sh C:/Users/leand/AppData/Local/Temp/claude/s/259355851466/scratchpad/t60seq.sh head-t60-order
+timestamp: 2026-12-19T12:35:11.303Z
+commit:    a38458b
+exit code: 0
+------------------------------------------------------------
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  iterations  count>=252450
+  PASS  dropped_iterations  count<=300
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  http_reqs: 299921 (995.4379331138814/s)
+reconciliation after: OK (clean: true); saved 20261219T1228-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=60
+  FAIL  http_req_failed  rate==0
+  FAIL  server_errors  count==0
+  http_reqs: 58918 (940.4819691529317/s)
+reconciliation after: OK (clean: true); saved 20261219T1233-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  overdrafts_seen  count==0
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  bets_accepted  count<=10
+  http_reqs: 402 (412.77709056096694/s)
+reconciliation after: OK (clean: true); saved 20261219T1235-T16-same-player-burst.md
+
+ALL SCENARIOS PASSED
+| reserve | 113.7 | 140.4 | 172 | 181.3 |
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  overdrafts_seen  count==0
+  PASS  http_req_failed  rate==0
+  PASS  bets_accepted  count<=10
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  server_errors  count==0
+  http_reqs: 402 (445.4767744433671/s)
+reconciliation after: OK (clean: true); saved 20261219T1235-T16-same-player-burst.md
+
+ALL SCENARIOS PASSED
+| reserve | 107 | 125.8 | 136.6 | 154 |
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  overdrafts_seen  count==0
+  PASS  server_errors  count==0
+  PASS  bets_accepted  count<=10
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  http_req_failed  rate==0
+  http_reqs: 402 (396.8733884021881/s)
+reconciliation after: OK (clean: true); saved 20261219T1235-T16-same-player-burst.md
+
+ALL SCENARIOS PASSED
+| reserve | 113.1 | 157.2 | 163.2 | 166.3 |
+time="2026-12-19T12:34:59Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"

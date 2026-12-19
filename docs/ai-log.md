@@ -527,3 +527,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the failed results next to the passing ones (`hot-event` `dropped_iterations` with K = 8, K = 1 failure, `restart-stack` thresholds); T58 and T60 stay unticked; the slower `same-player-burst` p99 (1,609.5 ms, was 174.5 ms) stated, cause not investigated.
 - Discarded: replacing the earlier chaos misses with the two passing runs.
 - Verified: `docs/test-evidence/*-T91-full-*`.
+
+## T92 (lane A): same-player-burst p99, 174 ms against 1,609 ms
+
+- Asked: tell noise from a regression by repeating the scenario on current main and on the earlier run's commit; do not touch money rules, locks or thresholds.
+- Kept: 16 runs on `a38458b` (same application code as the T60 run): 7 on a fresh stack, 3 right after `hot-event`, 3 after 30 s of quiet, 3 in the T60 order (1,000 req/s for 5 min, `hot-event`, burst); 7 runs on `f63a14c`. Both overlap (p99 132-662 ms and 149-403 ms). The `hot-event` runs inside the series use K = 1 and fail their thresholds as in T60, although the wrapper log is named `-pass`.
+- Discarded: blaming the preceding `hot-event` (not reproduced in its order) or any code change. No fix and no failing test, since there is no regression to pin. The 1.6 s run has no identified cause.
+- Verified: `docs/test-evidence/*-T92-burst-*`, `*-T92-full-*`; reconciliation clean after every burst run.
