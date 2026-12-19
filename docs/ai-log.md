@@ -651,3 +651,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: `up --no-recreate` followed by a second `up`; renaming the old containers.
 - Verified: `*-T110-deploy-migrate-first-red-FAIL.txt`, `*-T110-deploy-migrate-first-pass.txt`, `*-T110-real-failed-migration-pass.txt` (same container ids, running, `/ready` 200; the control loses them), `*-T110-full-static-pass.txt`, `*-T110-full-tests-idle-pass.txt`, `*-T110-quality-pass.txt`, `*-T110-smoke-prod-pass.txt`.
 - Limit: `test/utf8-text-files.test.ts` takes about 4-5 s of its 5 s timeout on this bind mount and fails when builds or another test run share the machine (`*-T110-full-tests-FAIL.txt`).
+
+## T112 - Schedule figures and the slow UTF-8 test (2026-12-19, lane A)
+- Asked: make the UTF-8 repository scan fast without checking fewer files, and correct every statement in the current docs that T107-T110 made stale.
+- Kept: 16 concurrent reads (the cause was about 1,100 sequential reads of a few ms each over the Windows bind mount); a test on a temporary directory with Windows-1252 bytes; corrections in spec 003, both READMEs, the deploy runbook and the video checklist; a note on top of the T67 e2e findings.
+- Discarded: a longer timeout; checking only tracked or only changed files; rewriting the figures inside dated decisions (D146 stays as written, D161 replaces it).
+- Verified: `*-T112-utf8-slow-red-FAIL.txt` (4.9 s), `*-T112-utf8-pass-pass.txt` (under a 2 s timeout), `*-T112-utf8-bad-file-red-FAIL.txt` (a planted bad file is named), `*-T112-full-static-pass.txt`, `*-T112-full-tests-alone-pass.txt`.
+- Limit: two API demo tests (`fixtures.test.ts`, `t47b-generator.test.ts`) take 2.6-2.9 s of their 5 s timeout when run alone and timed out on a busy machine (`*-T112-full-tests-FAIL.txt`).

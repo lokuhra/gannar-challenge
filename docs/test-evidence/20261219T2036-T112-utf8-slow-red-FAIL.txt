@@ -1,0 +1,37 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo utf8 --testTimeout=2000
+timestamp: 2026-12-19T20:36:05.228Z
+commit:    e27c023
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 4859[2mms[22m[39m
+   [31m❯[39m repository hygiene [2m(1)[22m
+[31m     [31m×[31m has only valid UTF-8 text files[39m[33m 4857[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 20:35:59
+[2m   Duration [22m 5.22s[2m (tests 98%, import 1%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797712559542 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/utf8-text-files.test.ts[2m > [22mrepository hygiene[2m > [22mhas only valid UTF-8 text files
+[31m[1mTestTimeoutError[22m: Test timed out in 2000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/utf8-text-files.test.ts:[2m38:3[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m [34mdescribe[39m([32m'repository hygiene'[39m[33m,[39m () [33m=>[39m {
+    [90m 38|[39m   [34mit[39m([32m'has only valid UTF-8 text files'[39m[33m,[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m 39|[39m     [35mconst[39m root [33m=[39m path[33m.[39m[34mresolve[39m([35mimport[39m[33m.[39mmeta[33m.[39mdirname[33m,[39m [32m'..'[39m)[33m;[39m
+    [90m 40|[39m     [35mconst[39m invalid [33m=[39m [34mfindTextFiles[39m(root)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

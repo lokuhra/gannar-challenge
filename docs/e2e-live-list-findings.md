@@ -1,5 +1,7 @@
 # Web e2e on the live list: why 2 of 83 failed on main
 
+> Historical record of the T67 schedule (2026-12-19, before T107). The figures below (one match in play, 30-minute kickoffs, 12 h list window) no longer hold: D161 keeps ten matches in play, with a kickoff every 3 minutes and a 72-minute list window.
+
 Evidence: `docs/test-evidence/20261219T0324-T67-T69-merged-main-web-e2e-FAIL.txt` (2 failed, 81 passed).
 Read from code only: no stack, k6 or e2e was run for this finding.
 
