@@ -103,3 +103,36 @@ describe('public latency report: connection time (T75)', () => {
     expect(text).not.toContain(' bet 200 50 ms');
   });
 });
+
+describe('public latency report: verdict per route and client path (T81)', () => {
+  it('lists bet and settle apart in the verdict, with n and p99 of each', () => {
+    const text = report([
+      ...many('bet', 120, 200),
+      ...many('settle', 80, 50),
+      ...many('wallet', 90, 10),
+    ]).lines.join('\n');
+    expect(text).toContain('CA-5 bet: n=200, p99 120 ms');
+    expect(text).toContain('CA-5 settle: n=50, p99 80 ms');
+  });
+
+  it('says a route with no samples was not measured, with n=0', () => {
+    const text = report([...many('bet', 10, 5), ...many('wallet', 10, 5)]).lines.join('\n');
+    expect(text).toContain('CA-5 settle: n=0, not measured');
+  });
+
+  it('shows the p99 of probe-edge as the client path, without subtracting it', () => {
+    const samples = [
+      ...['bet', 'settle', 'wallet'].flatMap((route) => many(route, 290, 100)),
+      ...many('probe-edge', 40, 100),
+    ];
+    const result = report(samples);
+    expect(result.lines.join('\n')).toContain('client path (probe-edge, n=100): p99 40 ms');
+    expect(result.isWithinBudget).toBe(true);
+  });
+
+  it('states there is no client-path baseline when probe-edge did not run', () => {
+    expect(report(many('bet', 10, 5)).lines.join('\n')).toContain(
+      'client path (probe-edge): not measured',
+    );
+  });
+});

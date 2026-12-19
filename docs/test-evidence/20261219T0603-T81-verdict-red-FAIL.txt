@@ -1,0 +1,144 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo test/latency-report.test.ts
+timestamp: 2026-12-19T06:03:47.187Z
+commit:    a6af358
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+   [32m✓[39m public latency report (T59, CA-5) [2m(6)[22m
+     [32m✓[39m takes the nearest-rank percentile[32m 3[2mms[22m[39m
+     [32m✓[39m reads the durations of a Server-Timing header[32m 1[2mms[22m[39m
+     [32m✓[39m passes when bet, settle and wallet have p99 under 300 ms[32m 3[2mms[22m[39m
+     [32m✓[39m fails when a money route has p99 of 300 ms or more[32m 2[2mms[22m[39m
+     [32m✓[39m fails when a money route was never measured[32m 0[2mms[22m[39m
+     [32m✓[39m does not judge the network probes against the budget[32m 1[2mms[22m[39m
+   [32m✓[39m public latency report: connection time (T75) [2m(3)[22m
+     [32m✓[39m reports the time to connect apart from the wait for the first byte[32m 1[2mms[22m[39m
+     [32m✓[39m shows the connect time of a slow request and keeps the verdict on the full time[32m 0[2mms[22m[39m
+     [32m✓[39m lists every slow request with what is needed to find it in the server logs[32m 0[2mms[22m[39m
+   [31m❯[39m public latency report: verdict per route and client path (T81) [2m(4)[22m
+[31m     [31m×[31m lists bet and settle apart in the verdict, with n and p99 of each[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m says a route with no samples was not measured, with n=0[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m shows the p99 of probe-edge as the client path, without subtracting it[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m states there is no client-path baseline when probe-edge did not run[39m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (13)[39m
+[2m   Start at [22m 06:03:46
+[2m   Duration [22m 322ms[2m (transform 47%, import 24%, tests 22%, worker 6%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797660226157 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report: verdict per route and client path (T81)[2m > [22mlists bet and settle apart in the verdict, with n and p99 of each
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain 'CA-5 bet: n=200, p99 120 ms'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- CA-5 bet: n=200, p99 120 ms[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 200 | 120 | 120 | 120 | 120 | 0 | 0 |[39m
+[31m+ | settle | 50 | 80 | 80 | 80 | 80 | 0 | 0 |[39m
+[31m+ | wallet | 10 | 90 | 90 | 90 | 90 | 0 | 0 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 0[39m
+[31m+[39m
+[31m+ CA-5: p99 under 300 ms on bet, settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m114:18[22m[39m
+    [90m112|[39m       [33m...[39m[34mmany[39m([32m'wallet'[39m[33m,[39m [34m90[39m[33m,[39m [34m10[39m)[33m,[39m
+    [90m113|[39m     ])[33m.[39mlines[33m.[39m[34mjoin[39m([32m'\n'[39m)[33m;[39m
+    [90m114|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m([32m'CA-5 bet: n=200, p99 120 ms'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m115|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m([32m'CA-5 settle: n=50, p99 80 ms'[39m)[33m;[39m
+    [90m116|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report: verdict per route and client path (T81)[2m > [22msays a route with no samples was not measured, with n=0
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain 'CA-5 settle: n=0, not measured'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mCA-5 settle: n=0,[27m not measured[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 5 | 10 | 10 | 10 | 10 | 0 | 0 |[39m
+[31m+ | wallet | 5 | 10 | 10 | 10 | 10 | 0 | 0 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 0[39m
+[31m+[39m
+[31m+ [7mCA-5 NOT met (p99 >= 300 ms or[27m not measured[7m): settle[27m[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m120:18[22m[39m
+    [90m118|[39m   [34mit[39m([32m'says a route with no samples was not measured, with n=0'[39m[33m,[39m () [33m=>[39m {
+    [90m119|[39m     const text = report([...many('bet', 10, 5), ...many('wallet', 10, …
+    [90m120|[39m     [34mexpect[39m(text)[33m.[39m[34mtoContain[39m([32m'CA-5 settle: n=0, not measured'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m121|[39m   })[33m;[39m
+    [90m122|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report: verdict per route and client path (T81)[2m > [22mshows the p99 of probe-edge as the client path, without subtracting it
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain 'client path (probe-edge, n=100): p99 …'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- client path (probe-edge, n=100): p99 40 ms[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 100 | 290 | 290 | 290 | 290 | 0 | 0 |[39m
+[31m+ | settle | 100 | 290 | 290 | 290 | 290 | 0 | 0 |[39m
+[31m+ | wallet | 100 | 290 | 290 | 290 | 290 | 0 | 0 |[39m
+[31m+ | probe-edge | 100 | 40 | 40 | 40 | 40 | 0 | 0 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 0[39m
+[31m+[39m
+[31m+ CA-5: p99 under 300 ms on bet, settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m129:37[22m[39m
+    [90m127|[39m     ][33m;[39m
+    [90m128|[39m     [35mconst[39m result [33m=[39m [34mreport[39m(samples)[33m;[39m
+    [90m129|[39m     expect(result.lines.join('\n')).toContain('client path (probe-edge…
+    [90m   |[39m                                     [31m^[39m
+    [90m130|[39m     [34mexpect[39m(result[33m.[39misWithinBudget)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m131|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-report.test.ts[2m > [22mpublic latency report: verdict per route and client path (T81)[2m > [22mstates there is no client-path baseline when probe-edge did not run
+[31m[1mAssertionError[22m: expected '| route | n | p50 ms | p95 ms | p99 m…' to contain 'client path (probe-edge): not measured'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- client path (probe-edge): not measured[39m
+[31m+ | route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |[39m
+[31m+ |---|---:|---:|---:|---:|---:|---:|---:|[39m
+[31m+ | bet | 5 | 10 | 10 | 10 | 10 | 0 | 0 |[39m
+[31m+[39m
+[31m+ requests of 300 ms or more: 0[39m
+[31m+[39m
+[31m+ CA-5 NOT met (p99 >= 300 ms or not measured): settle, wallet[39m
+
+[36m [2m❯[22m test/latency-report.test.ts:[2m134:57[22m[39m
+    [90m132|[39m
+    [90m133|[39m   it('states there is no client-path baseline when probe-edge did not …
+    [90m134|[39m     [34mexpect[39m([34mreport[39m([34mmany[39m([32m'bet'[39m[33m,[39m [34m10[39m[33m,[39m [34m5[39m))[33m.[39mlines[33m.[39m[34mjoin[39m([32m'\n'[39m))[33m.[39m[34mtoContain[39m(
+    [90m   |[39m                                                         [31m^[39m
+    [90m135|[39m       [32m'client path (probe-edge): not measured'[39m[33m,[39m
+    [90m136|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

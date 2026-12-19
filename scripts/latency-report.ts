@@ -113,6 +113,23 @@ function slowLines(samples: readonly Sample[]): string[] {
   return ['', `requests of ${String(BUDGET_MS)} ms or more: ${String(slow.length)}`, ...lines];
 }
 
+/** One verdict line per budget route, with its n, so a route that was never measured is visible as n=0 (T81). */
+function verdictLines(byRoute: ReadonlyMap<string, readonly Sample[]>): string[] {
+  const lines = BUDGET_ROUTES.map((route) => {
+    const list = byRoute.get(route) ?? [];
+    if (list.length === 0) return `CA-5 ${route}: n=0, not measured`;
+    const p99 = percentile(sortedBy(list.map((item) => item.ms)), 99);
+    return `CA-5 ${route}: n=${String(list.length)}, p99 ${p99.toFixed(0)} ms`;
+  });
+  // The answer of the Cloudflare edge without the origin: how much of a miss is the client network. Information only.
+  const edge = byRoute.get('probe-edge') ?? [];
+  const baseline =
+    edge.length === 0
+      ? 'client path (probe-edge): not measured'
+      : `client path (probe-edge, n=${String(edge.length)}): p99 ${percentile(sortedBy(edge.map((item) => item.ms)), 99).toFixed(0)} ms`;
+  return [...lines, baseline];
+}
+
 export function report(samples: readonly Sample[]): { lines: string[]; isWithinBudget: boolean } {
   const byRoute = new Map<string, Sample[]>();
   for (const item of samples) {
@@ -133,6 +150,7 @@ export function report(samples: readonly Sample[]): { lines: string[]; isWithinB
     ...serverTimingLines(byRoute),
     ...slowLines(samples),
     '',
+    ...verdictLines(byRoute),
     over.length === 0
       ? `CA-5: p99 under ${String(BUDGET_MS)} ms on ${BUDGET_ROUTES.join(', ')}`
       : `CA-5 NOT met (p99 >= ${String(BUDGET_MS)} ms or not measured): ${over.join(', ')}`,

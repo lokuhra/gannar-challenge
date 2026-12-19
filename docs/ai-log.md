@@ -482,3 +482,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Changed:** test counts and e2e count now point at the last full run (`T74-merged-main-verify`: 1,434 tests, quality gates green; e2e 84 in `T71-e2e-full-pass`), they said 1,296 and 83; the public-latency paragraph said the new script was not run, but its first production run exists and is invalid (every bet probe answered 400), fixed by lane A's T75 probe, not re-run; the "not run" list claimed no public load test, but T61 ran at 5 req/s through the web host, so it now says what is still missing (k6 against the provider API from outside); an Assumptions section was missing (CA-13).
 - **Not changed, still open:** the video link (CA-16, the owner records it), the p99 figures through the public host, the full-rate k6 re-run.
 - **Verified:** links; `*-T79-typecheck-pass.txt`, `*-T79-lint-pass.txt`. Docs only.
+
+## T81 - latency verdict per route (lane A)
+
+- Asked: settle was reported as "not measured" in the T59 public run. Found: the probe already records the route as `settle`; it was missing because all 449 bets were REJECTED EVENT_CLOSED (nothing to settle). The report did not show n per route.
+- Kept: CA-5 verdict lines per budget route (`CA-5 bet: n=..., p99 ...`, `n=0, not measured`) and the `probe-edge` p99 as client-path baseline (information only, not subtracted). Threshold and exit code unchanged.
+- Discarded: renaming routes in the probe (already correct); dropping `wallet` from the budget routes (would weaken T59).
+- Verified: `docs/test-evidence/20261219T0603-T81-verdict-red-FAIL.txt`, `20261219T0603-T81-verdict-pass.txt`; typecheck and lint green.
