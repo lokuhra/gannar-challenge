@@ -31,7 +31,7 @@ Arguable points, none of them a hard limit passed by one cent:
 | F2. The web player could place the same bet twice after a lost answer | Fixed (D930) and deployed |
 | F3. A refused result was not kept | Fixed (D150): kept in `dead_letters`, deployed |
 | Low security findings S2, S5-S9 | S2, S5, S6, S7, S8 fixed; S9 partly (dumps private, not encrypted); S3, S4 accepted ([`security-review.md`](security-review.md)) |
-| Still open | The company's PDF brief is tracked in git and would become public with the repository (owner decision). The provider key must be in the delivery message |
+| Decided | The PDF brief stays in the repository and becomes public with it (owner, D019). Still to do: the provider key goes in the delivery message |
 
 ## Rubric
 
@@ -58,7 +58,7 @@ Scores assume the repository is public and the video is delivered.
 
 | Order | Work | Who | Points at stake |
 |---:|---|---|---|
-| 1 | Publish the repository (decide about the PDF first), with the provider key in the delivery message | owner + supervisor | all |
+| 1 | Publish the repository, with the provider key in the delivery message | owner + supervisor | all |
 | 2 | Record the video | owner | required deliverable |
 | 3 | Check just before the review that `/health` and both hosts answer | supervisor | all |
 | 4 | T61 and a public latency run from a cloud machine | owner + supervisor | 1-2 |

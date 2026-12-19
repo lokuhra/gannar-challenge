@@ -980,3 +980,6 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 - **Context:** owner report: the market select's options showed the arrow cursor. Tailwind v4 gives buttons no pointer, and shadcn items set `cursor-default`.
 - **Decision:** the pointer is set once in the base layer of `packages/ui/src/styles.css`; components set no cursor. Every enabled control has a hover state; disabled ones get `not-allowed`. The match row's scoreboard/lineup/stats icons and the event page's market star are removed (nothing is behind them); the "Sports" and "Back office" header boxes are now links; breadcrumb items without a link are plain text; `.gnr-card` no longer lights its border on hover.
 - **Discarded:** wiring the icons (the pages do not exist); a generic `filter: brightness()` on every control (no visible change on white text, so it would only fool the test).
+
+## D019 - The PDF brief stays in the repository (2026-12-19, owner decision)
+**Decision.** `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` stays tracked and becomes public with the repository. **Why.** Owner decision, after being told that it is the company's document and that removing it from the last commit would not remove it from the history. **Discarded.** Rewriting the history to drop it before publishing.
