@@ -4,7 +4,7 @@
 //   node scripts/deploy-bosgame.ts [--server user@host] [--ref <commit>] [--archive-only] [--public-url https://...]
 //
 // 1. `git archive` of the commit (so only tracked files, never .env or secrets, are packed), 2. scp, 3. runs
-// infra/prod/bosgame/deploy.sh there (build, up --wait, local health checks), 4. optionally checks the public URL:
+// infra/prod/bosgame/deploy.sh (of HEAD) there (build, up --wait, local health checks), 4. optionally checks the public URL:
 // front, API health, and that /metrics is NOT public. Host Node, no dependencies.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -46,8 +46,14 @@ try {
   } else {
     const remote = `/tmp/gannar-deploy-${commit}.tar.gz`;
     run('scp', [archive, `${server}:${remote}`]);
-    const remoteCommand = `tar -xzOf ${remote} infra/prod/bosgame/deploy.sh | bash -s -- ${remote} ${commit}; status=$?; rm -f ${remote}; exit $status`;
-    const deploy = spawnSync('ssh', [server, remoteCommand], { stdio: 'inherit' });
+    // The script of this checkout, never the one packed with `ref`: an older commit has no guard against being
+    // older than the database (D166).
+    const script = `${run('git', ['show', 'HEAD:infra/prod/bosgame/deploy.sh'])}\n`;
+    const remoteCommand = `bash -s -- ${remote} ${commit}; status=$?; rm -f ${remote}; exit $status`;
+    const deploy = spawnSync('ssh', [server, remoteCommand], {
+      input: script,
+      stdio: ['pipe', 'inherit', 'inherit'],
+    });
     if (deploy.status !== 0) throw new Error(`remote deploy failed (${String(deploy.status)})`);
   }
   if (publicUrl) {

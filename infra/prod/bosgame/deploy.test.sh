@@ -8,17 +8,23 @@ set -uo pipefail
 SCRIPT=$(cd "$(dirname "$0")" && pwd)/deploy.sh
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
-mkdir -p "$root/bin" "$root/source/infra/prod" "$root/source/apps/api/db/ops"
-touch "$root/source/infra/prod/docker-compose.yml" "$root/source/apps/api/db/ops/shard-event-liability.sql"
+mkdir -p "$root/bin" "$root/source/infra/prod" "$root/source/apps/api/db/ops" "$root/source/apps/api/db/migrations"
+touch "$root/source/infra/prod/docker-compose.yml" "$root/source/apps/api/db/ops/shard-event-liability.sql" \
+  "$root/source/apps/api/db/migrations/previous.sql"
 tar -czf "$root/source.tar.gz" -C "$root/source" .
 
 cat > "$root/bin/docker" <<'FAKE'
 #!/usr/bin/env bash
 echo "docker $*" >> "$FAKE_LOG"
 case "$*" in
+  *"up -d --no-recreate --wait postgres"*) rm -f "$FAKE_DB.stopped" ;;
+  *to_regclass*)
+    [ -f "$FAKE_DB" ] && [ ! -f "$FAKE_DB.stopped" ] || exit 1
+    if [ -s "$FAKE_DB" ]; then echo pgmigrations; fi
+    ;;
   *pgmigrations*)
-    [ -f "$FAKE_DB" ] || exit 1
-    cat "$FAKE_DB"
+    [ -f "$FAKE_DB" ] && [ ! -f "$FAKE_DB.stopped" ] || exit 1
+    paste -sd, "$FAKE_DB"
     ;;
   *"run --rm -T migrate"*)
     case "$FAKE_CASE" in
@@ -30,7 +36,7 @@ case "$*" in
     ;;
   *"up -d --remove-orphans"*)
     case "$FAKE_CASE" in
-      ok) ;;
+      ok*) ;;
       *) exit 1 ;;
     esac
     ;;
@@ -63,13 +69,26 @@ in_order() {
   [ -n "$first" ] && [ -n "$second" ] && [ "$first" -lt "$second" ]
 }
 
-deploy() { # <what fails>
-  echo "case: $1"
+# The server before the deploy: an earlier install (its .env and compose file) and the applied migrations.
+prepare() { # <case>
   export FAKE_CASE=$1 FAKE_LOG="$root/$1.log" FAKE_DB="$root/$1.db"
+  mkdir -p "$root/$1/infra/prod"
+  touch "$root/$1/infra/prod/.env" "$root/$1/infra/prod/docker-compose.yml"
   echo previous > "$FAKE_DB"
+}
+run_deploy() {
+  echo "case: $FAKE_CASE"
   : > "$FAKE_LOG"
-  PATH="$root/bin:$PATH" GANNAR_APP_DIR="$root/$1" bash "$SCRIPT" "$root/source.tar.gz" abc1234 > "$root/output" 2>&1
+  PATH="$root/bin:$PATH" GANNAR_APP_DIR="$root/$FAKE_CASE" bash "$SCRIPT" "$root/source.tar.gz" abc1234 > "$root/output" 2>&1
   status=$?
+}
+deploy() { # <what fails>
+  prepare "$1"
+  run_deploy
+}
+# Refused before anything changes: no file of the new tree, no build, no replica stopped.
+untouched() {
+  [ ! -e "$root/$FAKE_CASE/apps" ] && not_logged ' build' && not_logged ' stop ' && not_logged 'run --rm'
 }
 
 deploy ok
@@ -98,6 +117,37 @@ deploy database-is-gone
 check "the deploy fails" failed
 check "the old replicas stay stopped: the schema is unknown" not_restarted
 check "it says it could not read the migrations" says "could not read"
+
+# An older tree on a newer schema (F3 of docs/predeploy-review.md): checkOrder does not stop it.
+prepare tree-lacks-a-migration
+printf 'previous\nahead\n' > "$FAKE_DB"
+run_deploy
+check "the deploy is refused" failed
+check "it names the missing migration" says "ahead"
+check "nothing is touched" untouched
+
+prepare database-unreadable
+rm "$FAKE_DB"
+run_deploy
+check "the deploy is refused: the applied migrations are unknown" failed
+check "it says it could not read the migrations" says "could not read"
+check "nothing is touched" untouched
+
+prepare ok-database-stopped
+touch "$FAKE_DB.stopped"
+run_deploy
+check "a stopped database is started and read, the deploy succeeds" succeeded
+
+# A first deploy that failed before migrating leaves an .env and no migrations table.
+prepare ok-nothing-applied
+: > "$FAKE_DB"
+run_deploy
+check "the deploy succeeds" succeeded
+
+prepare ok-first-install
+rm -r "$root/ok-first-install" "$FAKE_DB"
+run_deploy
+check "the first install succeeds without a database" succeeded
 
 echo "failed checks: $failures"
 [ "$failures" -eq 0 ]
