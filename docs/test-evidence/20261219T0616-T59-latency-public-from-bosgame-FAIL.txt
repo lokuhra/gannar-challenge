@@ -1,0 +1,43 @@
+command: ssh sauron@BOSGAME docker run node:22-alpine node latency-public.ts --url https://gannar.sealwise.org (run from the server, through Cloudflare)
+timestamp: 2026-12-19T06:16Z
+exit code: 1 (settle not measured: all 508 bets REJECTED EVENT_CLOSED)
+------
+public latency, https://gannar.sealwise.org, 600 s at ~4 req/s, one demo player
+| route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| login | 1 | 2678 | 2678 | 2678 | 2678 | 1 | 1 |
+| topup | 1 | 41 | 41 | 41 | 41 | 0 | 0 |
+| probe-edge | 508 | 8 | 9 | 10 | 23 | 0 | 0 |
+| probe-health | 508 | 15 | 19 | 25 | 69 | 0 | 0 |
+| matches | 508 | 48 | 83 | 111 | 236 | 0 | 0 |
+| match | 508 | 26 | 35 | 65 | 134 | 0 | 0 |
+| bet | 508 | 40 | 53 | 101 | 266 | 0 | 0 |
+| wallet | 508 | 25 | 29 | 61 | 108 | 0 | 0 |
+
+| route | new conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |
+|---|---:|---:|---:|---:|
+| login | 1 | 2556 | 2556 | 120 |
+
+| route | server-timing | n | p50 ms | p99 ms |
+|---|---|---:|---:|---:|
+| login | cfEdge | 1 | 54 | 54 |
+| login | cfOrigin | 1 | 56 | 56 |
+| topup | cfEdge | 1 | 10 | 10 |
+| topup | cfOrigin | 1 | 22 | 22 |
+| probe-health | cfEdge | 508 | 3 | 5 |
+| probe-health | cfOrigin | 508 | 6 | 10 |
+| matches | cfEdge | 508 | 3 | 6 |
+| matches | cfOrigin | 508 | 30 | 84 |
+| match | cfEdge | 508 | 3 | 5 |
+| match | cfOrigin | 508 | 15 | 52 |
+| bet | cfEdge | 508 | 3 | 5 |
+| bet | cfOrigin | 508 | 28 | 75 |
+| wallet | cfEdge | 508 | 3 | 5 |
+| wallet | cfOrigin | 508 | 14 | 49 |
+
+requests of 300 ms or more: 1
+2026-12-19T06:02:01.294Z login 200 2678 ms (ttfb 2677, connect 2556, new connection, ray a6c4323e1cb30ec7-EZE)
+
+CA-5 NOT met (p99 >= 300 ms or not measured): settle
+statuses: {"login 200":1,"topup 200":1,"probe-edge 200":508,"probe-health 200":508,"matches 200":508,"match 200":508,"bet 200":508,"wallet 200":508}
+decisions: {"REJECTED EVENT_CLOSED":508}
