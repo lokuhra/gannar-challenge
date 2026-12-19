@@ -665,3 +665,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: three changes to live pricing (event counting and Poisson draws without temporary arrays, settlement without lookups by id), 35 to 26 ms per simulation with the same SHA-256 over 12 full lists; own 30 s timeout for `fixtures` (any clock), `t47b-generator` (live score) and the hung-expirer test; an injected `sleep` in the bounded-run expiry test, which was waiting real pauses it does not prove.
 - Discarded: fewer simulations (changes prices); a global longer timeout; caching event tallies per simulated match (more code in the shared contracts package for a smaller gain).
 - Verified: `*-T113-timings-before-pass.txt` (whole API suite, one file at a time), `*-T113-pricing-before-pass.txt`, `*-T113-pricing-after-pass.txt`, `*-T113-timings-after-pass.txt`, `*-T113-full-static-pass.txt`, `*-T113-full-tests-pass.txt`.
+
+## T114 - audit of the delivery against the brief (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: read the brief requirement by requirement as a reviewer who wants to fail us, write the table and the gaps in `docs/self-check.md`, fix only stale statements in the documents.
+- Kept: stale counts (tests, browser tests, decisions), the deployed commit, the latest quality and load runs, the "no cashier" claim, the single expirer (D159) in diagram 1's prose.
+- Discarded: changing product code, tests or specs (spec 004's "up to 3 selections" is reported, not edited); a full workspace run while lane B ran the browser tests.
+- Verified: a script checked every relative link of the edited documents (0 broken); `*-T114-docs-tests-pass.txt`.

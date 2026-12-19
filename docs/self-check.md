@@ -1,66 +1,84 @@
-# Self-check against the brief (T45, refreshed 2026-12-19 by T94)
+# Self-check against the brief (T45, T94; audited again 2026-12-19 by T114)
 
-Written as a reviewer who wants to fail us, against `main` (`85dcd7f`). The public demo answers commit `b72a181` on `/health` (deployed after this review: the hold-expiry change of D159 and D160, with public smoke and the traffic tool passing). This refresh ran no stack, k6, chaos or test suite: it reads saved runs. The first version of this file was written on an older deploy; what it found is in "Findings".
+Written as a strict reviewer who wants to fail us. It reads the brief requirement by requirement against the code of `2ca5223` and the saved runs. It ran no benchmark, k6, chaos, crash or browser test. The public URL answered `/health` with commit `4dac5b4` during this audit.
 
-**Not looked at in this refresh:** the code, the web screens (no visual check) and the diagrams. Scores for those rest on saved evidence.
+**Status:** `met` = delivered and backed by a file or saved run. `partial` = delivered with a named hole. `missing` = not delivered.
 
 ## Verdict
 
-- **Today the delivery cannot be reviewed.** There is no public repository (`git remote -v` is empty, T46) and no video (`docs/video-script.md` and a local rehearsal only). Both are required deliverables and both are the owner's actions.
+- **Today the delivery cannot be reviewed:** there is no public repository (`git remote -v` is empty) and no video. Both are required deliverables and owner actions.
 - Once published and recorded, the estimate is **80/100** (pass mark 70). It is the author's side grading itself, so treat it as optimistic.
+- No path to a duplicated charge, a negative balance or a broken hard limit was found in the saved runs.
+
+## Requirement by requirement
+
+| # | Requirement of the brief | Status | Proof | What is missing or weak |
+|---:|---|---|---|---|
+| 1 | Decide in real time whether to accept a bet; own risk model: signals, levels, reject conditions and why | met | [spec 002](../specs/002-risk-model.md), README "Risk model", [`T10`](test-evidence/20261218T0932-T10-risk-pass.txt) | One-line reason per threshold, no real data, no expected-loss figure; 1 of 6 casual simulated players reaches MEDIUM ([hits](risk-signal-hits.md)) |
+| 2 | Operator changes limits without deploy | met | `apps/api/test/rules/runtime-rules.test.ts`, [`T09`](test-evidence/20261218T0801-T09-rules-pass.txt) | With K = 8 the event cap cannot be lowered at runtime (D142, D151) |
+| 3 | Operator queries decisions and change history | met | `apps/web/e2e/rules-edit.spec.ts`, `apps/api/test/observability/explain.test.ts` | |
+| 4 | Concurrency above 1,000 req/s, several of one player in the same millisecond | partial | [`reserve-1000rps`](test-evidence/20261219T1134-T16-reserve-1000rps.md), [`T11`](test-evidence/20261218T1013-T11-concurrency-pass.txt) | Proven at 1,000 req/s on the local stack only, not above it; `hot-event` drops iterations |
+| 5 | Retries after 2 s, after a response, after a restart | met | [`T06`](test-evidence/20261218T0218-T06-idempotency-pass.txt), [public traffic 13/13](test-evidence/20261219T1855-T102-review-traffic-4dac5b4-pass.txt) | |
+| 6 | 20,000 results a minute, out of order, settle before debit | met | [`T15` crash run](test-evidence/20261218T1115-T15-crash-mid-batch-pass.txt), [`settle-storm`](test-evidence/20261219T1141-T16-settle-storm.md), `apps/api/test/out-of-order/` | |
+| 7 | Player front: a match with odds, place bets, reserve, debit and settle | met | `apps/web/e2e/place-bet.spec.ts`, [126 browser tests](test-evidence/20261219T2025-T106-e2e-pass.txt) | Single bets only: the slip accepts one selection, while [spec 004](../specs/004-apps.md) still says "up to 3" |
+| 8 | Activity simulator: players, bets, amounts, frequency, results | met | [`T25`](test-evidence/20261218T0131-T25-simulator-pass.txt), `apps/simulator/test/` | |
+| 9 | Back office: risk per player, level, signals, requests analysed, decision per bet | met | `apps/web/e2e/backoffice-risk.spec.ts` | |
+| 10 | Back office: edit rules and see the change history | met | `apps/web/e2e/rules-edit.spec.ts` | |
+| 11 | GANNAR colors, typography and components on front and back office | met | [design tokens](design-tokens.md), `packages/ui/test/tokens.test.ts`, screenshots in `test-evidence/T106-screens/` | es/pt not reviewed by a native speaker |
+| 12 | Node.js with TypeScript, PostgreSQL, React or Next.js | met | `apps/`, `infra/prod/docker-compose.yml` | |
+| 13 | Operations `reserve`, `debit`, `settle`, `cancel` | met | [`contracts/openapi.yaml`](../contracts/openapi.yaml), [spec 003](../specs/003-wallet-api.md) | |
+| 14 | Rejected bets leave the balance intact | met | `apps/api/test/wallet/rejected-keeps-balance.test.ts` | |
+| 15 | Balance >= 0 and risk rules hold under concurrency | met | `apps/api/test/concurrency/`, [naive red](test-evidence/20261218T1011-T11-same-player-naive-red-FAIL.txt) | Level lag (D121), rules up to 5 s stale if `NOTIFY` is lost, `isLive` of foreign events is the provider's word |
+| 16 | Retries never duplicate money | met | `apps/api/test/idempotency/` | |
+| 17 | Results are kept even if the service fails while processing them | met | [`T15`](test-evidence/20261218T1115-T15-crash-mid-batch-pass.txt), repeated [`T108`](test-evidence/20261219T1951-T108-crash-mid-batch-pass.txt) | Host power loss not tested |
+| 18 | p99 < 300 ms at 1,000 req/s | partial | [`reserve-1000rps`](test-evidence/20261219T1134-T16-reserve-1000rps.md): p99 97.6 ms | T60: `hot-event` fails `dropped_iterations` ([run](test-evidence/20261219T1151-T60-k6-hot-event-k8-FAIL.txt)); not shown through the public URL or on AWS; measured on `935299a`, before the live schedule and pricing changes (T107 to T113) |
+| 19 | Deployed on a platform | met | `https://gannar.sealwise.org`, [redeploy](test-evidence/20261219T1853-T102-redeploy-bosgame-4dac5b4-pass.txt) | The deployed commit `4dac5b4` is older than the latest code |
+| 20 | Keeps answering if an instance falls | partial | [chaos 1](test-evidence/20261219T1150-T60-chaos-all-pass.txt), [chaos 2](test-evidence/20261219T1158-T60-chaos-all-2-pass.txt) | T58 open: not met in every run (D147). One PostgreSQL, one Caddy and one tunnel on the demo host are single points of failure |
+| 21 | Logs explain a concrete rejection and where time goes | met | [`T13`](test-evidence/20261218T1035-T13-observability-pass.txt), `explain.test.ts` | |
+| 22 | Reviewer traffic against the URL, with restarts | partial | [public traffic](test-evidence/20261219T1855-T102-review-traffic-4dac5b4-pass.txt), [T61 100 req/s](test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt) | T61 open: nothing above about 100 req/s through the URL, no source outside the home network. No saved run restarts the public deploy under traffic. A whole restart is visible to clients |
+| 23 | Public HTTPS URL with front and back office, up until the review | partial | `scripts/smoke-public.ts`, [public smoke](test-evidence/20261219T1605-T99-public-smoke-b72a181-pass.txt) | Staying up is on the home host; check just before the review. No saved public smoke of `4dac5b4` |
+| 24 | Public repository with commit history | missing | none | No remote (T46, owner) |
+| 25 | Diagram 1: components, whole bet journey, failures | met | [`diagrams/01-system.md`](diagrams/01-system.md) | One label and its SVG do not mention the single expirer (D159) |
+| 26 | Diagram 2: AWS production, services justified | met | [`diagrams/02-aws-production.md`](diagrams/02-aws-production.md) | Not deployed (optional) |
+| 27 | README: how to run, rules and levels, decisions, assumptions, AWS cost, what is missing | met | [README](../README.md), [es](../README.es.md), [cost](aws-cost.md) | Long for a reviewer |
+| 28 | Load test and results showing which guarantees hold | met | `loadtest/`, [suite](test-evidence/20261219T1143-T60-k6-all-full-rate-FAIL.txt) | The suite as a whole is saved as failed (row 18) |
+| 29 | AI.md: tools, prompts, discarded answers, verification | met | [`AI.md`](../AI.md), [`ai-log.md`](ai-log.md) | |
+| 30 | Video up to 5 minutes | missing | [script](video-script.md) only | Owner |
+| 31 | Unfinished points and assumptions explained in the README | met | README "Known limitations", "Assumptions" | |
+
+## Gaps, ordered by the score they risk
+
+| Order | Gap | Rubric line at risk (points) | Who |
+|---:|---|---|---|
+| 1 | No public repository and no video (rows 24, 30) | the whole delivery | owner |
+| 2 | Deployed commit behind the code (row 19): a reviewer who compares `/health` with `git log` will not find ten matches, more goals or the new header. Redeploy, then smoke and review traffic, and record the video after it | front (10), all claims | supervisor, with the owner's OK |
+| 3 | `hot-event` (T60) and no full-rate measurement on the current code (rows 4, 18) | performance (15) | lane A, quiet machine |
+| 4 | T58: one replica down not reliable; single database (row 20) | performance (15), infrastructure (15), consistency under crashes (25) | lane A |
+| 5 | T61: no load from outside the home network, no saturation point, no restart of the public deploy under traffic (row 22) | performance (15), consistency (25) | owner + supervisor |
+| 6 | No GitHub Actions run until the repository exists (CI workflow present) | code quality (5) | owner |
+| 7 | Spec 004 says the slip takes up to 3 selections; the front places singles only (row 7) | judgement (10), small | supervisor: change the spec or the slip |
+| 8 | Quality gates not saved after T113; public smoke not saved for `4dac5b4` | code quality (5), small | supervisor |
+| 9 | Diagram 1 job label and its SVG (row 25) | infrastructure (15), very small | lane B |
 
 ## Automatic-fail rules
 
-| Rule | Found a path? | Evidence | What is missing or weak |
-|---|---|---|---|
-| Duplicated charge | None found | Unique `(operation, reserveId)` claimed first, write-once answer, bet state machine under the wallet and bet locks. [`T06`](test-evidence/20261218T0218-T06-idempotency-pass.txt), [`T58` crash run](test-evidence/20261219T0244-T58-crash-mid-batch-pass.txt), [production traffic 13/13](test-evidence/20261219T1256-T93-review-traffic-public-pass.txt) | Nothing known |
-| Negative balance | None found | `CHECK (balance >= 0)`, `CHECK (held <= balance)`, `FOR UPDATE` on the wallet; [`T11` naive red](test-evidence/20261218T1011-T11-same-player-naive-red-FAIL.txt) shows the test can fail | Nothing known |
-| Broken risk rule (hard limits) | None found | Limits evaluated in `wallet_reserve` under the wallet lock; event rows locked and capped per shard; [`T11`](test-evidence/20261218T1013-T11-concurrency-pass.txt) | Three things a reviewer could argue (below) |
-
-Arguable points, none of them a hard limit passed by one cent:
-
-1. **Level lag.** The score is applied after the money commit, so a burst that should escalate a player is decided at the old level, bounded by the old level's velocity cap (D121).
-2. **Rule cache.** If `NOTIFY` is lost, a replica applies the previous rule version for up to 5 s after a limit is tightened. The decision records the version used.
-3. **`isLive` of foreign events is the provider's word.** A request that says `false` gets the pre-match maximum stake (500 instead of 250). Only our own demo matches are checked.
-
-## Findings of the earlier check, and what became of them
-
-| Finding | State |
-|---|---|
-| F1. The hourly demo reset could not restore the rules with K = 8 | Fixed (D151) and deployed; the hourly job itself has not been observed live |
-| F2. The web player could place the same bet twice after a lost answer | Fixed (D930) and deployed |
-| F3. A refused result was not kept | Fixed (D150): kept in `dead_letters`, deployed |
-| Low security findings S2, S5-S9 | S2, S5, S6, S7, S8 fixed; S9 partly (dumps private, not encrypted); S3, S4 accepted ([`security-review.md`](security-review.md)) |
-| Decided | The PDF brief stays in the repository and becomes public with it (owner, D019). Still to do: the provider key goes in the delivery message |
+| Rule | Found a path? | Evidence |
+|---|---|---|
+| Duplicated charge | None found | Unique `(operation, reserveId)` claimed first, write-once answer, bet state machine under locks: [`T06`](test-evidence/20261218T0218-T06-idempotency-pass.txt), [crash run](test-evidence/20261219T1951-T108-crash-mid-batch-pass.txt) |
+| Negative balance | None found | `CHECK` constraints and `FOR UPDATE` on the wallet; [`T11` naive red](test-evidence/20261218T1011-T11-same-player-naive-red-FAIL.txt) shows the test can fail |
+| Broken hard limit | None found | Limits evaluated inside `wallet_reserve` under the wallet lock: [`T11`](test-evidence/20261218T1013-T11-concurrency-pass.txt). The three arguable points of row 15 |
 
 ## Rubric
 
-Scores assume the repository is public and the video is delivered.
+Scores assume the repository is public and the video is delivered. The web screens were not inspected visually in this audit.
 
-| Line | Score | Met | Partly met or missing | Evidence |
-|---|---:|---|---|---|
-| Money consistency (25) | **22** | Idempotency, out-of-order, crash with 20,000 results, reconciliation, production traffic | One PostgreSQL node; a whole restart is visible to clients; k6 players are not checked against a provider expectation | [`T15` crash](test-evidence/20261218T1115-T15-crash-mid-batch-pass.txt), [`T93` production](test-evidence/20261219T1256-T93-review-traffic-public-pass.txt) |
-| Risk (20) | **16** | Hard limits, seven signals, levels, runtime rules with audit, override | Thresholds have a one-line reason each and no real data; no expected-loss figure; tuned only against our simulator (1 of 6 casual players reaches MEDIUM) | [spec 002](../specs/002-risk-model.md), [signal hits](risk-signal-hits.md), [`T10`](test-evidence/20261218T0932-T10-risk-pass.txt) |
-| Infrastructure and diagrams (15) | **12** | Both diagrams, AWS cost, production compose deployed | AWS not deployed (optional); the demo is one host with one database | [diagram 1](diagrams/01-system.md), [diagram 2](diagrams/02-aws-production.md), [cost](aws-cost.md) |
-| Measured performance (15) | **11** | On `935299a`: `reserve-1000rps` p99 97.6 ms at 995 req/s, `same-player-burst`, `retry-storm`, `settle-storm` pass; public latency passes from the server | `hot-event` drops iterations; replica-down not reliable; public bet p99 305 ms from the owner's PC; settle sample of 5; load generator on the same machine | [full rate](test-evidence/20261219T1134-T16-reserve-1000rps.md), [suite FAIL](test-evidence/20261219T1143-T60-k6-all-full-rate-FAIL.txt), [public](test-evidence/20261219T0627-T59-latency-public-from-bosgame-pass.txt) |
-| Front, simulator, back office (10) | **7** | Sportsbook front, live matches, back office, simulator, en/es/pt, 90 browser tests with axe | Not inspected visually in this check; es/pt not reviewed by a native speaker; browser tests run locally only | [e2e](test-evidence/20261219T0650-T60prep-main-final-web-e2e-pass.txt) |
-| Judgement, decisions, AI use (10) | **8** | Numbered decisions with discarded options, `AI.md`, per-task log, reviews | README is long for a reviewer; `AI.md` has figures from before the last tasks | [`decisions.md`](decisions.md), [`AI.md`](../AI.md), [`ai-log.md`](ai-log.md) |
-| Code quality and tests (5) | **4** | 1,478 tests, typecheck, lint, react-doctor and nestjs-doctor on merged `main` | CI has never run (no remote) | [`T93` verify](test-evidence/20261219T1255-T93-merged-main-verify-pass.txt) |
-| **Total** | **80** | | | |
-
-## Stated facts on the open tasks
-
-- **T58 (1,000 req/s with one replica down): not met reliably.** The two latest chaos runs passed ([1](test-evidence/20261219T1150-T60-chaos-all-pass.txt), [2](test-evidence/20261219T1158-T60-chaos-all-2-pass.txt)); earlier ones passed 3 of 5 and 2 of 6 (D147). Money was exact in every run.
-- **T60 (clean full-rate measurement): not met.** Four scenarios pass; `hot-event` with K = 8 passes p99 and errors and fails `dropped_iterations` ([run](test-evidence/20261219T1151-T60-k6-hot-event-k8-FAIL.txt)).
-- **T61 (load through the public URL): partly.** One run at 4.3 req/s through the web host from the owner's PC passed ([report](test-evidence/20261219T0534-T61-public-load.md)). The provider API through Cloudflare and the tunnel then held about 100 req/s for 180 s: 19,500 requests, p99 140 ms, no 5xx, reconciliation clean ([run](test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt)). Not done: a source outside the home network (that machine shares the server's public IP), ramping until the tunnel or uplink saturates (that point is unknown), and 1,000 req/s through the public URL.
-
-## What is left, by value
-
-| Order | Work | Who | Points at stake |
-|---:|---|---|---|
-| 1 | Publish the repository, with the provider key in the delivery message | owner + supervisor | all |
-| 2 | Record the video | owner | required deliverable |
-| 3 | Check just before the review that `/health` and both hosts answer | supervisor | all |
-| 4 | T61 and a public latency run from a cloud machine | owner + supervisor | 1-2 |
-| 5 | `hot-event` without dropped iterations (T95, in progress when this was written) | lane A | 1 |
-| 6 | AWS proof run | owner + lane A | 1-2, costs money |
+| Line | Score |
+|---|---:|
+| Money consistency (25) | 22 |
+| Risk detection, rules, levels (20) | 16 |
+| Infrastructure and diagrams (15) | 12 |
+| Measured performance (15) | 11 |
+| Front, simulator, back office (10) | 7 |
+| Judgement, decisions, AI use (10) | 8 |
+| Code quality and tests (5) | 4 |
+| **Total** | **80** |
