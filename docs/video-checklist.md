@@ -26,6 +26,18 @@ scripts\pnpm.cmd --filter web rehearsal https://gannar.sealwise.org --backoffice
 
 Other flags: `--sim-seconds=30` (shorten to 10 for a quick check), `--player-password=`, `--out-dir=`. It logs in, lists, opens an event, bets 20, finishes the match, bets 900 (rejected), opens the back office, runs the simulator with chaos, opens a risky player and a rejected decision, lowers the maximum stake, bets 100 (rejected), restores the rules, and shows Operations. It prints the seconds of each scene and writes one PNG per scene under `docs/test-evidence/video-rehearsal/` (a failed scene is saved as `...-FAILED.png`). The exit code is 1 if any scene failed. It really changes data on the stack (bets, a rule set published and restored, a simulation), so run it on the demo stack only, and **not right before recording**: it uses up a simulator cool-down and leaves a few extra rule versions in the history.
 
+### Rehearsal on the local stack (T82)
+
+Run on 2026-12-19 against the local stack (`docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build --wait`, front and back office both on `:8080`, the back office is at `/backoffice`). All 13 steps pass. Saved run: `docs/test-evidence/*T82-rehearsal-local-pass.txt`, screenshots in `docs/test-evidence/video-rehearsal/`.
+
+```
+scripts\pnpm.cmd --filter web rehearsal http://gannar.localhost:8080 --map-host=gannar.localhost=host.docker.internal --player=player2
+```
+
+- **Why `gannar.localhost`:** the session cookies are `Secure`. Chromium keeps them over plain http only for `localhost` and `*.localhost`; from the toolchain container the stack is `host.docker.internal`, where the first run "logged in" but stayed anonymous and every later step timed out (saved as the `-FAIL` evidence file). `--map-host` makes the browser resolve the `.localhost` name to the host. The public HTTPS URL needs none of this.
+- **Seconds per step (local):** login 0.4, list 0.4, event page and bet 0.3, settle in My bets 0.2, rejection 900 0.6, back office login 0.3, simulator (30 s run, waits for **Balances match**) 34.1, risky players 0.5, decision explanation 0.4, rule change 0.3, rejected by the new rule 0.6, history and restore 0.5, Operations 5.2. Total wall time 45 s, of which 34 s is the simulator and 5 s the Operations wait.
+- **For the video:** the actions take about 10 s of real time; the 5-minute budget is the narration, not the clicks. The only long waits are the simulator (cut to its start and its **Balances match** result) and the 5 s on Operations. Public-URL steps will be slower by the network round trip; the supervisor's measurement of that run is separate.
+
 ## Scenes: order and what to say
 
 | Time | Scene | Do | Say (ES) |
