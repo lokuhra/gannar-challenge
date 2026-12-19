@@ -1,0 +1,47 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/login.test.tsx
+timestamp: 2026-12-19T03:22:33.640Z
+commit:    26ee63f
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 239[2mms[22m[39m
+   [31m❯[39m LoginForm [2m(4)[22m
+     [32m✓[39m shows both demo accounts[32m 50[2mms[22m[39m
+     [32m✓[39m enters as viewer with one click and goes to the back office[32m 97[2mms[22m[39m
+     [32m✓[39m shows the localized error on a 401 and stays on the page[32m 66[2mms[22m[39m
+[31m     [31m×[31m says to wait, not "wrong password", on a 429 (D149: parallel logins are refused)[39m[32m 23[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 03:22:31
+[2m   Duration [22m 1.92s[2m (environment 27%, import 26%, transform 22%, tests 14%, setup 11%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/login.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797650551167 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/login.test.tsx[2m > [22mLoginForm[2m > [22msays to wait, not "wrong password", on a 429 (D149: parallel logins are refused)
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveTextContent()[22m
+
+Expected element to have text content:
+[32m  undefined[31m
+Received:
+[31m  Wrong username or password[31m[39m
+[36m [2m❯[22m test/login.test.tsx:[2m65:46[22m[39m
+    [90m 63|[39m       screen.getByRole('button', { name: messages.backoffice.login.ent…
+    [90m 64|[39m     )[33m;[39m
+    [90m 65|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'alert'[39m))[33m.[39m[34mtoHaveTextContent[39m(
+    [90m   |[39m                                              [31m^[39m
+    [90m 66|[39m       messages[33m.[39mbackoffice[33m.[39mlogin[33m.[39mrateLimited[33m,[39m
+    [90m 67|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

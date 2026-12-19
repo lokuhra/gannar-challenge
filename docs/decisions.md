@@ -763,3 +763,23 @@ Format:
 **Why.** The API is already idempotent by `reserveId`; a stable id is all the retry needs, with no contract change.
 **Cost.** One extra read per bet. The selection id is compared only when the API returns it. A pick that disappears after a lost answer cannot be pressed again; that bet is in My bets.
 **Discarded.** A client-chosen `reserveId` (a player could name another's bet); a `GET` bet by id (contract change); storing attempts in the BFF (several instances, no store).
+
+## D931 - Request bodies are capped at 64 KiB at the edge and in the web app (2026-12-19, T40 finding S2, lane B)
+
+**Decision.** Caddy sets `request_body { max_size 64KiB }` on the web routes and on the API routes of both hosts; the BFF (`lib/bff.ts`) and the player handlers read the body through `lib/request-body.ts`, which counts the bytes while reading (so a chunked body with no `content-length` is cut too) and answers `413 VALIDATION_FAILED`. Same ceiling as the API (`conventions/05`). `smoke-prod` sends three oversized bodies (two web replicas) and checks the pool still serves after them.
+**Discarded.** Trusting `content-length` alone (a chunked body skips it); relying on the Next.js default of 10 MB.
+
+## D932 - The simulator has a 30 s cooldown; backups are private but not encrypted (2026-12-19, T40 findings S3 and S9, lane B)
+
+**Decision.** (S3) `SimulationManager.start` refuses a new run for 30 s after the previous one ended (finished, stopped or failed); the route answers `429 RATE_LIMITED` with `Retry-After`. The demo operator login is public by design, so the cooldown bounds the load anyone can put on the demo. (S9) `backup.sh` runs with `umask 077`: dumps are readable by the backup user only. They stay unencrypted and on this host: a key kept on the same host protects nothing, and the dumps hold demo data and hashes of public demo passwords.
+**Discarded.** Disabling the simulator on the public host (it is part of the deliverable); encrypting with a key stored beside the dumps; shipping dumps off the host (outside the challenge scope).
+
+## D933 - The operator API does not answer on the player host (2026-12-19, T40 finding S5, lane B)
+
+**Decision.** `handle /v1/backoffice*` of the player host answers `404`; the console reaches the operator API through its BFF on the back office host. The back office stream route of the player host was removed with it. `smoke-prod` checks `/v1/backoffice/auth/login`, `/stream` and `/rules` on the player host.
+**Discarded.** Keeping the stream on the player host for review traffic (the operator login would stay reachable by anyone).
+
+## D934 - The back office login tells a 429 from a wrong password (2026-12-19, T40 / D149, lane B)
+
+**Problem.** D149 refuses more than 5 simultaneous logins of one account from one address with `429`, even with the right password. The operator login (public one-click demo credentials) showed "Wrong username or password" on it. The player login already said "wait a minute".
+**Decision.** `useSignIn` returns `error: 'invalid' | 'rateLimited'`; the form shows `backoffice.login.rateLimited` (en/es/pt). Audit of the other flows: Playwright runs one worker and signs in one request at a time (`loginAsNewPlayer` uses an account of its own per test; the operator sign-in clears its counter on success), the smoke scripts, the simulator reconcile, the load tests and the chaos harness log in once, and the real-API test makes one wrong and one right login. None sends more than 5 at once.
