@@ -78,7 +78,7 @@ describe('live clock (T48d)', () => {
 
   it.each([
     ['en', '1H | 38:00'],
-    ['es', '1M | 38:00'],
+    ['es', '1T | 38:00'],
     ['pt', '1T | 38:00'],
   ] as const)('a live row shows period and clock in %s', (locale, text) => {
     // a running clock advances 3.3 match seconds per real second, so a slow render would read 38:01:
