@@ -1,0 +1,100 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test header-layout live-schedule side-menu
+timestamp: 2026-12-19T20:50:03.089Z
+commit:    e27c023
+exit code: 1
+------------------------------------------------------------
+
+Running 23 tests using 1 worker
+
+  ✓   1 [en] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px (6.3s)
+  ✓   2 [en] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1280px (5.7s)
+  ✓   3 [en] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1920px (5.8s)
+  ✓   4 [en] › e2e/live-schedule.spec.ts:31:3 › home, live and history with ten live matches at 1280px (7.1s)
+  ✓   5 [en] › e2e/live-schedule.spec.ts:31:3 › home, live and history with ten live matches at 390px (6.6s)
+  ✓   6 [en] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1920x900 (5.1s)
+  ✓   7 [en] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1440x900 (5.0s)
+  ✓   8 [en] › e2e/side-menu.spec.ts:68:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (781ms)
+  ✓   9 [en] › e2e/side-menu.spec.ts:95:1 › the back office side menu stays in view too (1.4s)
+  ✘  10 [es] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px (2.1s)
+  ✓  11 [es] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1280px (7.3s)
+  ✓  12 [es] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1920px (5.5s)
+  ✓  13 [es] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1920x900 (4.9s)
+  ✓  14 [es] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1440x900 (5.2s)
+  ✓  15 [es] › e2e/side-menu.spec.ts:68:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (708ms)
+  ✓  16 [es] › e2e/side-menu.spec.ts:95:1 › the back office side menu stays in view too (1.3s)
+  ✘  17 [pt] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px (634ms)
+  ✓  18 [pt] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1280px (7.7s)
+  ✓  19 [pt] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 1920px (9.8s)
+  ✓  20 [pt] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1920x900 (7.1s)
+  ✓  21 [pt] › e2e/side-menu.spec.ts:41:3 › the side menu stays in view like the bet slip at 1440x900 (7.7s)
+  ✓  22 [pt] › e2e/side-menu.spec.ts:68:1 › a side menu taller than the screen scrolls on its own, by mouse and by keyboard (1.0s)
+  ✓  23 [pt] › e2e/side-menu.spec.ts:95:1 › the back office side menu stays in view too (1.8s)
+
+
+  1) [es] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px ────
+
+    Error: expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 87
+    Received: 95
+
+    Expected precision:    0
+    Expected difference: < 0.5
+    Received difference:   8
+
+       98 |     expect(covered.y + covered.height).toBeCloseTo(viewport.height, 0);
+       99 |     // T111: banner + header end where the loading screen starts, so none of it is hidden under them
+    > 100 |     expect((await box(app, '.player-top')).height).toBeCloseTo(87, 0);
+          |                                                    ^
+      101 |     await expectNoViolations(app);
+      102 |     await compare(
+      103 |       app,
+        at /work/apps/web/e2e/header-layout.spec.ts:100:52
+
+    Error Context: e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [pt] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px ────
+
+    Error: expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 87
+    Received: 95
+
+    Expected precision:    0
+    Expected difference: < 0.5
+    Received difference:   8
+
+       98 |     expect(covered.y + covered.height).toBeCloseTo(viewport.height, 0);
+       99 |     // T111: banner + header end where the loading screen starts, so none of it is hidden under them
+    > 100 |     expect((await box(app, '.player-top')).height).toBeCloseTo(87, 0);
+          |                                                    ^
+      101 |     await expectNoViolations(app);
+      102 |     await compare(
+      103 |       app,
+        at /work/apps/web/e2e/header-layout.spec.ts:100:52
+
+    Error Context: e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/header-layout-loading-scre-ef95b-ader-and-side-menu-at-390px-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [es] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px ─────
+    [pt] › e2e/header-layout.spec.ts:76:3 › loading screen, then header and side menu at 390px ─────
+  21 passed (2.8m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test header-layout live-schedule side-menu

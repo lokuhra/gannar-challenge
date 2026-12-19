@@ -1,0 +1,19 @@
+command:   scripts\pnpm.cmd --filter web typecheck && scripts\pnpm.cmd --filter web lint && scripts\pnpm.cmd lint
+timestamp: 2026-12-19T21:09:52.380Z
+commit:    e27c023
+exit code: 0
+------------------------------------------------------------
+
+> web@0.0.0 typecheck /work/apps/web
+> tsc --noEmit -p tsconfig.json
+
+
+> web@0.0.0 lint /work/apps/web
+> eslint . --max-warnings 0
+
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!

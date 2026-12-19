@@ -651,3 +651,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: `up --no-recreate` followed by a second `up`; renaming the old containers.
 - Verified: `*-T110-deploy-migrate-first-red-FAIL.txt`, `*-T110-deploy-migrate-first-pass.txt`, `*-T110-real-failed-migration-pass.txt` (same container ids, running, `/ready` 200; the control loses them), `*-T110-full-static-pass.txt`, `*-T110-full-tests-idle-pass.txt`, `*-T110-quality-pass.txt`, `*-T110-smoke-prod-pass.txt`.
 - Limit: `test/utf8-text-files.test.ts` takes about 4-5 s of its 5 s timeout on this bind mount and fails when builds or another test run share the machine (`*-T110-full-tests-FAIL.txt`).
+
+## T111 (lane B): the web on the new schedule
+
+- Asked: run the web e2e against ten live matches, look at home, live and history at 1280 and 390 px, fix what breaks, and fix the two-line demo banner at 390 px.
+- Kept: banner fixed at 24 px; finished matches left out of the carousel (found in the screenshots, not by any test); a new `live-schedule.spec.ts`; the side-menu test waits for the first load; the specs that bet from the list skip matches kicking off within 5 minutes (D945).
+- Discarded: measuring the header height in JavaScript; shorter banner texts.
+- Verified: `*-T111-e2e-on-new-schedule-FAIL.txt` (125 pass, 1 fail), `*-T111-banner-red-FAIL.txt`, `*-T111-featured-ft-red-FAIL.txt`, `*-T111-full-static-tests-pass.txt`, `*-T111-quality-pass.txt`, `*-T111-e2e-full-FAIL.txt` (127 pass, 1 fail: the picked match kicked off), `*-T111-static-after-support-pass.txt`, `*-T111-e2e-final-pass.txt` (128 pass), `T111-screens/`.

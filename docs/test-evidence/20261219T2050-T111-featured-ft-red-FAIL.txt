@@ -1,0 +1,83 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook-model
+timestamp: 2026-12-19T20:50:32.922Z
+commit:    e27c023
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m28 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 24[2mms[22m[39m
+   [32m✓[39m selectionColumns: a market renders in 2 or 3 columns by its selection count [2m(7)[22m
+     [32m✓[39m 1 selections -> 1 columns[32m 2[2mms[22m[39m
+     [32m✓[39m 2 selections -> 2 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 3 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 4 selections -> 2 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 5 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 6 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 8 selections -> 2 columns[32m 0[2mms[22m[39m
+   [32m✓[39m cycleIndex: the card arrows wrap around [2m(2)[22m
+     [32m✓[39m goes forward and back with wrap[32m 0[2mms[22m[39m
+     [32m✓[39m stays at 0 when there is nothing to cycle[32m 0[2mms[22m[39m
+   [32m✓[39m cardMarkets: the card shows only markets that fit three odds buttons [2m(1)[22m
+     [32m✓[39m keeps order and drops markets with fewer than 2 or more than 3 selections[32m 1[2mms[22m[39m
+   [32m✓[39m sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming [2m(3)[22m
+     [32m✓[39m puts a live match in live whatever its date[32m 0[2mms[22m[39m
+     [32m✓[39m splits non-live matches by local calendar day[32m 0[2mms[22m[39m
+     [32m✓[39m counts every match exactly once[32m 1[2mms[22m[39m
+   [32m✓[39m defaultSection: where the list opens (D936) [2m(4)[22m
+     [32m✓[39m opens on Live when it has at least 3 cards[32m 0[2mms[22m[39m
+     [32m✓[39m opens on the first non-empty upcoming section when Live is thin[32m 0[2mms[22m[39m
+     [32m✓[39m keeps Live when nothing else has cards, and on the Live-only page[32m 0[2mms[22m[39m
+     [32m✓[39m falls back to the first visible section when everything is empty[32m 0[2mms[22m[39m
+   [32m✓[39m grouping [2m(2)[22m
+     [32m✓[39m by league: groups in first-seen order, matches by kickoff, no league goes last[32m 0[2mms[22m[39m
+     [32m✓[39m by time: one group per local day, earliest first[32m 1[2mms[22m[39m
+   [32m✓[39m kickoff formatting follows the reference card: 18/12 · 14:30 [2m(2)[22m
+     [32m✓[39m pads day, month, hour and minute in local time[32m 0[2mms[22m[39m
+     [32m✓[39m formats a day key for the by-time headers[32m 1[2mms[22m[39m
+   [31m❯[39m list page model: featured and columns (T48b) [2m(4)[22m
+     [32m✓[39m featuredMatches: upcoming first by kickoff, then live, at most ten[32m 2[2mms[22m[39m
+[31m     [31m×[31m featuredMatches: a match at full time is never featured (T111)[39m[32m 8[2mms[22m[39m
+     [32m✓[39m columnOptions: the markets that fit a row (2 or 3 buttons), once each, in catalogue order[32m 0[2mms[22m[39m
+     [32m✓[39m defaultColumns: 1x2 and total goals 2.5, falling back to the plain total and then to what exists[32m 1[2mms[22m[39m
+   [32m✓[39m list page model: lookups and favorites (T48b) [2m(3)[22m
+     [32m✓[39m marketOf finds a market by id or returns undefined[32m 0[2mms[22m[39m
+     [32m✓[39m lineOf: the market line, or 2.5 for the plain total goals market the API prices at 2.5[32m 0[2mms[22m[39m
+     [32m✓[39m sortFavorites puts starred items first and keeps the rest in order[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m27 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 20:50:30
+[2m   Duration [22m 1.66s[2m (environment 53%, transform 23%, setup 14%, import 8%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook-model
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797713430606 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mlist page model: featured and columns (T48b)[2m > [22mfeaturedMatches: a match at full time is never featured (T111)
+[31m[1mAssertionError[22m: expected [ 'finished', 'next' ] to deeply equal [ 'next' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "finished",[39m
+[2m    "next",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m199:69[22m[39m
+    [90m197|[39m     const finished = match('finished', new Date(2026, 11, 18, 9), { ph…
+    [90m198|[39m     [35mconst[39m next [33m=[39m [34mmatch[39m([32m'next'[39m[33m,[39m [35mnew[39m [33mDate[39m([34m2026[39m[33m,[39m [34m11[39m[33m,[39m [34m18[39m[33m,[39m [34m18[39m))[33m;[39m
+    [90m199|[39m     expect(featuredMatches([finished, next]).map((m) => m.matchId)).to…
+    [90m   |[39m                                                                     [31m^[39m
+    [90m200|[39m     expect(featuredMatches([{ ...finished, isLive: true }])).toEqual([…
+    [90m201|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

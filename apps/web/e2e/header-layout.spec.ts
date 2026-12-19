@@ -96,6 +96,8 @@ for (const viewport of SIZES) {
     expect(covered.y).toBeCloseTo(87, 0);
     expect(covered.width).toBeCloseTo(viewport.width, 0);
     expect(covered.y + covered.height).toBeCloseTo(viewport.height, 0);
+    // T111: banner + header end where the loading screen starts, so none of it is hidden under them
+    expect((await box(app, '.player-top')).height).toBeCloseTo(87, 0);
     await expectNoViolations(app);
     await compare(
       app,
