@@ -192,9 +192,8 @@ describe('what the back office may read, whatever order migrations ran in', () =
   });
 
   it('never reads player credentials or revoked tokens, and reads every other table', async () => {
-    // Stand-ins for what the player login (T55) adds: a hash on players and a revoked-token table.
-    await db.pool.query('ALTER TABLE players ADD COLUMN password_hash text');
-    await db.pool.query('CREATE TABLE player_revoked_tokens (jti text PRIMARY KEY)');
+    // The player login (T55, migrations 3000/3100) adds players.password_hash and
+    // player_revoked_tokens; both must stay out of the back office's reach.
     await db.pool.query('CREATE TABLE a_table_added_later (id int PRIMARY KEY)');
     await db.pool.query('SELECT apply_backoffice_grants()');
     const pool = createTestPool(boUrl, 1);
@@ -220,8 +219,7 @@ describe('what the back office may read, whatever order migrations ran in', () =
       expect(rows.map((row) => row.relname)).toEqual([]);
     } finally {
       await pool.end();
-      await db.pool.query('DROP TABLE a_table_added_later, player_revoked_tokens');
-      await db.pool.query('ALTER TABLE players DROP COLUMN password_hash');
+      await db.pool.query('DROP TABLE a_table_added_later');
     }
   });
 });
