@@ -82,7 +82,8 @@ fi
 # `caddy reload` cannot be used: the Caddyfile sets `admin off`, so Caddy has no admin endpoint to reload through.
 "${compose[@]}" up -d --force-recreate --no-deps --wait --wait-timeout 120 proxy
 "${compose[@]}" ps
-env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2; }
+# A key the .env does not set is not an error (set -e + pipefail would end the script): the default applies.
+env_value() { grep -E "^$1=" "$PROD/.env" | tail -1 | cut -d= -f2 || true; }
 port=$(env_value GANNAR_HTTP_PORT); port=${port:-8580}
 play_host=$(env_value PLAY_HOST); play_host=${play_host:-gannar.sealwise.org}
 backoffice_host=$(env_value BACKOFFICE_HOST); backoffice_host=${backoffice_host:-gannar-backoffice.sealwise.org}
