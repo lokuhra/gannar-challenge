@@ -49,6 +49,11 @@ describe('Table', () => {
     expect(screen.getByRole('columnheader', { name: 'Player' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Ana' })).toBeInTheDocument();
   });
+
+  it('is a containing block, so a sr-only cell label cannot widen the page past the scroll box (T71)', () => {
+    render(<TablePanel data-testid="panel" />);
+    expect(screen.getByTestId('panel')).toHaveClass('relative', 'overflow-x-auto');
+  });
 });
 
 describe('Tabs', () => {

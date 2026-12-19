@@ -1,0 +1,48 @@
+command:   scripts\pnpm.cmd --filter ui exec vitest run test/overlays-and-data.test.tsx
+timestamp: 2026-12-19T04:13:08.861Z
+commit:    6c0676d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+
+ [31m❯[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 208[2mms[22m[39m
+   [31m❯[39m Table [2m(2)[22m
+     [32m✓[39m renders pill rows inside a panel[32m 75[2mms[22m[39m
+[31m     [31m×[31m is a containing block, so a sr-only cell label cannot widen the page past the scroll box (T71)[39m[32m 7[2mms[22m[39m
+   [32m✓[39m Tabs [2m(1)[22m
+     [32m✓[39m switches panels from the keyboard-reachable triggers[32m 58[2mms[22m[39m
+   [32m✓[39m Dialog [2m(1)[22m
+     [32m✓[39m opens with a title and description and a close control[32m 39[2mms[22m[39m
+   [32m✓[39m Select and Toaster [2m(2)[22m
+     [32m✓[39m renders the select trigger with its placeholder[32m 23[2mms[22m[39m
+     [32m✓[39m renders the toast region[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 04:13:07
+[2m   Duration [22m 1.51s[2m (environment 31%, import 26%, transform 17%, tests 15%, setup 11%)[22m
+
+undefined
+/work/packages/ui:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/overlays-and-data.test.tsx
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx[2m > [22mTable[2m > [22mis a containing block, so a sr-only cell label cannot widen the page past the scroll box (T71)
+[31m[1mError[22m: [2mexpect([22m[31melement[31m[2m).toHaveClass([22m[32m[32m"relative overflow-x-auto"[32m[31m[2m)[22m
+
+Expected the element to have class:
+[32m  relative overflow-x-auto[31m
+Received:
+[31m  gnr-table-panel overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring[31m[39m
+[36m [2m❯[22m test/overlays-and-data.test.tsx:[2m55:41[22m[39m
+    [90m 53|[39m   it('is a containing block, so a sr-only cell label cannot widen the …
+    [90m 54|[39m     [34mrender[39m([33m<[39m[33mTablePanel[39m [33mdata-testid[39m[33m=[39m[32m"panel"[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 55|[39m     expect(screen.getByTestId('panel')).toHaveClass('relative', 'overf…
+    [90m   |[39m                                         [31m^[39m
+    [90m 56|[39m   })[33m;[39m
+    [90m 57|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

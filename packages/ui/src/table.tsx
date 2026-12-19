@@ -7,7 +7,7 @@ export function TablePanel({ className, ...props }: HTMLAttributes<HTMLDivElemen
     <div
       tabIndex={0}
       className={cn(
-        'gnr-table-panel overflow-x-auto outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
+        'gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
         className,
       )}
       {...props}
