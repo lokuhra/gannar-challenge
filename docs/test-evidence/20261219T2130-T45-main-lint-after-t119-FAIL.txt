@@ -1,0 +1,27 @@
+command:   scripts\pnpm.cmd lint && scripts\pnpm.cmd --filter api typecheck
+timestamp: 2026-12-19T21:30:30.668Z
+commit:    a564ac9
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+
+/work/apps/api/bench/risk-analysis.ts
+   91:1   error  Function 'hardLimitReasons' has too many parameters (5). Maximum allowed is 4  max-params
+  132:1   error  Function 'play' has too many lines (75). Maximum allowed is 60                 max-lines-per-function
+  171:9   error  Blocks are nested too deeply (4). Maximum allowed is 3                         max-depth
+  178:9   error  Blocks are nested too deeply (4). Maximum allowed is 3                         max-depth
+  337:17  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  353:17  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  412:21  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  430:81  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  431:56  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  435:56  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  525:37  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+  525:65  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+
+✖ 12 problems (12 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
