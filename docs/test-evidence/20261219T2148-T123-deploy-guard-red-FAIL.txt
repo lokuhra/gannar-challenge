@@ -1,0 +1,41 @@
+command:   docker run --rm --network none -v .:/work:ro -w /work node:24-bookworm-slim bash infra/prod/bosgame/deploy.test.sh
+timestamp: 2026-12-19T21:48:02.105Z
+commit:    6cb9fe1
+exit code: 1
+------------------------------------------------------------
+case: ok
+  ok   the deploy succeeds
+  ok   nothing restarts the old replicas
+  ok   the old replicas stop before the migration runs
+  ok   the migration runs on its own before up
+case: migration-fails
+  ok   the deploy fails
+  ok   the old containers are not touched: no up
+  ok   the old replicas start again: the schema is unchanged
+case: up-fails-nothing-to-migrate
+  ok   the deploy fails
+  ok   the replicas start again: the schema is unchanged
+case: up-fails-after-migrating
+  ok   the deploy fails
+  ok   the old replicas stay stopped: the schema is new
+  ok   it says a migration was applied
+  ok   it says what to do
+case: database-is-gone
+  ok   the deploy fails
+  ok   the old replicas stay stopped: the schema is unknown
+  ok   it says it could not read the migrations
+case: tree-lacks-a-migration
+  ok   the deploy is refused
+  FAIL it names the missing migration
+  FAIL nothing is touched
+case: database-unreadable
+  ok   the deploy is refused: the applied migrations are unknown
+  ok   it says it could not read the migrations
+  FAIL nothing is touched
+case: ok-database-stopped
+  ok   a stopped database is started and read, the deploy succeeds
+case: ok-nothing-applied
+  ok   the deploy succeeds
+case: ok-first-install
+  ok   the first install succeeds without a database
+failed checks: 3

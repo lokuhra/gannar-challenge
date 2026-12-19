@@ -19,6 +19,40 @@ TUNNEL_UID=65532
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
 tar -xzf "$ARCHIVE" -C "$staging"
+compose=(docker compose -p gannar-challenge -f infra/prod/docker-compose.yml --env-file infra/prod/.env)
+export GANNAR_IMAGE_TAG="$COMMIT"
+applied_migrations() {
+  "${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -tA \
+    -c "SELECT coalesce(string_agg(name, ',' ORDER BY id), '') FROM pgmigrations" </dev/null 2>/dev/null
+}
+# There are no down migrations, and `checkOrder` accepts a tree whose migrations are a prefix of the applied ones: an
+# older commit would run old code on the new schema. So refuse it here, before any file, image or container changes
+# (T123, F3 of docs/predeploy-review.md). Runs on the earlier install; a stopped postgres is started to be asked.
+refuse_older_tree() {
+  cd "$APP_DIR"
+  local table applied='' name
+  # The table is empty on a first deploy that failed before migrating.
+  migrations_table() {
+    "${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -tA \
+      -c "SELECT to_regclass('pgmigrations')" </dev/null 2>/dev/null
+  }
+  table=$(migrations_table) ||
+    { "${compose[@]}" up -d --no-recreate --wait postgres </dev/null && table=$(migrations_table); } &&
+    { [ -z "$table" ] || applied=$(applied_migrations); } || {
+    echo "deploy refused: could not read the applied migrations. Nothing was changed; fix postgres and deploy again."
+    return 1
+  }
+  for name in ${applied//,/ }; do
+    if [ ! -f "$staging/apps/api/db/migrations/$name.sql" ]; then
+      echo "deploy refused: migration $name is applied in the database but $COMMIT does not have it."
+      echo "Code cannot be rolled back past a migration (docs/deploy-runbook.md, Rollback). Nothing was changed."
+      return 1
+    fi
+  done
+}
+if [ -f "$PROD/.env" ] && [ -f "$PROD/docker-compose.yml" ]; then
+  (refuse_older_tree)
+fi
 mkdir -p "$APP_DIR"
 rsync -a --delete --exclude /infra/prod/.env --exclude /infra/prod/secrets/ "$staging"/ "$APP_DIR"/
 
@@ -58,8 +92,6 @@ mkdir -p "$PROD/secrets"
 chmod 0700 "$PROD/secrets"
 
 cd "$APP_DIR"
-export GANNAR_IMAGE_TAG="$COMMIT"
-compose=(docker compose -p gannar-challenge -f infra/prod/docker-compose.yml --env-file infra/prod/.env)
 if [ -s "$PROD/secrets/tunnel_token" ]; then
   # cloudflared runs as 65532 (docker-compose.yml): only that uid may read the token, never everyone (T40b L3).
   # Without root on the host, a throwaway container of the stack's own pinned Caddy image does the chown.
@@ -83,10 +115,6 @@ fi
 # If a later step fails and no migration was applied (a failed one rolls back whole), bring the api replicas back
 # instead of leaving the site answering 503 (review of 83900ef..main, M1). If one WAS applied, the old api must not
 # run on the new schema: they stay stopped and the deploy says what to do (T109).
-applied_migrations() {
-  "${compose[@]}" exec -T postgres psql -U gannar -d gannar -v ON_ERROR_STOP=1 -tA \
-    -c "SELECT coalesce(string_agg(name, ',' ORDER BY id), '') FROM pgmigrations" </dev/null 2>/dev/null
-}
 migrations_before=$(applied_migrations) || migrations_before=unknown
 after_failed_up() {
   local migrations_after

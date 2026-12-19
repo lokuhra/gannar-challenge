@@ -5,16 +5,22 @@ Only the project `gannar-challenge` is ever touched: no prune, no global docker 
 ## Steps of a deploy
 
 Run by the supervisor with the owner's OK: `node scripts/deploy-bosgame.ts --server user@host --ref <commit> --public-url https://...`
-(`git archive` of the commit, scp, then `infra/prod/bosgame/deploy.sh` on the server). Inside `deploy.sh`, in order:
+(`git archive` of the commit, scp, then `infra/prod/bosgame/deploy.sh` on the server). The script that runs is the one of
+the current checkout (`HEAD`), also when `--ref` is an older commit; never run the script packed with an older commit by
+hand, it may lack step 0. Inside `deploy.sh`, in order:
 
+0. **Guard against an older tree (D166).** On a server with an earlier install, the script reads `pgmigrations` (starting
+   postgres if it is stopped) and refuses a tree that lacks a migration already applied, or a list it cannot read. It runs
+   before anything changes: no file, image or container of the running release is touched.
 1. Unpack the archive into `$GANNAR_APP_DIR` (default `~/apps/gannar-challenge`), keeping `infra/prod/.env` and `infra/prod/secrets/`.
 2. Create `infra/prod/.env` if missing, or add the secrets introduced later (see below).
 3. Fix the tunnel token ownership (uid 65532) if `secrets/tunnel_token` exists; the tunnel profile starts only then.
 4. `build` the images, tagged with the commit.
 5. **Stop `api-1`, `api-2`, `api-3`** (N1 of the T67 review). A schedule migration marks the bets that keep
    the schedule they were priced on (4100 in `prefixture_bets`, 1766016005000 in `prelive_bets`); a reserve committed by an
-   old-version replica after that marking would be decided on the new schedule. Web and proxy stay up:
-   players see a few seconds of 503 on bets, nothing else. On a first deploy this is a no-op.
+   old-version replica after that marking would be decided on the new schedule. Web and proxy stay up while the migration
+   runs (bets answer 503), but **expect a short full outage** in step 7: `up` removes every changed container, web included,
+   before it starts the new ones. On a first deploy this step is a no-op.
 6. `run --rm -T migrate`: the migration runs on its own, **before `up`**. `up` removes every changed container before it starts
    any, so a migration failing inside `up` would leave no old api replica to start again (T110).
 7. `up -d --remove-orphans --wait`: `migrate` runs once more (advisory lock, nothing left to apply), then the new api replicas
@@ -38,7 +44,8 @@ ones appended. **Not generated:** `secrets/tunnel_token`, which the owner saves 
 
 ## Rollback
 
-- **Code and images:** redeploy the previous commit with the same script (images are tagged by commit). That is the only rollback.
+- **Code and images:** redeploy the previous commit with the same script (images are tagged by commit). That is the only rollback, and the script refuses it
+  once a newer migration is applied (step 0).
 - **Migrations: there is none.** Once wallets are USD and migrations 4000, 4100 and 1766016005000 are applied, the schema and the data are no longer
   readable by the old code, and no down migration exists. Rolling the code back across that point is not supported.
 - **If the data is wrong,** restore the nightly `pg_dump` (custom format, 14 days, volume `backups`) with `pg_restore -d gannar <file>`
@@ -50,4 +57,4 @@ ones appended. **Not generated:** `secrets/tunnel_token`, which the owner saves 
 - `node scripts/smoke-prod.ts` against the public URL passes (front, API health, `/metrics` NOT public).
 - Play host loads, a demo bet is accepted and the balance moves once; back office login works on its own host.
 - `docker compose -p gannar-challenge ps` shows `api-1..3` running on the new commit tag.
-- No bet was lost: the 503 window lasted only seconds, and a bet that got 503 was not charged (check the wallet history).
+- No bet was lost: the outage lasted only seconds, and a bet that got 503 was not charged (check the wallet history).

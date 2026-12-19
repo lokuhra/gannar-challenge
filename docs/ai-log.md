@@ -725,3 +725,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: GO with four low or info findings (stale slip on another fixture, list latency, unenforced rollback ban, runbook sentence).
 - Discarded: benchmarks, k6 and crash tests (lane B was running the web e2e); a positive-EV concern on team and corner lines, ruled out by computing all pre-match prices.
 - Verified: `deploy.test.sh` with 0 failed checks and a throwaway price scan (see `docs/predeploy-review.md`); no saved evidence files, and the full workspace check was not run.
+
+## T123 - deploy guard and runbook (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: F3 and F4 of `docs/predeploy-review.md`: refuse an older tree before stopping anything (red test first), and correct runbook step 5.
+- Kept: a guard before `rsync` that reads `pgmigrations` through the earlier install and fails closed (D166).
+- Discarded: checking right before the stop; continuing on an unreadable list; an override flag.
+- Verified: `*-T123-deploy-guard-red-FAIL.txt`, then a first green attempt that failed two checks (`*-T123-deploy-guard-FAIL.txt`: an unneeded `up`, an unset variable on a never-migrated install), `*-T123-deploy-guard-pass.txt`, `*-T123-full-pass.txt`, `*-T123-root-pass.txt` (root typecheck, lint, test). Own review before committing found the server ran the `deploy.sh` of the ref being deployed, so a rollback would have skipped the guard: `*-T123-deploy-script-red-FAIL.txt`, `*-T123-deploy-script-pass.txt`. Fake `docker` only, not run against the server; smoke-prod, the crash test and k6 not run (no service code changed; lane B was running the web e2e).
