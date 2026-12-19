@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { expect, firstOdds, openPlayerFront, test } from './support';
+import { expect, firstOdds, openBettableList, test } from './support';
 
 // T48 / T48b evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
 // design/gannar/reference/screens. Saved next to the other test evidence.
@@ -33,7 +33,9 @@ for (const size of SIZES) {
     await shot(app, `${size.name}-01-spinner`);
     release();
 
-    await openPlayerFront(app);
+    // Shots of the list and the picks use Upcoming (PRE matches only): the home opens on Live or on the
+    // first upcoming section depending on the demo clock (D936), and a live card can be locked or finished.
+    await openBettableList(app);
     await expect(app.getByRole('article').first()).toBeVisible();
     await shot(app, `${size.name}-02-list`, true);
 
