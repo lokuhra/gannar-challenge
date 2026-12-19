@@ -732,3 +732,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a guard before `rsync` that reads `pgmigrations` through the earlier install and fails closed (D166).
 - Discarded: checking right before the stop; continuing on an unreadable list; an override flag.
 - Verified: `*-T123-deploy-guard-red-FAIL.txt`, then a first green attempt that failed two checks (`*-T123-deploy-guard-FAIL.txt`: an unneeded `up`, an unset variable on a never-migrated install), `*-T123-deploy-guard-pass.txt`, `*-T123-full-pass.txt`, `*-T123-root-pass.txt` (root typecheck, lint, test). Own review before committing found the server ran the `deploy.sh` of the ref being deployed, so a rollback would have skipped the guard: `*-T123-deploy-script-red-FAIL.txt`, `*-T123-deploy-script-pass.txt`. Fake `docker` only, not run against the server; smoke-prod, the crash test and k6 not run (no service code changed; lane B was running the web e2e).
+
+## T121 (lane B): full browser run of what will be deployed
+
+- Asked: run the whole web e2e suite on the merged code, stop it rewriting old screenshots, refresh the screenshots for reviewers.
+- Kept: two product fixes found in the run (the decision drawer hid value, limit and result off screen; odds were shown as money, "$1.61"); test fixes for a locator made ambiguous by the skip link; screenshots in an ignored folder by default (D947); the suite in three shards.
+- Discarded: waiting for a quiet network on the back office (it polls); running shards that each build the app.
+- Verified: `*-T121-screens-dir-red-FAIL.txt`, `*-T121-e2e-full-FAIL.txt` (128 pass, 4 fail), `*-T121-drawer-tables-red-FAIL.txt`, `*-T121-odds-money-red-FAIL.txt`, `*-T121-e2e-shard1-pass.txt` to `shard3` (132 pass, before the odds fix, which its component test and the refreshed screens cover), `*-T121-merged-*`, `*-T121-quality-*`.
