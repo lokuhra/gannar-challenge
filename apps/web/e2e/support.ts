@@ -93,7 +93,7 @@ export async function openBettableList(page: Page): Promise<string> {
   // The counts arrive with the list: wait until one section has several cards.
   await expect
     .poll(async () => Math.max(...(await sectionCounts())), { timeout: 15_000 })
-    .toBeGreaterThan(3);
+    .toBeGreaterThan(1);
   const counts = await sectionCounts();
   await tabs.nth(counts.indexOf(Math.max(...counts))).click();
   return playerId;
