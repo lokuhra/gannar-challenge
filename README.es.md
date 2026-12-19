@@ -13,6 +13,7 @@ Un servicio que decide en tiempo real si acepta una apuesta deportiva, limita cu
 3. **Riesgo, a mano (3 min).** En el back office (`operator` / `operator-demo`) abrir esa decisión rechazada (cada límite evaluado, score, señales, nivel, versión del conjunto de reglas); después publicar un stake máximo menor en **Rules** y apostar de nuevo.
 4. **Carga y consistencia (2 min).** Desde **Overview** iniciar el simulador por 30 s; termina con la reconciliación de su propia corrida (libro contra saldos, sin saldo negativo, nada cobrado dos veces).
 5. **Los mismos controles desde una terminal (2 min):** `node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org` (24 controles). k6 y la API del provider necesitan la provider key, que se envía en privado.
+6. **Tráfico de provider:** comandos `curl` y `node scripts/review-traffic.ts` en el [recorrido de la API del provider](docs/reviewer-guide.md#provider-api-walkthrough) (en inglés).
 
 Credenciales, límites que se pueden alcanzar y la prueba de cada línea de la rúbrica: [`docs/reviewer-guide.md`](docs/reviewer-guide.md) (en inglés). Lo que un lector escéptico atacaría y nuestra respuesta: [`docs/self-check.md`](docs/self-check.md) (en inglés).
 

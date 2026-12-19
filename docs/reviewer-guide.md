@@ -32,6 +32,122 @@ The interface is available in English, Spanish and Portuguese (language menu).
 6. **Change a rule (2 min).** **Rules**: lower the maximum stake, give a reason and publish. A new version appears in the history with who, when and the difference, and the next bet is judged by it without a restart. As `viewer` the same action is not allowed.
 7. **Risky players (1 min).** **Players** lists levels and signals; open one to see the score breakdown. An operator can override the level, with a reason.
 
+## Provider API walkthrough
+
+The provider API is served on the player host under `/v1/*`. It needs the provider key, which is sent privately. Run these in bash (Git Bash on Windows). `RUN` keeps your ids apart from those of other visitors.
+
+```bash
+export PROVIDER_KEY='<the key you received>'
+BASE=https://gannar.sealwise.org
+RUN=$(date +%s)
+
+call() { # call <path> <<JSON ... JSON
+  curl -sS -w '\nHTTP %{http_code}\n' -X POST "$BASE$1" \
+    -H "x-provider-key: $PROVIDER_KEY" -H 'content-type: application/json' -d @-
+}
+wallet() { curl -sS "$BASE/v1/demo/players/rv-$RUN/wallet" -H "x-provider-key: $PROVIDER_KEY"; echo; }
+```
+
+Values such as `decisionId`, `ruleSetVersion` and the timestamps differ on every run.
+
+**1. Create a player with 100.00**
+
+```bash
+call /v1/demo/players <<JSON
+{"players":[{"playerId":"rv-$RUN","displayName":"Reviewer","openingBalance":"100.00","currency":"USD"}]}
+JSON
+```
+
+`201`: a list with the player and its balance, `total 100.00`, `held 0.00`, `available 100.00`. Sending it again changes nothing.
+
+**2. Reserve: decide the bet and hold the stake**
+
+```bash
+RESERVE='{"reserveId":"rv-'$RUN'-1","playerId":"rv-'$RUN'","currency":"USD","stake":"10.00","potentialPayout":"20.00","selections":[{"eventId":"E-rv-'$RUN'","market":"Match winner","odds":"2.00","isLive":false}]}'
+call /v1/wallet/reserve <<<"$RESERVE"
+```
+
+`200`:
+
+```json
+{"reserveId":"rv-...-1","decisionId":"...","decision":"ACCEPTED","reasonCodes":[],"riskLevel":"LOW","ruleSetVersion":1,
+ "balance":{"playerId":"rv-...","currency":"USD","total":"100.00","held":"10.00","available":"90.00"},
+ "holdExpiresAt":"...","idempotentReplay":false,"decidedAt":"..."}
+```
+
+A rule refusal is also `200`, with `"decision":"REJECTED"`, the `reasonCodes` and the balance untouched.
+
+**3. Debit: confirm the charge** (within 120 s of the reserve, or the hold expires)
+
+```bash
+call /v1/wallet/debit <<JSON
+{"reserveId":"rv-$RUN-1","playerId":"rv-$RUN","amount":"10.00"}
+JSON
+```
+
+`200`: `"operation":"DEBIT","outcome":"APPLIED","betState":"DEBITED"`, balance `total 90.00`, `held 0.00`, `available 90.00`.
+
+**4. Settle: the bet won**
+
+```bash
+SETTLE='{"reserveId":"rv-'$RUN'-1","playerId":"rv-'$RUN'","result":"WON","payout":"20.00"}'
+call /v1/wallet/settle <<<"$SETTLE"
+```
+
+`200`: `"operation":"SETTLE","outcome":"APPLIED","betState":"SETTLED"`, balance `total 110.00`, `held 0.00`, `"idempotentReplay":false`.
+
+**5. The same request again**
+
+```bash
+call /v1/wallet/settle <<<"$SETTLE"
+wallet
+```
+
+`200` with the stored answer of step 4, now `"idempotentReplay":true`. The wallet is still `110.00`: it is not paid twice. The same holds for the reserve and the debit.
+
+**6. The same id with a different payload**
+
+```bash
+call /v1/wallet/settle <<<"${SETTLE/20.00/15.00}"
+```
+
+`409`:
+
+```json
+{"code":"IDEMPOTENCY_CONFLICT","message":"reserveId already used for this operation with a different payload","requestId":"..."}
+```
+
+Nothing changes.
+
+**7. Cancel: the hold goes back**
+
+```bash
+call /v1/wallet/reserve <<<"${RESERVE//-1\"/-2\"}"
+call /v1/wallet/cancel <<JSON
+{"reserveId":"rv-$RUN-2","playerId":"rv-$RUN","reason":"event abandoned"}
+JSON
+wallet
+```
+
+The reserve answers `ACCEPTED` with `held 10.00`; the cancel answers `200` with `"operation":"CANCEL","betState":"CANCELLED"`; the wallet is `total 110.00`, `held 0.00`. A cancel after the debit refunds the stake the same way.
+
+Also worth trying: a settle sent before the debit is applied at once and the later debit answers `"outcome":"ALREADY_APPLIED"`; a settle for a bet that does not exist yet answers `202` `"status":"PARKED"` and is applied once when the reserve arrives; a missing or wrong key answers `401`; a malformed body answers `400`.
+
+### The same checks, automated
+
+`scripts/review-traffic.ts` plays these scenarios and more (concurrent copies, a burst of one player, rule refusals, bad input, a mixed load that checks every final balance to the cent). Node 24, no install:
+
+```bash
+PROVIDER_KEY=... node scripts/review-traffic.ts --url https://gannar.sealwise.org
+# options: --players 20 --rps 20 --seconds 60 --only retries,burst,load
+# reconciliation (ledger against balances), with the operator account:
+OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo PROVIDER_KEY=... \
+  node scripts/review-traffic.ts --url https://gannar.sealwise.org \
+  --backoffice-url https://gannar-backoffice.sealwise.org
+```
+
+The key is read only from the environment and never printed. Every scenario prints `PASS` or `FAIL` with what was expected and what came back. Exit code: `0` all passed, `1` a check failed, `3` nothing failed but a result could not be read (the API kept answering `429`/`503`). A `429` or `503` is retried with the same id and counted, never reported as a money error. The load is capped at 100 requests per second, 600 seconds and 200 players.
+
 ## Limits you may hit
 
 - The player front allows 300 requests per minute and 20 logins per minute per IP address (`429` with `Retry-After`).
