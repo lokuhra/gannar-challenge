@@ -222,6 +222,29 @@ describe('signal hits per simulator profile (seed 7, 6 players per profile, 15 s
     const casual = statsOf('casual');
     expect(casual.levelPlayers.get('HIGH')?.size ?? 0).toBe(0);
     expect(casual.levelPlayers.get('BLOCKED')?.size ?? 0).toBe(0);
+    // D153: at most 1 of 6 reaches MEDIUM (was 3 of 6 while the simulator drew results at a fixed
+    // win rate, whatever the odds, which made the casual traffic profitable by construction).
+    expect(casual.levelPlayers.get('MEDIUM')?.size ?? 0).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('signal hits per simulator profile: tuning checks (D153)', () => {
+  it('LONGSHOT_ACCA fires on the simulator traffic (D153)', () => {
+    const hit = DEMO_PROFILES.reduce(
+      (total, profile) => total + (statsOf(profile).signalPlayers.get('LONGSHOT_ACCA')?.size ?? 0),
+      0,
+    );
+    expect(hit).toBeGreaterThanOrEqual(1);
+  });
+
+  it('the sharp and bot profiles keep reaching MEDIUM or more on every player but one (D153)', () => {
+    for (const profile of ['sharp', 'bot'] as const) {
+      const s = statsOf(profile);
+      const union = new Set(
+        ['MEDIUM', 'HIGH', 'BLOCKED'].flatMap((l) => [...(s.levelPlayers.get(l) ?? [])]),
+      );
+      expect(union.size, profile).toBeGreaterThanOrEqual(PLAYERS_PER_PROFILE - 1);
+    }
   });
 
   it('each targeted profile hits its signal on at least half of its players', () => {
