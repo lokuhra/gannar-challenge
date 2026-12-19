@@ -1033,3 +1033,8 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Context.** A keyboard user tabbed through every match card to reach the slip.
 **Decision.** A focus-only "Skip to bet slip" link stands before the sportsbook content and again right after the picked odd (one selection per bet). It targets `#bet-slip`: the desktop panel, or on a phone the button that opens the sheet.
 **Discarded.** Only the link on top (after picking a deep card it is as far as the slip); a keyboard shortcut (undiscoverable, clashes with screen readers); moving the slip before the list in the DOM (changes the tab order of everything).
+
+## D947 - An e2e run saves its screenshots outside the evidence folder (2026-12-19, T121, lane B)
+**Context.** Every full browser run rewrote the committed screenshots of T48c, T53, T105, T106 and T111, so the evidence of a finished task changed under it.
+**Decision.** The specs ask `e2e/screens.ts` for the folder: the gitignored `e2e/.results/screens/` by default, `docs/test-evidence/<task>-screens/` with `E2E_SAVE_SCREENS=1`. `E2E_REUSE_BUILD=1` now builds nothing (API and contracts included), so that `playwright test --shard=n/3` runs can share one tree after a single build.
+**Discarded.** Restoring the files with git after a run (easy to forget, hides real changes); taking no screenshots unless asked (the specs that build them would stop being exercised).

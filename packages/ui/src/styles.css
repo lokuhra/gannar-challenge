@@ -127,6 +127,12 @@ input:is([type='checkbox'], [type='radio']):enabled:hover {
 .gnr-table {
   table-layout: auto;
 }
+/* A table inside a narrow drawer (T121): the text wraps instead of pushing the last columns out of sight. */
+.gnr-table.ui-wrap th,
+.gnr-table.ui-wrap td {
+  padding-inline: 0.5rem;
+  white-space: normal;
+}
 /* Stacked tables (T53a): on a phone every row is a card and each cell says which column it is. The header
    stays for screen readers only. */
 @media (max-width: 47.99rem) {

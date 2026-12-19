@@ -2,11 +2,12 @@ import AxeBuilder from '@axe-core/playwright';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { FIXTURE_MATCHES, mockMatches } from './fixtures/matches';
+import { screensDir } from './screens';
 import { expect, openPlayerFront, test } from './support';
 
 // T48c: the football list with ten matches, four of them live, from a route-mocked BFF (no stack data
-// needed), covered by e2e and axe. Screens at 1440 and 390 go next to the other evidence.
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48e-screens');
+// needed), covered by e2e and axe. Screens at 1440 and 390: T48e-screens, see screens.ts.
+const OUT = screensDir('T48e-screens');
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /**

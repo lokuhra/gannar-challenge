@@ -1,0 +1,130 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/backoffice/decisions.test.tsx
+timestamp: 2026-12-19T22:02:14.182Z
+commit:    ff1ce12
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1073[2mms[22m[39m
+   [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(4)[22m
+     [32m✓[39m lists decisions with outcome, localized reasons and level[32m 183[2mms[22m[39m
+     [32m✓[39m shows each decision in the currency stored in it: an old EUR one stays EUR (D143)[32m 72[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the filters to the API[33m 467[2mms[22m[39m
+     [32m✓[39m loads the next page with the cursor[32m 61[2mms[22m[39m
+   [31m❯[39m Decision explanation drawer (CA-9) [2m(3)[22m
+     [32m✓[39m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[32m 113[2mms[22m[39m
+[31m     [31m×[31m shows the odds range as odds, never as an amount of money (T121)[39m[32m 106[2mms[22m[39m
+     [32m✓[39m shows an error inside the drawer when the explanation cannot be loaded[32m 68[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 22:02:10
+[2m   Duration [22m 3.09s[2m (tests 36%, transform 26%, import 16%, environment 16%, setup 5%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/backoffice/decisions.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797717730589 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+[22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx[2m > [22mDecision explanation drawer (CA-9)[2m > [22mshows the odds range as odds, never as an amount of money (T121)
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: 1.61. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<table[31m
+  [33maria-label[31m=[32m"Limit checks"[31m
+  [33mclass[31m=[32m"gnr-table ui-stacked ui-wrap"[31m
+[36m>[31m
+  [36m<thead>[31m
+    [36m<tr>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mCheck[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mValue[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mLimit[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mStatus[0m
+      [36m</th>[31m
+    [36m</tr>[31m
+  [36m</thead>[31m
+  [36m<tbody>[31m
+    [36m<tr>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Check"[31m
+      [36m>[31m
+        [0mAllowed odds range[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Value"[31m
+      [36m>[31m
+        [0m$1.61[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Limit"[31m
+      [36m>[31m
+        [0m$1.01[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Status"[31m
+      [36m>[31m
+        [0mPassed[0m
+      [36m</td>[31m
+    [36m</tr>[31m
+    [36m<tr>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Check"[31m
+      [36m>[31m
+        [0mAllowed odds range[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Value"[31m
+      [36m>[31m
+        [0m$1.61[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Limit"[31m
+      [36m>[31m
+        [0m$1,000.00[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Status"[31m
+      [36m>[31m
+        [0mPassed[0m
+      [36m</td>[31m
+    [36m</tr>[31m
+  [36m</tbody>[31m
+[36m</table>[31m[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m109:15[22m[39m
+[36m [2m❯[22m test/backoffice/decisions.test.tsx:[2m144:19[22m[39m
+    [90m142|[39m     [35mconst[39m drawer [33m=[39m [34mwithin[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'dialog'[39m))[33m;[39m
+    [90m143|[39m     const checks = within(await drawer.findByRole('table', { name: t.l…
+    [90m144|[39m     [34mexpect[39m(checks[33m.[39m[34mgetAllByText[39m([32m'1.61'[39m))[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m145|[39m     [34mexpect[39m(checks[33m.[39m[34mgetByText[39m([32m'1000.00'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m146|[39m     [34mexpect[39m(checks[33m.[39m[34mqueryByText[39m([36m/\$/[39m))[33m.[39mnot[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

@@ -1,0 +1,60 @@
+command:   scripts\pnpm.cmd --filter contracts build && scripts\pnpm.cmd --filter api build && scripts\pnpm.cmd --filter web exec env API_BASE_URL=http://127.0.0.1:3101 next build
+timestamp: 2026-12-19T22:02:36.190Z
+commit:    ff1ce12
+exit code: 0
+------------------------------------------------------------
+
+> contracts@0.0.0 build /work/packages/contracts
+> tsc -p tsconfig.build.json
+
+
+> api@0.0.0 build /work/apps/api
+> tsc -p tsconfig.build.json
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 70ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.7s
+  Running TypeScript ...
+  Finished TypeScript in 7.1s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/18) ...
+  Generating static pages using 15 workers (4/18) 
+  Generating static pages using 15 workers (8/18) 
+  Generating static pages using 15 workers (13/18) 
+✓ Generating static pages using 15 workers (18/18) in 1192ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /api/backoffice/[...path]
+├ ƒ /api/demo/[...path]
+├ ƒ /api/locale
+├ ƒ /api/player/[action]
+├ ƒ /api/simulation
+├ ƒ /api/simulation/stream
+├ ƒ /api/wallet/[action]
+├ ○ /apple-icon.png
+├ ƒ /backoffice
+├ ƒ /backoffice/decisions
+├ ƒ /backoffice/login
+├ ƒ /backoffice/operations
+├ ƒ /backoffice/players
+├ ƒ /backoffice/players/[playerId]
+├ ƒ /backoffice/rules
+├ ƒ /bets
+├ ○ /icon.svg
+├ ƒ /live
+├ ƒ /login
+├ ƒ /match/[matchId]
+├ ƒ /responsible-gaming
+└ ƒ /upcoming
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

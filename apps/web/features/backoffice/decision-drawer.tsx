@@ -74,7 +74,7 @@ function DataTable({
 }): ReactElement {
   return (
     <TablePanel>
-      <Table aria-label={label}>
+      <Table aria-label={label} stacked className="ui-wrap">
         <TableHeader>
           <TableRow>
             {heads.map((head) => (
@@ -92,28 +92,28 @@ function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElem
   const t = useTranslations();
   const { money } = useFormatters();
   const { currency } = decision.balanceBefore;
-  const amount = (value: string): string =>
-    MONEY_PATTERN.test(value) ? money(value, currency) : value;
+  // Odds look like money ("1.61"), so the code of the check decides, not the shape of the value alone
+  const amount = (code: string, value: string): string =>
+    code !== 'ODDS_OUT_OF_RANGE' && MONEY_PATTERN.test(value) ? money(value, currency) : value;
+  const heads = [
+    t('backoffice.decisions.check'),
+    t('backoffice.decisions.value'),
+    t('backoffice.decisions.limit'),
+    t('common.status'),
+  ] as const;
   return (
-    <DataTable
-      label={t('backoffice.decisions.limitChecks')}
-      heads={[
-        t('backoffice.decisions.check'),
-        t('backoffice.decisions.value'),
-        t('backoffice.decisions.limit'),
-        t('common.status'),
-      ]}
-    >
+    <DataTable label={t('backoffice.decisions.limitChecks')} heads={heads}>
       {decision.limitChecks.map((check) => (
-        <TableRow key={check.code}>
-          <TableCell>
+        // The odds range is checked twice (minimum and maximum) under one code, so the limit is part of the key
+        <TableRow key={`${check.code}-${check.limit}`}>
+          <TableCell label={heads[0]}>
             {t.has(`limitCheck.${check.code}`)
               ? t(`limitCheck.${check.code}`)
               : t(`reason.${check.code}`)}
           </TableCell>
-          <TableCell>{amount(check.value)}</TableCell>
-          <TableCell>{amount(check.limit)}</TableCell>
-          <TableCell>
+          <TableCell label={heads[1]}>{amount(check.code, check.value)}</TableCell>
+          <TableCell label={heads[2]}>{amount(check.code, check.limit)}</TableCell>
+          <TableCell label={heads[3]}>
             {check.isPassed ? t('backoffice.decisions.passed') : t('backoffice.decisions.failed')}
           </TableCell>
         </TableRow>
@@ -124,22 +124,22 @@ function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElem
 
 function SignalsTable({ decision }: { decision: DecisionDetail }): ReactElement {
   const t = useTranslations();
+  const heads = [
+    t('backoffice.rules.signalName'),
+    t('backoffice.players.value'),
+    t('backoffice.players.threshold'),
+    t('backoffice.decisions.score'),
+  ] as const;
   return (
-    <DataTable
-      label={t('backoffice.decisions.signals')}
-      heads={[
-        t('backoffice.rules.signalName'),
-        t('backoffice.players.value'),
-        t('backoffice.players.threshold'),
-        t('backoffice.decisions.score'),
-      ]}
-    >
+    <DataTable label={t('backoffice.decisions.signals')} heads={heads}>
       {decision.signals.map((signal) => (
         <TableRow key={signal.code}>
-          <TableCell>{t(`signal.${signal.code}`)}</TableCell>
-          <TableCell>{signal.value}</TableCell>
-          <TableCell>{signal.threshold}</TableCell>
-          <TableCell>{t('backoffice.players.signalPoints', { points: signal.points })}</TableCell>
+          <TableCell label={heads[0]}>{t(`signal.${signal.code}`)}</TableCell>
+          <TableCell label={heads[1]}>{signal.value}</TableCell>
+          <TableCell label={heads[2]}>{signal.threshold}</TableCell>
+          <TableCell label={heads[3]}>
+            {t('backoffice.players.signalPoints', { points: signal.points })}
+          </TableCell>
         </TableRow>
       ))}
     </DataTable>
