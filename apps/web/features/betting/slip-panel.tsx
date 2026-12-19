@@ -9,7 +9,7 @@ import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger } from 'ui';
 import { marketText, selectionText } from '../sportsbook/labels';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
-import { isValidStake, potentialPayout, totalOdds } from './slip-math';
+import { isValidStake, normalizeStake, potentialPayout, totalOdds } from './slip-math';
 import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from './slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
 import {
@@ -205,8 +205,10 @@ function BetSlip({
   const { statuses, changes } = useSlipCheck(matchId, selections);
   const offered = statuses.every((status) => status === 'offered');
   const odds = selections.map((selection) => selection.odds);
-  const payout = potentialPayout(stake, odds);
-  const stakeOk = isValidStake(stake);
+  // The field keeps what the player typed; everything below works on the Money string it means
+  const amount = normalizeStake(stake);
+  const payout = potentialPayout(amount, odds);
+  const stakeOk = isValidStake(amount);
   const canPlace =
     selections.length === 1 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
@@ -232,7 +234,7 @@ function BetSlip({
           // A session that ended meanwhile sends the player to log in and back here
           if (requireLogin()) {
             const key = useSlipStore.getState().attemptKey();
-            placing.mutate({ key, matchId, stake, selections });
+            placing.mutate({ key, matchId, stake: amount, selections });
           }
         }}
       >
