@@ -88,7 +88,10 @@ function call(method: 'GET' | 'POST', path: string, endpoint: string, body?: unk
   const outcome = classify(response.status);
   rateLimitedShare.add(outcome === 'rate_limited');
   if (outcome === 'rate_limited') rateLimited.add(1);
-  if (outcome === 'error') unexpectedErrors.add(1);
+  if (outcome === 'error') {
+    unexpectedErrors.add(1);
+    console.error(`unexpected ${String(response.status)} ${method} ${path} vu=${String(__VU)} iter=${String(__ITER)} signedIn=${String(signedIn)}`);
+  }
   return { status: response.status, body: parse(response.body) };
 }
 

@@ -1,0 +1,14 @@
+command:   node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
+timestamp: 2026-12-19T05:22:35.036Z
+commit:    a10ff79
+exit code: 1
+------------------------------------------------------------
+public load: https://gannar.sealwise.org, 60 iterations/min (5.0 req/s, 53% of the per-replica limit), 3m
+k6 summary: public-load
+  PASS  rate_limited_share  rate<0.01
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  http_req_duration{endpoint:bet}  p(99)<300
+  FAIL  unexpected_errors  count==0
+  http_reqs: 969 (5.376465914995846/s)
+saved 20261219T0519-T61-public-load.md and 20261219T0519-T61-public-load-summary.json in docs/test-evidence/
+time="2026-12-19T05:22:34Z" level=error msg="thresholds on metrics 'unexpected_errors' have been crossed"
