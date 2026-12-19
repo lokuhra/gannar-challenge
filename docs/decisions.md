@@ -753,3 +753,9 @@ No pair had more errors at 300. The price is a deeper queue, so a worse tail in 
 **Discarded:** changing `DB_POOL_MAX` (14, 20 and 30 are inside the run-to-run spread, one run each for 14 and 30); fresh-volume WAL allocation as the cause (a warmed stack did not help under kills); going back to 700 req/s (hides the gap).
 **Not tried:** 4 replicas (on one host they share the same CPU and the same PostgreSQL disk, where the waits are); PostgreSQL on its own disk or host.
 **Observed:** waits during shed seconds are mostly `LWLock:WALWrite` and `WALInsert`; in the kept runs some errors start when a killed replica rejoins, not when it dies.
+
+## D148 - How public p99 is measured and split (2026-12-19, T59, lane A)
+
+**Problem:** the T41 run had 76 samples per route, so its p99 was the single slowest request, and one number mixed Cloudflare, tunnel, Caddy, BFF, API and database.
+**Decision:** `scripts/latency-public.ts` runs 600 s at 4 BFF req/s by default (about 500 samples per route, still under the 300 req/min limit) and fails when p99 of bet, settle or wallet is 300 ms or more. Two probes split the path: `/cdn-cgi/trace` (Cloudflare edge only) and `/health` (edge, tunnel, Caddy, one API replica, no work). The same script with `--url http://127.0.0.1:8580 --host <play host>` measures the origin without Cloudflare and the tunnel. Every request of 300 ms or more is listed with its UTC time, `cf-ray`, time to first byte and whether it opened a connection, to match it with the API's `responseTime` log lines.
+**Discarded:** a `Server-Timing` header from the BFF and API (it needs a web change and a redeploy before anything can be measured; the API already logs `responseTime` per request and exports stage histograms); changing code before the split shows where the tail is.

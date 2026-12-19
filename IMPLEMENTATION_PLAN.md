@@ -504,6 +504,7 @@ Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-sta
 **Acceptance:** `scripts/latency-public.ts` gives p99 < 300 ms on bet, settle and wallet, or the remaining gap is shown to be the network path, with per-stage evidence.
 **Verify:** before and after runs saved; redeploy only with the owner's OK.
 **Dep.:** redeploy after T47b · **Size:** M
+**State (2026-12-19, D148): measurement ready, not measured.** Waiting for two production runs (public, then origin through the loopback Caddy) and the API logs of the same window.
 
 ### - [ ] T60 [S]: Clean full-rate measurement
 Pause both agents. Run the whole k6 suite at full rate on main, then reconciliation, then the chaos suite. The README load numbers and their links are updated from these runs.
@@ -643,3 +644,4 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T67 review fixes | (this commit) | `*-T67-review-h1-m1-red-FAIL.txt`, `*-T67-review-fixes-full-tests-FAIL.txt` (api 689/689; 18 web tests fail: lane B part of T67 pending), `*-T67-review-fixes-static-pass.txt` | H1: LM- bets open at the upgrade keep the 90-minute instance (`prefixture_bets`). M1: reserve records ODDS_CHANGED for a price from another match minute or over 5 s old in play. L1: clock-boundaries sweep restored (D146) |
 | 2026-12-18 | T67 renumber | (this commit) | `*-T67-prod-upgrade-order-red-FAIL.txt`, `*-T67-renumber-targeted-pass.txt`, `*-T67-renumber-api-static-pass.txt` | Migrations moved above what production applied (4000, 4100); upgrade test replays the production set then the rest; main merged |
 | 2026-12-18 | T58 (not met) | (this commit) | `*-T58-shed-default-red-FAIL.txt`, `*-T58-shed-default-green-pass.txt`, `*-T58-ab-kill-replica-*`, `*-T58-quiet-*`, `*-T58-warmwal-*` | D147: shed 300, chaos back to 1,000 req/s with `replica-down`; p99 < 300 ms and 0 errors do not hold in every run |
+| 2026-12-19 | T59 (open) | (this commit) | `*-T59-latency-report-red-FAIL.txt`, `*-T59-latency-report-3-pass.txt` | D148: latency-public splits edge, tunnel and origin, 600 s, lists slow requests. No production run yet |

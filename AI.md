@@ -399,3 +399,5 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Verified:** red runs `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, then green; API suite 602 tests, web player tests with the real API, e2e (login, logout, redirect back, axe), quality, smoke-prod.
 
 - T58 (lane A, not met): repeated the chaos runs on a quiet machine before believing the first ones; a control with no kill showed the p99 limit also fails without failover. Discarded with data: pool sizes, fresh-volume WAL allocation. Kept the shed threshold at 300 after an alternating A/B (D147); the task stays unticked.
+
+- T59 (lane A, open): read the old result before optimising. With 76 samples the p99 was one request, and the API's share of the median is small, so no speculative code change; prepared a measurement that separates network path from our stack (D148). Verified with unit tests (red first) and a local fake server; nothing was sent to production.
