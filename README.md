@@ -28,7 +28,7 @@ How to read this file: every number links to the saved run that produced it (`do
 | Signals per simulator profile (measured, with the weak spots) | [`docs/risk-signal-hits.md`](docs/risk-signal-hits.md) |
 | Threat model and security review | [`docs/threat-model.md`](docs/threat-model.md), [`docs/security-review.md`](docs/security-review.md) |
 | AWS monthly cost | [`docs/aws-cost.md`](docs/aws-cost.md) |
-| Saved test, load and crash runs | [`docs/test-evidence/`](docs/test-evidence/) |
+| Saved test, load and crash runs | [`docs/test-evidence/`](docs/test-evidence/), start with the [evidence index](docs/test-evidence/INDEX.md) (key runs per rubric category, including the failures) |
 | Demo video script | [`docs/video-script.md`](docs/video-script.md) |
 
 ## Demo access

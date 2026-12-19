@@ -1,0 +1,86 @@
+# Test evidence index
+
+`docs/test-evidence/` holds more than 1,200 saved runs, written by `scripts/evidence.ts`. Failed and red runs are kept next to the green ones on purpose (`-FAIL` in the name is a non-zero exit). This page picks the few files that matter for each part of the rubric. Each line says what the run proves and whether it passed. Failures that were not fixed, or that taught something, are marked **FAIL**.
+
+How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is the test written first and failing against the naive code, on purpose (conventions/13).
+
+## Money consistency under load and crashes
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T15-crash-mid-batch-pass`](20261218T1115-T15-crash-mid-batch-pass.txt) | 20,000 settles and 6,000 late debits with the 3 API replicas and Postgres SIGKILLed: 0 lost, 0 duplicated, 0 of 4,000 wallets differ | pass |
+| [`T15-crash-mid-batch-red-FAIL`](20261218T1113-T15-crash-mid-batch-red-FAIL.txt) | The same crash run against a naive settle pays 613 bets twice and leaves 582 wallets wrong, so the test can fail | FAIL (on purpose) |
+| [`T06-idempotency-pass`](20261218T0218-T06-idempotency-pass.txt) | 100 concurrent identical reserves charge once; replays also after an API restart | pass |
+| [`T11-concurrency-pass`](20261218T1013-T11-concurrency-pass.txt) | Concurrent reserves never overspend a wallet or exceed an event liability cap, not by one cent | pass |
+| [`T17-kill-replica-pass`](20261218T1244-T17-kill-replica-pass.md) | Each replica killed under k6 load: money exact, reconciliation clean | pass |
+| [`T58-crash-mid-batch-pass`](20261219T0244-T58-crash-mid-batch-pass.txt) | The crash run repeated after the later changes to the money path | pass |
+| [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production reconciliation after the public-URL load run: clean | pass |
+
+**Honest failure, T58 (target not met).** The acceptance was 1,000 req/s with one replica down, 0 failed requests and reserve p99 below 300 ms. It was not met in every run, and the task stays open (D147). Money stayed exact in every run, only latency and 503s under load shedding missed.
+
+- [`T58-kill-replica-1000-baseline-FAIL`](20261219T0119-T58-kill-replica-1000-baseline-FAIL.txt): the baseline that missed the target.
+- [`T58-ab-kill-replica-shed100-1-FAIL`](20261219T0229-T58-ab-kill-replica-shed100-1-FAIL.txt) and [`shed300-1-FAIL`](20261219T0231-T58-ab-kill-replica-shed300-1-FAIL.txt): A/B of the shed queue (100 vs 300); 14.5% and 8.9% failed requests in the first pair.
+- [`T58-warmwal-3-kill-replica-FAIL`](20261219T0222-T58-warmwal-3-kill-replica-FAIL.txt): a kept, warmed stack made the tail worse: dropped iterations, debit p99 and server errors thresholds failed (D147 lists about 1.1 s p99 in these runs).
+- [`T58-ab-kill-replica-shed300-3-pass`](20261219T0240-T58-ab-kill-replica-shed300-3-pass.txt): one pair did pass, which is why the result is "not met in every run", not "never met". The reading of all runs is in `docs/decisions.md` D147.
+
+## Risk rules, levels and decisions
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T10-risk-red-FAIL`](20261218T0923-T10-risk-red-FAIL.txt) | 34 failing assertions first: each risk signal does not yet flag its profile | FAIL (red, on purpose) |
+| [`T10-risk-pass`](20261218T0932-T10-risk-pass.txt) | Each signal flags its simulator profile and a casual player stays LOW | pass |
+| [`T09-rules-pass`](20261218T0801-T09-rules-pass.txt) | Rule sets are versioned and audited, stale `baseVersion` is `409`, of 12 concurrent publishes one wins | pass |
+| [`T73-casual-false-positives-pass`](20261219T0509-T73-casual-false-positives-pass.txt) | Casual players are not flagged after the simulator started drawing results from the odds (D153) | pass (red: [`...-FAIL`](20261219T0504-T73-casual-false-positives-red-FAIL.txt)) |
+| [`T74-bot-high-pass`](20261219T0515-T74-bot-high-pass.txt) | The bot profile stays HIGH (D154) | pass (red: [`...-FAIL`](20261219T0511-T74-bot-high-red-FAIL.txt)) |
+| [`T40a-risk-retry-pass`](20261218T1359-T40a-risk-retry-pass.txt) | A failed risk evaluation is retried and the decision is not lost | pass (red: [`...-FAIL`](20261218T1359-T40a-risk-retry-red-FAIL.txt)) |
+
+## Performance
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T16-k6-final-pass`](20261218T1500-T16-k6-final-pass.txt) | k6 mixed reserve and debit at the full rate, thresholds met, `double_applied == 0` | pass |
+| [`T58-k6-reserve-30pct-auth-pass`](20261219T0257-T58-k6-reserve-30pct-auth-pass.txt) | Latest mixed run at 30% of the rate (300 req/s, 5 min) before later changes | pass |
+| [`T60prep-main-53fb986-k6-30pct-pass`](20261219T0533-T60prep-main-53fb986-k6-30pct-pass.txt) | The same run on the commit prepared for the public deploy | pass |
+| [`T41-public-latency-final-pass`](20261218T1653-T41-public-latency-final-pass.txt) | First public-URL latency, only 76 samples per route (its p99 is the slowest request) | pass, weak sample |
+| [`T59-latency-public-before-FAIL`](20261219T0518-T59-latency-public-before-FAIL.txt) | 600 s at about 4 req/s through the public URL: wallet p99 329 ms, above 300. The probe opened a new connection on every wallet request, so the tail was connection time | **FAIL** |
+| [`T75-latency-probe-green-pass`](20261219T0521-T75-latency-probe-green-pass.txt) | The probe now separates new-connection cost from origin time and places real bets | pass |
+
+**Honest failure, T59.** The first public run missed p99 < 300 ms on the wallet route. The cause was how the probe measured (a new TLS connection per request), not the origin: the Server-Timing split in the same file shows origin time of a few milliseconds. The probe was fixed (T75), not the threshold.
+
+**Honest failure, T61.** The first public-URL load run from the owner PC failed `unexpected_errors`: [`T61-public-load-from-owner-pc-FAIL`](20261219T0522-T61-public-load-from-owner-pc-FAIL.txt). The cause was the k6 script, not the product: k6 empties the cookie jar at the start of every iteration while the script remembered it was signed in, so every second iteration got `401` (D155). The script was fixed and the rerun passed: [`T61-public-load-from-owner-pc-2-pass`](20261219T0537-T61-public-load-from-owner-pc-2-pass.txt), summary in [`T61-public-load.md`](20261219T0534-T61-public-load.md).
+
+## Security
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T55-api-auth-green-pass`](20261218T2122-T55-api-auth-green-pass.txt) | Operator and player authentication on the API | pass (red: [`...-FAIL`](20261218T2120-T55-api-auth-red-FAIL.txt)) |
+| [`T12-roles-naive-red-FAIL`](20261218T0954-T12-roles-naive-red-FAIL.txt) | Naive role handling fails 3 of 33 access tests, so the role test can fail | FAIL (on purpose) |
+| [`T66-backoffice-role-green-pass`](20261218T2222-T66-backoffice-role-green-pass.txt) | The back-office role permissions in the API and UI | pass |
+| [`T40a-login-limit-pg-pass`](20261218T1435-T40a-login-limit-pg-pass.txt) | Login attempts are limited in PostgreSQL, shared by every replica | pass |
+| [`T40-login-burst-red-FAIL`](20261219T0303-T40-login-burst-red-FAIL.txt) | 20 parallel wrong passwords were all verified against a limit of 5; fixed by counting before verifying (D149) | FAIL (red, then fixed) |
+| [`T40a-app-role-pass`](20261218T1436-T40a-app-role-pass.txt) | The API connects with the restricted database role (test of the app role) | pass (red: [`...-FAIL`](20261218T1436-T40a-app-role-red-FAIL.txt)) |
+| [`review-83900ef-prod-upgrade-data-pass`](20261219T0451-review-83900ef-prod-upgrade-data-pass.txt) | After an independent review: the migrations upgrade a database that holds data | pass (first run: [`...-FAIL`](20261219T0451-review-83900ef-prod-upgrade-data-FAIL.txt)) |
+
+Review texts: [`docs/security-review.md`](../security-review.md), [`docs/diff-review-83900ef-main.md`](../diff-review-83900ef-main.md), [`docs/review-T67-record.md`](../review-T67-record.md), threat model in [`docs/threat-model.md`](../threat-model.md).
+
+## Front, simulator and back office
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T24-player-front-pass`](20261218T0119-T24-player-front-pass.txt) | Player front: component and page tests | pass |
+| [`T25-simulator-pass`](20261218T0131-T25-simulator-pass.txt) | The activity simulator and its profiles (chaos red: [`T25-chaos-naive-red-FAIL`](20261218T0129-T25-chaos-naive-red-FAIL.txt)) | pass |
+| [`T26-backoffice-ui-pass`](20261218T0150-T26-backoffice-ui-pass.txt) | Back office: players, rules, decisions, overview | pass |
+| [`T64-operations-e2e-pass`](20261219T0006-T64-operations-e2e-pass.txt) | Live operations view end to end in a browser | pass |
+| [`T40-e2e-full-run2-pass`](20261219T0349-T40-e2e-full-run2-pass.txt) | Full browser suite, second consecutive run | pass |
+| [`F1-N1-T40-merged-main-web-e2e-pass`](20261219T0441-F1-N1-T40-merged-main-web-e2e-pass.txt) | Browser suite on the merged main (earlier merge runs failed on time-dependent matches: [`...-FAIL`](20261219T0434-F1-N1-T40-merged-main-web-e2e-FAIL.txt)) | pass |
+
+## Deploy
+
+| Run | What it proves | Result |
+|---|---|---|
+| [`T19-prod-compose-pass`](20261218T1107-T19-prod-compose-pass.txt) | The production compose stack starts and answers | pass |
+| [`T19-prod-smoke-final-pass`](20261218T1452-T19-prod-smoke-final-pass.txt) | Production compose smoke check | pass |
+| [`T41-public-smoke-two-hosts-pass`](20261218T1651-T41-public-smoke-two-hosts-pass.txt) | Both public hosts answer through Cloudflare, tunnel and Caddy | pass |
+| [`T59-redeploy-bosgame-85a87d3-pass`](20261219T0507-T59-redeploy-bosgame-85a87d3-pass.txt) | A redeploy to the production host and its public smoke check ([smoke](20261219T0507-T59-public-smoke-85a87d3-pass.txt)) | pass |
+| [`T61-public-plan-pass`](20261219T0408-T61-public-plan-pass.txt) | The public load plan tests | pass |
+| [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production money reconciles after the public run | pass |
