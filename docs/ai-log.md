@@ -561,3 +561,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: figures read from the saved runs and `git`; T59 ticked on the run from the demo server, with the thin settle sample and the 305 ms from the owner's PC stated; `BACKOFFICE_URL` through the back office BFF (D940).
 - Discarded: a `BACKOFFICE_URL` against `/v1/backoffice` (no public host serves it).
 - Verified: `*-T96-backoffice-url-host-red-FAIL.txt` and `*-T96-backoffice-url-host-pass.txt`, a temporary host `node` mirror of `loadtest/k6/test/reconciliation.test.ts`. The vitest file, typecheck and lint were **not** run (no containers), and nothing was run against the public URL.
+
+## T98 - record the T61 provider run (lane B, 2026-12-19)
+
+- Asked: record `*-T61-provider-load-public-100rps-pass.txt` in the READMEs, the public load test page, the self-check, the evidence index, the traceability table and the T61 entry.
+- Kept: the figures of the saved run, with its limits (source on the server's public IP, fixed rate, no saturation point, 1,000 req/s not proven, `review-traffic.ts` and not k6).
+- Discarded: ticking T61 (its text is not met) and changing the self-check score.
+- Verified: figures compared by hand with the evidence file. Docs only, no red step and no tests or containers run.
