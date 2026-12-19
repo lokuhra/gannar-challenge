@@ -615,6 +615,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T83 | (this commit) | `20261219T0606-T83-probe-pairs-red-FAIL.txt`, `*-T83-probe-pairs-pass.txt`, `*-T83-full-pass.txt` |
 | 2026-12-19 | T85 | (this commit) | `*-T85-stream-per-session-red-FAIL.txt`, `*-T85-dockerignore-red-FAIL.txt`, `*-T85-full-pass.txt` | D156: S6 (5 streams per session) and S8 (`.dockerignore` at any depth) fixed; S3, S4 accepted; S7 proposed to the supervisor (auth core). |
 | 2026-12-19 | T87 | (this commit) | `*-T87-purge-red-FAIL.txt`, `*-T87-purge-pass.txt`, `*-T87-full-pass.txt` | D157: the hourly demo job purges sessions and revoked player tokens expired for over a day (S7); not in any request path |
+| 2026-12-19 | T95 | (this commit) | `*-T95-cold-start-before-pass.txt`, `*-T95-cold-start-pool-warm-pass.txt`, `*-T95-hot-official-fresh-FAIL.txt`, `*-T95-hot-official-expiring-FAIL.txt`, `*-T95-full-*` | D158: `dropped_iterations` not reliably met (cold first second; abandoned holds expiring under load); no service or k6 change; README known limits |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

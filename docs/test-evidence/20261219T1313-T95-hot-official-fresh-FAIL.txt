@@ -1,0 +1,17 @@
+command:   node loadtest/run.ts hot-event
+timestamp: 2026-12-19T13:13:56.844Z
+commit:    85dcd7f
+exit code: 1
+------------------------------------------------------------
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=60
+  PASS  server_errors  count==0
+  http_reqs: 59956 (978.6297772957987/s)
+reconciliation after: OK (clean: true); saved 20261219T1312-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+time="2026-12-19T13:13:56Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

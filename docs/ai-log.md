@@ -548,3 +548,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a reviewer section in both READMEs (keys, k6 and traffic tool against the public URL, per-IP limits and why, where the CAs are proven); the public latency runs made after the probe fix, pass and fail, in place of "not run since"; security findings S2, S5, S9 marked as fixed; self-check rewritten (estimate 80/100, the author's side). After T93 was merged, the supervisor ran the traffic tool against production: 13/13 (`20261219T1256-T93-review-traffic-public-pass.txt`).
 - Discarded: claiming the k6 provider command works on the public URL (not run; from the code its final reconciliation cannot be read on the player host).
 - Verified: documents only, no containers and no tests run. Links checked to exist.
+## T95 (lane A): why `hot-event` drops iterations
+
+- Asked: find out with measurements why K = 8 drops more than 60 iterations at 1,000 req/s; fix in the service if money, risk and lock order stay intact, otherwise state it in the README.
+- Kept: `loadtest/timeline.ts` (per-second timeline) and `loadtest/cold-start.ts` (fresh-stack cycles), D158, README known limits (en, es). The expiry contention is reported to the supervisor, not changed.
+- Discarded: more k6 VUs or a warm-up stage (the drops come from service latency); pre-opening the database pool (spike reverted, not reliable).
+- Verified: `docs/test-evidence/*-T95-cold-start-before-*`, `*-T95-cold-start-all-seconds-*`, `*-T95-cold-start-pool-warm-*`, `*-T95-hot-official-fresh-FAIL.txt`, `*-T95-hot-official-expiring-FAIL.txt` (reconciliation clean after both), `*-T95-full-*`.
