@@ -932,3 +932,9 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 
 **Discarded.** Counting a 429 or 503 as a failure (documented behaviour); taking the provider key as a flag (it would stay in the shell history); opening the operator API on the player host for the tool.
 
+
+## D940 - The k6 runner reads a deployed site's reconciliation through the back office host (2026-12-19, T96, lane B)
+
+- **Context:** neither public host serves `/v1/backoffice*` (T40 S5, D933), so the documented k6 provider command could not read its end reconciliation and exited `1`.
+- **Decision:** optional `BACKOFFICE_URL` in `loadtest/run.ts`. When set, login and reconciliation go to `<url>/api/backoffice` with that origin, as `review-traffic` does; unset, they go to `<API_URL>/v1/backoffice` as before. The logic moved to `loadtest/k6/src/reconciliation.ts` to be testable.
+- **Discarded:** serving the operator API on the player host again (undoes S5); skipping the reconciliation check on a public run (a run that does not check money must not pass).

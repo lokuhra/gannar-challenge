@@ -548,3 +548,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a reviewer section in both READMEs (keys, k6 and traffic tool against the public URL, per-IP limits and why, where the CAs are proven); the public latency runs made after the probe fix, pass and fail, in place of "not run since"; security findings S2, S5, S9 marked as fixed; self-check rewritten (estimate 80/100, the author's side). After T93 was merged, the supervisor ran the traffic tool against production: 13/13 (`20261219T1256-T93-review-traffic-public-pass.txt`).
 - Discarded: claiming the k6 provider command works on the public URL (not run; from the code its final reconciliation cannot be read on the player host).
 - Verified: documents only, no containers and no tests run. Links checked to exist.
+
+## T96 (lane B): stale figures and the public k6 provider command
+
+- Asked: refresh the stale figures of `AI.md`, record the real state of T59 and make the documented k6 provider command able to read its reconciliation on the public site.
+- Kept: figures read from the saved runs and `git`; T59 ticked on the run from the demo server, with the thin settle sample and the 305 ms from the owner's PC stated; `BACKOFFICE_URL` through the back office BFF (D940).
+- Discarded: a `BACKOFFICE_URL` against `/v1/backoffice` (no public host serves it).
+- Verified: `*-T96-backoffice-url-host-red-FAIL.txt` and `*-T96-backoffice-url-host-pass.txt`, a temporary host `node` mirror of `loadtest/k6/test/reconciliation.test.ts`. The vitest file, typecheck and lint were **not** run (no containers), and nothing was run against the public URL.

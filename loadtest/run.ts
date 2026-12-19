@@ -3,7 +3,8 @@
 //        node loadtest/run.ts public --url https://host [--rate N/min] [--duration 3m]  (T61, public-run.ts)
 //        node loadtest/run.ts all|<scenario> [--rate N | --scale 0.05] [--duration 30s|5m]
 //   env: PROVIDER_KEY (required), API_URL (default http://127.0.0.1:8080),
-//        OPERATOR_USER / OPERATOR_PASSWORD (back-office login, when the API guards reconciliation)
+//        OPERATOR_USER / OPERATOR_PASSWORD (back-office login, when the API guards reconciliation),
+//        BACKOFFICE_URL (back office host of a deployed site: login and reconciliation go through it)
 // Writes <stamp>-T16-<scenario>-summary.json and .md to docs/test-evidence/. Exit code 1 when a
 // threshold is crossed or reconciliation is not clean. Runs on the host Node (no dependencies);
 // k6 itself only ever runs in Docker (conventions/09).
@@ -19,11 +20,11 @@ import {
   reconciliationClean,
   renderMarkdown,
   runPassed,
-  type ReconciliationResult,
   type RunArgs,
   type RunReport,
   type Summary,
 } from './k6/src/report.ts';
+import { fetchReconciliation, type ReconciliationTarget } from './k6/src/reconciliation.ts';
 
 const THRESHOLDS_CROSSED = 99;
 const root = path.resolve(import.meta.dirname, '..');
@@ -34,25 +35,16 @@ function env(name: string): string | undefined {
   return value === undefined || value === '' ? undefined : value;
 }
 
-async function fetchReconciliation(apiUrl: string): Promise<ReconciliationResult | null> {
-  try {
-    const headers: Record<string, string> = {};
-    const user = env('OPERATOR_USER');
-    if (user !== undefined) {
-      const login = await fetch(`${apiUrl}/v1/backoffice/auth/login`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ username: user, password: env('OPERATOR_PASSWORD') ?? '' }),
-      });
-      const cookie = login.headers.get('set-cookie')?.split(';')[0];
-      if (!login.ok || cookie === undefined) return null;
-      headers['cookie'] = cookie;
-    }
-    const response = await fetch(`${apiUrl}/v1/backoffice/reconciliation`, { headers });
-    return response.ok ? ((await response.json()) as ReconciliationResult) : null;
-  } catch {
-    return null;
-  }
+function reconciliationTarget(apiUrl: string): ReconciliationTarget {
+  const backofficeUrl = env('BACKOFFICE_URL');
+  const user = env('OPERATOR_USER');
+  const password = env('OPERATOR_PASSWORD');
+  return {
+    apiUrl,
+    ...(backofficeUrl === undefined ? {} : { backofficeUrl }),
+    ...(user === undefined ? {} : { user }),
+    ...(password === undefined ? {} : { password }),
+  };
 }
 
 function runK6(scenario: string, settings: Record<string, string>, prefix: string): number {
@@ -93,7 +85,7 @@ async function runScenario(
   const prefix = `${startedAt.replace(/[-:]/g, '').slice(0, 13)}-T16-${scenario}`;
   const rate = effectiveRate(info, options);
   const duration = options.duration ?? info.defaultDuration;
-  const before = await fetchReconciliation(apiUrl);
+  const before = await fetchReconciliation(reconciliationTarget(apiUrl));
   console.log(
     `\n== ${scenario}: rate ${String(rate)} ${info.unit}, ${duration}; reconciliation before: ${before?.status ?? 'unreadable'}`,
   );
@@ -125,7 +117,7 @@ async function runScenario(
     startedAt,
     params: { rate, duration, apiUrl },
     summary,
-    reconciliation: await fetchReconciliation(apiUrl),
+    reconciliation: await fetchReconciliation(reconciliationTarget(apiUrl)),
   };
   writeFileSync(path.join(evidenceDir, `${prefix}.md`), renderMarkdown(report));
   console.log(

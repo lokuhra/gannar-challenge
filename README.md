@@ -58,10 +58,10 @@ PROVIDER_KEY=<key> node scripts/review-traffic.ts --url https://gannar.sealwise.
 # k6 browser-like flow over the public host, no key (needs Docker; docs/public-load-test.md)
 node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
 # k6 provider scenario against the public URL, with the private key (needs Docker)
-PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
+PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org BACKOFFICE_URL=https://gannar-backoffice.sealwise.org OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
 ```
 
-The last command has **not been run against the public URL**. The player host does not serve the operator API, so its end-of-run reconciliation reads as unreadable and the runner exits `1` even when the k6 thresholds pass: check reconciliation in the back office. The first command was run against production and passed 13 of 13 ([run](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
+The last command has **not been run against the public URL**. The player host does not serve the operator API, so the runner logs in and reads the reconciliation through the back office host (`BACKOFFICE_URL`). The first command was run against production and passed 13 of 13 ([run](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
 
 **Per-IP limits, and why.** The demo is a shared site on one home host, with public passwords, so one visitor must not be able to take it away from the others or guess passwords. The web app allows 300 requests and 20 logins per minute per address on each of its 2 replicas (`429` with `Retry-After`); five wrong passwords for one account from one address block it for one minute; the browser simulator is capped at 200 requests per second, 120 seconds and 200 players, one run at a time. These limits are not the capacity of the service: that is measured with k6 on the local stack ([Measured performance](#measured-performance-15-points)).
 
