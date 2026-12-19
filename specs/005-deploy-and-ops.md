@@ -38,9 +38,9 @@ Internet -> Cloudflare (TLS, WAF off for the review host) -> cloudflared x2 -> C
 Every run saved under `docs/test-evidence/` with the reconciliation result.
 
 ## Acceptance criteria
-- **CA-1:** `docker compose up` brings the full stack to ready and a smoke script passes - `scripts/smoke.mjs`
-- **CA-2:** Killing any single API replica under load keeps the success rate above 99.5% and reconciliation clean - `loadtest/chaos/kill-replica.mjs`
-- **CA-3:** A full-stack restart under load loses and duplicates nothing - `loadtest/chaos/restart-stack.mjs`
+- **CA-1:** `docker compose up` brings the full stack to ready and a smoke script passes - `scripts/smoke.ts`
+- **CA-2:** Killing any single API replica under load keeps the success rate above 99.5% and reconciliation clean - `loadtest/chaos/chaos-load.ts` (kill-replica scenario)
+- **CA-3:** A full-stack restart under load loses and duplicates nothing - `loadtest/chaos/chaos-load.ts` (restart-stack scenario)
 - **CA-4:** Given a `reserveId`, the log line and the decisions row explain the rejection and show per-stage timings - `apps/api/test/observability/explain.test.ts`
 - **CA-5:** `/metrics` exposes the stage histograms and the pool gauges - `apps/api/test/observability/metrics.test.ts`
 - **CA-6:** SIGTERM finishes in-flight requests before exit - `apps/api/test/http/graceful-shutdown.test.ts`

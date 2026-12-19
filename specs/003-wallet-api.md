@@ -87,7 +87,7 @@ Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back off
 - **CA-10:** Expiry releases the hold once, safe with concurrent jobs - `apps/api/test/wallet/expiry.test.ts`
 - **CA-11:** Reconciliation `sum(ledger) == wallet` and `held` invariants hold after every test scenario - `apps/api/test/wallet/reconciliation.test.ts`
 - **CA-12:** Missing/invalid provider key returns 401, malformed bodies 400 with stable error codes - `apps/api/test/http/validation-auth.test.ts`
-- **CA-13:** p99 reserve latency < 300 ms at 1,000 req/s sustained 5 minutes, results saved - `loadtest/k6/reserve-1000rps.js`
+- **CA-13:** p99 reserve latency < 300 ms at 1,000 req/s sustained 5 minutes, results saved - `loadtest/k6/src/reserve-1000rps.ts`
 
 ## Threats
 `docs/threat-model.md` T-01 to T-03, T-05.
