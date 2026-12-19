@@ -1,7 +1,7 @@
 import { copyFile, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MIGRATIONS_DIR, migrate } from '../../db/migrate';
 import { useTestDatabase } from './test-database';
 
@@ -37,51 +37,60 @@ async function bet(
   );
 }
 
-describe('upgrading a production database that holds data', () => {
-  it('marks the open catalogue bets, leaves the money alone and accepts the new enum label', async () => {
-    await migrate(db.url, 'down');
-    productionDir = await mkdtemp(path.join(tmpdir(), 'gannar-prod-data-'));
-    for (const file of (await readdir(MIGRATIONS_DIR)).sort()) {
-      if (Number(file.slice(0, 13)) <= LAST_IN_PRODUCTION) {
-        await copyFile(path.join(MIGRATIONS_DIR, file), path.join(productionDir, file));
-      }
+const WALLETS =
+  'SELECT player_id, currency, balance, held, exposure FROM wallets ORDER BY player_id';
+let walletsBefore: unknown[] = [];
+
+/** The database as production had it: only the migrations up to LAST_IN_PRODUCTION, with bets on top. */
+async function installProductionSchema(): Promise<void> {
+  await migrate(db.url, 'down');
+  productionDir = await mkdtemp(path.join(tmpdir(), 'gannar-prod-data-'));
+  for (const file of (await readdir(MIGRATIONS_DIR)).sort()) {
+    if (Number(file.slice(0, 13)) <= LAST_IN_PRODUCTION) {
+      await copyFile(path.join(MIGRATIONS_DIR, file), path.join(productionDir, file));
     }
-    const { runner } = await import('node-pg-migrate');
-    await runner({
-      databaseUrl: db.url,
-      dir: productionDir,
-      direction: 'up',
-      migrationsTable: 'pgmigrations',
-      checkOrder: true,
-      singleTransaction: true,
-      log: () => undefined,
-    });
+  }
+  const { runner } = await import('node-pg-migrate');
+  await runner({
+    databaseUrl: db.url,
+    dir: productionDir,
+    direction: 'up',
+    migrationsTable: 'pgmigrations',
+    checkOrder: true,
+    singleTransaction: true,
+    log: () => undefined,
+  });
+}
 
-    // The accounts of 3000 exist (USD, 1000.00); open and settled bets sit on top of them.
-    await db.pool.query(
-      "UPDATE wallets SET balance = 99000, held = 1000, exposure = 1500 WHERE player_id = 'player1'",
-    );
-    await bet('open-reserved', ['LM-05'], 'RESERVED');
-    await bet('open-debited', ['LM-07', 'LM-20'], 'DEBITED');
-    await bet('old-settled', ['LM-05'], 'SETTLED');
-    await bet('open-minted', ['M-0123456789ab'], 'DEBITED');
-    await bet('open-foreign', ['event-1'], 'RESERVED');
-    const before = await db.pool.query(
-      'SELECT player_id, currency, balance, held, exposure FROM wallets ORDER BY player_id',
-    );
+async function seedBets(): Promise<void> {
+  // The accounts of 3000 exist (USD, 1000.00); open and settled bets sit on top of them.
+  await db.pool.query(
+    "UPDATE wallets SET balance = 99000, held = 1000, exposure = 1500 WHERE player_id = 'player1'",
+  );
+  await bet('open-reserved', ['LM-05'], 'RESERVED');
+  await bet('open-debited', ['LM-07', 'LM-20'], 'DEBITED');
+  await bet('old-settled', ['LM-05'], 'SETTLED');
+  await bet('open-minted', ['M-0123456789ab'], 'DEBITED');
+  await bet('open-foreign', ['event-1'], 'RESERVED');
+}
 
-    await expect(migrate(db.url, 'up')).resolves.toBeUndefined();
+beforeAll(async () => {
+  await installProductionSchema();
+  await seedBets();
+  walletsBefore = (await db.pool.query(WALLETS)).rows;
+  await expect(migrate(db.url, 'up')).resolves.toBeUndefined();
+}, 60_000);
 
+describe('upgrading a production database that holds data', () => {
+  it('marks the open catalogue bets and leaves the money alone', async () => {
     const marked = await db.pool.query<{ reserve_id: string }>(
       'SELECT reserve_id FROM prefixture_bets ORDER BY reserve_id',
     );
     expect(marked.rows.map((row) => row.reserve_id)).toEqual(['open-debited', 'open-reserved']);
-    const after = await db.pool.query(
-      'SELECT player_id, currency, balance, held, exposure FROM wallets ORDER BY player_id',
-    );
-    expect(after.rows).toEqual(before.rows);
+    expect((await db.pool.query(WALLETS)).rows).toEqual(walletsBefore);
+  });
 
-    // A marked bet closes its event on the instance it was priced on; an unmarked one on the new schedule.
+  it('closes a marked bet on the instance it was priced on, an unmarked one on the new schedule', async () => {
     const instances = await db.pool.query<{ marked: string; frozen: string; current: string }>(
       `SELECT bet_event_instance(b, 'LM-05')::text AS marked,
               prefixture_event_instance('LM-05', b.created_at)::text AS frozen,
@@ -98,9 +107,10 @@ describe('upgrading a production database that holds data', () => {
       ['old-settled'],
     );
     expect(unmarked.rows[0]?.used).toBe(unmarked.rows[0]?.current);
+  });
 
-    // The label added by 4200 is usable once the upgrade has committed: a kept refusal is a record,
-    // not a verdict on the key.
+  it('accepts the label added by 4200 once the upgrade has committed, and the API role reads it all', async () => {
+    // A kept refusal is a record, not a verdict on the key.
     await db.pool.query(
       `INSERT INTO operations (operation, reserve_id, payload_hash, http_status, response)
        VALUES ('SETTLE', 'open-debited', ${HASH}, 202, '{}')`,
@@ -114,7 +124,6 @@ describe('upgrading a production database that holds data', () => {
     );
     expect(claim.rows[0]?.claim.kind).toBe('REPLAY');
 
-    // The API role reads what the new functions read.
     const client = await db.pool.connect();
     try {
       await client.query('SET ROLE gannar_app');
@@ -126,5 +135,5 @@ describe('upgrading a production database that holds data', () => {
       await client.query('RESET ROLE');
       client.release();
     }
-  }, 60_000);
+  });
 });
