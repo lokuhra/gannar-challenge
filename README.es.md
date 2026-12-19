@@ -48,6 +48,25 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 - **Jugadores de demo fijos, sin registro** (D924): se puede mirar partidos y cuotas sin entrar; elegir una cuota o apostar pide login con `player1`..`player5` (contraseña pública, plata simulada, visibles en la pantalla de login). La sesión es un JWT HS256 (`jose`, algoritmo fijo, emisor, audiencia y vencimiento verificados, 8 h) en una cookie `__Host-` HttpOnly Secure SameSite=Lax; cerrar sesión revoca ese token (por su `jti`) y `POST /api/player/logout-all` cierra todas. El BFF solo deja que una sesión actúe sobre su propio jugador.
 - Los resultados de los partidos de la demo se sortean con un secreto del servidor, así que un visitante no puede calcular el resultado de un partido a partir de su id público (D127).
 
+## Para reviewers: carga contra la URL pública, límites por IP, prueba de cada criterio
+
+**Claves.** Las cuentas de demo de arriba son públicas. La provider key (rutas `/v1/*`) se envía en privado y no está en el repositorio.
+
+```
+# tráfico de provider con controles de dinero (Node 24, sin instalar nada, sin Docker)
+PROVIDER_KEY=<key> node scripts/review-traffic.ts --url https://gannar.sealwise.org
+# flujo k6 como un navegador por el host público, sin clave (necesita Docker; docs/public-load-test.md)
+node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
+# escenario k6 de provider contra la URL pública, con la clave privada (necesita Docker)
+PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
+```
+
+El último comando **no se ha corrido contra la URL pública**. El host del jugador no sirve la API del operador, así que la reconciliación del final se lee como ilegible y el runner termina con `1` aunque los umbrales de k6 pasen: revisar la reconciliación en el back office. El primer comando se corrió contra producción y pasó 13 de 13 ([ejecución](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
+
+**Límites por IP, y por qué.** La demo es un sitio compartido en un solo host casero, con contraseñas públicas, así que un visitante no debe poder quitárselo a los demás ni adivinar contraseñas. La app web permite 300 solicitudes y 20 logins por minuto por dirección en cada una de sus 2 réplicas (`429` con `Retry-After`); cinco contraseñas erróneas de una cuenta desde una dirección la bloquean un minuto; el simulador del navegador tiene un tope de 200 solicitudes por segundo, 120 segundos y 200 jugadores, una corrida a la vez. Estos límites no son la capacidad del servicio: esa se mide con k6 en el stack local ([Rendimiento medido](#rendimiento-medido-15-puntos)).
+
+**Dónde se prueba cada criterio de aceptación:** [`docs/ca-traceability.md`](docs/ca-traceability.md) (en inglés).
+
 ## Inicio rápido (local)
 
 Requisitos: Docker, Node 24 para los scripts del repositorio. **El toolchain de JS solo corre en un contenedor, mediante `scripts\pnpm.cmd`** (Windows; conventions/09). Nunca ejecutar `pnpm` en el host.
@@ -184,7 +203,14 @@ Descartado con datos: más shards de eventos, pools más grandes, `synchronous_c
 | settle | 76 | 50 / 122 / 846 | 846 |
 | wallet | 76 | 40 / 97 / 302 | 302 |
 
-Con 76 muestras por ruta el p99 es la solicitud más lenta, no un percentil estable; léase como "ninguna solicitud tardó más de 0,85 s". **Por lo tanto, no está demostrado que el camino público cumpla p99 < 300 ms** (bet 355, settle 846). El script ahora toma unas 500 muestras por ruta y separa Cloudflare y el túnel de nuestro stack (D148); su primera corrida en producción ([`0518-T59-latency-public-before-FAIL`](docs/test-evidence/20261219T0518-T59-latency-public-before-FAIL.txt)) no es válida: la sonda de apuestas respondió `400` todas las veces, así que no se midió ninguna apuesta. La sonda se corrigió para hacer apuestas reales e informar el tiempo de conexión aparte del tiempo del origen (T75, [`0521-T75-latency-probe-green-pass`](docs/test-evidence/20261219T0521-T75-latency-probe-green-pass.txt)); desde entonces no se corrió contra producción.
+Con 76 muestras por ruta el p99 es la solicitud más lenta, no un percentil estable; léase como "ninguna solicitud tardó más de 0,85 s". **Por lo tanto, no está demostrado que el camino público cumpla p99 < 300 ms** (bet 355, settle 846). El script ahora toma unas 500 muestras por ruta y separa Cloudflare y el túnel de nuestro stack (D148); su primera corrida en producción ([`0518-T59-latency-public-before-FAIL`](docs/test-evidence/20261219T0518-T59-latency-public-before-FAIL.txt)) no es válida: la sonda de apuestas respondió `400` todas las veces, así que no se midió ninguna apuesta. La sonda se corrigió para hacer apuestas reales e informar el tiempo de conexión aparte del tiempo del origen (T75, T83) y se volvió a correr, 600 s cada vez:
+
+| Corrida desde | Resultado |
+|---|---|
+| La PC del dueño ([ejecución](docs/test-evidence/20261219T0601-T59-latency-public-after-probe-fix-FAIL.txt)) | **falla**: p99 de apuesta 305 ms (n=449); la liquidación no se midió (todas las apuestas fueron rechazadas, `EVENT_CLOSED`) |
+| El propio servidor de la demo, saliendo por Cloudflare y volviendo ([ejecución](docs/test-evidence/20261219T0627-T59-latency-public-from-bosgame-pass.txt)) | pasa: p99 de apuesta 77 ms (n=125), billetera 63 ms (n=932), liquidación 39 ms (solo n=5) |
+
+Es decir, el borde, el túnel y el origen responden bajo 300 ms, y la red del visitante se suma: desde la PC del dueño el p99 de apuesta quedó apenas por encima del objetivo. La muestra chica de liquidación la respalda la corrida de carga pública (p99 de liquidación 78 ms, [informe](docs/test-evidence/20261219T0534-T61-public-load.md)).
 
 **Ejecución anterior a tasa completa.** La primera suite que pasó completa, antes de que el catálogo de partidos, el outbox de riesgo, los roles de base de datos y el calendario en vivo cambiaran el camino del dinero, es [`20261218T1500-T16-k6-final-pass`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt) (reserve p99 64,4 ms a 995,8 req/s; no incluía `hot-event`).
 
@@ -222,7 +248,7 @@ Encontrado en las revisiones de fase de T40 (incluida una revisión de seguridad
 - **Arreglos de dinero y riesgo:** un payout de cuota larga por encima del máximo de dinero daba `500`, ahora es una apuesta rechazada con una decisión (D123); una key cuyo evento estacionado terminó en dead-letter respondía `202 PARKED` para siempre, ahora `409` (D120); la actualización de riesgo se reintenta y la afirmación del spec sobre el desfase de nivel se corrigió de "un evento" a "acotado por el tope de velocity" (D121); bajar el tope de liability de evento con K > 1 shards se rechaza (D122).
 - **El back office y el camino del jugador usan roles de base de datos separados**, el del back office sin escrituras de dinero (D144).
 - **El límite de login se podía pasar con solicitudes en paralelo** (20 de 20 contraseñas erróneas verificadas contra un límite de 5). Ahora cada intento se cuenta antes de verificarlo (D149).
-- La última revisión ([`docs/security-review.md`](docs/security-review.md)) no encontró problemas altos; los de severidad baja (entre ellos, que la app web no fija un límite de tamaño de body y que los backups quedan sin cifrar en el mismo host) están listados ahí y siguen abiertos.
+- La última revisión ([`docs/security-review.md`](docs/security-review.md)) no encontró problemas altos. Los de severidad baja se corrigieron después (D931-D933, D156, D157), salvo: los límites del BFF por réplica y el acceso del operador público al simulador (aceptados), y los backups de la base, que son privados pero quedan sin cifrar en el mismo host.
 - Base: sesiones de operador `HttpOnly; Secure; SameSite=Strict`, argon2id con hash señuelo, roles deny by default, provider key comparada en tiempo constante, CSP con nonces, límites de body y load shedding. Tabla de amenazas: [`docs/threat-model.md`](docs/threat-model.md).
 
 ## Decisiones clave y alternativas descartadas
@@ -249,8 +275,8 @@ Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón
 ## Pruebas y evidencia
 
 - **Guiado por tests (conventions/13):** para cada criterio de aceptación primero se guarda la ejecución que falla (`*-red-FAIL.txt`) y después la que pasa. Donde el riesgo es una race o una caída, **también se ejecuta una implementación ingenua** para mostrar que el test puede fallar (los rojos ingenuos se conservan). Las ejecuciones fallidas no se borran.
-- **Última ejecución completa: 1.434 tests pasando, typecheck, lint y los dos controles de calidad en verde** (`typecheck && -r lint && -r test && check-quality` sobre el commit `812ce53`, [ejecución](docs/test-evidence/20261219T0519-T74-merged-main-verify-pass.txt)): api 753, web 495, contracts 44, i18n 39, ui 31, helpers de k6 31, repo 23, simulator 18. Los cambios posteriores (la sonda de latencia, T75) se verificaron con sus propios tests, typecheck y lint.
-- **End to end:** Playwright con verificaciones de accesibilidad axe contra la API real y el build de producción de la web, 84 pasaron ([`0432-T71-e2e-full-pass`](docs/test-evidence/20261219T0432-T71-e2e-full-pass.txt)).
+- **Última ejecución completa: 1.478 tests pasando, typecheck, lint y los dos controles de calidad en verde** (`typecheck && -r lint && -r test && check-quality` sobre el commit `76de556`, [ejecución](docs/test-evidence/20261219T1255-T93-merged-main-verify-pass.txt)): api 761, web 503, repo 51, contracts 44, i18n 39, ui 31, helpers de k6 31, simulator 18.
+- **End to end:** Playwright con verificaciones de accesibilidad axe contra la API real y el build de producción de la web, 90 pasaron ([`0650-T60prep-main-final-web-e2e-pass`](docs/test-evidence/20261219T0650-T60prep-main-final-web-e2e-pass.txt)).
 - **Smoke público:** todas las verificaciones pasaron sobre los dos hostnames públicos ([`0140-T54-k8-prod-public-smoke-pass`](docs/test-evidence/20261219T0140-T54-k8-prod-public-smoke-pass.txt)).
 - **Carpeta de evidencia:** [`docs/test-evidence/`](docs/test-evidence/) tiene más de 1.000 archivos guardados; cerca de un tercio son ejecuciones en rojo o fallidas conservadas a propósito.
 - Contrato: `contracts/openapi.yaml` pasa lint ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) y los schemas zod de `packages/contracts` se prueban contra sus ejemplos, así que la API y el contrato no pueden divergir.
@@ -281,7 +307,7 @@ Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón
 - **Capacidad de failover.** Las dos últimas ejecuciones de caos pasaron, pero con 1.000 req/s ofrecidos y una réplica matada, ejecuciones anteriores descartaron con `503 Retry-After` o cruzaron el p99 de 300 ms; el dinero sigue exacto. Las ejecuciones fallidas están guardadas (D147). Próximos pasos, sin probar: PostgreSQL en su propio disco o host (las esperas son de escritura de WAL) y después 4 réplicas de la API en más de un host.
 - **Una billetera caliente se serializa** a aproximadamente 400 reserves por segundo, por diseño (ver arriba).
 - **Desfase en la actualización de riesgo.** Los contadores se aplican después del commit del dinero, así que los requests de un mismo jugador decididos mientras una actualización está en curso usan el nivel anterior; el desfase está acotado por el tope de velocity del nivel anterior (D121). Una caída ya no pierde el evento: viaja como una fila outbox en la transacción del dinero (D145).
-- **Sin repetir o sin correr:** la medición de latencia pública con la sonda corregida (D148, T75), k6 contra la API del proveedor desde fuera de la red de casa (la corrida pública de T61 pasó por el host web a 5 req/s) y una corrida de prueba en AWS. Para cerrarlos, en ese orden: `hot-event` en una máquina donde k6 no comparta la CPU con el stack, dos mediciones de latencia (pública y desde el propio servidor), k6 desde fuera de la red de casa con una provider key temporal, y el stack de AWS por unas horas.
+- **Sin repetir o sin correr:** k6 contra la API del proveedor desde fuera de la red de casa (la corrida pública de T61 pasó por el host web a 5 req/s), una medición de latencia pública desde fuera de la red de casa que pase (ver arriba) y una corrida de prueba en AWS. Para cerrarlos, en ese orden: `hot-event` en una máquina donde k6 no comparta la CPU con el stack, k6 y la sonda de latencia desde una máquina en la nube con una provider key temporal, y el stack de AWS por unas horas.
 - **A los jugadores de k6 se les verifica la consistencia interna**, no contra una expectativa del provider (k6 no guarda registro de lo que envió); el provider testigo de las ejecuciones de caos es exacto de dos lados.
 - **Solo demo:** los resultados de los partidos salen de un generador con semilla, el operador de la demo es público, los límites por IP son por réplica web, los jugadores de demo son compartidos y su contraseña es pública, y las traducciones es/pt no fueron revisadas por un hablante nativo.
 - **Solo fútbol, con partidos inventados.** No se construyeron más deportes (T49); la UI acepta mercados genéricos, así que se enchufan sin reescribir pantallas (D917).

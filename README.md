@@ -48,6 +48,25 @@ How to read this file: every number links to the saved run that produced it (`do
 - **Fixed demo players, no sign-up** (D924): anyone can browse matches and odds; picking an odd or placing a bet asks for a login as `player1`..`player5` (public password, simulated money, listed on the login page). The session is an HS256 JWT (`jose`, algorithm pinned, issuer, audience and expiry checked, 8 h) in a `__Host-` HttpOnly Secure SameSite=Lax cookie; logout revokes that token (by its `jti`), and `POST /api/player/logout-all` ends every session of the player. The BFF only lets a session act on its own player.
 - Demo match outcomes are drawn under a server secret, so a visitor cannot compute the result of a match from its public id (D127).
 
+## For reviewers: load against the public URL, per-IP limits, proof per criterion
+
+**Keys.** The demo accounts above are public. The provider key (`/v1/*` routes) is sent privately and is not in the repository.
+
+```
+# provider traffic with money checks (Node 24, no install, no Docker)
+PROVIDER_KEY=<key> node scripts/review-traffic.ts --url https://gannar.sealwise.org
+# k6 browser-like flow over the public host, no key (needs Docker; docs/public-load-test.md)
+node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
+# k6 provider scenario against the public URL, with the private key (needs Docker)
+PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
+```
+
+The last command has **not been run against the public URL**. The player host does not serve the operator API, so its end-of-run reconciliation reads as unreadable and the runner exits `1` even when the k6 thresholds pass: check reconciliation in the back office. The first command was run against production and passed 13 of 13 ([run](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
+
+**Per-IP limits, and why.** The demo is a shared site on one home host, with public passwords, so one visitor must not be able to take it away from the others or guess passwords. The web app allows 300 requests and 20 logins per minute per address on each of its 2 replicas (`429` with `Retry-After`); five wrong passwords for one account from one address block it for one minute; the browser simulator is capped at 200 requests per second, 120 seconds and 200 players, one run at a time. These limits are not the capacity of the service: that is measured with k6 on the local stack ([Measured performance](#measured-performance-15-points)).
+
+**Where every acceptance criterion is proven:** [`docs/ca-traceability.md`](docs/ca-traceability.md).
+
 ## Quick start (local)
 
 Requirements: Docker, Node 24 for the repository scripts. **The JS toolchain only runs in a container, through `scripts\pnpm.cmd`** (Windows; conventions/09). Never run `pnpm` on the host.
@@ -184,7 +203,14 @@ Discarded with data: more event shards, bigger pools, `synchronous_commit = off`
 | settle | 76 | 50 / 122 / 846 | 846 |
 | wallet | 76 | 40 / 97 / 302 | 302 |
 
-With 76 samples per route the p99 is the slowest request, not a stable percentile; read it as "no request took more than 0.85 s". **The public path therefore is not shown to meet p99 < 300 ms** (bet 355, settle 846). The script now takes about 500 samples per route and separates Cloudflare and the tunnel from our stack (D148); its first production run ([`0518-T59-latency-public-before-FAIL`](docs/test-evidence/20261219T0518-T59-latency-public-before-FAIL.txt)) is not valid: its bet probe answered `400` every time, so no bet was timed. The probe was fixed to place real bets and report connection time apart from origin time (T75, [`0521-T75-latency-probe-green-pass`](docs/test-evidence/20261219T0521-T75-latency-probe-green-pass.txt)); it has not been run against production since.
+With 76 samples per route the p99 is the slowest request, not a stable percentile; read it as "no request took more than 0.85 s". **The public path therefore is not shown to meet p99 < 300 ms** (bet 355, settle 846). The script now takes about 500 samples per route and separates Cloudflare and the tunnel from our stack (D148); its first production run ([`0518-T59-latency-public-before-FAIL`](docs/test-evidence/20261219T0518-T59-latency-public-before-FAIL.txt)) is not valid: its bet probe answered `400` every time, so no bet was timed. The probe was fixed to place real bets and report connection time apart from origin time (T75, T83) and run again, 600 s each:
+
+| Run from | Result |
+|---|---|
+| The owner's PC ([run](docs/test-evidence/20261219T0601-T59-latency-public-after-probe-fix-FAIL.txt)) | **fail**: bet p99 305 ms (n=449); settle not measured (every bet was refused, `EVENT_CLOSED`) |
+| The demo server itself, out through Cloudflare and back ([run](docs/test-evidence/20261219T0627-T59-latency-public-from-bosgame-pass.txt)) | pass: bet p99 77 ms (n=125), wallet 63 ms (n=932), settle 39 ms (only n=5) |
+
+So the edge, tunnel and origin answer under 300 ms, and a visitor's own network adds to that: from the owner's PC the bet p99 was just above the target. The thin settle sample is backed by the public load run (settle p99 78 ms, [report](docs/test-evidence/20261219T0534-T61-public-load.md)).
 
 **Earlier full-rate run.** The first suite that passed complete, before the match catalogue, the risk outbox, the database roles and the live schedule changed the money path, is [`20261218T1500-T16-k6-final-pass`](docs/test-evidence/20261218T1500-T16-k6-final-pass.txt) (reserve p99 64.4 ms at 995.8 req/s; it did not include `hot-event`).
 
@@ -222,7 +248,7 @@ Found in the T40 phase reviews (including a security review); the findings that 
 - **Money and risk fixes:** a long-odds payout above the money maximum was a `500`, now a rejected bet with a decision (D123); a key whose parked event was dead-lettered answered `202 PARKED` forever, now `409` (D120); the risk update is retried and the level-lag claim in the spec was corrected from "one event" to "bounded by the velocity cap" (D121); lowering the event-liability cap with K > 1 shards is refused (D122).
 - **The back office and the player path use separate database roles**, the back office one without money writes (D144).
 - **The login limit could be passed with parallel requests** (20 of 20 wrong passwords verified against a limit of 5). Each guess is now counted before it is verified (D149).
-- The last review ([`docs/security-review.md`](docs/security-review.md)) found no High issue; its Low findings (among them no body size limit set by the web app, and unencrypted backups on the same host) are listed there and still open.
+- The last review ([`docs/security-review.md`](docs/security-review.md)) found no High issue. Its Low findings were fixed afterwards (D931-D933, D156, D157) except: per-replica BFF limits and the public operator's simulator access (accepted), and database backups that are private but not encrypted on the same host.
 - Baseline: operator sessions `HttpOnly; Secure; SameSite=Strict`, argon2id with a decoy hash, roles deny by default, constant-time provider key, CSP with nonces, body limits and load shedding. Threat table: [`docs/threat-model.md`](docs/threat-model.md).
 
 ## Key decisions and discarded alternatives
@@ -249,8 +275,8 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 ## Testing and evidence
 
 - **Test-driven (conventions/13):** for every acceptance criterion the failing run is saved first (`*-red-FAIL.txt`), then the passing one. Where the risk is a race or a crash, a **naive implementation is also run** to show the test can fail (naive reds are kept). Failed runs are not deleted.
-- **Latest full run: 1,434 tests passing, typecheck, lint and both quality gates green** (`typecheck && -r lint && -r test && check-quality` on commit `812ce53`, [run](docs/test-evidence/20261219T0519-T74-merged-main-verify-pass.txt)): api 753, web 495, contracts 44, i18n 39, ui 31, k6 helpers 31, repo 23, simulator 18. Later changes (the latency probe, T75) were checked with their own test files, typecheck and lint.
-- **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 84 passed ([`0432-T71-e2e-full-pass`](docs/test-evidence/20261219T0432-T71-e2e-full-pass.txt)).
+- **Latest full run: 1,478 tests passing, typecheck, lint and both quality gates green** (`typecheck && -r lint && -r test && check-quality` on commit `76de556`, [run](docs/test-evidence/20261219T1255-T93-merged-main-verify-pass.txt)): api 761, web 503, repo 51, contracts 44, i18n 39, ui 31, k6 helpers 31, simulator 18.
+- **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 90 passed ([`0650-T60prep-main-final-web-e2e-pass`](docs/test-evidence/20261219T0650-T60prep-main-final-web-e2e-pass.txt)).
 - **Public smoke:** all checks passed over both public hostnames ([`0140-T54-k8-prod-public-smoke-pass`](docs/test-evidence/20261219T0140-T54-k8-prod-public-smoke-pass.txt)).
 - **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 1,000 saved files; about a third are red or failed runs kept on purpose.
 - Contract: `contracts/openapi.yaml` is linted ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) and the zod schemas in `packages/contracts` are tested against its examples, so the API and the contract cannot drift.
@@ -281,7 +307,7 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Failover capacity.** The last two chaos runs passed, but at 1,000 req/s offered with a replica killed earlier runs shed `503 Retry-After` or cross the 300 ms p99; money stays exact. The failing runs are saved (D147). Next steps, not tried: PostgreSQL on its own disk or host (the waits are on WAL writes), then 4 API replicas on more than one host.
 - **One hot wallet is serialised** at roughly 400 reserves per second by design (see above).
 - **Risk update lag.** Counters are applied after the money commit, so requests of one player decided while an update is in flight use the old level; the lag is bounded by the old level's velocity cap (D121). A crash no longer loses an event: it travels as an outbox row in the money transaction (D145).
-- **Not repeated or not run:** the public latency measurement with the fixed probe (D148, T75), k6 against the provider API from outside the home network (the public run of T61 went through the web host at 5 req/s), and an AWS proof run. To close them, in that order: `hot-event` on a machine where k6 does not share the CPU with the stack, two latency runs (public, then on the server itself), k6 from outside the home network with a temporary provider key, and the AWS stack for a few hours.
+- **Not repeated or not run:** k6 against the provider API from outside the home network (the public run of T61 went through the web host at 5 req/s), a public latency run from outside the home network that passes (see above), and an AWS proof run. To close them, in that order: `hot-event` on a machine where k6 does not share the CPU with the stack, k6 and the latency probe from a cloud machine with a temporary provider key, and the AWS stack for a few hours.
 - **k6 players are checked for internal consistency**, not against a provider expectation (k6 keeps no record of what it sent); the witness provider in the chaos runs is exact two-sided.
 - **Demo only:** match outcomes come from a seeded generator, the demo operator is public, per-IP limits are per web replica, the demo players are shared and their password is public, and the es/pt translations are not reviewed by a native speaker.
 - **Football only, on made-up fixtures.** More sports (T49) were not built; the UI takes generic markets, so they plug in without screen rewrites (D917).

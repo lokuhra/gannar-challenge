@@ -3,7 +3,8 @@
 A k6 scenario that does what a browser does against the play host (`https://gannar.sealwise.org`), from a machine
 outside the home network: Cloudflare, the tunnel, Caddy, the two web replicas (BFF), the API and PostgreSQL. It is
 `loadtest/k6/src/public-load.ts`; its arithmetic is `loadtest/k6/src/public-plan.ts` (tested in
-`loadtest/k6/test/public-plan.test.ts`). **This file is the tooling and the method; no run has been made yet.**
+`loadtest/k6/test/public-plan.test.ts`). **This file is the tooling and the method.** One run was made from the owner's PC and passed
+([report](test-evidence/20261219T0534-T61-public-load.md)); no saved run comes from a machine outside the home network.
 
 ## What one virtual user does
 

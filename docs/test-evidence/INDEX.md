@@ -1,6 +1,6 @@
 # Test evidence index
 
-`docs/test-evidence/` holds more than 1,200 saved runs, written by `scripts/evidence.ts`. Failed and red runs are kept next to the green ones on purpose (`-FAIL` in the name is a non-zero exit). This page picks the few files that matter for each part of the rubric. Each line says what the run proves and whether it passed. Failures that were not fixed, or that taught something, are marked **FAIL**.
+`docs/test-evidence/` holds more than 1,400 saved files, written by `scripts/evidence.ts`. Failed and red runs are kept next to the green ones on purpose (`-FAIL` in the name is a non-zero exit). This page picks the few files that matter for each part of the rubric. Each line says what the run proves and whether it passed. Failures that were not fixed, or that taught something, are marked **FAIL**.
 
 How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is the test written first and failing against the naive code, on purpose (conventions/13).
 
@@ -15,6 +15,7 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 | [`T17-kill-replica-pass`](20261218T1244-T17-kill-replica-pass.md) | Each replica killed under k6 load: money exact, reconciliation clean | pass |
 | [`T58-crash-mid-batch-pass`](20261219T0244-T58-crash-mid-batch-pass.txt) | The crash run repeated after the later changes to the money path | pass |
 | [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production reconciliation after the public-URL load run: clean | pass |
+| [`T93-review-traffic-public-pass`](20261219T1256-T93-review-traffic-public-pass.txt) | Production, commit `935299a`: 13 of 13 provider scenarios (retries, conflicts, settle before debit, parked, burst, rules, bad input, 1,300-request load with every final balance checked, reconciliation) | pass (red first: [`T93-traffic-tool-red-FAIL`](20261219T1241-T93-traffic-tool-red-FAIL.txt); against a local stack: [real API](20261219T1250-T93-traffic-tool-real-api-pass.txt), [guide commands](20261219T1250-T93-walkthrough-real-api-pass.txt)) |
 
 **Honest failure, T58 (target not met).** The acceptance was 1,000 req/s with one replica down, 0 failed requests and reserve p99 below 300 ms. It was not met in every run, and the task stays open (D147). Money stayed exact in every run, only latency and 503s under load shedding missed. The two latest chaos runs on 2026-12-19 met it at the offered rate ([first](20261219T1150-T60-chaos-all-pass.txt), [second](20261219T1158-T60-chaos-all-2-pass.txt)); `restart-stack` in them kept the money intact and crossed the k6 thresholds while PostgreSQL was down. The runs below are the earlier misses.
 
@@ -47,8 +48,11 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 | [`T41-public-latency-final-pass`](20261218T1653-T41-public-latency-final-pass.txt) | First public-URL latency, only 76 samples per route (its p99 is the slowest request) | pass, weak sample |
 | [`T59-latency-public-before-FAIL`](20261219T0518-T59-latency-public-before-FAIL.txt) | 600 s at about 4 req/s through the public URL: wallet p99 329 ms, above 300. The probe opened a new connection on every wallet request, so the tail was connection time | **FAIL** |
 | [`T75-latency-probe-green-pass`](20261219T0521-T75-latency-probe-green-pass.txt) | The probe now separates new-connection cost from origin time and places real bets | pass |
+| [`T59-latency-public-after-probe-fix-FAIL`](20261219T0601-T59-latency-public-after-probe-fix-FAIL.txt) | 600 s from the owner's PC: bet p99 305 ms; settle not measured (every bet refused, `EVENT_CLOSED`) | **FAIL** |
+| [`T59-latency-public-from-bosgame-pass`](20261219T0627-T59-latency-public-from-bosgame-pass.txt) | 600 s from the server through Cloudflare: bet p99 77 ms, wallet 63 ms, settle 39 ms (only 5 samples) | pass, thin settle sample |
+| [`T92-burst-head-t60-order-pass`](20261219T1235-T92-burst-head-t60-order-pass.txt), [`earlier commit`](20261219T1236-T92-burst-f63a14c-fresh-pass.txt) | `same-player-burst` p99 of 1.6 s in one run was not reproduced: 16 runs gave 132-662 ms, 7 on the earlier commit 149-403 ms; no regression, cause unknown | pass |
 
-**Honest failure, T59.** The first public run missed p99 < 300 ms on the wallet route. The cause was how the probe measured (a new TLS connection per request), not the origin: the Server-Timing split in the same file shows origin time of a few milliseconds. The probe was fixed (T75), not the threshold.
+**Honest failure, T59.** The first public run missed p99 < 300 ms on the wallet route. The cause was how the probe measured (a new TLS connection per request), not the origin: the Server-Timing split in the same file shows origin time of a few milliseconds. The probe was fixed (T75), not the threshold. After the fix the run from the server passes and the run from the owner's PC misses by 5 ms on the bet route, so the target is shown for the service and tunnel, not for every visitor's network.
 
 **Honest failure, T61.** The first public-URL load run from the owner PC failed `unexpected_errors`: [`T61-public-load-from-owner-pc-FAIL`](20261219T0522-T61-public-load-from-owner-pc-FAIL.txt). The cause was the k6 script, not the product: k6 empties the cookie jar at the start of every iteration while the script remembered it was signed in, so every second iteration got `401` (D155). The script was fixed and the rerun passed: [`T61-public-load-from-owner-pc-2-pass`](20261219T0537-T61-public-load-from-owner-pc-2-pass.txt), summary in [`T61-public-load.md`](20261219T0534-T61-public-load.md).
 
@@ -85,5 +89,8 @@ Review texts: [`docs/security-review.md`](../security-review.md), [`docs/diff-re
 | [`T19-prod-smoke-final-pass`](20261218T1452-T19-prod-smoke-final-pass.txt) | Production compose smoke check | pass |
 | [`T41-public-smoke-two-hosts-pass`](20261218T1651-T41-public-smoke-two-hosts-pass.txt) | Both public hosts answer through Cloudflare, tunnel and Caddy | pass |
 | [`T59-redeploy-bosgame-85a87d3-pass`](20261219T0507-T59-redeploy-bosgame-85a87d3-pass.txt) | A redeploy to the production host and its public smoke check ([smoke](20261219T0507-T59-public-smoke-85a87d3-pass.txt)) | pass |
+| [`T60prep-redeploy-bosgame-935299a-pass`](20261219T1133-T60prep-redeploy-bosgame-935299a-pass.txt) | The deploy running now (`935299a`) and its [public smoke](20261219T1134-T60prep-public-smoke-935299a-pass.txt) | pass |
+| [`T93-merged-main-verify-pass`](20261219T1255-T93-merged-main-verify-pass.txt) | Latest full verification of `main`: typecheck, lint, 1,478 tests, both quality gates | pass |
+| [`T60prep-main-final-web-e2e-pass`](20261219T0650-T60prep-main-final-web-e2e-pass.txt) | Latest full browser suite: 90 passed | pass |
 | [`T61-public-plan-pass`](20261219T0408-T61-public-plan-pass.txt) | The public load plan tests | pass |
 | [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production money reconciles after the public run | pass |
