@@ -52,7 +52,7 @@ Scores assume the repository is public and the video is delivered.
 
 - **T58 (1,000 req/s with one replica down): not met reliably.** The two latest chaos runs passed ([1](test-evidence/20261219T1150-T60-chaos-all-pass.txt), [2](test-evidence/20261219T1158-T60-chaos-all-2-pass.txt)); earlier ones passed 3 of 5 and 2 of 6 (D147). Money was exact in every run.
 - **T60 (clean full-rate measurement): not met.** Four scenarios pass; `hot-event` with K = 8 passes p99 and errors and fails `dropped_iterations` ([run](test-evidence/20261219T1151-T60-k6-hot-event-k8-FAIL.txt)).
-- **T61 (load through the public URL): partly.** One run at 4.3 req/s through the web host from the owner's PC passed ([report](test-evidence/20261219T0534-T61-public-load.md)). Not done: the provider API from a machine outside the home network, ramped until the tunnel or uplink saturates.
+- **T61 (load through the public URL): partly.** One run at 4.3 req/s through the web host from the owner's PC passed ([report](test-evidence/20261219T0534-T61-public-load.md)). The provider API through Cloudflare and the tunnel then held about 100 req/s for 180 s: 19,500 requests, p99 140 ms, no 5xx, reconciliation clean ([run](test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt)). Not done: a source outside the home network (that machine shares the server's public IP), ramping until the tunnel or uplink saturates (that point is unknown), and 1,000 req/s through the public URL.
 
 ## What is left, by value
 
