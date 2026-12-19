@@ -1,6 +1,6 @@
 # Diagram 1 - System: components, bet journey and failures
 
-Sources: `specs/003-wallet-api.md` (money model, idempotency, out-of-order), `specs/005-deploy-and-ops.md` (topology, chaos plan), `specs/002-risk-model.md` (hard limits under the wallet lock), decisions D913 (player BFF), D914 and D916 (two hostnames), D917 (sportsbook pages), D924 and D925 (player login and top-up), D134 to D138 (closed events, per-player outcomes), D142 (liability shards), D144 (back-office role), D145 (risk outbox), D928 (operations view). Every arrow was checked against `infra/prod/docker-compose.yml`, `infra/prod/caddy/Caddyfile`, `apps/web` and `apps/api/src` (see the last section for what the first drawing got wrong). Rendered SVGs sit next to this file (`01-system-1.svg` ... `01-system-11.svg`, in the order of the diagrams below; regenerate with the command in `docs/test-evidence/*-T20-diagram1-*.txt`, which uses `puppeteer-config.json` to point mermaid-cli at the container's Playwright Chromium).
+Sources: `specs/003-wallet-api.md` (money model, idempotency, out-of-order), `specs/005-deploy-and-ops.md` (topology, chaos plan), `specs/002-risk-model.md` (hard limits under the wallet lock), decisions D913 (player BFF), D914 and D916 (two hostnames), D917 (sportsbook pages), D924 and D925 (player login and top-up), D134 to D138 (closed events, per-player outcomes), D142 (liability shards), D144 (back-office role), D145 (risk outbox), D928 (operations view). Every arrow was checked against `infra/prod/docker-compose.yml`, `infra/prod/caddy/Caddyfile`, `apps/web` and `apps/api/src` (see the last section for what the first drawing got wrong). Rendered SVGs sit next to this file (`01-system-1.svg` ... `01-system-12.svg`, in the order of the diagrams below; regenerate with the command in `docs/test-evidence/*-T20-diagram1-*.txt`, which uses `puppeteer-config.json` to point mermaid-cli at the container's Playwright Chromium).
 
 ## 1. Components
 
@@ -28,10 +28,11 @@ flowchart LR
                 Api1["api-1"]
                 Api2["api-2"]
                 Api3["api-3"]
+                Jobs["jobs on EVERY replica (no leader):<br/>hold expiry (SKIP LOCKED), risk outbox sweeper,<br/>inbox expiry to dead_letters (24 h),<br/>hourly demo reset (advisory lock, one runs)"]
             end
 
             subgraph WebTier["web x2 (Next.js: pages, BFF, simulator, SSE)"]
-                Web1["web-1"]
+                Web1["web-1<br/>player login: argon2id check via the API,<br/>cookie __Host-player_session (HS256 JWT)"]
                 Web2["web-2"]
             end
         end
@@ -39,7 +40,7 @@ flowchart LR
         subgraph DbNet["network db (internal)"]
             PG[("PostgreSQL 17<br/>single node, WAL on,<br/>synchronous_commit=on")]
             Migrate["migrate<br/>one-shot at deploy"]
-            Backup["backup<br/>nightly pg_dump,<br/>14 days kept"]
+            Backup["backup (volume backups)<br/>nightly pg_dump 06:00 UTC,<br/>14 days kept"]
         end
     end
 
@@ -63,6 +64,7 @@ flowchart LR
     Api1 -->|"two pools:<br/>gannar_api (money),<br/>gannar_bo (back office)"| PG
     Api2 --> PG
     Api3 --> PG
+    Jobs -.->|"same two pools"| PG
     Migrate --> PG
     Backup -.-> PG
     PG -. "NOTIFY rule_set_published<br/>(replicas also poll every 5 s)" .-> Api1
@@ -401,7 +403,35 @@ sequenceDiagram
     R-->>L: wallet.balance = opening + sum(ledger balance_delta)<br/>wallet.held = sum(ledger held_delta)<br/>zero duplicates, zero losses
 ```
 
-### 3.5 Failure table
+### 3.5 Web replica or tunnel connector down
+
+Neither one touches money: both sit in front of the API, which decides. The diagram shows what the visitor sees.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant CF as Cloudflare
+    participant T as cloudflared-1 and -2
+    participant C as Caddy
+    participant W as web-1 and web-2
+    participant A as API replicas
+
+    Note over T: cloudflared-1 is killed
+    B->>CF: GET play host
+    CF->>T: the tunnel has two connectors, the edge uses the one still connected (-2)
+    T->>C: http://proxy:80
+    Note over W: web-1 is killed
+    C->>W: attempt on web-1 fails
+    C->>W: retried on web-2 inside lb_try_duration 3 s
+    W->>A: BFF call through Caddy :8081 (typed client, idempotent)
+    A-->>W: stored or fresh response
+    W-->>B: 200 page or JSON
+    Note over C,W: web-1 is out after one failed probe (GET /, 2 s), back after 2 passes.<br/>A simulator run on web-1 is lost (sticky cookie gannar_web, D907), bets are not.
+    Note over T: compose restarts the killed container (restart: unless-stopped)
+```
+
+### 3.6 Failure table
 
 | Failure | What happens | Why money stays correct | Proof (spec 003 / 005) |
 |---|---|---|---|
@@ -420,6 +450,9 @@ sequenceDiagram
 | Crash between the money commit and the risk update | The sweeper of any replica applies the `risk_outbox` row | The event was written in the money transaction and is deleted in the one that counts it (exactly once) | D145, `apps/api/test/risk/risk-outbox.test.ts` |
 | Flaw in the operator API | It can only use the `gannar_backoffice` role | No write on wallets, ledger, bets or operations, no money functions | D144, `apps/api/test/db/backoffice-role.test.ts` |
 | Operator route probed on the player host | Bare 404 from Caddy (and from `proxy.ts`) | Two independent layers, one list (`HOST_ROUTES`), parsed against the Caddyfile by a test | D914, D916 |
+| Hold expiry job runs on three replicas at once | Each replica runs the job; `FOR UPDATE SKIP LOCKED` hands every expired reserve to exactly one | One `RELEASE` ledger row per hold; a debit that arrives later gets `409 RESERVE_EXPIRED` | 003 (hold expiry), `apps/api/src/wallet/expiry.job.ts` |
+| Hourly demo reset on several replicas | A session advisory lock lets one replica reset; the others skip the run | Resets only rules and operator overrides (through the audited services, keeping K = 8 and the active event cap); balances and ledger are never touched | D126, D151, `apps/api/src/demo/demo-reset.job.ts` |
+| Data is wrong or the volume is lost | Restore the latest nightly dump with `pg_restore` (14 days kept, volume `backups`); this is a restore, not a failover | Dumps are consistent snapshots; the loss window is up to 24 h on this host (RDS PITR on AWS closes it) | `docs/deploy-runbook.md`, `infra/prod/backup/backup.sh` |
 | Postgres is a single node | Known single point of failure on the BOSGAME host | The AWS design (diagram 2) uses Multi-AZ RDS; documented in the README | spec 005 |
 
 ## 4. Delivery and quality gate
@@ -455,4 +488,4 @@ flowchart LR
 | "Guard: provider key" for every route | No global guard: `ProviderKeyGuard` (wallet, demo), `SessionGuard` (back office), explicit `@Public()` on login, health, ready, metrics (D129) | Inside-one-API diagram |
 | No player BFF, no `migrate`, no `backup`, one tunnel box per connector without addresses | Section 2.2; the `migrate` one-shot and the nightly `backup` exist in the compose file; connectors have fixed addresses that Caddy trusts for `Cf-Connecting-Ip` | Components diagram, 2.2 |
 | "Cloudflare: WAF off for review host" | Cannot be verified from this repository (it is a dashboard setting); removed from the drawing | Components diagram |
-| Failure table without web or tunnel failures | Rows added for a cloudflared connector, a web replica, the BFF abuse cases and the operator probe | Section 3.5 |
+| Failure table without web or tunnel failures | Rows added for a cloudflared connector, a web replica, the BFF abuse cases and the operator probe | Section 3.5 and 3.6 |
