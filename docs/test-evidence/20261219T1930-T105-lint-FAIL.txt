@@ -1,0 +1,20 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-19T19:30:44.555Z
+commit:    fc90cd2
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+loadtest/k6 lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: [[33mwarn[39m] apps/web/features/account/balance-pill.tsx
+. lint: [[33mwarn[39m] apps/web/test/balance-menu.test.tsx
+. lint: [[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

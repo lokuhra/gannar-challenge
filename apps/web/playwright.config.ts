@@ -24,7 +24,7 @@ export default defineConfig<{ uiLocale: Locale }>({
     testMatch:
       locale === 'en'
         ? /.*\.spec\.ts/
-        : /(place-bet|backoffice-style|date-filters|side-menu|pointer)\.spec\.ts/,
+        : /(place-bet|backoffice-style|date-filters|side-menu|pointer|balance-menu)\.spec\.ts/,
     use: { browserName: 'chromium' as const, uiLocale: locale },
   })),
 });

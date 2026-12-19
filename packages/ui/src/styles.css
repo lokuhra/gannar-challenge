@@ -30,6 +30,8 @@
   --color-sidebar-active: var(--gnr-sidebar-active-bg);
   --color-demo-banner: var(--gnr-gold-500);
   --color-demo-banner-text: var(--gnr-foundation-900);
+  /* gannar.com's green button is #3bbf57 under white text (2.4:1): darkened until AA (T105, D943) */
+  --color-cashier: color-mix(in srgb, var(--gnr-green-active) 80%, black);
   --color-risk-low: var(--gnr-success);
   --color-risk-medium: var(--gnr-warning);
   --color-risk-high: var(--gnr-sports);
@@ -73,6 +75,10 @@
 /* tokens.css is unlayered, so what has to beat it lives outside the layers too (T103). */
 .gnr-btn:disabled {
   cursor: not-allowed;
+}
+/* A row that only says something is not offered (T105) is information, not a refused control. */
+[data-unavailable][aria-disabled='true'] {
+  cursor: default;
 }
 /* A card is not clickable: no hover rim on it. */
 .gnr-card:hover {

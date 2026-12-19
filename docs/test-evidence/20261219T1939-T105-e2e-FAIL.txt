@@ -1,0 +1,199 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test balance-menu account.spec login.spec place-bet rejected-bet
+timestamp: 2026-12-19T19:39:39.047Z
+commit:    fc90cd2
+exit code: 1
+------------------------------------------------------------
+
+Running 16 tests using 1 worker
+
+  ✓   1 [en] › e2e/account.spec.ts:4:1 › log out ends the session: the header offers Log in and the old cookie is refused (1.9s)
+  ✓   2 [en] › e2e/account.spec.ts:16:1 › logging out ends only this session; Log out everywhere ends the others too; Reset demo balance answers (T55a) (1.5s)
+  ✘   3 [en] › e2e/account.spec.ts:45:1 › the side menu opens as a drawer on a phone and shows only real destinations (1.0m)
+  ✘   4 [en] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe (6.3s)
+  ✓   5 [en] › e2e/balance-menu.spec.ts:30:3 › currency menu at 1280px: layout, honest rows, top-up and axe (6.1s)
+  ✓   6 [en] › e2e/login.spec.ts:6:1 › a visitor browses without a session, picking an odd sends them to log in and back (2.0s)
+  ✓   7 [en] › e2e/login.spec.ts:35:1 › the login page has no accessibility violations and lists the demo accounts (1.3s)
+  ✓   8 [en] › e2e/login.spec.ts:48:1 › a request without a session cannot bet or read a wallet (229ms)
+  ✓   9 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.4s)
+  ✓  10 [en] › e2e/rejected-bet.spec.ts:13:1 › rejects a stake above the maximum with a localized reason and no debit (1.4s)
+  ✘  11 [es] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe (5.8s)
+  ✓  12 [es] › e2e/balance-menu.spec.ts:30:3 › currency menu at 1280px: layout, honest rows, top-up and axe (6.1s)
+  ✓  13 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.5s)
+  ✘  14 [pt] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe (5.2s)
+  ✓  15 [pt] › e2e/balance-menu.spec.ts:30:3 › currency menu at 1280px: layout, honest rows, top-up and axe (4.5s)
+  ✓  16 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.4s)
+
+
+  1) [en] › e2e/account.spec.ts:45:1 › the side menu opens as a drawer on a phone and shows only real destinations 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Browser logs:
+
+    <launching> /ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-OTmz2W --remote-debugging-pipe --no-startup-window
+    <launched> pid=650
+    [pid=650][err] [1219/193740.653968:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+    [pid=650][err] [1219/193740.654090:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+    [pid=650][err] [1219/193740.656043:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+    [pid=650][err] [1219/193740.656140:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+    [pid=650][err] [1219/193740.656395:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+    [pid=650][err] [1219/193740.656492:WARNING:dbus/object_proxy.cc:439] Failed to connect to NameOwnerChanged signal for object: /org/freedesktop/portal/desktop
+    [pid=650][err] [1219/193740.656542:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+    [pid=650][err] [1219/193740.656558:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+    [pid=650][err] [1219/193740.680411:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1651] drmGetDevices2() has not found any devices
+    [pid=650][err] [1219/193740.682040:WARNING:sandbox/policy/linux/sandbox_linux.cc:406] InitializeSandbox() called with multiple threads in process gpu-process.
+    [pid=650][err] [1219/193740.805195:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+    [pid=650][err] [1219/193740.805307:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+    [pid=650][err] [1219/193740.805340:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+    [pid=650][err] [1219/193740.809990:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+    [pid=650] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Open menu' })
+        - locator resolved to <button type="button" aria-label="Open menu" aria-haspopup="dialog" class="size-10 place-items-center rounded-lg bg-box text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" data-state="closed" aria-expanded="false" aria-haspopup="dialog" aria-label="$1,000.00. Balance details" class="inline-flex h-12 items-center justify-center gap-2 rounded-md text-[13px] font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring min-w-24 bg-box px-3.5 hover:bg-secondary">…</button> from <div class="flex items-center gap-1.5">…</div> subtree intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <button type="button" data-state="closed" aria-expanded="false" aria-haspopup="dialog" aria-label="$1,000.00. Balance details" class="inline-flex h-12 items-center justify-center gap-2 rounded-md text-[13px] font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring min-w-24 bg-box px-3.5 hover:bg-secondary">…</button> from <div class="flex items-center gap-1.5">…</div> subtree intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        116 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - <button type="button" data-state="closed" aria-expanded="false" aria-haspopup="dialog" aria-label="$1,000.00. Balance details" class="inline-flex h-12 items-center justify-center gap-2 rounded-md text-[13px] font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring min-w-24 bg-box px-3.5 hover:bg-secondary">…</button> from <div class="flex items-center gap-1.5">…</div> subtree intercepts pointer events
+          - retrying click action
+            - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      49 |   await app.setViewportSize({ width: 390, height: 844 });
+      50 |   await openPlayerFront(app);
+    > 51 |   await app.getByRole('button', { name: t('menu.open') }).click();
+         |                                                           ^
+      52 |   const drawer = app.getByRole('dialog');
+      53 |   await expect(drawer.getByRole('link', { name: t('menu.responsibleGaming') })).toBeVisible();
+      54 |   await drawer.getByRole('link', { name: t('menu.history') }).click();
+        at /work/apps/web/e2e/account.spec.ts:51:59
+
+    Error Context: e2e/.results/account-the-side-menu-open-c3316-hows-only-real-destinations-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/account-the-side-menu-open-c3316-hows-only-real-destinations-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/account-the-side-menu-open-c3316-hows-only-real-destinations-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "target-size: 1",
+    + ]
+
+      45 |     await expect(rows.first()).toHaveCSS('cursor', 'default');
+      46 |     const results = await new AxeBuilder({ page: app }).withTags(WCAG_TAGS).analyze();
+    > 47 |     expect(results.violations.map((v) => `${v.id}: ${String(v.nodes.length)}`)).toEqual([]);
+         |                                                                                 ^
+      48 |
+      49 |     const x = Math.max(0, (box?.x ?? 0) - 53);
+      50 |     const clip = { x, y: (await trigger.boundingBox())?.y ?? 0, width: 449, height: 0 };
+        at /work/apps/web/e2e/balance-menu.spec.ts:47:81
+
+    Error Context: e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [es] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "target-size: 1",
+    + ]
+
+      45 |     await expect(rows.first()).toHaveCSS('cursor', 'default');
+      46 |     const results = await new AxeBuilder({ page: app }).withTags(WCAG_TAGS).analyze();
+    > 47 |     expect(results.violations.map((v) => `${v.id}: ${String(v.nodes.length)}`)).toEqual([]);
+         |                                                                                 ^
+      48 |
+      49 |     const x = Math.max(0, (box?.x ?? 0) - 53);
+      50 |     const clip = { x, y: (await trigger.boundingBox())?.y ?? 0, width: 449, height: 0 };
+        at /work/apps/web/e2e/balance-menu.spec.ts:47:81
+
+    Error Context: e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [pt] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "target-size: 1",
+    + ]
+
+      45 |     await expect(rows.first()).toHaveCSS('cursor', 'default');
+      46 |     const results = await new AxeBuilder({ page: app }).withTags(WCAG_TAGS).analyze();
+    > 47 |     expect(results.violations.map((v) => `${v.id}: ${String(v.nodes.length)}`)).toEqual([]);
+         |                                                                                 ^
+      48 |
+      49 |     const x = Math.max(0, (box?.x ?? 0) - 53);
+      50 |     const clip = { x, y: (await trigger.boundingBox())?.y ?? 0, width: 449, height: 0 };
+        at /work/apps/web/e2e/balance-menu.spec.ts:47:81
+
+    Error Context: e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/balance-menu-currency-menu-2f1df--honest-rows-top-up-and-axe-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [en] › e2e/account.spec.ts:45:1 › the side menu opens as a drawer on a phone and shows only real destinations 
+    [en] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+    [es] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+    [pt] › e2e/balance-menu.spec.ts:30:3 › currency menu at 390px: layout, honest rows, top-up and axe 
+  12 passed (3.1m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test balance-menu account.spec login.spec place-bet rejected-bet

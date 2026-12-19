@@ -7,6 +7,7 @@ export * from './dropdown-menu';
 export * from './input';
 export * from './layout';
 export * from './live-dot';
+export * from './popover';
 export * from './risk-level-badge';
 export * from './select';
 export * from './spinner';

@@ -8,7 +8,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import type { DemoBet, PlayerTopupResult } from 'contracts';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import { bettingKeys } from '../betting/use-betting';
 import { useOpenBetsStore } from '../betting/open-bets-store';
@@ -42,6 +42,20 @@ export function useResetDemoBalance(): UseMutationResult<PlayerTopupResult> {
       void queryClient.invalidateQueries({ queryKey: bettingKeys.session });
     },
   });
+}
+
+/** What the server answered to the top-up, as the status line both menus show; null before any answer. */
+export function useResetNote(reset: UseMutationResult<PlayerTopupResult>): string | null {
+  const t = useTranslations('account');
+  const money = useMoney();
+  if (reset.isError) return t('resetFailed');
+  const result = reset.data;
+  if (result === undefined) return null;
+  if (result.outcome === 'TOPPED_UP')
+    return t('resetDone', { balance: money(result.balance.total, result.balance.currency) });
+  if (result.outcome === 'COOLDOWN')
+    return t('resetCooldown', { seconds: result.retryAfterSeconds ?? 60 });
+  return t('resetNotNeeded');
 }
 
 /**
