@@ -23,20 +23,26 @@ describe('per-player timelines', () => {
     expect(decideResults('LM-05', SECRET, instance, 'p-a')).not.toEqual(anonymous);
   });
 
-  it('a live match shows the score of the viewing player, stable for that player', () => {
-    const live = CATALOGUE_IDS.filter((id) => generateMatch(id, NOW, SECRET).live !== undefined);
-    expect(live.length).toBeGreaterThan(0);
-    const scores = new Set<string>();
-    for (const id of live) {
-      for (const player of ['p-a', 'p-b', 'p-c', 'p-d', 'p-e']) {
-        const first = generateMatch(id, NOW, SECRET, player);
-        expect(generateMatch(id, NOW, SECRET, player)).toEqual(first);
-        scores.add(`${id}:${String(first.live?.homeScore)}-${String(first.live?.awayScore)}`);
+  // T113: its own timeout. The time is inherent: every match in play is priced for five players
+  // (thousands of simulated futures per state), about 1.4 s alone and several times that shared.
+  it(
+    'a live match shows the score of the viewing player, stable for that player',
+    { timeout: 30_000 },
+    () => {
+      const live = CATALOGUE_IDS.filter((id) => generateMatch(id, NOW, SECRET).live !== undefined);
+      expect(live.length).toBeGreaterThan(0);
+      const scores = new Set<string>();
+      for (const id of live) {
+        for (const player of ['p-a', 'p-b', 'p-c', 'p-d', 'p-e']) {
+          const first = generateMatch(id, NOW, SECRET, player);
+          expect(generateMatch(id, NOW, SECRET, player)).toEqual(first);
+          scores.add(`${id}:${String(first.live?.homeScore)}-${String(first.live?.awayScore)}`);
+        }
       }
-    }
-    // Five players over every live match do not all see the same score.
-    expect(scores.size).toBeGreaterThan(live.length);
-  });
+      // Five players over every live match do not all see the same score.
+      expect(scores.size).toBeGreaterThan(live.length);
+    },
+  );
 });
 
 describe('per-player prices', () => {

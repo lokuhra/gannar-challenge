@@ -19,7 +19,7 @@ import {
   type TeamEvent,
 } from 'contracts';
 import { LEAGUES, fixtureOf, type League } from './fixtures';
-import { poissonPmf, priceModel, share, type MatchModel } from './market-pricing';
+import { priceModel, share, type MatchModel } from './market-pricing';
 import { rngFor } from './seeded-rng';
 
 /**
@@ -301,7 +301,10 @@ function livePrices(
   simulationsRun += 1;
   // Seeded by the state, so two players in the same state would draw the same futures anyway.
   const rng = rngFor(matchId, `live-sim#${stateSignature(minute, elapsed)}`);
-  const wins = new Map<string, number[]>(MARKET_DEFS.map((d) => [d.id, d.selections.map(() => 0)]));
+  const wins: MarketWins[] = MARKET_DEFS.map((def) => ({
+    def,
+    counts: def.selections.map(() => 0),
+  }));
   const rest = (
     events: readonly TeamEvent[],
     rates: { home: number; away: number },
@@ -314,26 +317,30 @@ function livePrices(
     });
   }
   const open = new Map<string, readonly number[]>();
-  for (const [id, counts] of wins) {
+  for (const { def, counts } of wins) {
     // Decided, or so close that the 1.01 odds floor would pay more than the fair price.
     const decided = counts.some((n) => n / LIVE_SIMULATIONS > DECIDED_ABOVE);
     if (!decided)
       // A selection that never occurred in the simulated futures is not offered; a rare one is
       // priced from an upper bound of its frequency (about two standard deviations above).
       open.set(
-        id,
+        def.id,
         counts.map((n) => (n === 0 ? 0 : Math.min(1, (n + 2 * Math.sqrt(n)) / LIVE_SIMULATIONS))),
       );
   }
   return { open };
 }
 
-/** Adds one simulated match to the win counts of every selection. */
-function recordWins(wins: Map<string, number[]>, facts: MatchFacts): void {
-  for (const def of MARKET_DEFS) {
-    const counts = wins.get(def.id);
-    if (counts === undefined) continue;
-    for (const label of settleMarket(def.id, facts)) {
+/** The simulated wins of every selection of one market, in the order of its selections. */
+interface MarketWins {
+  readonly def: MarketDef;
+  readonly counts: number[];
+}
+
+/** Adds one simulated match to the win counts, with the same settlement code as `settleMarket`. */
+function recordWins(wins: readonly MarketWins[], facts: MatchFacts): void {
+  for (const { def, counts } of wins) {
+    for (const label of def.winners(facts)) {
       const index = def.selections.indexOf(label);
       counts[index] = (counts[index] ?? 0) + 1;
     }
@@ -617,11 +624,13 @@ function listedIds(now: Date): string[] {
 }
 
 function drawCount(rng: () => number, lambda: number): number {
-  const pmf = poissonPmf(lambda, EVENTS_PER_HALF_CAP);
+  // The terms of `poissonPmf`, computed only up to the one drawn: no array per draw (T113).
+  let term = Math.exp(-lambda);
   let remaining = rng();
-  for (const [count, p] of pmf.entries()) {
-    remaining -= p;
+  for (let count = 0; count <= EVENTS_PER_HALF_CAP; count += 1) {
+    remaining -= term;
     if (remaining < 0) return count;
+    term = (term * lambda) / (count + 1);
   }
   return EVENTS_PER_HALF_CAP;
 }

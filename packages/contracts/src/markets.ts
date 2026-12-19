@@ -64,7 +64,10 @@ export function factsFromScore(home: number, away: number): MatchFacts {
 
 /** Events in minutes (from, to], per team. */
 function count(events: readonly TeamEvent[], team: Side, from = 0, to = MATCH_MINUTES): number {
-  return events.filter((e) => e.team === team && e.minute > from && e.minute <= to).length;
+  // A plain loop: pricing a match in play counts events millions of times (T113), no array per call.
+  let found = 0;
+  for (const e of events) if (e.team === team && e.minute > from && e.minute <= to) found += 1;
+  return found;
 }
 
 const trio = (home: number, away: number): Trio =>

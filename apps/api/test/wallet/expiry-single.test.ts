@@ -127,7 +127,8 @@ describe('spec 003 CA-10: a single expirer across replicas', () => {
     expect(other.expiredHolds).toBe(BACKLOG - EXPIRY_BATCH_SIZE);
     holder.resume();
     expect(await run).toBe('died');
-  });
+    // T113: about 3 s alone, inherent: the test waits out the database's idle timeout for real.
+  }, 30_000);
 
   it('a finished run frees the lock and leaves its connection without the idle timeout', async () => {
     await dueBets(1);
