@@ -1,0 +1,27 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-19T01:39:05.551Z
+commit:    a9ea96d
+exit code: 2
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: test/sportsbook-t55.test.tsx(22,7): error TS2741: Property 'isSuspended' is missing in type '{ market: string; isLive: true; selections: { selectionId: string; label: string; odds: string; }[]; }' but required in type '{ market: string; isLive: boolean; isSuspended: boolean; selections: { selectionId: string; label: string; odds: string; }[]; group?: string | undefined; line?: string | undefined; }'.
+apps/web typecheck: test/sportsbook-t55.test.tsx(36,3): error TS2739: Type '{ minute: number; homeScore: number; awayScore: number; }' is missing the following properties from type '{ minute: number; elapsedSeconds: number; running: boolean; homeScore: number; awayScore: number; events: { minute: number; team: "home" | "away"; type: "GOAL" | "CORNER" | "YELLOW_CARD" | "RED_CARD"; }[]; suspension?: { ...; } | undefined; }': elapsedSeconds, running, events
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

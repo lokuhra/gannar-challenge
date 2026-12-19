@@ -9,13 +9,25 @@
 /** One instance lasts one match: 90 minutes, minute 1 to 90. */
 export const INSTANCE_MS = 90 * 60_000;
 
-/** The seeded catalogue: `LM-01` to `LM-24`. */
+/**
+ * The catalogue is a fixture schedule (T67, D146): `CATALOGUE_SLOTS` slots, `LM-01` to `LM-144`.
+ * Slot `n` plays one fixture every `FIXTURE_CYCLE_MS` (3 days), kicking off `n` x 30 minutes after
+ * the anchor, so a kickoff comes every half hour around the clock and a team (fixed to one slot)
+ * plays once every 3 days. Minted ids (`M-...`) keep instances of 90 minutes.
+ */
+export const CATALOGUE_SLOTS = 144;
+export const FIXTURE_CYCLE_MS = 3 * 86_400_000;
+export const SLOT_STAGGER_MS = 30 * 60_000;
+/** Monday 2026-01-05 00:00 UTC: the first cycle of slot 0 kicks off here. */
+export const CATALOGUE_ANCHOR_MS = 1_767_571_200_000;
+
 export const CATALOGUE_IDS: readonly string[] = Array.from(
-  { length: 24 },
+  { length: CATALOGUE_SLOTS },
   (_, index) => `LM-${String(index + 1).padStart(2, '0')}`,
 );
 
 const CATALOGUE = new Set(CATALOGUE_IDS);
+const SLOT_OF = new Map(CATALOGUE_IDS.map((id, slot) => [id, slot]));
 const MINTED = /^M-[0-9a-f]{12}$/;
 /** Anything that looks like a demo id, in any case: it is priced only when it is exactly valid. */
 const DEMO_NAMESPACE = /^\s*l?m-/i;
@@ -23,7 +35,7 @@ const DEMO_NAMESPACE = /^\s*l?m-/i;
 export type DemoEventKind = 'catalogue' | 'minted' | 'invalid' | 'foreign';
 
 /**
- * `catalogue`: LM-01..LM-24; `minted`: `M-` plus 12 lower-case hex digits (`GET /v1/demo/match`);
+ * `catalogue`: LM-01..LM-144; `minted`: `M-` plus 12 lower-case hex digits (`GET /v1/demo/match`);
  * `invalid`: in the demo namespace (case-insensitive, so a different case cannot dodge the guard)
  * but not exactly valid; `foreign`: priced by someone else (simulator, provider, k6).
  */
@@ -40,12 +52,33 @@ export function eventOffsetMinutes(eventId: string): number {
   return sum % 90;
 }
 
-/** The instance number of the event at `at`. */
+/** The slot (0-based) of a catalogue id, or -1 for any other id. */
+export function catalogueSlot(eventId: string): number {
+  return SLOT_OF.get(eventId) ?? -1;
+}
+
+/** Kickoff of the first fixture of a slot (cycle 0). */
+function slotKickoffMs(slot: number): number {
+  return CATALOGUE_ANCHOR_MS + slot * SLOT_STAGGER_MS;
+}
+
+/**
+ * The instance number of the event at `at`. A catalogue fixture is one instance: it runs from
+ * 36 hours before its kickoff to 36 hours after it (the pre-match window, the 30 minutes of play
+ * and the finished match that is no longer offered). A minted match is played in instances of
+ * 90 minutes from a per-event offset. The database has the same function (`demo_event_instance`).
+ */
 export function instanceOf(eventId: string, at: Date): number {
+  const slot = catalogueSlot(eventId);
+  if (slot >= 0) {
+    return Math.floor((at.getTime() - slotKickoffMs(slot) + FIXTURE_CYCLE_MS / 2) / FIXTURE_CYCLE_MS);
+  }
   return Math.floor((at.getTime() - eventOffsetMinutes(eventId) * 60_000) / INSTANCE_MS);
 }
 
-/** Kickoff of instance `instance`. */
+/** Kickoff of instance `instance` (for a minted match, the start of its 90 minutes). */
 export function instanceStart(eventId: string, instance: number): Date {
+  const slot = catalogueSlot(eventId);
+  if (slot >= 0) return new Date(slotKickoffMs(slot) + instance * FIXTURE_CYCLE_MS);
   return new Date(instance * INSTANCE_MS + eventOffsetMinutes(eventId) * 60_000);
 }

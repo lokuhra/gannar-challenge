@@ -46,8 +46,8 @@ function Face({
 /** Locked while the market is suspended and the suspension time is still ahead; the next poll confirms (T67). */
 function useLocked(match: DemoMatch, market: Market): boolean {
   const until = match.live?.suspension?.until;
-  const now = useNow(market.isSuspended === true);
-  return market.isSuspended === true && (until === undefined || Date.parse(until) > now);
+  const now = useNow(market.isSuspended);
+  return market.isSuspended && (until === undefined || Date.parse(until) > now);
 }
 
 /** Whether this odd is in the slip, and the click that adds or removes it (a session is needed to pick, T55). */

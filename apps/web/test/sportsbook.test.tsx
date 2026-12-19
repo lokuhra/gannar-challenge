@@ -33,10 +33,13 @@ const match = {
   awayTeam: 'Tigers',
   startsAt: inHours(30),
   isLive: false,
+  phase: 'PRE' as const,
+  asOf: new Date().toISOString(),
   markets: [
     {
       market: 'match_winner',
       isLive: false,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds: '2.30' },
         { selectionId: 'draw', label: 'draw', odds: '3.10' },
@@ -48,6 +51,7 @@ const match = {
       group: 'total_goals',
       line: '2.5',
       isLive: false,
+      isSuspended: false,
       selections: [
         { selectionId: 'over', label: 'over', odds: '4.00' },
         { selectionId: 'under', label: 'under', odds: '1.20' },
@@ -56,6 +60,7 @@ const match = {
     {
       market: 'correct_score',
       isLive: false,
+      isSuspended: false,
       selections: ['1-0', '2-0', '2-1', '0-0', '1-1', '0-1'].map((score) => ({
         selectionId: score,
         label: score,
@@ -173,6 +178,7 @@ const goals25 = {
   group: 'total_goals',
   line: '2.5',
   isLive: true,
+  isSuspended: false,
   selections: [
     { selectionId: 'over', label: 'over', odds: '1.63' },
     { selectionId: 'under', label: 'under', odds: '2.23' },
@@ -185,11 +191,22 @@ const liveMatch = {
   awayTeam: 'Jaguars',
   startsAt: new Date(Date.now() - 36e5).toISOString(),
   isLive: true,
-  live: { minute: 23, homeScore: 1, awayScore: 0 },
+  phase: '1H' as const,
+  // Ahead of the test clock, so it does not tick while the test asserts
+  asOf: inHours(1),
+  live: {
+    minute: 23,
+    elapsedSeconds: 1380,
+    running: true,
+    homeScore: 1,
+    awayScore: 0,
+    events: [],
+  },
   markets: [
     {
       market: 'match_winner',
       isLive: true,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds: '2.81' },
         { selectionId: 'draw', label: 'draw', odds: '3.64' },

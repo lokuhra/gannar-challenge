@@ -30,6 +30,8 @@ function match(id: string, startsAt: Date, patch: Partial<DemoMatch> = {}): Demo
     awayTeam: `Away ${id}`,
     startsAt: startsAt.toISOString(),
     isLive: false,
+    phase: 'PRE',
+    asOf: startsAt.toISOString(),
     markets: [],
     ...patch,
   };
@@ -37,6 +39,7 @@ function match(id: string, startsAt: Date, patch: Partial<DemoMatch> = {}): Demo
 const market = (key: string, count: number): DemoMatch['markets'][number] => ({
   market: key,
   isLive: false,
+  isSuspended: false,
   selections: Array.from({ length: count }, (_, i) => ({
     selectionId: `s${String(i)}`,
     label: `l${String(i)}`,

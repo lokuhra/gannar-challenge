@@ -1,6 +1,6 @@
 import {
   CATALOGUE_IDS,
-  INSTANCE_MS,
+  FIXTURE_CYCLE_MS,
   instanceOf,
   parseOdds,
   type DemoMatch,
@@ -68,7 +68,7 @@ describe('H2 and M4: only ids the server knows are priced', () => {
   const guard = new DemoPriceGuard(() => T0, SECRET);
 
   it('refuses invented ids of the demo namespace in any case, without pricing them', () => {
-    for (const id of ['LM-99', 'lm-05', 'LM-1', 'M-guard-1', 'm-0123456789ab', 'LM-05 ']) {
+    for (const id of ['LM-145', 'lm-05', 'LM-1', 'M-guard-1', 'm-0123456789ab', 'LM-05 ']) {
       const verdict = guard.verdict([
         selection(id, '2.00', { market: 'match_winner', selectionId: 'x' }),
       ]);
@@ -86,18 +86,24 @@ describe('H2 and M4: only ids the server knows are priced', () => {
 });
 
 describe('M1: the live minute follows the wall clock', () => {
-  const liveId = CATALOGUE_IDS.find((id) => generateMatch(id, T0, SECRET).isLive) ?? 'LM-01';
+  // In the first half with at least 8 real minutes of it left, so +7 minutes stays in the half.
+  const liveId =
+    CATALOGUE_IDS.find((id) => {
+      const match = generateMatch(id, T0, SECRET);
+      return match.phase === '1H' && (match.live?.elapsedSeconds ?? 9999) < 1200;
+    }) ?? 'LM-01';
 
   it('advances with the clock, restarts with a new instance, and a stale price is ODDS_CHANGED', () => {
     const a = generateMatch(liveId, T0, SECRET);
     const later = new Date(T0.getTime() + 7 * 60_000);
     const b = generateMatch(liveId, later, SECRET);
     const sameInstance = instanceOf(liveId, T0) === instanceOf(liveId, later);
-    if (sameInstance) expect((b.live?.minute ?? 0) - (a.live?.minute ?? 0)).toBe(7);
-    const next = generateMatch(liveId, new Date(T0.getTime() + INSTANCE_MS), SECRET);
-    expect(instanceOf(liveId, new Date(T0.getTime() + INSTANCE_MS))).toBe(
-      instanceOf(liveId, T0) + 1,
-    );
+    // 7 real minutes are 1400 match seconds on the accelerated clock (10/3).
+    const advanced = (b.live?.elapsedSeconds ?? 0) - (a.live?.elapsedSeconds ?? 0);
+    if (sameInstance) expect(Math.abs(advanced - 1400)).toBeLessThanOrEqual(1);
+    const nextCycle = new Date(T0.getTime() + FIXTURE_CYCLE_MS);
+    const next = generateMatch(liveId, nextCycle, SECRET);
+    expect(instanceOf(liveId, nextCycle)).toBe(instanceOf(liveId, T0) + 1);
     expect(next.live?.minute).toBe(a.live?.minute);
     // A price copied at T0 is refused a few minutes later (the play moved on).
     const stale = a.markets

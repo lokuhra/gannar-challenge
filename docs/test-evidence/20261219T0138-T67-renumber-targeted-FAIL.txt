@@ -1,0 +1,134 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd --filter api exec vitest run test/db test/demo test/wallet/price-staleness.test.ts test/wallet/event-closing.test.ts test/wallet/instance-boundary.test.ts
+timestamp: 2026-12-19T01:38:44.255Z
+commit:    a9ea96d
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1
++
+Progress: resolved 1, reused 1, downloaded 0, added 1, done
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮│                                                                              ││   Ignored build scripts: @parcel/watcher.                                    ││   Run "pnpm approve-builds" to pick which dependencies should be allowed     ││   to run scripts.                                                            ││                                                                              │╰──────────────────────────────────────────────────────────────────────────────╯
+
+Done in 3.2s using pnpm v10.6.4
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/db/prod-upgrade.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1571[2mms[22m[39m
+   [32m✓[39m upgrading the database of production [2m(1)[22m
+     [33m[2m✓[22m[39m applies the rest on top of everything up to 1766016003100[33m 746[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1376[2mms[22m[39m
+   [32m✓[39m migrations [2m(3)[22m
+     [33m[2m✓[22m[39m are reversible and re-runnable[33m 751[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/lifecycle.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 3840[2mms[22m[39m
+   [32m✓[39m the lifecycle of a match [2m(3)[22m
+     [33m[2m✓[22m[39m is 1H with a clock that has seconds, then HT frozen, then 2H, then FT[33m 1464[2mms[22m[39m
+   [32m✓[39m a finished match [2m(2)[22m
+     [33m[2m✓[22m[39m never offers a market, or lists the match, once it is finished; a bet on it is refused[33m 338[2mms[22m[39m
+     [33m[2m✓[22m[39m the list holds only what is in play, just ended, or kicks off in 12 hours; never a finished match[33m 1643[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 5757[2mms[22m[39m
+   [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+     [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 2002[2mms[22m[39m
+     [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 1832[2mms[22m[39m
+     [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 1790[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1152[2mms[22m[39m
+   [32m✓[39m the closing is serialised with the settle (N3) [2m(1)[22m
+     [33m[2m✓[22m[39m a reserve that races an uncommitted settle of the same player waits and is then rejected[33m 433[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1730[2mms[22m[39m
+   [32m✓[39m T08 seeded match generator [2m(6)[22m
+     [33m[2m✓[22m[39m emits exactly the catalogue market and selection keys, in every match[33m 383[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2007[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 2081[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 2048[2mms[22m[39m
+   [32m✓[39m the whole product with two roles [2m(2)[22m
+     [33m[2m✓[22m[39m serves a bet on the player pool and the back office on its own pool[33m 351[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/shard-event-liability.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 953[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/player-topup.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 2310[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1207[2mms[22m[39m
+   [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+     [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 435[2mms[22m[39m
+   [32m✓[39m low: no home bias in ties of the first and last events [2m(1)[22m
+     [33m[2m✓[22m[39m a goal in the same minute is first for either team about equally often[33m 445[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1784[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1837[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1418[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1531[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 549[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 764[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 806[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/currency-conversion.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 678[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 974[2mms[22m[39m
+   [32m✓[39m T47 timeline drawn from the model the odds come from [2m(4)[22m
+     [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (M-2)[33m 355[2mms[22m[39m
+     [33m[2m✓[22m[39m the odds are the frequencies of the drawn matches in every market (LM-05)[33m 445[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 591[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 605[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 675[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 909[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 537[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/fixtures.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 786[2mms[22m[39m
+   [32m✓[39m the fixture schedule [2m(4)[22m
+     [33m[2m✓[22m[39m the matches the API serves carry their league and clubs, at any clock[33m 683[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 536[2mms[22m[39m
+   [32m✓[39m per-player timelines [2m(3)[22m
+     [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 503[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1004[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 894[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/db/audit-trail-immutable.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 577[2mms[22m[39m
+   [31m❯[39m migration demo-player-accounts [2m(2)[22m
+[31m     [31m×[31m fails loudly when player1 already exists without a password hash[39m[32m 114[2mms[22m[39m
+[31m     [31m×[31m seeds the five accounts on a clean database[39m[32m 2[2mms[22m[39m
+[90mstdout[2m | test/demo/player-auth-latency.test.ts[2m > [22m[2mcost of the session check (T55a L4)[2m > [22m[2mthe auth-state call is a small fraction of the reserve it guards
+[22m[39mauth-state check: p50 0.92 ms, p95 1.31 ms, p99 1.76 ms (n=400)
+reserve (bet hot path): p50 6.22 ms, p95 11.47 ms, p99 30.15 ms (n=400)
+check p50 / reserve p50 = 14.8 %
+
+ [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth-latency.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 4174[2mms[22m[39m
+   [32m✓[39m cost of the session check (T55a L4) [2m(1)[22m
+     [33m[2m✓[22m[39m the auth-state call is a small fraction of the reserve it guards[33m 3500[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 33683[2mms[22m[39m
+   [32m✓[39m the markets of every catalogue match [2m(2)[22m
+     [33m[2m✓[22m[39m are all on offer before kickoff, through the whole pre-match window[33m 627[2mms[22m[39m
+     [33m[2m✓[22m[39m are never empty in play: only decided ones leave, and a lock suspends without removing[33m 33052[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m34 passed[39m[22m[90m (35)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m288 passed[39m[22m[90m (290)[39m
+[2m   Start at [22m 01:38:06
+[2m   Duration [22m 37.29s[2m (tests 58%, transform 32%, import 6%, setup 4%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db test/demo test/wallet/price-staleness.test.ts test/wallet/event-closing.test.ts test/wallet/instance-boundary.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts[2m > [22mmigration demo-player-accounts[2m > [22mfails loudly when player1 already exists without a password hash
+[31m[1merror[22m: duplicate key value violates unique constraint "players_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m test/db/demo-accounts-migration.test.ts:[2m22:5[22m[39m
+    [90m 20|[39m     // back to before the accounts, then a player of the same id made …
+    [90m 21|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'down'[39m[33m,[39m [34m2[39m)[33m;[39m
+    [90m 22|[39m     [35mawait[39m client[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m 23|[39m       "INSERT INTO players (player_id, display_name, profile) VALUES (…
+    [90m 24|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts[2m > [22mmigration demo-player-accounts[2m > [22mseeds the five accounts on a clean database
+[31m[1merror[22m: update or delete on table "players" violates foreign key constraint "wallets_player_id_fkey" on table "wallets"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[36m [2m❯[22m test/db/demo-accounts-migration.test.ts:[2m33:5[22m[39m
+    [90m 31|[39m
+    [90m 32|[39m   [34mit[39m([32m'seeds the five accounts on a clean database'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m 33|[39m     await client.query("DELETE FROM players WHERE player_id = 'player1…
+    [90m   |[39m     [31m^[39m
+    [90m 34|[39m     [35mawait[39m [34mmigrate[39m(db[33m.[39murl[33m,[39m [32m'up'[39m)[33m;[39m
+    [90m 35|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m client[33m.[39m[34mquery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

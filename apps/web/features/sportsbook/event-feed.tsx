@@ -9,7 +9,7 @@ export function EventFeed({ match }: { match: DemoMatch }): ReactElement | null 
   const t = useTranslations('sportsbook');
   const live = match.live;
   if (live === undefined) return null;
-  const events = [...(live.events ?? [])].reverse();
+  const events = [...live.events].reverse();
   return (
     <section className="rounded-xl bg-card p-3">
       <h2 className="mb-2 text-sm font-bold">{t('eventFeed')}</h2>

@@ -155,17 +155,12 @@ export function matchClock(
   nowMs: number,
 ): { phase: ClockPhase; text: string; seconds: number } | null {
   const live = match.live;
-  if (live === undefined) return null;
-  const phase: ClockPhase =
-    match.phase === 'PRE' || match.phase === undefined
-      ? live.minute <= 45
-        ? '1H'
-        : '2H'
-      : match.phase;
-  const base = live.elapsedSeconds ?? live.minute * 60;
-  const running = (live.running ?? true) && phase !== 'HT' && phase !== 'FT';
-  const asOf = match.asOf === undefined ? nowMs : Date.parse(match.asOf);
-  const moved = running ? Math.max(0, nowMs - asOf) * (MATCH_CLOCK_SPEED / 1000) : 0;
+  const { phase } = match;
+  if (live === undefined || phase === 'PRE') return null;
+  const base = live.elapsedSeconds;
+  const running = live.running && phase !== 'HT' && phase !== 'FT';
+  const elapsedMs = Math.max(0, nowMs - Date.parse(match.asOf));
+  const moved = running ? elapsedMs * (MATCH_CLOCK_SPEED / 1000) : 0;
   const limit = phase === '1H' ? HALF_SECONDS : FULL_SECONDS;
   const seconds = Math.min(Math.floor(base + moved), Math.max(limit, base));
   const text =

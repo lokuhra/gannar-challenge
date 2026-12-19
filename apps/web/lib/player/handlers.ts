@@ -81,7 +81,7 @@ function fromUpstream(error: unknown): Response {
 }
 
 /**
- * The browser may only name matches of the seeded catalogue (LM-01..LM-24): an invented id would
+ * The browser may only name matches of the seeded catalogue (LM-01..LM-144): an invented id would
  * each get its own event liability cap (T47a M4) and its own pricing work (H2).
  */
 const isCatalogueMatch = (matchId: string): boolean => classifyDemoEvent(matchId) === 'catalogue';
@@ -338,7 +338,7 @@ function resolvePick(
   const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
   if (!market || !choice) return 'MARKET_SUSPENDED';
   // A locked market goes to the API whatever its price, so the refusal is recorded (T69).
-  if (market.isSuspended !== true && choice.odds !== pick.odds) return 'ODDS_CHANGED';
+  if (!market.isSuspended && choice.odds !== pick.odds) return 'ODDS_CHANGED';
   return {
     eventId: match.matchId,
     market: market.market,

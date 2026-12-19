@@ -1,0 +1,15 @@
+command:   scripts\pnpm.cmd --filter api --filter contracts typecheck && scripts\pnpm.cmd --filter api lint && scripts\pnpm.cmd exec eslint apps/api packages/contracts loadtest/chaos --max-warnings 0 && scripts\pnpm.cmd exec prettier --check apps/api packages/contracts loadtest/chaos
+timestamp: 2026-12-19T01:40:26.735Z
+commit:    a9ea96d
+exit code: 1
+------------------------------------------------------------
+Scope: 2 of 8 workspace projects
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck: Done
+None of the selected packages has a "lint" script
+Checking formatting...
+[[33mwarn[39m] apps/api/test/db/prod-upgrade.test.ts
+[[33mwarn[39m] loadtest/chaos/chaos-load.ts
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.

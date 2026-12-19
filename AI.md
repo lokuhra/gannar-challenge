@@ -390,6 +390,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 
 - T54: ran the hot-event experiment before changing anything; first tried the K = 8 change as a migration and discarded it when it broke the seeded-rule-set assumptions of ~40 tests, shipping it as a guarded owner script instead. The three race tests passed first time (behaviour already correct); one was checked against a mutation. The slow path for a full shard was not built, with the reason in D142.
 
+- T67 review fixes (lane A): used the reviewer's findings H1/M1/L1; verified with a red run first (8 failures) and a parity test of the SQL match minute against `clockAt`. Discarded: editing the already reviewed fixture migration (added a second one; both renumbered above what production applied).
+
 ## T55: player login, no sign-up (lane B, 2026-12-18)
 
 - **Used:** the operator login (argon2id, uniform failure, Postgres limiter) as the model for the API side; `jose` for the JWT; a seeded `e2e-*` account per test so balances stay isolated; the real-API test stack to prove a token dies at logout.

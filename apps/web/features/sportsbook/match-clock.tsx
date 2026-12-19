@@ -9,7 +9,7 @@ import { useNow } from './use-now';
 /** The clock of a live match: `1H | 12:34` ticking every second, HT, or FT (T67). */
 export function MatchClock({ match }: { match: DemoMatch }): ReactElement | null {
   const t = useTranslations('sportsbook');
-  const ticking = match.live?.running !== false && match.phase !== 'FT' && match.phase !== 'HT';
+  const ticking = match.live?.running === true && match.phase !== 'FT' && match.phase !== 'HT';
   const now = useNow(ticking);
   const clock = matchClock(match, now);
   if (clock === null) return null;

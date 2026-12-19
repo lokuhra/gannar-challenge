@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { BetStateSchema, DemoProfileSchema, SettleResultSchema, TopupOutcomeSchema } from './enums';
+import {
+  BetStateSchema,
+  DemoProfileSchema,
+  MatchEventTypeSchema,
+  MatchPhaseSchema,
+  SettleResultSchema,
+  SuspensionReasonSchema,
+  TeamSideSchema,
+  TopupOutcomeSchema,
+} from './enums';
 import {
   CurrencySchema,
   DateTimeSchema,
@@ -11,14 +20,12 @@ import {
 } from './primitives';
 import { BalanceSchema, SelectionSchema } from './wallet';
 
-/**
- * Real-time demo matches (T67). A match lasts 30 real minutes (1H 13.5, HT 3, 2H 13.5): 10/3 match seconds
- * pass per real second. Between two polls the UI ticks the clock as `elapsedSeconds + (now - asOf) * speed`.
- */
-export const MATCH_CLOCK_SPEED = 10 / 3;
-export const MATCH_PHASES = ['PRE', '1H', 'HT', '2H', 'FT'] as const;
-export const MatchPhaseSchema = z.enum(MATCH_PHASES);
-export const MATCH_EVENT_TYPES = ['GOAL', 'CORNER', 'YELLOW_CARD', 'RED_CARD'] as const;
+export const MatchEventSchema = z.strictObject({
+  minute: z.int().min(1).max(90),
+  team: TeamSideSchema,
+  type: MatchEventTypeSchema,
+});
+export type MatchEvent = z.infer<typeof MatchEventSchema>;
 
 export const DemoMatchSchema = z.object({
   matchId: EventIdSchema,
@@ -31,40 +38,33 @@ export const DemoMatchSchema = z.object({
   homeTeam: z.string(),
   awayTeam: z.string(),
   startsAt: DateTimeSchema,
+  /** True in the first half, half-time and the second half; false before kickoff and from full time. */
   isLive: z.boolean(),
   /**
-   * Where the match is. `isLive` is true only in 1H, HT and 2H; FT lasts about 2 real minutes with the final
-   * score and `markets: []`. Optional here only so an API from before T67 still parses (the UI derives it).
+   * Where the match is (T67): PRE before kickoff, 1H, HT, 2H, FT from the final whistle. A match
+   * in FT past its two-minute window is finished: it has no markets and is not in the list.
    */
-  phase: MatchPhaseSchema.optional(),
-  /** The ISO time the server computed this state at, the origin of the ticking clock. */
-  asOf: DateTimeSchema.optional(),
+  phase: MatchPhaseSchema,
+  /** The moment the server computed this state at: the clock ticks on from here (`MATCH_CLOCK_SPEED`). */
+  asOf: DateTimeSchema,
   /**
-   * Only on live matches: the clock and the score so far, from goals before the current minute.
-   * Never the final score or a future goal (that stays behind the settlement results, T47).
+   * From kickoff to the end of full time: the clock, the score and the events so far, from the
+   * timeline of the viewing player. Never a future goal (that stays behind the settlement, T47).
    */
   live: z
     .strictObject({
       minute: z.int().min(1).max(90),
+      /** Match seconds, 0..5400; frozen at half-time and at full time. */
+      elapsedSeconds: z.int().min(0).max(5400),
+      /** False at half-time and at full time. */
+      running: z.boolean(),
       homeScore: z.int().min(0),
       awayScore: z.int().min(0),
-      /** 0..5400; shown as mm:ss. */
-      elapsedSeconds: z.int().min(0).max(5400).optional(),
-      /** False in HT and FT: the clock does not tick. */
-      running: z.boolean().optional(),
-      /** What already happened, oldest first. */
-      events: z
-        .array(
-          z.strictObject({
-            minute: z.int().min(1).max(90),
-            team: z.enum(['home', 'away']),
-            type: z.enum(MATCH_EVENT_TYPES),
-          }),
-        )
-        .optional(),
-      /** Present while markets are locked after a goal or a red card. */
+      /** Goals, corners and cards so far, oldest first. */
+      events: z.array(MatchEventSchema),
+      /** While present the markets are locked: a goal or a red card just happened. */
       suspension: z
-        .strictObject({ reason: z.enum(['GOAL', 'RED_CARD']), until: DateTimeSchema })
+        .strictObject({ reason: SuspensionReasonSchema, until: DateTimeSchema })
         .optional(),
     })
     .optional(),
@@ -77,8 +77,8 @@ export const DemoMatchSchema = z.object({
       /** The line of a line market as text (`2.5`, `-1`, `15-30`), shown in the label (T47). */
       line: z.string().optional(),
       isLive: z.boolean(),
-      /** Locked at its last price (a bet on it is refused with MARKET_SUSPENDED). */
-      isSuspended: z.boolean().optional(),
+      /** True while the market is locked (a goal or a red card just happened); a bet on it is refused. */
+      isSuspended: z.boolean(),
       selections: z.array(
         z.object({
           selectionId: z.string(),

@@ -9,6 +9,17 @@ import { rngFor } from './seeded-rng';
  * Nothing new is ever priced or bet on this path: `legacy_bets` holds only the bets that existed
  * at the upgrade.
  */
+/**
+ * The instance of an event as the version before the fixture schedule drew it (90 minutes from a
+ * per-event offset), frozen for the bets with an `LM-` leg it left open (`prefixture_bets`, D146).
+ * The database has the same formula (`prefixture_event_instance`).
+ */
+export function prefixtureInstanceOf(eventId: string, at: Date): number {
+  let sum = 0;
+  for (const char of eventId) sum += char.charCodeAt(0);
+  return Math.floor((at.getTime() - (sum % 90) * 60_000) / 5_400_000);
+}
+
 const MAX_GOALS = 10;
 const TOTAL_GOALS_LINE = 2.5;
 

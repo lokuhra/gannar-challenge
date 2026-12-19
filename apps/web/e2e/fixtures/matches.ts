@@ -9,12 +9,22 @@ export interface FixtureMatch {
   awayTeam: string;
   startsAt: string;
   isLive: boolean;
-  live?: { minute: number; homeScore: number; awayScore: number };
+  phase: 'PRE' | '1H' | '2H';
+  asOf: string;
+  live?: {
+    minute: number;
+    elapsedSeconds: number;
+    running: boolean;
+    homeScore: number;
+    awayScore: number;
+    events: never[];
+  };
   markets: {
     market: string;
     group?: string;
     line?: string;
     isLive: boolean;
+    isSuspended: boolean;
     selections: { selectionId: string; label: string; odds: string }[];
   }[];
 }
@@ -25,6 +35,7 @@ function markets(isLive: boolean, seed: number): FixtureMatch['markets'] {
     {
       market: 'match_winner',
       isLive,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds: price(1.9) },
         { selectionId: 'draw', label: 'draw', odds: price(3.4) },
@@ -36,6 +47,7 @@ function markets(isLive: boolean, seed: number): FixtureMatch['markets'] {
       group: 'total_goals',
       line: '2.5',
       isLive,
+      isSuspended: false,
       selections: [
         { selectionId: 'over', label: 'over', odds: price(1.7) },
         { selectionId: 'under', label: 'under', odds: price(2.1) },
@@ -73,7 +85,16 @@ export const FIXTURE_MATCHES: readonly FixtureMatch[] = [
       awayTeam,
       startsAt: hoursFromNow(-1),
       isLive: true,
-      live: { minute, homeScore, awayScore },
+      phase: minute <= 45 ? ('1H' as const) : ('2H' as const),
+      asOf: new Date().toISOString(),
+      live: {
+        minute,
+        elapsedSeconds: minute * 60,
+        running: true,
+        homeScore,
+        awayScore,
+        events: [],
+      },
       markets: markets(true, i),
     }),
   ),
@@ -85,6 +106,8 @@ export const FIXTURE_MATCHES: readonly FixtureMatch[] = [
     awayTeam,
     startsAt: hoursFromNow(hours),
     isLive: false,
+    phase: 'PRE' as const,
+    asOf: new Date().toISOString(),
     markets: markets(false, i + 4),
   })),
 ];

@@ -121,7 +121,7 @@ describe('T47 GET /v1/demo/matches', () => {
 
 describe('T47a demo ids', () => {
   it('refuses invented ids of the demo namespace, in any case, before pricing them', async () => {
-    for (const id of ['LM-99', 'lm-05', 'M-guard-1', 'LM-1']) {
+    for (const id of ['LM-145', 'lm-05', 'M-guard-1', 'LM-1']) {
       expect((await call('GET', `/v1/demo/match?matchId=${id}`)).status, id).toBe(400);
     }
     expect((await call('GET', '/v1/demo/match?matchId=LM-05')).status).toBe(200);

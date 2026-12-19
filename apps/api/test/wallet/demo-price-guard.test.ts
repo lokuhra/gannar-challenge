@@ -15,12 +15,26 @@ import { fixedRuleSet, reserve, reserveRequest, selection, walletState } from '.
 const db = useTestDatabase();
 useReconciliation(db);
 const SECRET = 'price-guard-secret-0123456789abcdef';
-/** A fixed moment at which some catalogue match is live past minute 31 (the live clock follows the wall clock). */
+const PLAYERS = ['pg-1', 'pg-2', 'pg-3', 'pg-4', 'pg-5', 'pg-6'];
+/**
+ * A fixed moment at which some catalogue match is in play past minute 31 and, for every player of
+ * these tests, offers open markets (not locked by a goal that second). The clock is explicit: the
+ * test never depends on the wall clock (T56a, T67).
+ */
 const NOW = ((): Date => {
-  for (let step = 0; step < 200; step += 1) {
-    const at = new Date(Date.UTC(2026, 11, 18, 12, 0, 0) + step * 7 * 60_000);
-    const found = CATALOGUE_IDS.some(
-      (id) => (generateMatch(id, at, SECRET).live?.minute ?? 0) > 31,
+  for (let step = 0; step < 400; step += 1) {
+    const at = new Date(Date.UTC(2026, 11, 18, 12, 0, 0) + step * 7 * 60_000 + 13_000);
+    const found = CATALOGUE_IDS.some((id) =>
+      PLAYERS.every((player) => {
+        const match = generateMatch(id, at, SECRET, player);
+        return (
+          match.isLive &&
+          (match.live?.minute ?? 0) > 31 &&
+          match.live?.running === true &&
+          match.markets.length > 0 &&
+          match.markets.every((market) => !market.isSuspended)
+        );
+      }),
     );
     if (found) return at;
   }
@@ -42,7 +56,8 @@ const service = (): ReserveService =>
 function findMatch(isLive: boolean, accept: (m: DemoMatch) => boolean = () => true): DemoMatch {
   for (const id of CATALOGUE_IDS) {
     const match = generateMatch(id, NOW, SECRET);
-    if (match.isLive === isLive && accept(match)) return match;
+    // A pre-match, or one in play: never a finished one (it offers nothing).
+    if (match.isLive === isLive && (isLive || match.phase === 'PRE') && accept(match)) return match;
   }
   throw new Error('no such match');
 }
@@ -62,12 +77,22 @@ function pickOf(
 }
 
 const pre = findMatch(false);
-const live = findMatch(true, (m) => (m.live?.minute ?? 0) > 31);
+const live = findMatch(true, (m) =>
+  PLAYERS.every((player) => {
+    const view = generateMatch(m.matchId, NOW, SECRET, player);
+    return (
+      (view.live?.minute ?? 0) > 31 &&
+      view.live?.running === true &&
+      view.markets.length > 0 &&
+      view.markets.every((market) => !market.isSuspended)
+    );
+  }),
+);
 /** A live match is drawn from the timeline of the viewing player (T47b), and so is its price. */
 const liveFor = (playerId: string): DemoMatch => generateMatch(live.matchId, NOW, SECRET, playerId);
 
 beforeAll(async () => {
-  for (const id of ['pg-1', 'pg-2', 'pg-3', 'pg-4', 'pg-5', 'pg-6']) {
+  for (const id of PLAYERS) {
     await createPlayer(db.pool, id, 100_000n);
   }
 });

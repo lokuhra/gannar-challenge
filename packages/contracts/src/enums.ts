@@ -112,6 +112,22 @@ export const RECONCILIATION_STATUSES = ['OK', 'MISMATCH'] as const;
 export const ReconciliationStatusSchema = z.enum(RECONCILIATION_STATUSES);
 export type ReconciliationStatus = z.infer<typeof ReconciliationStatusSchema>;
 
+/** Where a demo match is in its play (T67); `FT` from the final whistle. */
+export const MATCH_PHASES = ['PRE', '1H', 'HT', '2H', 'FT'] as const;
+export const MatchPhaseSchema = z.enum(MATCH_PHASES);
+export type MatchPhase = z.infer<typeof MatchPhaseSchema>;
+
+export const MATCH_EVENT_TYPES = ['GOAL', 'CORNER', 'YELLOW_CARD', 'RED_CARD'] as const;
+export const MatchEventTypeSchema = z.enum(MATCH_EVENT_TYPES);
+export type MatchEventType = z.infer<typeof MatchEventTypeSchema>;
+
+/** What locks the markets of a live match for a few seconds. */
+export const SUSPENSION_REASONS = ['GOAL', 'RED_CARD'] as const;
+export const SuspensionReasonSchema = z.enum(SUSPENSION_REASONS);
+
+export const TEAM_SIDES = ['home', 'away'] as const;
+export const TeamSideSchema = z.enum(TEAM_SIDES);
+
 /** What a demo top-up did (T55a). */
 export const TOPUP_OUTCOMES = ['TOPPED_UP', 'NOT_NEEDED', 'COOLDOWN'] as const;
 export const TopupOutcomeSchema = z.enum(TOPUP_OUTCOMES);
@@ -121,10 +137,6 @@ export const enumRegistry: Record<string, readonly string[]> = {
   RiskLevel: RISK_LEVELS,
   TopupOutcome: TOPUP_OUTCOMES,
   OperationsStage: ['parse', 'risk', 'db', 'total'],
-  MatchPhase: ['PRE', '1H', 'HT', '2H', 'FT'],
-  MatchEventType: ['GOAL', 'CORNER', 'YELLOW_CARD', 'RED_CARD'],
-  MatchSide: ['home', 'away'],
-  SuspensionReason: ['GOAL', 'RED_CARD'],
   Decision: DECISIONS,
   BetState: BET_STATES,
   ReasonCode: REASON_CODES,
@@ -139,4 +151,8 @@ export const enumRegistry: Record<string, readonly string[]> = {
   OperatorRole: OPERATOR_ROLES,
   OverviewReconciliationStatus: OVERVIEW_RECONCILIATION_STATUSES,
   ReconciliationStatus: RECONCILIATION_STATUSES,
+  MatchPhase: MATCH_PHASES,
+  MatchEventType: MATCH_EVENT_TYPES,
+  SuspensionReason: SUSPENSION_REASONS,
+  TeamSide: TEAM_SIDES,
 };

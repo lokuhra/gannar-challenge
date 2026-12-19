@@ -1,3 +1,4 @@
+import { FIXTURE_CYCLE_MS } from 'contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
@@ -23,7 +24,7 @@ beforeAll(async () => {
 
 describe('the instance the guard priced is the instance that decides', () => {
   it('rejects ODDS_CHANGED when the price was made in another instance of the event', async () => {
-    const earlier = new Date(Date.now() - 100 * 60_000);
+    const earlier = new Date(Date.now() - FIXTURE_CYCLE_MS); // the previous fixture of the slot
     const response = await reserve(
       serviceWith(earlier),
       reserveRequest({ playerId: 'ib-1', stake: '1.00', selections: [selection('LM-10')] }),

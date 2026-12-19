@@ -59,7 +59,7 @@ describe('T47 Colombian catalogue and live state', () => {
   it('leads with Colombian football and CONMEBOL, plus European leagues', () => {
     const leagues = new Set(catalogue.map((m) => m.competition));
     expect(leagues).toContain('Liga BetPlay DIMAYOR');
-    expect(catalogue.filter((m) => m.countryCode === 'CO').length).toBeGreaterThanOrEqual(8);
+    expect(catalogue.filter((m) => m.countryCode === 'CO').length).toBeGreaterThanOrEqual(2);
     const conmebol = catalogue.filter((m) => m.competition?.startsWith('CONMEBOL'));
     expect(conmebol.length).toBeGreaterThanOrEqual(1);
     for (const match of conmebol) expect(match.countryCode).toBeUndefined();
@@ -68,33 +68,34 @@ describe('T47 Colombian catalogue and live state', () => {
     ).toBe(true);
   });
 
-  it('puts upcoming kickoffs at sensible Bogota hours (12:00-22:30, on the half hour)', () => {
-    for (const match of catalogue.filter((m) => !m.isLive)) {
-      const bogota = new Date(new Date(match.startsAt).getTime() - 5 * 3_600_000);
-      const minutes = bogota.getUTCHours() * 60 + bogota.getUTCMinutes();
-      expect(minutes, match.matchId).toBeGreaterThanOrEqual(12 * 60);
-      expect(minutes, match.matchId).toBeLessThanOrEqual(22 * 60 + 30);
-      expect(minutes % 30).toBe(0);
-      expect(new Date(match.startsAt).getTime()).toBeGreaterThan(NOW.getTime());
+  it('kicks off a match every half hour, within the next 12 hours, never in the past', () => {
+    const ahead = catalogue.filter((m) => m.phase === 'PRE');
+    expect(ahead.length).toBeGreaterThanOrEqual(20);
+    const kickoffs = ahead.map((m) => new Date(m.startsAt).getTime());
+    expect(new Set(kickoffs).size).toBe(kickoffs.length);
+    for (const at of kickoffs) {
+      expect(at).toBeGreaterThan(NOW.getTime());
+      expect(at - NOW.getTime()).toBeLessThanOrEqual(12 * 3_600_000);
+      expect(at % (30 * 60_000)).toBe(0);
     }
   });
 
-  it('shows the clock and the score so far on live matches only, never past the minute', () => {
-    const live = catalogue.filter((m) => m.isLive);
-    expect(live.length).toBeGreaterThan(0);
+  it('shows the clock, the score and the events so far on matches that kicked off, never past the minute', () => {
+    const started = catalogue.filter((m) => m.phase !== 'PRE');
+    expect(started.length).toBeGreaterThan(0);
     for (const match of catalogue) {
-      if (!match.isLive) {
+      if (match.phase === 'PRE') {
         expect(match.live).toBeUndefined();
         continue;
       }
       const facts = drawFacts(match.matchId, 'secret-1', instanceOf(match.matchId, NOW));
-      const minute = match.live?.minute ?? 0;
+      const live = match.live;
+      const minute = live?.minute ?? 0;
       const sofar = facts.goals.filter((g) => g.minute <= minute);
-      expect(match.live).toEqual({
-        minute,
-        homeScore: sofar.filter((g) => g.team === 'home').length,
-        awayScore: sofar.filter((g) => g.team === 'away').length,
-      });
+      expect(live?.homeScore).toBe(sofar.filter((g) => g.team === 'home').length);
+      expect(live?.awayScore).toBe(sofar.filter((g) => g.team === 'away').length);
+      expect(live?.events.length).toBeGreaterThanOrEqual(sofar.length);
+      for (const event of live?.events ?? []) expect(event.minute).toBeLessThanOrEqual(minute);
     }
   });
 });

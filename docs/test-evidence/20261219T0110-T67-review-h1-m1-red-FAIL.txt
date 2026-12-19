@@ -1,0 +1,168 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/prefixture-upgrade.test.ts test/wallet/price-staleness.test.ts
+timestamp: 2026-12-19T01:10:29.423Z
+commit:    0407642
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 506[2mms[22m[39m
+   [31m❯[39m demo_price_is_stale [2m(4)[22m
+[31m     [31m×[31m demo_match_minute equals the clock of the contract at every boundary[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m is stale when the decision falls in another match minute, however short the gap[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m is stale when the gap of a match in play is over 5 seconds, even within one minute[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m is not stale for a pre-match price, or for a minted match inside its instance[39m[32m 8[2mms[22m[39m
+   [31m❯[39m the reserve [2m(1)[22m
+[31m     [31m×[31m rejects ODDS_CHANGED for a match in play priced a match minute ago[39m[32m 41[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 1236[2mms[22m[39m
+   [31m❯[39m a bet with an LM- leg open at the fixture-schedule upgrade [2m(4)[22m
+[31m     [31m×[31m is decided on its 90-minute instance[39m[32m 61[2mms[22m[39m
+[31m     [31m×[31m closes that 90-minute instance when settled, so the new fixture stays open to the player[39m[32m 11[2mms[22m[39m
+     [32m✓[39m a bet placed after the upgrade is decided and closed on its fixture[32m 13[2mms[22m[39m
+[31m     [31m×[31m the API role cannot add to or change the mark[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 01:10:24
+[2m   Duration [22m 4.44s[2m (transform 48%, tests 32%, import 13%, setup 6%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/prefixture-upgrade.test.ts test/wallet/price-staleness.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts[2m > [22ma bet with an LM- leg open at the fixture-schedule upgrade[2m > [22mis decided on its 90-minute instance
+[31m[1mAssertionError[22m: expected [ true, false, false, false, …(4) ] to deeply equal [ true, false, false, false, …(4) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    true,[22m
+[2m    false,[22m
+[2m    false,[22m
+[2m    false,[22m
+[32m-   false,[39m
+[32m-   false,[39m
+[2m    true,[22m
+[2m    false,[22m
+[31m+   true,[39m
+[31m+   true,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/prefixture-upgrade.test.ts:[2m116:17[22m[39m
+    [90m114|[39m       want.push(expected(matchId, previousInstance(matchId, await crea…
+    [90m115|[39m     }
+    [90m116|[39m     [34mexpect[39m(got)[33m.[39m[34mtoEqual[39m(want)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m117|[39m   })[33m;[39m
+    [90m118|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts[2m > [22ma bet with an LM- leg open at the fixture-schedule upgrade[2m > [22mcloses that 90-minute instance when settled, so the new fixture stays open to the player
+[31m[1mAssertionError[22m: expected [ 116 ] to deeply equal [ 332896 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   332896,[39m
+[31m+   116,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/prefixture-upgrade.test.ts:[2m123:43[22m[39m
+    [90m121|[39m     [35mif[39m (bet [33m===[39m undefined) [35mthrow[39m [35mnew[39m [33mError[39m([32m'no bet'[39m)[33m;[39m
+    [90m122|[39m     answered(await operationsServiceFor(db.pool).settle(settleRequest(…
+    [90m123|[39m     [34mexpect[39m([35mawait[39m [34mclosedInstance[39m([32m'LM-01'[39m))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                           [31m^[39m
+    [90m124|[39m       [34mpreviousInstance[39m([32m'LM-01'[39m[33m,[39m [35mawait[39m [34mcreatedAt[39m(bet[33m.[39mreserveId))[33m,[39m
+    [90m125|[39m     ])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts[2m > [22ma bet with an LM- leg open at the fixture-schedule upgrade[2m > [22mthe API role cannot add to or change the mark
+[31m[1merror[22m: relation "prefixture_bets" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/demo/prefixture-upgrade.test.ts:[2m138:22[22m[39m
+    [90m136|[39m
+    [90m137|[39m   [34mit[39m([32m'the API role cannot add to or change the mark'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m138|[39m     [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ can[33m:[39m boolean }[33m>[39m(
+    [90m   |[39m                      [31m^[39m
+    [90m139|[39m       `SELECT has_table_privilege('gannar_app', 'prefixture_bets', 'IN…
+    [90m140|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts[2m > [22mdemo_price_is_stale[2m > [22mdemo_match_minute equals the clock of the contract at every boundary
+[31m[1merror[22m: function demo_match_minute(unknown, timestamp with time zone) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m test/wallet/price-staleness.test.ts:[2m57:24[22m[39m
+    [90m 55|[39m     [35mfor[39m ([35mconst[39m offset [35mof[39m offsets) {
+    [90m 56|[39m       [35mconst[39m clock [33m=[39m [34mclockAt[39m([33mK[39m[33m,[39m [33mK[39m [33m+[39m offset)[33m;[39m
+    [90m 57|[39m       [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ minute[33m:[39m number }[33m>[39m(
+    [90m   |[39m                        [31m^[39m
+    [90m 58|[39m         [32m'SELECT demo_match_minute($1, $2::timestamptz) AS minute'[39m[33m,[39m
+    [90m 59|[39m         [[33mID[39m[33m,[39m [35mnew[39m [33mDate[39m([33mK[39m [33m+[39m offset)[33m.[39m[34mtoISOString[39m()][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts[2m > [22mdemo_price_is_stale[2m > [22mis stale when the decision falls in another match minute, however short the gap
+[31m[1merror[22m: function demo_price_is_stale(unknown, timestamp with time zone, timestamp with time zone) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m isStale test/wallet/price-staleness.test.ts:[2m27:20[22m[39m
+    [90m 25|[39m
+    [90m 26|[39m async function isStale(eventId: string, pricedMs: number, decidedMs: n…
+    [90m 27|[39m   [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ stale[33m:[39m boolean }[33m>[39m(
+    [90m   |[39m                    [31m^[39m
+    [90m 28|[39m     'SELECT demo_price_is_stale($1, $2::timestamptz, $3::timestamptz) …
+    [90m 29|[39m     [eventId, new Date(pricedMs).toISOString(), new Date(decidedMs).to…
+[90m [2m❯[22m test/wallet/price-staleness.test.ts:[2m69:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts[2m > [22mdemo_price_is_stale[2m > [22mis stale when the gap of a match in play is over 5 seconds, even within one minute
+[31m[1merror[22m: function demo_price_is_stale(unknown, timestamp with time zone, timestamp with time zone) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m isStale test/wallet/price-staleness.test.ts:[2m27:20[22m[39m
+    [90m 25|[39m
+    [90m 26|[39m async function isStale(eventId: string, pricedMs: number, decidedMs: n…
+    [90m 27|[39m   [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ stale[33m:[39m boolean }[33m>[39m(
+    [90m   |[39m                    [31m^[39m
+    [90m 28|[39m     'SELECT demo_price_is_stale($1, $2::timestamptz, $3::timestamptz) …
+    [90m 29|[39m     [eventId, new Date(pricedMs).toISOString(), new Date(decidedMs).to…
+[90m [2m❯[22m test/wallet/price-staleness.test.ts:[2m76:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts[2m > [22mdemo_price_is_stale[2m > [22mis not stale for a pre-match price, or for a minted match inside its instance
+[31m[1merror[22m: function demo_price_is_stale(unknown, timestamp with time zone, timestamp with time zone) does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m isStale test/wallet/price-staleness.test.ts:[2m27:20[22m[39m
+    [90m 25|[39m
+    [90m 26|[39m async function isStale(eventId: string, pricedMs: number, decidedMs: n…
+    [90m 27|[39m   [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ stale[33m:[39m boolean }[33m>[39m(
+    [90m   |[39m                    [31m^[39m
+    [90m 28|[39m     'SELECT demo_price_is_stale($1, $2::timestamptz, $3::timestamptz) …
+    [90m 29|[39m     [eventId, new Date(pricedMs).toISOString(), new Date(decidedMs).to…
+[90m [2m❯[22m test/wallet/price-staleness.test.ts:[2m81:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts[2m > [22mthe reserve[2m > [22mrejects ODDS_CHANGED for a match in play priced a match minute ago
+[31m[1mAssertionError[22m: expected 'ACCEPTED' to be 'REJECTED' // Object.is equality[39m
+
+Expected: [32m"[7mREJEC[27mTED"[39m
+Received: [31m"[7mACCEP[27mTED"[39m
+
+[36m [2m❯[22m test/wallet/price-staleness.test.ts:[2m113:31[22m[39m
+    [90m111|[39m       })[33m,[39m
+    [90m112|[39m     )[33m;[39m
+    [90m113|[39m     [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m   |[39m                               [31m^[39m
+    [90m114|[39m     [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'ODDS_CHANGED'[39m])[33m;[39m
+    [90m115|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

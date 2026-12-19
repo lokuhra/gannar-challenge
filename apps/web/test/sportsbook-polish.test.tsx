@@ -68,6 +68,8 @@ describe('the match list request (T48c)', () => {
     awayTeam: 'B',
     startsAt: '2026-12-19T10:00:00Z',
     isLive: false,
+    phase: 'PRE' as const,
+    asOf: new Date().toISOString(),
     markets: [],
   };
   afterEach(() => {

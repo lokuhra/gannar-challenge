@@ -25,10 +25,13 @@ const matchWith = (odds: string): DemoMatch => ({
   awayTeam: 'Tigers',
   startsAt: '2026-12-18T20:00:00.000Z',
   isLive: false,
+  phase: 'PRE',
+  asOf: '2026-12-18T19:00:00.000Z',
   markets: [
     {
       market: 'match_winner',
       isLive: false,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds },
         { selectionId: 'away', label: 'away', odds: '3.00' },
