@@ -1,0 +1,13 @@
+command:   node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
+timestamp: 2026-12-19T05:37:07.891Z
+commit:    242657b
+exit code: 0
+------------------------------------------------------------
+public load: https://gannar.sealwise.org, 60 iterations/min (5.0 req/s, 53% of the per-replica limit), 3m
+k6 summary: public-load
+  PASS  unexpected_errors  count==0
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  http_req_duration{endpoint:bet}  p(99)<300
+  PASS  rate_limited_share  rate<0.01
+  http_reqs: 784 (4.349400294190348/s)
+saved 20261219T0534-T61-public-load.md and 20261219T0534-T61-public-load-summary.json in docs/test-evidence/
