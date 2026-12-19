@@ -1,0 +1,5 @@
+# T101 (lane A): the EVENT_CLOSED message misleads (owner report 2026-12-19)
+
+First `git merge main`. Containers allowed (check `docker ps`); no public URL. The supervisor allows the i18n and web files for this task; lane B is working on the live clock (`features/sportsbook/match-clock.tsx`, `use-now.ts`, `model.ts` matchClock): do not touch those.
+
+A live match shows "this match has finished" when the real reason is that this account already settled that match and has seen its result (closed_events, per player and per fixture instance). Fix the wording of EVENT_CLOSED in en/es/pt (Spanish in the same neutral tú form as the rest): the account already knows the result of this match because it was settled from this account; pick another match. Check where else the UI or back office explains EVENT_CLOSED and keep them consistent (the back office text may stay technical). Test first (red run saved), then web and i18n tests, typecheck, `-r lint`, check-quality, COMMIT and report. Also note in docs/ai-log.md. Edit files only with Edit and Write.
