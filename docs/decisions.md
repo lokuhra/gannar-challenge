@@ -908,6 +908,14 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 
 **Discarded.** Capping streams per IP (shared by NAT, and the session is what we authenticate); deleting sessions inside `findLiveSession` (a write on every authenticated request).
 
+## D938 - Back office date filters are localized text fields, not native date pickers (2026-12-19, T88, lane B)
+
+**Decision.** The Decisions `From` and `To` filters (the only native date inputs left) are text fields (`LocalDateTimeInput`) that show and read the date in the UI language: `dd/mm/yyyy hh:mm` in es and pt, `mm/dd/yyyy hh:mm` in en. The field keeps the same `YYYY-MM-DDTHH:mm` value as before, so `toFilters` still sends an ISO instant. The placeholder (`backoffice.decisions.dateHint`) also names the order, text that is not a real date is flagged with `aria-invalid`, and the field is normalised on blur.
+
+**Reason.** A native `datetime-local` shows the browser's locale, not the UI language chosen in the app, and cannot be changed from the page (conventions/01). The text field is about 90 lines with pure parse and format helpers, no new dependency, plain keyboard and screen reader behaviour, and axe stays clean at 390 and 1280 px in en, es and pt (`e2e/date-filters.spec.ts`).
+
+**Discarded.** A date-picker library (new dependency and a big a11y surface for two filters). Keeping the native input and a native picker button beside the text field (more markup and tab stops; revisit if the owner wants a calendar popup).
+
 ## D157 - Purge expired sessions and revoked tokens in the hourly demo job (2026-12-19, T87, lane A)
 
 **Decision.** `DemoResetJob.runOnce` (under its advisory lock, every `DEMO_RESET_INTERVAL`) also runs `DELETE FROM sessions WHERE expires_at < now() - interval '1 day'` and the same for `player_revoked_tokens`. It is closed S7 of the security review, approved by the supervisor. Nothing is added to `createSession` or any request path.

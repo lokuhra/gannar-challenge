@@ -21,7 +21,8 @@ export default defineConfig<{ uiLocale: Locale }>({
   use: { baseURL: WEB_URL, trace: 'retain-on-failure' },
   projects: LOCALES.map((locale) => ({
     name: locale,
-    testMatch: locale === 'en' ? /.*\.spec\.ts/ : /(place-bet|backoffice-style)\.spec\.ts/,
+    testMatch:
+      locale === 'en' ? /.*\.spec\.ts/ : /(place-bet|backoffice-style|date-filters)\.spec\.ts/,
     use: { browserName: 'chromium' as const, uiLocale: locale },
   })),
 });

@@ -502,8 +502,21 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: per-IP stream cap; purging sessions on every authenticated read.
 - Verified: `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt`, `20261219T0614-T85-dockerignore-red-FAIL.txt`, `20261219T0619-T85-full-pass.txt`.
 
+## T88 - Date inputs follow the UI language (2026-12-19, lane B)
+- Asked: the back office date filters show dd/mm/yyyy in es and pt whatever the browser locale; ISO still sent to the API; keyboard and axe intact.
+- Kept: localized text field with pure format/parse helpers (D938); same internal value so `toFilters` is untouched.
+- Discarded: date-picker library; native picker next to the text field.
+- Verified: `docs/test-evidence/20261219T0621-T88-date-inputs-red-FAIL.txt`, `20261219T0622-T88-date-inputs-pass.txt`, `20261219T0628-T88-e2e-2-pass.txt` (en/es/pt at 390 and 1280).
+
 ## T87 - purge expired sessions (S7, 2026-12-19, lane A)
 - Asked: add the S7 purge to the hourly demo job only, with a grace day so a revoked token stays revoked until it would have expired.
 - Kept: two DELETEs in `DemoResetJob.runOnce` under its advisory lock (`sessions` and `player_revoked_tokens`, expiry older than 1 day); test with a live, a revoked-unexpired, a grace-day and two old rows; a check that `createSession` deletes nothing. D157.
 - Discarded: purging in `createSession`; no grace day; a separate job.
 - Verified: `docs/test-evidence/20261219T0620-T87-purge-red-FAIL.txt`, `20261219T0621-T87-purge-pass.txt`, and the full run below.
+
+## T90 (lane B): diagram 1 names the backup service
+
+- Asked: the diagrams-consistency test failed after T86 (compose service `backup` not drawn as `backup<br/>`); fix the diagram, not the test.
+- Kept: relabelled the backup node in `docs/diagrams/01-system.md` so it starts with `backup<br/>`; re-rendered the SVGs (only `01-system-1.svg` changed).
+- Discarded: loosening `DRAWN_AS` in the test.
+- Verified: `docs/test-evidence/*-T90-full-test-pass.txt` (57 files, 503 tests), `T90-typecheck`, `T90-lint`, `T90-quality`, `T90-diagram1-render`.

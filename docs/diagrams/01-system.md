@@ -40,7 +40,7 @@ flowchart LR
         subgraph DbNet["network db (internal)"]
             PG[("PostgreSQL 17<br/>single node, WAL on,<br/>synchronous_commit=on")]
             Migrate["migrate<br/>one-shot at deploy"]
-            Backup["backup (volume backups)<br/>nightly pg_dump 06:00 UTC,<br/>14 days kept"]
+            Backup["backup<br/>(volume backups) nightly pg_dump<br/>06:00 UTC, 14 days kept"]
         end
     end
 
