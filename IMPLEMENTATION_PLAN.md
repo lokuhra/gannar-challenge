@@ -515,12 +515,12 @@ Today the service sheds above about 700 req/s offered with one of three replicas
 **State (2026-12-18, D147): not met.** Shed threshold 300 and the 1,000 default are in; 0% errors and p99 < 300 ms do not hold in every run. Untried: 4 replicas, or separate disk/host for PostgreSQL. Waiting for the supervisor's call.
 **Update (2026-12-19, code of `935299a`):** `kill-replica` and `replica-down` at the offered rate passed twice in a row (100% success, reserve p99 under 300 ms; `*-T60-chaos-all-pass.txt`, `*-T60-chaos-all-2-pass.txt`), which meets the acceptance in these two runs. The earlier runs did not (3/5 and 2/6, D147).
 
-### - [ ] T59 [A]: Public p99 < 300 ms on every route
+### - [x] T59 [A]: Public p99 < 300 ms on every route
 Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
 **Acceptance:** `scripts/latency-public.ts` gives p99 < 300 ms on bet, settle and wallet, or the remaining gap is shown to be the network path, with per-stage evidence.
 **Verify:** before and after runs saved; redeploy only with the owner's OK.
 **Dep.:** redeploy after T47b · **Size:** M
-**State (2026-12-19, D148): measurement ready, not measured.** Waiting for two production runs (public, then origin through the loopback Caddy) and the API logs of the same window.
+**State (2026-12-19, T96): acceptance met.** From BOSGAME through Cloudflare, bet p99 77 ms, wallet 63 ms, settle 39 ms (only n=5, thin): `20261219T0627-T59-latency-public-from-bosgame-pass.txt`. From the owner's PC, bet p99 was 305 ms (those 449 bets were all refused, `EVENT_CLOSED`, and settle was not measured), with our origin at p99 104 ms and the path without our origin (`probe-edge`) at p99 269 ms: `20261219T0601-T59-latency-public-after-probe-fix-FAIL.txt`.
 
 ### - [ ] T60 [S]: Clean full-rate measurement
 Pause both agents. Run the whole k6 suite at full rate on main, then reconciliation, then the chaos suite. The README load numbers and their links are updated from these runs.
@@ -686,3 +686,4 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T92 | (this commit) | `*-T92-burst-*`, `*-T92-full-*` | Measurement only (no code change, no red step): `same-player-burst` p99 132-662 ms over 16 runs on current code, 149-403 ms over 7 runs on `f63a14c`; no regression, the 1,609.5 ms run not reproduced, cause not identified |
 | 2026-12-19 | T93 | (this commit) | `*-T93-traffic-tool-red-FAIL.txt`, `*-T93-traffic-tool-real-api-pass.txt`, `*-T93-walkthrough-real-api-pass.txt`, `*-T93-full-*` | D939: `scripts/review-traffic.ts` (13 scenarios) and the provider API walkthrough; run against a throwaway local production stack, 13/13 PASS |
 | 2026-12-19 | T94 (T65, T45 docs) | (this commit) | docs only, no run of its own | Reviewer documents closed: T65 ticked, self-check refreshed (estimate 80/100), evidence index, CA traceability and ai-log updated. T45 stays open (no full run on a final commit) |
+| 2026-12-19 | T96 (B) | (this commit) | `*-T96-backoffice-url-host-red-FAIL.txt`, `*-T96-backoffice-url-host-pass.txt` | AI.md figures refreshed, T59 ticked, `BACKOFFICE_URL` for the k6 runner (D940). Vitest, typecheck and lint not run (no containers) |

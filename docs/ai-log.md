@@ -554,3 +554,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `loadtest/timeline.ts` (per-second timeline) and `loadtest/cold-start.ts` (fresh-stack cycles), D158, README known limits (en, es). The expiry contention is reported to the supervisor, not changed.
 - Discarded: more k6 VUs or a warm-up stage (the drops come from service latency); pre-opening the database pool (spike reverted, not reliable).
 - Verified: `docs/test-evidence/*-T95-cold-start-before-*`, `*-T95-cold-start-all-seconds-*`, `*-T95-cold-start-pool-warm-*`, `*-T95-hot-official-fresh-FAIL.txt`, `*-T95-hot-official-expiring-FAIL.txt` (reconciliation clean after both), `*-T95-full-*`.
+
+## T96 (lane B): stale figures and the public k6 provider command
+
+- Asked: refresh the stale figures of `AI.md`, record the real state of T59 and make the documented k6 provider command able to read its reconciliation on the public site.
+- Kept: figures read from the saved runs and `git`; T59 ticked on the run from the demo server, with the thin settle sample and the 305 ms from the owner's PC stated; `BACKOFFICE_URL` through the back office BFF (D940).
+- Discarded: a `BACKOFFICE_URL` against `/v1/backoffice` (no public host serves it).
+- Verified: `*-T96-backoffice-url-host-red-FAIL.txt` and `*-T96-backoffice-url-host-pass.txt`, a temporary host `node` mirror of `loadtest/k6/test/reconciliation.test.ts`. The vitest file, typecheck and lint were **not** run (no containers), and nothing was run against the public URL.

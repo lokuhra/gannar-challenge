@@ -58,10 +58,10 @@ PROVIDER_KEY=<key> node scripts/review-traffic.ts --url https://gannar.sealwise.
 # flujo k6 como un navegador por el host público, sin clave (necesita Docker; docs/public-load-test.md)
 node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --duration 3m
 # escenario k6 de provider contra la URL pública, con la clave privada (necesita Docker)
-PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
+PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org BACKOFFICE_URL=https://gannar-backoffice.sealwise.org OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
 ```
 
-El último comando **no se ha corrido contra la URL pública**. El host del jugador no sirve la API del operador, así que la reconciliación del final se lee como ilegible y el runner termina con `1` aunque los umbrales de k6 pasen: revisar la reconciliación en el back office. El primer comando se corrió contra producción y pasó 13 de 13 ([ejecución](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
+El último comando **no se ha corrido contra la URL pública**. El host del jugador no sirve la API del operador, así que el runner inicia sesión y lee la reconciliación por el host del back office (`BACKOFFICE_URL`). El primer comando se corrió contra producción y pasó 13 de 13 ([ejecución](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
 
 **Límites por IP, y por qué.** La demo es un sitio compartido en un solo host casero, con contraseñas públicas, así que un visitante no debe poder quitárselo a los demás ni adivinar contraseñas. La app web permite 300 solicitudes y 20 logins por minuto por dirección en cada una de sus 2 réplicas (`429` con `Retry-After`); cinco contraseñas erróneas de una cuenta desde una dirección la bloquean un minuto; el simulador del navegador tiene un tope de 200 solicitudes por segundo, 120 segundos y 200 jugadores, una corrida a la vez. Estos límites no son la capacidad del servicio: esa se mide con k6 en el stack local ([Rendimiento medido](#rendimiento-medido-15-puntos)).
 
