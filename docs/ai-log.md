@@ -582,3 +582,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: run after run while the last batch is full, a stop flag checked between batches (D160); rates measured from `bets.expired_at`.
 - Discarded: removing the per-run bound; a second expirer.
 - Verified: `*-T99-drain-shutdown-red-FAIL.txt` and `-pass`, `*-T99-expiring-before-FAIL.txt` (only `dropped_iterations` fails) and `*-T99-expiring-after-pass.txt`, `*-T99-drain-rate-windows-pass.txt`, `*-T99-full-test-pass.txt`, `*-T99-typecheck-lint-pass.txt`, `*-T99-quality-pass.txt`, `*-T99-crash-mid-batch-pass.txt`.
+
+## T101 (lane A): the EVENT_CLOSED message misled
+
+- Asked: the owner saw "this match has finished" on a live match; the real reason is that this account already settled it and saw its result.
+- Kept: a new en/es/pt text for `reason.EVENT_CLOSED` naming the account. Player slip and back office share the key, and the sentence reads correctly in both.
+- Discarded: a separate back-office text; changing the full-time labels, which follow the match clock and are correct.
+- Verified: `*-T101-closed-message-red-FAIL.txt`, `*-T101-tests-pass.txt`, `*-T101-full-pass.txt` (typecheck, lint, tests), `*-T101-quality-pass.txt`.
