@@ -1,5 +1,5 @@
 // Latency of the deployed site as a reviewer sees it: browser routes, through Cloudflare and the tunnel (T41, T59).
-// Host Node, no dependencies. One demo player, paced under the per-IP limit of the web BFF (300 req/min,
+// Host Node, no dependencies. Five demo players in rotation, paced under the per-IP limit of the web BFF (300 req/min,
 // apps/web/lib/player/limits.ts), so this measures latency, not load; the load numbers are the k6 runs (T16).
 //
 //   node scripts/latency-public.ts --url https://gannar.sealwise.org [--seconds 600] [--rps 4]
@@ -10,7 +10,13 @@
 // out, so what is left is ours: BFF, API and database.
 import http from 'node:http';
 import https from 'node:https';
-import { allBettable, betSlipOf, type ProbeMatch } from './latency-probe.ts';
+import {
+  allBettable,
+  betSlipOf,
+  DecisionTally,
+  PairPicker,
+  type ProbeMatch,
+} from './latency-probe.ts';
 import { report, type Sample } from './latency-report.ts';
 
 const args = process.argv.slice(2);
@@ -33,7 +39,10 @@ const isTls = base.startsWith('https:');
 const transport = isTls ? https : http;
 const agent = new transport.Agent({ keepAlive: true });
 const origin = host === '' ? base : `https://${host}`;
-const cookies = new Map<string, string>();
+// One cookie jar per demo player: each logs in once and the probe switches jar per bet (T83).
+const players = ['player1', 'player2', 'player3', 'player4', 'player5'];
+const jars = new Map<string, Map<string, string>>(players.map((name) => [name, new Map()]));
+let cookies = jars.get('player1') ?? new Map<string, string>();
 const samples: Sample[] = [];
 const statuses = new Map<string, number>();
 
@@ -121,7 +130,8 @@ async function call(name: string, method: string, route: string, body?: unknown)
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 const gap = 1000 / rps;
-const decisions = new Map<string, number>();
+const tally = new DecisionTally();
+const picker = new PairPicker(players);
 
 /** The probes do not count against the BFF limit, so they are not paced. */
 async function probe(): Promise<void> {
@@ -135,69 +145,74 @@ async function probe(): Promise<void> {
  * per bet, so every bet is a real one; a bet that is not accepted makes the next round list the catalogue again.
  */
 let candidates: string[] = [];
-let turn = 0;
 
 async function refreshCandidates(): Promise<void> {
   const list = (await call('matches', 'GET', '/api/demo/matches')) as ProbeMatch[] | null;
   candidates = allBettable(Array.isArray(list) ? list : []).map((item) => item.matchId);
-  turn = 0;
   await sleep(gap);
 }
 
+/** EVENT_CLOSED is per player and per match instance: that pair is burnt for the rest of the run (T83). */
 async function round(): Promise<void> {
   await probe();
-  if (candidates.length === 0) await refreshCandidates();
-  const matchId = candidates[turn++ % Math.max(candidates.length, 1)];
-  const match =
-    matchId === undefined
-      ? null
-      : ((await call(
-          'match',
-          'GET',
-          `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
-        )) as ProbeMatch | null);
-  await sleep(gap);
-  const [open] = match === null ? [] : allBettable([match]);
-  if (open === undefined) {
-    candidates = []; // gone live or locked since the list: look again next round
-  } else {
-    const bet = (await call(
-      'bet',
-      'POST',
-      '/api/wallet/bet',
-      betSlipOf(open, crypto.randomUUID()),
-    )) as { decision?: string; ticket?: string; reasonCodes?: string[] } | null;
-    const decision = `${String(bet?.decision)} ${(bet?.reasonCodes ?? []).join(',')}`.trim();
-    decisions.set(decision, (decisions.get(decision) ?? 0) + 1);
+  let pair = picker.next(candidates);
+  if (pair === undefined) {
+    await refreshCandidates();
+    pair = picker.next(candidates);
+  }
+  if (pair !== undefined) {
+    cookies = jars.get(pair.player) ?? cookies;
+    const match = (await call(
+      'match',
+      'GET',
+      `/api/demo/match?matchId=${encodeURIComponent(pair.matchId)}`,
+    )) as ProbeMatch | null;
     await sleep(gap);
-    if (bet?.decision === 'ACCEPTED' && bet.ticket) {
-      await call('settle', 'POST', '/api/wallet/settle', {
-        matchId: open.matchId,
-        tickets: [bet.ticket],
-      });
-      await sleep(gap);
+    const [open] = match === null ? [] : allBettable([match]);
+    if (open === undefined) {
+      candidates = []; // gone live or locked since the list: look again next round
     } else {
-      candidates = [];
+      const bet = (await call(
+        'bet',
+        'POST',
+        '/api/wallet/bet',
+        betSlipOf(open, crypto.randomUUID()),
+      )) as { decision?: string; ticket?: string; reasonCodes?: string[] } | null;
+      const reasons = bet?.reasonCodes ?? [];
+      tally.add(bet?.decision, reasons);
+      if (reasons.includes('EVENT_CLOSED')) picker.burn(pair.player, open.matchId);
+      await sleep(gap);
+      if (bet?.decision === 'ACCEPTED' && bet.ticket) {
+        await call('settle', 'POST', '/api/wallet/settle', {
+          matchId: open.matchId,
+          tickets: [bet.ticket],
+        });
+        await sleep(gap);
+      }
     }
   }
   await call('wallet', 'GET', '/api/demo/wallet');
   await sleep(gap);
 }
 
-await call('login', 'POST', '/api/player/login', { username: 'player1', password: 'player-demo' });
-// The demo wallet is shared and can be drained by anyone: top it up first (a no-op above 500.00) (T55a).
-await call('topup', 'POST', '/api/player/topup', {});
+for (const name of players) {
+  cookies = jars.get(name) ?? cookies;
+  await call('login', 'POST', '/api/player/login', { username: name, password: 'player-demo' });
+  // The demo wallet is shared and can be drained by anyone: top it up first (a no-op above 500.00) (T55a).
+  await call('topup', 'POST', '/api/player/topup', {});
+}
 const end = Date.now() + seconds * 1000;
 while (Date.now() < end) await round();
 agent.destroy();
 
 const { lines, isWithinBudget } = report(samples);
 console.log(
-  `public latency, ${base}${host === '' ? '' : ` (Host ${host})`}, ${String(seconds)} s at ~${String(rps)} req/s, one demo player`,
+  `public latency, ${base}${host === '' ? '' : ` (Host ${host})`}, ${String(seconds)} s at ~${String(rps)} req/s, ${String(players.length)} demo players`,
 );
 for (const line of lines) console.log(line);
 console.log('statuses:', JSON.stringify(Object.fromEntries(statuses)));
-console.log('decisions:', JSON.stringify(Object.fromEntries(decisions)));
+for (const line of tally.lines()) console.log(line);
+console.log(`burnt (player, match) pairs: ${String(picker.burntCount)}`);
 const failed = [...statuses].filter(([key]) => !key.endsWith(' 200')).length;
 // Not process.exit(): let the sockets close on their own.
 process.exitCode = failed === 0 && isWithinBudget ? 0 : 1;
