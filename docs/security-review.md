@@ -12,12 +12,12 @@ No High finding. One Medium finding, fixed. The rest are Low or accepted by desi
 |---|---|---|---|---|
 | S1 | Medium | `apps/api/src/backoffice/auth/auth.service.ts:52`, `apps/api/src/demo/player-auth.service.ts:44` | Login limit bypassed by parallel requests | **Fixed** (D149) |
 | S2 | Low | `apps/web/lib/bff.ts:49`, `apps/web/lib/player/handlers.ts:61` | No body size limit set by the web app | Open, lane B |
-| S3 | Low | `apps/web/features/simulation/limits.ts:8` | Anyone with the public operator login can put load on the demo | Accepted by design; optional cooldown, lane B |
-| S4 | Low | `apps/web/lib/player/limits.ts:12` | BFF per-IP limits are per web replica | Known limitation (README) |
+| S3 | Low | `apps/web/features/simulation/limits.ts:8` | Anyone with the public operator login can put load on the demo | Accepted by design (D156); optional cooldown stays a lane B proposal |
+| S4 | Low | `apps/web/lib/player/limits.ts:12` | BFF per-IP limits are per web replica | Accepted, known limitation (README, D156) |
 | S5 | Low | `infra/prod/caddy/Caddyfile` (`handle /v1/*` of the player host) | The operator API, login included, also answers on the player host | Open, lane B |
-| S6 | Low | `apps/api/src/backoffice/overview/stream.service.ts:87` | The 100 live-stream slots per replica are not capped per session, so one viewer can take them all | Open |
-| S7 | Low | `apps/api/src/backoffice/auth/session.repository.ts:44` | Expired and revoked operator sessions are never deleted | Open |
-| S8 | Low | `.dockerignore` | `.env` and `.env.*` match the repository root only, so `infra/prod/.env` and `infra/prod/secrets/` are sent to the build daemon. No Dockerfile copies them into an image | Open |
+| S6 | Low | `apps/api/src/backoffice/overview/stream.service.ts:87` | The 100 live-stream slots per replica are not capped per session, so one viewer can take them all | **Fixed** (D156): 5 per session |
+| S7 | Low | `apps/api/src/backoffice/auth/session.repository.ts:44` | Expired and revoked operator sessions are never deleted | Proposal to the supervisor (D156): touches the auth core |
+| S8 | Low | `.dockerignore` | `.env` and `.env.*` match the repository root only, so `infra/prod/.env` and `infra/prod/secrets/` are sent to the build daemon. No Dockerfile copies them into an image | **Fixed** (D156) |
 | S9 | Low | `infra/prod/backup/backup.sh:10` | Database dumps (with password hashes) are not encrypted and stay on the same host | Open, lane B |
 
 ## S1 - Login limit bypassed by parallel requests (fixed)
@@ -69,4 +69,14 @@ No High or Medium finding, so no code changed and no test was added.
 - **Dependency audit:** `scripts\pnpm.cmd audit --prod` returned "No known vulnerabilities found" (no high to decide).
 - **Login, session, revocation:** `LoginRateLimiter.admit` (S1 fix) counts before verifying, with the atomic `RETURNING count`, on both the operator and the player login; unknown users verify against a decoy hash. The operator session and the `__Host-` cookie are unchanged since the earlier review. The new `GET /v1/backoffice/operations` sits behind `SessionGuard` + `AnyRole` and is read only. The player logout revokes only its own token id; the settle path requires a ticket signed by us, of the session's player and match.
 - **Earlier findings now closed in code:** S2 (64 KiB in `apps/web/lib/request-body.ts` and in the Caddy web pool and simulation routes), S5 (`/v1/backoffice*` answers 404 on the player host) and S9 (`umask 077` in `backup.sh`; the dumps stay unencrypted on the host, D932). The deploy script now stops the old API replicas before the migration and restarts them if it fails.
-- **Still open from the earlier review:** S3, S4 (known limits), S6, S7 and S8 (Low, unchanged).
+- **Still open from the earlier review:** S3, S4 (known limits), S6, S7 and S8 (Low, unchanged). Closed afterwards in T85, see below.
+
+## T85 - Lows S3, S4, S6, S7, S8
+
+| # | Decision | Detail |
+|---|---|---|
+| S3 | Accepted | The load feature is what the reviewer is asked to try; it is already capped (200 req/s, 120 s, 200 players). A cooldown is in `apps/web` (lane B), so it stays a proposal |
+| S4 | Accepted | Per-replica BFF limits are documented in the README; the API limits that guard money are in the database and shared |
+| S6 | Fixed | `MAX_STREAMS_PER_SESSION = 5`; the opener answers `503 OVERLOADED` above it. Red `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt` |
+| S7 | Proposal | Add `DELETE FROM sessions WHERE expires_at < now() - interval '1 day'` to `createSession` or to the hourly job. It is in the session store (auth core), so not changed here |
+| S8 | Fixed | `.dockerignore` now has `**/.env`, `**/.env.*` (except `.env.example`) and `**/secrets`. Red `docs/test-evidence/20261219T0614-T85-dockerignore-red-FAIL.txt` |

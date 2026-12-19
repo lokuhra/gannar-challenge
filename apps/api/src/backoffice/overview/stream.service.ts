@@ -5,6 +5,8 @@ import type { OverviewService } from './overview.service';
 
 /** One open SSE connection. */
 export interface StreamClient {
+  /** The session that opened the stream, to cap how many slots one session holds. */
+  readonly session: string;
   /** Writes one event; false when the client cannot keep up (it is then closed). */
   send(event: 'overview' | 'decision', data: unknown): boolean;
   close(): void;
@@ -17,6 +19,8 @@ export const STREAM_INTERVAL_MS = 1_000;
 export const DECISIONS_PER_TICK = 50;
 /** Open streams per replica at most: each costs a socket, not a query (one shared ticker). */
 export const MAX_STREAMS = 100;
+/** Open streams one session may hold at most, so a single viewer cannot take every slot (S6). */
+export const MAX_STREAMS_PER_SESSION = 5;
 /** Sessions are re-checked every this many ticks. */
 const SESSION_CHECK_TICKS = 15;
 /** Before the first decision ever: every decision is newer than this. */
@@ -49,6 +53,13 @@ export class BackofficeStream implements OnModuleDestroy {
 
   get isFull(): boolean {
     return this.clients.size >= MAX_STREAMS;
+  }
+
+  /** Whether this session already holds its share of streams. */
+  isFullFor(session: string): boolean {
+    let open = 0;
+    for (const client of this.clients) if (client.session === session) open += 1;
+    return open >= MAX_STREAMS_PER_SESSION;
   }
 
   /**

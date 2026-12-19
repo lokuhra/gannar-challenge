@@ -495,3 +495,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: five demo players in rotation (one login and cookie jar each); `PairPicker` burns a (player, match) pair on EVENT_CLOSED for the rest of the run; `DecisionTally` reports placed/accepted/rejected-by-reason. Rate (~4 req/s), p99 < 300 ms and the "not measured" non-zero exit are unchanged; no retries added.
 - Discarded: retrying the same bet on another player in the same round (raises the request rate).
 - Verified: `docs/test-evidence/20261219T0606-T83-probe-pairs-red-FAIL.txt`, `20261219T0606-T83-probe-pairs-pass.txt`, `20261219T0609-T83-full-pass.txt`. No public run (no network by task).
+
+## T85 - Low findings S3, S4, S6, S7, S8 (2026-12-19, lane A)
+- Asked: close the cheap Lows of the final security pass, each fixed or documented, tests first.
+- Kept: S6 cap of 5 streams per session in the opener; S8 `**/.env`, `**/.env.*`, `**/secrets` in `.dockerignore`; S3, S4 accepted; S7 left as a proposal because it edits the session store (auth core). D156.
+- Discarded: per-IP stream cap; purging sessions on every authenticated read.
+- Verified: `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt`, `20261219T0614-T85-dockerignore-red-FAIL.txt`, `20261219T0619-T85-full-pass.txt`.
