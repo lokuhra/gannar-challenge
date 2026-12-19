@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_POOL_MAX = 20;
+/** The back office is a handful of operators: a small pool of its own (T66, D144). */
+const DEFAULT_BACKOFFICE_POOL_MAX = 5;
 /** Shortest accepted provider key: enough entropy that guessing is not an option. */
 const MIN_PROVIDER_KEY_LENGTH = 24;
 /** Pool queue length above which requests are shed with 503 (T13). */
@@ -19,6 +21,15 @@ const environmentSchema = z
       .default('info'),
     DATABASE_URL: z.string().min(1),
     DB_POOL_MAX: z.coerce.number().int().min(1).max(500).default(DEFAULT_POOL_MAX),
+    // Login of the back-office role (T66, D144): operator routes, rules and overrides run on this
+    // pool, which cannot write money. Unset in development and tests: they share DATABASE_URL.
+    BACKOFFICE_DATABASE_URL: z.string().min(1).optional(),
+    BACKOFFICE_DB_POOL_MAX: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .default(DEFAULT_BACKOFFICE_POOL_MAX),
     // Shared secret of the betting provider (spec 003). Without it the provider API denies every
     // request; production refuses to start without one.
     PROVIDER_API_KEY: z.string().min(MIN_PROVIDER_KEY_LENGTH).optional(),
@@ -33,6 +44,10 @@ const environmentSchema = z
     LOAD_SHED_QUEUE: z.coerce.number().int().min(0).default(DEFAULT_LOAD_SHED_QUEUE),
     SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1).default(DEFAULT_SHUTDOWN_TIMEOUT_MS),
   })
+  .refine(
+    (values) => values.NODE_ENV !== 'production' || values.BACKOFFICE_DATABASE_URL !== undefined,
+    { path: ['BACKOFFICE_DATABASE_URL'], error: 'required in production' },
+  )
   .refine((values) => values.NODE_ENV !== 'production' || values.PROVIDER_API_KEY !== undefined, {
     path: ['PROVIDER_API_KEY'],
     error: 'required in production',
@@ -50,6 +65,9 @@ export type AppConfig = Readonly<{
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   databaseUrl: string;
   databasePoolMax: number;
+  /** Connection string of the back-office role; the player URL when none is configured. */
+  backofficeDatabaseUrl: string;
+  backofficeDatabasePoolMax: number;
   /** null when not configured: the provider guard then rejects every request. */
   providerApiKey: string | null;
   trustedProxies: readonly string[];
@@ -82,6 +100,8 @@ export function loadAppConfig(environment: NodeJS.ProcessEnv): AppConfig {
     logLevel: values.LOG_LEVEL,
     databaseUrl: values.DATABASE_URL,
     databasePoolMax: values.DB_POOL_MAX,
+    backofficeDatabaseUrl: values.BACKOFFICE_DATABASE_URL ?? values.DATABASE_URL,
+    backofficeDatabasePoolMax: values.BACKOFFICE_DB_POOL_MAX,
     providerApiKey: values.PROVIDER_API_KEY ?? null,
     trustedProxies: values.TRUSTED_PROXIES.split(',')
       .map((entry) => entry.trim())

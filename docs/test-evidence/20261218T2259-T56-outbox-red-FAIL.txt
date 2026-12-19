@@ -1,0 +1,140 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/risk-outbox.test.ts
+timestamp: 2026-12-18T22:59:27.210Z
+commit:    57b1cf7
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 357[2mms[22m[39m
+   [31m❯[39m a crash between the money commit and the risk counters loses nothing [2m(3)[22m
+[31m     [31m×[31m a reserve decided and then lost is counted by the sweeper[39m[32m 39[2mms[22m[39m
+[31m     [31m×[31m a rejected reserve is counted too[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m a settle applied and then lost is counted by the sweeper[39m[32m 8[2mms[22m[39m
+   [31m❯[39m every event is counted exactly once [2m(4)[22m
+[31m     [31m×[31m the inline update empties its outbox row, and a repeated update changes nothing[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m two sweepers at once count each event once[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m a replayed reserve is not a new event[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m only rows older than the minimum age are swept (the inline update gets its chance first)[39m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[90m (7)[39m
+[2m   Start at [22m 22:59:25
+[2m   Duration [22m 1.49s[2m (transform 47%, tests 31%, import 12%, setup 9%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/risk/risk-outbox.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22ma crash between the money commit and the risk counters loses nothing[2m > [22ma reserve decided and then lost is counted by the sweeper
+[31m[1merror[22m: relation "risk_outbox" does not exist[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m pending test/risk/risk-outbox.test.ts:[2m54:20[22m[39m
+    [90m 52|[39m
+    [90m 53|[39m [35masync[39m [35mfunction[39m [34mpending[39m(playerId[33m:[39m string)[33m:[39m [33mPromise[39m[33m<[39mstring[][33m>[39m {
+    [90m 54|[39m   [35mconst[39m { rows } [33m=[39m [35mawait[39m db[33m.[39mpool[33m.[39mquery[33m<[39m{ kind[33m:[39m string }[33m>[39m(
+    [90m   |[39m                    [31m^[39m
+    [90m 55|[39m     [32m'SELECT kind FROM risk_outbox WHERE player_id = $1 ORDER BY id'[39m[33m,[39m
+    [90m 56|[39m     [playerId][33m,[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m66:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22ma crash between the money commit and the risk counters loses nothing[2m > [22ma rejected reserve is counted too
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m74:31[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22ma crash between the money commit and the risk counters loses nothing[2m > [22ma settle applied and then lost is counted by the sweeper
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m88:40[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mevery event is counted exactly once[2m > [22mthe inline update empties its outbox row, and a repeated update changes nothing
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m103:37[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mevery event is counted exactly once[2m > [22mtwo sweepers at once count each event once
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m118:31[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mevery event is counted exactly once[2m > [22ma replayed reserve is not a new event
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m127:31[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts[2m > [22mevery event is counted exactly once[2m > [22monly rows older than the minimum age are swept (the inline update gets its chance first)
+[31m[1merror[22m: duplicate key value violates unique constraint "rule_sets_pkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m publishRuleSet test/wallet/reserve-helpers.ts:[2m83:3[22m[39m
+    [90m 81|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 82|[39m   [35mconst[39m rules [33m=[39m [34mchange[39m([35mawait[39m [34mloadRuleSet[39m(pool[33m,[39m [34m1[39m))[33m;[39m
+    [90m 83|[39m   [35mawait[39m pool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 84|[39m     `INSERT INTO rule_sets (version, rules, published_by, reason) VALU…
+    [90m 85|[39m     [version[33m,[39m [33mJSON[39m[33m.[39m[34mstringify[39m(rules)][33m,[39m
+[90m [2m❯[22m publishProfileRules test/risk/risk-helpers.ts:[2m55:3[22m[39m
+[90m [2m❯[22m setup test/risk/risk-outbox.test.ts:[2m24:3[22m[39m
+[90m [2m❯[22m test/risk/risk-outbox.test.ts:[2m138:31[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+

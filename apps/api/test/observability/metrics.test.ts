@@ -100,6 +100,10 @@ describe('spec 005 CA-5: /metrics', () => {
     // The scrape itself is the one request in flight.
     expect(sample(text, 'gannar_http_in_flight_requests')).toBe(1);
     expect(sample(text, 'gannar_rule_set_version')).toBeGreaterThanOrEqual(1);
+    // T56a: the risk outbox backlog is visible (nothing pending or parked in an idle database).
+    expect(sample(text, 'gannar_risk_outbox_pending')).toBe(0);
+    expect(sample(text, 'gannar_risk_outbox_oldest_age_seconds')).toBe(0);
+    expect(sample(text, 'gannar_risk_outbox_dead')).toBe(0);
   });
 
   it('records every HTTP request by route pattern and status class, not by raw URL', async () => {

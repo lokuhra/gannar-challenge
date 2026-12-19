@@ -1,0 +1,17 @@
+command:   node loadtest/run.ts same-player-burst
+timestamp: 2026-12-18T23:20:09.897Z
+commit:    57b1cf7
+exit code: 0
+------------------------------------------------------------
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  PASS  bets_accepted  count<=10
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  overdrafts_seen  count==0
+  http_reqs: 402 (204.69492621067172/s)
+reconciliation after: OK (clean: true); saved 20261218T2320-T16-same-player-burst.md
+
+ALL SCENARIOS PASSED

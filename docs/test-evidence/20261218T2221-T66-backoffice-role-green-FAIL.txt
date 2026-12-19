@@ -1,0 +1,88 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/db/backoffice-role.test.ts
+timestamp: 2026-12-18T22:21:25.056Z
+commit:    4f86295
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m23 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1077[2mms[22m[39m
+   [31m❯[39m the back-office role [2m(21)[22m
+     [32m✓[39m is not a superuser, owns nothing and is not a member of the player group[32m 11[2mms[22m[39m
+     [32m✓[39m cannot UPDATE a wallet[32m 12[2mms[22m[39m
+     [32m✓[39m cannot INSERT into a wallet[32m 11[2mms[22m[39m
+     [32m✓[39m cannot INSERT into the ledger[32m 12[2mms[22m[39m
+     [32m✓[39m cannot UPDATE a bet[32m 13[2mms[22m[39m
+     [32m✓[39m cannot INSERT a bet[32m 13[2mms[22m[39m
+     [32m✓[39m cannot INSERT an operation[32m 11[2mms[22m[39m
+     [32m✓[39m cannot UPDATE an operation[32m 11[2mms[22m[39m
+[31m     [31m×[31m cannot write holds[39m[32m 28[2mms[22m[39m
+     [32m✓[39m cannot write a decision[32m 13[2mms[22m[39m
+     [32m✓[39m cannot call wallet_reserve[32m 12[2mms[22m[39m
+     [32m✓[39m cannot call wallet_debit[32m 11[2mms[22m[39m
+     [32m✓[39m cannot call wallet_settle[32m 9[2mms[22m[39m
+     [32m✓[39m cannot call wallet_cancel[32m 9[2mms[22m[39m
+     [32m✓[39m cannot call wallet_expire_holds[32m 8[2mms[22m[39m
+     [32m✓[39m cannot DROP a table[32m 9[2mms[22m[39m
+     [32m✓[39m cannot TRUNCATE[32m 8[2mms[22m[39m
+     [32m✓[39m cannot provision a login[32m 9[2mms[22m[39m
+     [32m✓[39m cannot provision a back-office login[32m 8[2mms[22m[39m
+     [32m✓[39m cannot write the migrations table[32m 8[2mms[22m[39m
+     [32m✓[39m reads what the screens show[32m 15[2mms[22m[39m
+   [31m❯[39m the whole product with two roles [2m(2)[22m
+[31m     [31m×[31m serves a bet on the player pool and the back office on its own pool[39m[32m 182[2mms[22m[39m
+     [32m✓[39m the back office connections really use the back-office role[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m21 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 22:21:20
+[2m   Duration [22m 4.20s[2m (transform 57%, tests 28%, import 11%, setup 4%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db/backoffice-role.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/backoffice-role.test.ts[2m > [22mthe back-office role[2m > [22mcannot write holds
+[31m[1mAssertionError[22m: expected error: relation "holds" does not exist { …(15) } to match object { code: '42501' }
+(17 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "code": "42501",[39m
+[31m+ DatabaseError {[39m
+[31m+   "code": "42P01",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/db/backoffice-role.test.ts:[2m94:31[22m[39m
+    [90m 92|[39m     [35mconst[39m pool [33m=[39m [34mcreateTestPool[39m(boUrl[33m,[39m [34m1[39m)[33m;[39m
+    [90m 93|[39m     [35mtry[39m {
+    [90m 94|[39m       await expect(pool.query(statement)).rejects.toMatchObject({ code…
+    [90m   |[39m                               [31m^[39m
+    [90m 95|[39m     } [35mfinally[39m {
+    [90m 96|[39m       [35mawait[39m pool[33m.[39m[34mend[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/backoffice-role.test.ts[2m > [22mthe whole product with two roles[2m > [22mserves a bet on the player pool and the back office on its own pool
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/db/backoffice-role.test.ts:[2m152:74[22m[39m
+    [90m150|[39m       [32m'/v1/backoffice/reconciliation'[39m[33m,[39m
+    [90m151|[39m     ]) {
+    [90m152|[39m       expect((await call(app, 'GET', url, { cookie: operator })).statu…
+    [90m   |[39m                                                                          [31m^[39m
+    [90m153|[39m     }
+    [90m154|[39m     const logout = await call(app, 'POST', '/v1/backoffice/auth/logout…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

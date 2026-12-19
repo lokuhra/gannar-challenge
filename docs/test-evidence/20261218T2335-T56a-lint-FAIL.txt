@@ -1,0 +1,22 @@
+command:   scripts\pnpm.cmd lint
+timestamp: 2026-12-18T23:35:00.377Z
+commit:    349b6a5
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+
+/work/apps/api/src/observability/metrics.service.ts
+  63:3  error  Constructor has too many lines (63). Maximum allowed is 60  max-lines-per-function
+
+/work/apps/api/test/demo/clock-boundaries.test.ts
+  38:39  error  Missing return type on function  @typescript-eslint/explicit-function-return-type
+
+/work/apps/api/test/risk/risk-outbox.test.ts
+  217:41  error  Arrow function has too many lines (78). Maximum allowed is 60  max-lines-per-function
+
+✖ 3 problems (3 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.

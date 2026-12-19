@@ -129,6 +129,18 @@ describe('T47a demo ids', () => {
   });
 });
 
+/**
+ * Catalogue matches that are pre-match from their seed (a seed never changes with the clock), so
+ * a market is on offer at any time of the day. A live match offers none in minute 90 of each
+ * instance (T56a: that is what made N4 fail once late in the evening).
+ */
+async function preMatchIds(count: number): Promise<string[]> {
+  const list = DemoMatchListSchema.parse((await call('GET', '/v1/demo/matches')).body);
+  const ids = list.filter((match) => !match.isLive).map((match) => match.matchId);
+  expect(ids.length).toBeGreaterThanOrEqual(count);
+  return ids.slice(0, count);
+}
+
 async function placeBet(playerId: string, matchId: string, index = 0): Promise<string> {
   const match = DemoMatchSchema.parse(
     (await call('GET', `/v1/demo/match?matchId=${matchId}&playerId=${playerId}`)).body,
@@ -158,37 +170,45 @@ async function placeBet(playerId: string, matchId: string, index = 0): Promise<s
 describe('POST /v1/demo/matches/{id}/results (T47b)', () => {
   const url = (matchId: string): string => `/v1/demo/matches/${matchId}/results`;
 
+  let ids: string[] = [];
   beforeAll(async () => {
     await call('POST', '/v1/demo/players', {
       players: [player('res-1'), player('res-2')],
     });
+    ids = await preMatchIds(4);
   });
 
   it('returns only the outcome of the selection of the bet, for the instance stored with it', async () => {
-    const reserveId = await placeBet('res-1', 'LM-05');
-    const response = await call('POST', url('LM-05'), { playerId: 'res-1', reserveId });
+    const reserveId = await placeBet('res-1', ids[0] ?? '');
+    const response = await call('POST', url(ids[0] ?? ''), { playerId: 'res-1', reserveId });
     expect(response.status).toBe(200);
     const results = DemoMatchResultsSchema.parse(response.body);
-    expect(results.matchId).toBe('LM-05');
+    expect(results.matchId).toBe(ids[0] ?? '');
     expect(results.outcomes).toHaveLength(1);
-    expect(await call('POST', url('LM-05'), { playerId: 'res-1', reserveId })).toEqual(response);
+    expect(await call('POST', url(ids[0] ?? ''), { playerId: 'res-1', reserveId })).toEqual(
+      response,
+    );
   });
 
   it('takes no moment from the caller: the instance is the one of the bet (N1)', async () => {
-    const reserveId = await placeBet('res-1', 'LM-06');
+    const reserveId = await placeBet('res-1', ids[1] ?? '');
     const at = new Date(Date.now() - 90 * 60_000).toISOString();
-    expect((await call('POST', url('LM-06'), { playerId: 'res-1', reserveId, at })).status).toBe(
-      400,
-    );
-    expect((await call('POST', url('LM-06'), {})).status).toBe(400);
+    expect(
+      (await call('POST', url(ids[1] ?? ''), { playerId: 'res-1', reserveId, at })).status,
+    ).toBe(400);
+    expect((await call('POST', url(ids[1] ?? ''), {})).status).toBe(400);
   });
 
   it('refuses a bet that is not the player, not on that match, or unknown (N4)', async () => {
-    const reserveId = await placeBet('res-1', 'LM-07');
-    expect((await call('POST', url('LM-07'), { playerId: 'res-2', reserveId })).status).toBe(404);
-    expect((await call('POST', url('LM-08'), { playerId: 'res-1', reserveId })).status).toBe(404);
+    const reserveId = await placeBet('res-1', ids[2] ?? '');
+    expect((await call('POST', url(ids[2] ?? ''), { playerId: 'res-2', reserveId })).status).toBe(
+      404,
+    );
+    expect((await call('POST', url(ids[3] ?? ''), { playerId: 'res-1', reserveId })).status).toBe(
+      404,
+    );
     expect(
-      (await call('POST', url('LM-07'), { playerId: 'res-1', reserveId: 'nope' })).status,
+      (await call('POST', url(ids[2] ?? ''), { playerId: 'res-1', reserveId: 'nope' })).status,
     ).toBe(404);
   });
 

@@ -17,7 +17,7 @@ export interface OverviewRow {
  * Live figures in one statement (one snapshot). Decisions of the last minute come from
  * `decisions_created_idx`; p99 is over the stored per-decision `timings.totalMs` (the request
  * path's own stage timings) until `/metrics` exists. API instances are the distinct pools
- * connected to this database: each replica tags its connections (`application_name`), and the pg
+ * connected (counted by a definer function: the back-office role cannot see other roles' sessions) to this database: each replica tags its connections (`application_name`), and the pg
  * pool closes idle connections after 10 s, so an instance that stopped working drops out (D112).
  */
 const OVERVIEW_SQL = `
@@ -40,8 +40,7 @@ const OVERVIEW_SQL = `
      ) AS by_level) AS levels,
     (SELECT count(*) FROM dead_letters)::int AS dead_letters,
     (SELECT version FROM active_rule_set) AS active_version,
-    (SELECT count(DISTINCT application_name) FROM pg_stat_activity
-     WHERE datname = current_database() AND application_name LIKE $1)::int AS instances`;
+    api_instances_connected($1) AS instances`;
 
 /** Aggregates for the back-office overview (spec 004). */
 export class OverviewRepository {
