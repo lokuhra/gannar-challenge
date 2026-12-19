@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import type { ReasonCode } from 'contracts';
 import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger } from 'ui';
 import { marketText, selectionText } from '../sportsbook/labels';
+import { useOddsText } from './format-odds';
 import { useOpenBetsStore } from './open-bets-store';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, normalizeStake, potentialPayout, totalOdds } from './slip-math';
@@ -35,6 +36,7 @@ function useMoney(): (amount: string, currency: string) => string {
 
 function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] }): ReactElement {
   const t = useTranslations();
+  const oddsText = useOddsText();
   const selections = useSlipStore((state) => state.selections);
   const remove = useSlipStore((state) => state.remove);
   return (
@@ -56,7 +58,7 @@ function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] 
               )}
               {marketText(t, selection.market)} ·{' '}
               {selectionText(t, selection.market, selection.label)}{' '}
-              <strong className="text-success">{selection.odds}</strong>
+              <strong className="text-success">{oddsText(selection.odds)}</strong>
               {statuses[index] === undefined || statuses[index] === 'offered' ? null : (
                 <span role="status" className="block text-xs font-semibold text-warning">
                   {t(`slip.${statuses[index]}`)}
@@ -76,7 +78,7 @@ function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] 
         ))}
       </ul>
       <p>
-        {t('slip.totalOdds')}: <strong>{totalOdds(odds)}</strong>
+        {t('slip.totalOdds')}: <strong>{oddsText(totalOdds(odds))}</strong>
       </p>
     </>
   );
@@ -92,6 +94,7 @@ function OddsChanged({
   changes: { eventId: string; market: string; was: string; now: string }[];
 }): ReactElement | null {
   const t = useTranslations();
+  const oddsText = useOddsText();
   const acceptOdds = useSlipStore((state) => state.acceptOdds);
   if (changes.length === 0) return null;
   return (
@@ -100,7 +103,8 @@ function OddsChanged({
       <ul className="mt-1">
         {changes.map((change) => (
           <li key={`${change.eventId}-${change.market}`}>
-            {marketText(t, change.market)}: {change.was} → <strong>{change.now}</strong>
+            {marketText(t, change.market)}: {oddsText(change.was)} →{' '}
+            <strong>{oddsText(change.now)}</strong>
           </li>
         ))}
       </ul>

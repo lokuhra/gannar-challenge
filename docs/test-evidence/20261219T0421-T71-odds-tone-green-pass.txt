@@ -1,0 +1,179 @@
+command:   scripts\pnpm.cmd --filter i18n --filter web --filter ui test
+timestamp: 2026-12-19T04:21:58.826Z
+commit:    b1dc9f3
+exit code: 0
+------------------------------------------------------------
+Scope: 3 of 8 workspace projects
+packages/ui test$ vitest run
+packages/i18n test$ vitest run
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+packages/i18n test: [2m   Start at [22m 04:21:31
+packages/i18n test: [2m   Duration [22m 645ms[2m (transform 59%, import 28%, tests 11%, worker 2%)[22m
+packages/i18n test: Done
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 299[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 232[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+packages/ui test: [2m   Start at [22m 04:21:31
+packages/ui test: [2m   Duration [22m 1.96s[2m (environment 39%, import 26%, setup 14%, transform 11%, tests 10%, worker 1%)[22m
+packages/ui test: Done
+apps/web test$ vitest run
+apps/web test: (node:213) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797654094013 is not specified and it doesn't parse as CommonJS.
+apps/web test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/web test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+apps/web test: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/web test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/odds-locale.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice-keys.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 704[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1142[2mms[22m[39m
+apps/web test:    [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 1108[2mms[22m[39m
+apps/web test: [90mstderr[2m | test/slip-t69.test.tsx[2m > [22m[2mbet slip: one key per attempt[2m > [22m[2msends the same key again after a lost answer, also once a new price is accepted
+apps/web test: [22m[39mAn update to SlipLines inside a test was not wrapped in act(...).
+apps/web test: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test: act(() => {
+apps/web test:   /* fire events that update state */
+apps/web test: });
+apps/web test: /* assert on the output */
+apps/web test: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+apps/web test: An update to BetSlip inside a test was not wrapped in act(...).
+apps/web test: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test: act(() => {
+apps/web test:   /* fire events that update state */
+apps/web test: });
+apps/web test: /* assert on the output */
+apps/web test: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 481[2mms[22m[39m
+apps/web test: [90mstderr[2m | test/slip-t69.test.tsx[2m > [22m[2mbet slip: one key per attempt[2m > [22m[2mtakes a new key when the stake changes
+apps/web test: [22m[39mAn update to BetSlip inside a test was not wrapped in act(...).
+apps/web test: When testing, code that causes React state updates should be wrapped into act(...):
+apps/web test: act(() => {
+apps/web test:   /* fire events that update state */
+apps/web test: });
+apps/web test: /* assert on the output */
+apps/web test: This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/slip-t69.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 813[2mms[22m[39m
+apps/web test:    [32m✓[39m bet slip: one key per attempt [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m sends the same key again after a lost answer, also once a new price is accepted[33m 388[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1170[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 822[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/slip-t68.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 744[2mms[22m[39m
+apps/web test:    [32m✓[39m slip: a pick that is no longer offered [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m says so when the match stopped offering its market, disables Place bet and lets the player remove it[33m 432[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/client-bundle.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5162[2mms[22m[39m
+apps/web test:    [32m✓[39m client bundle [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m no "use client" module reaches the simulator, undici or a Node built-in[33m 5155[2mms[22m[39m
+apps/web test: [90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+apps/web test: [22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test: Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/locale-switcher.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 666[2mms[22m[39m
+apps/web test:    [32m✓[39m locale switcher with flags (T41b) [2m(5)[22m
+apps/web test:      [33m[2m✓[22m[39m lists flag and name per language, checks the current one and switches the cookie[33m 397[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2783[2mms[22m[39m
+apps/web test:    [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m lists decisions with outcome, localized reasons and level[33m 339[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m sends the filters to the API[33m 1445[2mms[22m[39m
+apps/web test:    [32m✓[39m Decision explanation drawer (CA-9) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[33m 304[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 625[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player-login.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 2196[2mms[22m[39m
+apps/web test:    [32m✓[39m player login page (T55) [2m(8)[22m
+apps/web test:      [33m[2m✓[22m[39m logs in and goes back to the page the player came from[33m 420[2mms[22m[39m
+apps/web test:    [32m✓[39m header and gate without a session (T55) [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m shows the balance and the account menu with a session, and logout is in the menu[33m 416[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2951[2mms[22m[39m
+apps/web test:    [32m✓[39m PlayersPage (CA-4) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m shows risk, level badge, score, top signals, requests analysed, balance and exposure[33m 309[2mms[22m[39m
+apps/web test:    [32m✓[39m PlayersPage filters and errors [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m sends the filters to the API and drops the empty ones[33m 680[2mms[22m[39m
+apps/web test:    [32m✓[39m PlayerDetail override (CA-5, CA-6) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m lets the operator override the level with a required reason[33m 638[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m offers to clear an existing override[33m 493[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2618[2mms[22m[39m
+apps/web test:    [32m✓[39m skip link (T53a) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m is the first focusable element, says Skip to matches and targets the main area[33m 358[2mms[22m[39m
+apps/web test:    [32m✓[39m player header (T41b) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m shows the available balance in the header pill and opens total, held and available[33m 424[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice-account.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 415[2mms[22m[39m
+apps/web test:    [32m✓[39m back office account menu (T41b) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m shows username and role, and signs out[33m 411[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 4306[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage editor (CA-5) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m shows the active rule set in a form built from the schema[33m 499[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage publishing (CA-5) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m requires a reason before it publishes anything[33m 741[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m publishes the edited rules with the base version and the reason, then shows success[33m 839[2mms[22m[39m
+apps/web test:    [32m✓[39m RulesPage validation and stale versions (CA-5) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m flags an invalid field locally and does not call the API[33m 813[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m maps API field errors (400) to the field they name[33m 748[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m handles a stale version (409): explains, and reloads the current rules on demand[33m 485[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/gannar-icons.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 398[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/live-t67-clock.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 460[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 458[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 452[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/diagrams-consistency.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/side-menu-icons.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 506[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/live-t67.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 506[2mms[22m[39m
+apps/web test:    [32m✓[39m slip: odds changed, accept? [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m asks to accept new odds, blocks Place bet until accepted, then shows the new price[33m 375[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/responsible-gaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 235[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 5500[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+apps/web test:      [33m[2m✓[22m[39m has the breadcrumb chips with the current page in blue[33m 471[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[33m 318[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+apps/web test:      [33m[2m✓[22m[39m time tabs with counts and the by league / by time toggle[33m 317[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[33m 424[2mms[22m[39m
+apps/web test:    [32m✓[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+apps/web test:      [33m[2m✓[22m[39m market select works with the keyboard only[33m 377[2mms[22m[39m
+apps/web test:      [33m[2m✓[22m[39m the double chevron sits next to the market label on a card and on a row[33m 365[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/backoffice/operations.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 340[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 321[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/market-labels.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/host-route-coverage.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/icons.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/body-limit.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/edge-hardening.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/pointer-cursor.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/demo-currency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/simulation/authenticate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+apps/web test:  [32m✓[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 22546[2mms[22m[39m
+apps/web test:    [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+apps/web test:      [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5390[2mms[22m[39m
+apps/web test: [2m Test Files [22m [1m[32m56 passed[39m[22m[90m (56)[39m
+apps/web test: [2m      Tests [22m [1m[32m495 passed[39m[22m[90m (495)[39m
+apps/web test: [2m   Start at [22m 04:21:34
+apps/web test: [2m   Duration [22m 24.35s[2m (tests 36%, environment 23%, import 17%, transform 13%, setup 10%)[22m
+apps/web test: [2m    Isolate [22m [33m56 workers spawned[39m[2m · ~911ms startup each (spawn + environment, per file)[22m
+apps/web test: [2m            [22m [2mat least ~2.49s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+apps/web test: Done

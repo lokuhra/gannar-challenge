@@ -116,14 +116,15 @@ export async function signIn(page: Page, t: (key: string) => string, role: Role)
  */
 export function firstOdds(page: Page): Locator {
   // A locked price is disabled (Tab skips it) and carries the "locked" text after the number.
-  const odds = page.locator('button[aria-pressed]:enabled').filter({ hasText: /\d\.\d\d$/ });
+  // The price follows the language: "1.56" in English, "1,56" in Spanish and Portuguese (T71)
+  const odds = page.locator('button[aria-pressed]:enabled').filter({ hasText: /\d[.,]\d\d$/ });
   // A card is an article (list rows) or a group; the featured carousel is skipped (its slides scroll sideways).
   const cards = page.locator('main :is(article, [role="group"]):not(section[aria-label] *)');
   return cards
     .filter({ has: odds })
     .first()
     .locator('button[aria-pressed]:enabled')
-    .filter({ hasText: /\d\.\d\d$/ })
+    .filter({ hasText: /\d[.,]\d\d$/ })
     .first();
 }
 

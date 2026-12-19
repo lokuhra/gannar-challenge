@@ -35,7 +35,7 @@ test('opens a match from the list, bets on its event page and settles from My be
 
   const market = app.getByRole('region').first();
   await market
-    .getByRole('button', { name: /\d\.\d\d$/ })
+    .getByRole('button', { name: /\d[.,]\d\d$/ })
     .first()
     .click();
   await placeBet(app, t, '20.00');
