@@ -1,6 +1,6 @@
 # Self-check against the brief (T45, refreshed 2026-12-19 by T94)
 
-Written as a reviewer who wants to fail us, against `main` (`85dcd7f`). The public demo answers commit `935299a` on `/health`; `apps/` and `packages/` have not changed on `main` since that commit. This refresh ran no stack, k6, chaos or test suite: it reads saved runs. The first version of this file was written on an older deploy; what it found is in "Findings".
+Written as a reviewer who wants to fail us, against `main` (`85dcd7f`). The public demo answers commit `b72a181` on `/health` (deployed after this review: the hold-expiry change of D159 and D160, with public smoke and the traffic tool passing). This refresh ran no stack, k6, chaos or test suite: it reads saved runs. The first version of this file was written on an older deploy; what it found is in "Findings".
 
 **Not looked at in this refresh:** the code, the web screens (no visual check) and the diagrams. Scores for those rest on saved evidence.
 
