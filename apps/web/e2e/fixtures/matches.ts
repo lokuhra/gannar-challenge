@@ -113,11 +113,14 @@ export const FIXTURE_MATCHES: readonly FixtureMatch[] = [
 ];
 
 /** Answers the BFF list and by-id routes from the fixture, so the list shows many live rows on any stack. */
-export async function mockMatches(page: Page): Promise<void> {
-  await page.route(/\/api\/demo\/matches$/, (route) => route.fulfill({ json: FIXTURE_MATCHES }));
+export async function mockMatches(
+  page: Page,
+  list: readonly FixtureMatch[] = FIXTURE_MATCHES,
+): Promise<void> {
+  await page.route(/\/api\/demo\/matches$/, (route) => route.fulfill({ json: list }));
   await page.route(/\/api\/demo\/match\?matchId=/, (route) => {
     const id = new URL(route.request().url()).searchParams.get('matchId');
-    const found = FIXTURE_MATCHES.find((match) => match.matchId === id);
+    const found = list.find((match) => match.matchId === id);
     return found === undefined
       ? route.fulfill({
           status: 404,

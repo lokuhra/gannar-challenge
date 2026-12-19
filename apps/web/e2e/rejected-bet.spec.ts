@@ -2,7 +2,7 @@ import {
   balanceOf,
   expect,
   OPENING_BALANCE,
-  openPlayerFront,
+  openBettableList,
   pickFirstSelection,
   placeBet,
   test,
@@ -14,7 +14,7 @@ test('rejects a stake above the maximum with a localized reason and no debit', a
   app,
   t,
 }) => {
-  const playerId = await openPlayerFront(app);
+  const playerId = await openBettableList(app);
   await expect(app.getByRole('button', { name: t('account.menuLabel') })).toBeVisible();
   await pickFirstSelection(app);
   const before = await balanceOf(app).innerText();

@@ -1,0 +1,48 @@
+command:   scripts\pnpm.cmd --filter web e2e e2e/bettable-list.spec.ts
+timestamp: 2026-12-19T03:39:06.054Z
+commit:    f784ce0
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test e2e/bettable-list.spec.ts
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [en] › e2e/bettable-list.spec.ts:10:1 › a list whose only live match has no markets still offers a bettable pick (1.0m)
+
+
+  1) [en] › e2e/bettable-list.spec.ts:10:1 › a list whose only live match has no markets still offers a bettable pick 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('main :is(article, [role="group"]):not(section[aria-label] *)').filter({ has: locator('button[aria-pressed]').filter({ hasText: /\d\.\d\d$/ }) }).first().locator('button[aria-pressed]').filter({ hasText: /\d\.\d\d$/ }).first()
+
+
+      15 |   await mockMatches(app, [noMarkets, ...UPCOMING]);
+      16 |   await openPlayerFront(app);
+    > 17 |   await firstOdds(app).click();
+         |                        ^
+      18 |   await expect(firstOdds(app)).toHaveAttribute('aria-pressed', 'true');
+      19 | });
+      20 |
+        at /work/apps/web/e2e/bettable-list.spec.ts:17:24
+
+    Error Context: e2e/.results/bettable-list-a-list-whose-0c040-till-offers-a-bettable-pick-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/bettable-list-a-list-whose-0c040-till-offers-a-bettable-pick-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/bettable-list-a-list-whose-0c040-till-offers-a-bettable-pick-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/bettable-list.spec.ts:10:1 › a list whose only live match has no markets still offers a bettable pick 
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test e2e/bettable-list.spec.ts`
+Exit status 1

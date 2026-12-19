@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { DemoMatch } from 'contracts';
-import { expect, firstOdds, OPENING_BALANCE, openPlayerFront, test, walletTotal } from './support';
+import {
+  expect,
+  firstOdds,
+  OPENING_BALANCE,
+  openBettableList,
+  openPlayerFront,
+  test,
+  walletTotal,
+} from './support';
 
 // T68, CA-11: a pick that stops being offered is said so in the slip and blocks Place bet; the BFF refuses a gone
 // pick or a price the player did not see, with the money untouched (real API behind the BFF).
@@ -18,7 +26,7 @@ test('a pick that is no longer offered blocks Place bet and can be removed', asy
     const match = (await (await route.fetch()).json()) as DemoMatch;
     await route.fulfill({ json: { ...match, markets: [] } });
   });
-  await openPlayerFront(app);
+  await openBettableList(app);
   await firstOdds(app).click();
   const place = app.getByRole('button', { name: t('slip.place') });
   await expect(place).toBeEnabled();
