@@ -48,3 +48,25 @@ Evidence: red `docs/test-evidence/20261219T0303-T40-login-burst-red-FAIL.txt`, g
 
 - Demo passwords (operator, viewer, players) are public on purpose; rules and overrides are restored every hour (D126).
 - One shared provider key, without request signing, as the specs ask for this challenge; in a real integration an HMAC signature with a timestamp and per-provider keys would replace it.
+
+## Final pass (2026-12-19, T84)
+
+Scope: `83900ef..main`, checked against this review, `docs/threat-model.md` (T-10..T-14) and `conventions/05-security.md`. The claim that the deployed code (85a87d3) is followed only by tooling holds: `git diff --stat 85a87d3..main -- apps/api apps/web/lib packages` lists one file, a test (`apps/api/test/risk/profile-hit-table.test.ts`). Nothing was run against a container or the public URL.
+
+| # | Severity | Where | Finding | Status |
+|---|---|---|---|---|
+| F1 | Low | `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (tracked since 5b2f997) | The challenge brief is in git history. It holds no secret, but it is the client's document | Open owner decision (F4 of the earlier review): keep, or `git rm` and ignore it before the repository is shared |
+| F2 | Info | `docs/test-evidence/20261219T0215-T69-web-red-FAIL.txt` | The failing run prints three settle tickets (base64 JSON with a signature) minted by the test stack with a test secret; no production material | Accepted |
+| F3 | Info | `apps/api/src/wallet/operations.repository.ts` (`keepRefusedResult`) | Refused settle results are written to `dead_letters`, once per key (`dead_letters_once`); only a caller with the provider key reaches it | Accepted; the provider key is the trust boundary |
+
+No High or Medium finding, so no code changed and no test was added.
+
+**Checks and results**
+
+- **Secrets in tracked files:** grepped `PLAYER_JWT_SECRET`, `PROVIDER_KEY`, `TUNNEL_TOKEN`, `*_SECRET`, `*PASSWORD*` assignments, JWT shaped strings, private key headers and cloud or git tokens. Hits are only test constants (`test-provider-key-...`, `e2e-provider-key-...`), `dev-only-...-never-in-production` fallbacks that production refuses, the local stack compose defaults (`*-dev-0001`) and the public demo passwords. No tunnel token or production value is tracked (`deploy.sh` reads it from `infra/prod/secrets/tunnel_token`, which `.gitignore` excludes).
+- **`.env` files:** tracked are `.env.example`, `infra/prod/.env.example` and `infra/dev/stack-operators.env` (argon2id hashes of the public demo passwords, as its header says). No real `.env` and nothing under `secrets/`.
+- **Evidence files:** grepped `docs/test-evidence` for `Authorization:`, `PROVIDER_KEY=` and `secret`: only test names, cost tables and the ticket of F2. No header, key or cookie value.
+- **Dependency audit:** `scripts\pnpm.cmd audit --prod` returned "No known vulnerabilities found" (no high to decide).
+- **Login, session, revocation:** `LoginRateLimiter.admit` (S1 fix) counts before verifying, with the atomic `RETURNING count`, on both the operator and the player login; unknown users verify against a decoy hash. The operator session and the `__Host-` cookie are unchanged since the earlier review. The new `GET /v1/backoffice/operations` sits behind `SessionGuard` + `AnyRole` and is read only. The player logout revokes only its own token id; the settle path requires a ticket signed by us, of the session's player and match.
+- **Earlier findings now closed in code:** S2 (64 KiB in `apps/web/lib/request-body.ts` and in the Caddy web pool and simulation routes), S5 (`/v1/backoffice*` answers 404 on the player host) and S9 (`umask 077` in `backup.sh`; the dumps stay unencrypted on the host, D932). The deploy script now stops the old API replicas before the migration and restarts them if it fails.
+- **Still open from the earlier review:** S3, S4 (known limits), S6, S7 and S8 (Low, unchanged).
