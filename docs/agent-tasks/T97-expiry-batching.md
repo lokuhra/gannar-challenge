@@ -1,0 +1,5 @@
+# T97 (lane A): gentler hold expiry (your T95 proposal, approved with limits)
+
+First `git merge main`. Containers and k6 allowed (check `docker ps`); no public URL.
+
+Approved: in the expiry job, a smaller batch and/or a pause between batches, and a single expirer across replicas (non-blocking advisory try-lock). Limits: no change to any money or risk rule, to `wallet_reserve`, to lock order or to what one expiry does to a hold; a hold must still expire within a bounded, documented time (state it, and test that a backlog drains); if the single expirer dies another replica takes over on the next tick. TDD (red run saved first), the expiry-vs-settle/cancel race tests stay green, before/after measurement of the T95 scenario (hot-event with holds expiring) saved as evidence, the crash test `node loadtest/chaos/crash-mid-batch.ts` must pass, full `scripts\pnpm.cmd -r test`, typecheck, lint, check-quality; new D number; update the README known limit with what was measured. If the measurement shows no clear gain, drop the change and report that. `down -v` after, COMMIT and report. Edit files only with Edit and Write.
