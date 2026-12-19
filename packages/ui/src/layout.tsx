@@ -85,7 +85,7 @@ export function MobileNav({
           key={item.href}
           href={item.href}
           aria-current={item.current ? 'page' : undefined}
-          className="flex flex-col items-center gap-1 text-xs font-medium text-sidebar-text aria-[current=page]:text-foreground"
+          className="flex flex-col items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-sidebar-text hover:bg-secondary hover:text-foreground aria-[current=page]:text-foreground"
         >
           {item.icon}
           {item.label}

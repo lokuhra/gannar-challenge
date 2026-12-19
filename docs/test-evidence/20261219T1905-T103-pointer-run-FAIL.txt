@@ -1,0 +1,57 @@
+command:   scripts\pnpm.cmd --filter web e2e pointer --project=en
+timestamp: 2026-12-19T19:05:51.231Z
+commit:    34102db
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test pointer --project\=en
+
+
+Running 3 tests using 1 worker
+
+  ✘  1 [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page (27.3s)
+  ✓  2 [en] › e2e/pointer.spec.ts:187:1 › the player login and the phone drawers (3.0s)
+  ✓  3 [en] › e2e/pointer.spec.ts:202:1 › the back office: every page, its dialogs and filters (8.7s)
+
+
+  1) [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page ────────
+
+    Error: upcoming list with a pick
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no hover: button \"Today19\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:151:3
+
+    Error Context: e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page ─────────
+  2 passed (2.0m)
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test pointer --project\=en`
+Exit status 1

@@ -16,7 +16,7 @@ export function SportTabs(): ReactElement {
       <Link
         href="/"
         aria-current="page"
-        className="flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+        className="flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
       >
         <BallIcon className="size-6" />
         {t('football')}
@@ -48,9 +48,10 @@ export function Breadcrumb({ items }: { items: readonly Crumb[] }): ReactElement
                   {item.label}
                 </Link>
               ) : (
+                // Plain text, not a chip: it goes nowhere (T103)
                 <span
                   {...(last ? { 'aria-current': 'page' as const } : {})}
-                  className={`${CHIP} ${last ? 'bg-primary text-foreground' : 'bg-card text-foreground-alt'}`}
+                  className={`${CHIP} ${last ? 'text-brand-300' : 'text-foreground-alt'}`}
                 >
                   {item.label}
                 </span>

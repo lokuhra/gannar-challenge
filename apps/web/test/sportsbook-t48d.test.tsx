@@ -133,17 +133,14 @@ describe('row end button (T48d)', () => {
   });
 });
 
-describe('stat icons (T48d)', () => {
-  it('live rows have three decorative icons before the league', () => {
+describe('no action icons that do nothing (T103)', () => {
+  it('a live row carries no scoreboard, lineup or stats icons', () => {
     renderIn('en', <MatchRow match={live} columns={['match_winner', 'total_goals']} />);
-    const icons = screen.getByTestId('stat-icons');
-    expect(icons).toHaveAttribute('aria-hidden', 'true');
-    expect(icons.querySelectorAll('svg')).toHaveLength(3);
-  });
-
-  it('upcoming rows have none', () => {
-    renderIn('en', <MatchRow match={base} columns={['match_winner', 'total_goals']} />);
-    expect(screen.queryByTestId('stat-icons')).toBeNull();
+    expect(
+      document.body.querySelector(
+        'svg.lucide-table-2, svg.lucide-clipboard-list, svg.lucide-chart-column',
+      ),
+    ).toBeNull();
   });
 });
 

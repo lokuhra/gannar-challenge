@@ -186,7 +186,7 @@ function TabRow<T extends string>({
           className={cn(
             TAB,
             value === active
-              ? 'border-primary text-brand-300'
+              ? 'border-primary text-brand-300 hover:text-foreground'
               : 'border-transparent text-foreground-alt hover:text-foreground',
           )}
           onClick={() => {

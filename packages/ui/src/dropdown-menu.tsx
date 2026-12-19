@@ -27,7 +27,7 @@ export function DropdownMenuContent({
 }
 
 const ITEM =
-  'relative flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50';
+  'relative flex min-h-10 select-none items-center gap-2 rounded-md px-3 py-2 text-sm font-medium outline-none data-[highlighted]:bg-secondary data-[disabled]:opacity-50';
 
 export function DropdownMenuItem({
   className,

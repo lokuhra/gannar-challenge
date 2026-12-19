@@ -51,13 +51,16 @@ function PlayerHeader({
         >
           <MenuIcon />
         </button>
-        <span className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground lg:inline-flex">
-          <Trophy aria-hidden={true} className="size-4" />
-          {t('menu.sportsTab')}
-        </span>
         <Link
           href="/"
-          className="hidden rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"
+          className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring lg:inline-flex"
+        >
+          <Trophy aria-hidden={true} className="size-4" />
+          {t('menu.sportsTab')}
+        </Link>
+        <Link
+          href="/"
+          className="hidden rounded-md outline-none hover:opacity-80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:block"
         >
           <Wordmark label={t('common.appName')} className="h-7 w-auto text-foreground" />
         </Link>

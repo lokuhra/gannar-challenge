@@ -37,27 +37,56 @@
   --color-risk-blocked: color-mix(in srgb, var(--gnr-destructive-text) 80%, white);
 }
 
-/* Tailwind v4 dropped the pointer on buttons: restore it for everything clickable (T41e). */
+/* Tailwind v4 dropped the pointer on buttons: restore it here, once, for everything clickable (T41e, T103).
+   Components must not set their own cursor. */
 @layer base {
   button,
   [role='button'],
   [role='menuitem'],
+  [role='menuitemcheckbox'],
   [role='menuitemradio'],
   [role='option'],
   [role='tab'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='radio'],
+  [role='combobox'],
   a[href],
   summary,
   label[for],
+  label:has(input[type='checkbox'], input[type='radio']),
+  input[type='checkbox'],
+  input[type='radio'],
   select {
     cursor: pointer;
   }
 
-  button:disabled,
-  select:disabled,
+  :disabled,
+  label:has(input:disabled),
+  fieldset:disabled label,
   [aria-disabled='true'],
   [data-disabled] {
     cursor: not-allowed;
   }
+}
+
+/* tokens.css is unlayered, so what has to beat it lives outside the layers too (T103). */
+.gnr-btn:disabled {
+  cursor: not-allowed;
+}
+/* A card is not clickable: no hover rim on it. */
+.gnr-card:hover {
+  border-color: var(--gnr-border);
+}
+.gnr-input:is(button, select):enabled:hover {
+  border-color: var(--gnr-primary);
+}
+input:is([type='checkbox'], [type='radio']):enabled:hover {
+  filter: brightness(1.25);
+  outline: 1px solid var(--gnr-focus-ring);
+}
+.gnr-sidebar-item:hover {
+  filter: brightness(1.2);
 }
 
 /* Back office tables (T53): tokens.css clips the panel and fixes the columns, which squeezes them on a phone.

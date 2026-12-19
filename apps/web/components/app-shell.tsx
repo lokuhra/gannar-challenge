@@ -110,14 +110,17 @@ export function AppShell({
       <header className="gnr-header flex items-center gap-3 px-3 sm:px-4">
         <Link
           href={BACKOFFICE_PATH}
-          className="rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+          className="rounded-md outline-none hover:opacity-80 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
         >
           <Wordmark label={t('common.appName')} className="h-7 w-auto text-foreground" />
         </Link>
-        <span className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground sm:inline-flex">
+        <Link
+          href={BACKOFFICE_PATH}
+          className="hidden h-10 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring sm:inline-flex"
+        >
           <Gauge aria-hidden={true} className="size-4" />
           {t('nav.backoffice')}
-        </span>
+        </Link>
         <div className="ml-auto flex items-center gap-1.5">
           <LocaleSwitcher />
           {section === 'backoffice' ? <BackofficeAccountMenu /> : null}
