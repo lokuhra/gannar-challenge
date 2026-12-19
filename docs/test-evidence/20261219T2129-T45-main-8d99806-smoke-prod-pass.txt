@@ -1,0 +1,72 @@
+command:   node scripts/smoke-prod.ts --compose infra/prod/docker-compose.yml
+timestamp: 2026-12-19T21:29:17.117Z
+commit:    8d99806
+exit code: 0
+------------------------------------------------------------
+PASS  docker compose config is valid
+PASS  project name is gannar-challenge
+PASS  three api replicas and two web replicas
+PASS  every network and volume carries the label gannar=1
+PASS  stack reaches healthy (up --wait)
+PASS  GET /health through Caddy is 200
+PASS  GET /ready through Caddy is 200
+PASS  GET / serves the web app
+PASS  GET /metrics is not public
+PASS  play host: /backoffice is 404
+PASS  play host: /backoffice does not redirect
+PASS  play host: /backoffice/login is 404
+PASS  play host: /backoffice/login does not redirect
+PASS  play host: /api/backoffice/rules is 404
+PASS  play host: /api/backoffice/rules does not redirect
+PASS  play host: /api/simulation is 404
+PASS  play host: /api/simulation does not redirect
+PASS  play host: /v1/backoffice/auth/login is 404
+PASS  play host: /v1/backoffice/stream is 404
+PASS  play host: /v1/backoffice/rules is 404
+PASS  play host: a body above 64KiB is 413 (1)
+PASS  play host: a body above 64KiB is 413 (2)
+PASS  play host: a body above 64KiB is 413 (3)
+PASS  play host: the web pool serves after them
+PASS  back office host: / is 307
+PASS  back office host: /api/demo/match is 404
+PASS  back office host: /api/player/login is 404
+PASS  back office host: /api/wallet/bet is 404
+PASS  back office host: /v1/wallet/reserve is 404
+PASS  back office host: / redirects to /backoffice
+PASS  back office host: /health is 200
+PASS  back office host: /ready is 200
+PASS  back office host: /backoffice/login serves the app
+PASS  back office host: /api/simulation reaches the app (not 404)
+PASS  back office host: /metrics is 404
+PASS  play host: / serves the player front
+PASS  unknown host evil.example.com: / is 404
+PASS  unknown host evil.example.com: /health is 404
+PASS  unknown host play.smoke.test.evil.com: / is 404
+PASS  unknown host play.smoke.test.evil.com: /health is 404
+PASS  loopback host: /health is 200
+PASS  loopback host: /ready is 200
+PASS  loopback host: / is 404 (the app is not served)
+PASS  play host: /bets is 200
+PASS  back office host: /bets is 404
+PASS  play host: /live is 200
+PASS  back office host: /live is 404
+PASS  play host: /upcoming is 200
+PASS  back office host: /upcoming is 404
+PASS  play host: /match/M-smoke is 200
+PASS  back office host: /match/M-smoke is 404
+PASS  play host: /responsible-gaming is 200
+PASS  back office host: /responsible-gaming is 404
+PASS  play host: /icon.svg is 200
+PASS  back office host: /icon.svg is 200
+PASS  play host: /apple-icon.png is 200
+PASS  back office host: /apple-icon.png is 200
+PASS  POST /v1/demo/players is 201
+PASS  reserve answers 200
+PASS  replayed reserve returns the stored decision
+PASS  stake held once (available 95.00)
+PASS  api-1 stopped for the retry check
+PASS  20 POSTs with a replica down all answer 200 (body kept on retry)
+PASS  simulation route sets the sticky cookie
+PASS  12 simulation requests with the cookie hit one replica
+PASS  containers exist under the compose project
+SMOKE OK
