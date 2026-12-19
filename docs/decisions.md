@@ -811,6 +811,13 @@ No pair had more errors at 300. The price is a deeper queue, so a worse tail in 
 **Cost.** A raised event cap survives the reset on a sharded deployment. It cannot be lowered by hand either; it makes the system accept more liability on one event, and only a data step that rebalances the shards can undo it.
 **Discarded.** Letting the job change K (needs a data migration, D122); lowering the cap anyway (the sum of shards could pass it, CA-3); skipping the whole restore when the cap differs (the tiny maximum stake would stay); a SQL path that bypasses the validation (the reset must stay validated and audited).
 
+
+## D152 - The public-URL load test is paced under the BFF per-address limit, 5 req/s by default (2026-12-19, T61, lane A)
+
+**Decision.** `loadtest/k6/src/public-load.ts` (`node loadtest/run.ts public --url https://host`) drives the browser routes only, from one source address, at 60 iterations a minute of 5 requests (5 req/s, 53% of the per-replica limit) for 3 minutes; the runner refuses above 80% of the limit (92 iterations a minute). 429 is counted apart (`rate_limited`, share under 1%), every other non-200 is an error (`unexpected_errors` == 0), bet and settle p99 < 300 ms.
+**Why.** The brief example of 60 req/s cannot be met from one address: 300 requests a minute per web replica and two replicas give 600 a minute, 10 req/s at the very most (`limits.ts`, D913), and the login limit (20 a minute per replica, D149) caps the virtual users at one login each. Above the limit the run would measure the limiter. More load means more source addresses, not a higher rate.
+**Discarded.** Raising or bypassing the limits for the test (it must exercise the production configuration); a scenario through the provider API (needs the key, which a browser cannot reach, and is T16's job); one login per iteration (blows the login limit).
+
 ## D931 - Request bodies are capped at 64 KiB at the edge and in the web app (2026-12-19, T40 finding S2, lane B)
 
 **Decision.** Caddy sets `request_body { max_size 64KiB }` on the web routes and on the API routes of both hosts; the BFF (`lib/bff.ts`) and the player handlers read the body through `lib/request-body.ts`, which counts the bytes while reading (so a chunked body with no `content-length` is cut too) and answers `413 VALIDATION_FAILED`. Same ceiling as the API (`conventions/05`). `smoke-prod` sends three oversized bodies (two web replicas) and checks the pool still serves after them.
@@ -869,3 +876,4 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Checked and fine:** no sideways scroll anywhere else (30 player and 30 back-office page/locale/width combinations), every empty state has a sentence, wrong login and rejected bets read as sentences in all three languages (all 19 reason and 13 error codes have a text in en/es/pt; no raw code can show), account menu and reset (disabled with the reason when not needed), event page, my bets, simulator, players, rules, operations, responsible gaming.
 **Left as is (noted):** the anonymous `GET /api/player/me` returns 401 on every page, which shows as one red line in the browser console; it is how the session probe works and the page handles it. Date inputs show the browser's `mm/dd/yyyy` placeholder whatever the language (native control).
 EOF
+
