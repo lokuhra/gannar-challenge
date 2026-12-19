@@ -8,6 +8,7 @@ const sample = (route: string, ms: number, extra: Partial<Sample> = {}): Sample 
   ms,
   ttfbMs: ms,
   isNewConnection: false,
+  connectMs: 0,
   ray: '',
   serverTiming: '',
   ...extra,
@@ -59,6 +60,34 @@ describe('public latency report (T59, CA-5)', () => {
     ];
     expect(report(samples).isWithinBudget).toBe(true);
   });
+});
+
+describe('public latency report: connection time (T75)', () => {
+  it('reports the time to connect apart from the wait for the first byte', () => {
+    const fresh = (connectMs: number, ttfbMs: number): Sample =>
+      sample('wallet', connectMs + 20, { isNewConnection: true, connectMs, ttfbMs });
+    const samples = [
+      ...many('wallet', 30, 50),
+      fresh(280, 300),
+      fresh(250, 270),
+      ...many('bet', 40, 5),
+    ];
+    const text = report(samples).lines.join('\n');
+    expect(text).toContain(
+      '| route | new conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |',
+    );
+    expect(text).toContain('| wallet | 2 | 250 | 280 | 20 |');
+    expect(text).not.toContain('| bet | 0 |');
+  });
+
+  it('shows the connect time of a slow request and keeps the verdict on the full time', () => {
+    const slow = sample('wallet', 340, { isNewConnection: true, connectMs: 300, ttfbMs: 340 });
+    const text = report([...many('bet', 50, 3), slow]).lines.join('\n');
+    expect(text).toContain('(ttfb 340, connect 300, new connection');
+    expect(report([...many('bet', 50, 3), ...many('settle', 50, 3), slow]).isWithinBudget).toBe(
+      false,
+    );
+  });
 
   it('lists every slow request with what is needed to find it in the server logs', () => {
     const slow = sample('settle', 846, {
@@ -69,7 +98,7 @@ describe('public latency report (T59, CA-5)', () => {
     });
     const text = report([...many('bet', 50, 3), slow]).lines.join('\n');
     expect(text).toContain(
-      '2026-12-18T16:00:01.000Z settle 200 846 ms (ttfb 840, new connection, ray abc123-BOG)',
+      '2026-12-18T16:00:01.000Z settle 200 846 ms (ttfb 840, connect 0, new connection, ray abc123-BOG)',
     );
     expect(text).not.toContain(' bet 200 50 ms');
   });

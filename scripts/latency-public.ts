@@ -10,6 +10,7 @@
 // out, so what is left is ours: BFF, API and database.
 import http from 'node:http';
 import https from 'node:https';
+import { allBettable, betSlipOf, type ProbeMatch } from './latency-probe.ts';
 import { report, type Sample } from './latency-report.ts';
 
 const args = process.argv.slice(2);
@@ -42,6 +43,8 @@ interface Answer {
   text: string;
   ms: number;
   ttfbMs: number;
+  /** Until TCP and TLS were ready; 0 on a reused connection. */
+  connectMs: number;
   isNewConnection: boolean;
 }
 
@@ -53,6 +56,7 @@ function send(method: string, route: string, body?: string): Promise<Answer> {
   if (body !== undefined) headers['content-type'] = 'application/json';
   return new Promise((resolve, reject) => {
     const started = performance.now();
+    let connectMs = 0;
     const request = transport.request(`${base}${route}`, { method, headers, agent }, (response) => {
       const ttfbMs = performance.now() - started;
       const chunks: Buffer[] = [];
@@ -65,8 +69,16 @@ function send(method: string, route: string, body?: string): Promise<Answer> {
           text: Buffer.concat(chunks).toString('utf8'),
           ms: performance.now() - started,
           ttfbMs,
+          connectMs,
           isNewConnection: !request.reusedSocket,
         });
+      });
+    });
+    // A socket still connecting is a new connection: note when it is ready (TLS handshake included).
+    request.on('socket', (socket) => {
+      if (request.reusedSocket) return;
+      socket.once(isTls ? 'secureConnect' : 'connect', () => {
+        connectMs = performance.now() - started;
       });
     });
     request.setTimeout(30_000, () => request.destroy(new Error(`timeout: ${method} ${route}`)));
@@ -86,7 +98,7 @@ async function call(name: string, method: string, route: string, body?: unknown)
     const split = pair.indexOf('=');
     if (split > 0) cookies.set(pair.slice(0, split), pair.slice(split + 1));
   }
-  const { status, ms, ttfbMs, isNewConnection } = answer;
+  const { status, ms, ttfbMs, connectMs, isNewConnection } = answer;
   samples.push({
     route: name,
     at,
@@ -94,6 +106,7 @@ async function call(name: string, method: string, route: string, body?: unknown)
     ms,
     ttfbMs,
     isNewConnection,
+    connectMs,
     ray: header(answer.headers['cf-ray']),
     serverTiming: header(answer.headers['server-timing']),
   });
@@ -116,34 +129,55 @@ async function probe(): Promise<void> {
   await call('probe-health', 'GET', '/health');
 }
 
-interface Match {
-  matchId: string;
-  markets?: { market: string; selections: { selectionId: string; odds: string }[] }[];
+/**
+ * The BFF takes only catalogue matches, open and before kickoff, at the price shown (T68, D929): the probe lists the
+ * catalogue once, goes round the matches that are PRE and reads each one fresh before betting on it. A new key
+ * per bet, so every bet is a real one; a bet that is not accepted makes the next round list the catalogue again.
+ */
+let candidates: string[] = [];
+let turn = 0;
+
+async function refreshCandidates(): Promise<void> {
+  const list = (await call('matches', 'GET', '/api/demo/matches')) as ProbeMatch[] | null;
+  candidates = allBettable(Array.isArray(list) ? list : []).map((item) => item.matchId);
+  turn = 0;
+  await sleep(gap);
 }
 
 async function round(): Promise<void> {
   await probe();
-  const match = (await call('match', 'GET', '/api/demo/match')) as Match | null;
+  if (candidates.length === 0) await refreshCandidates();
+  const matchId = candidates[turn++ % Math.max(candidates.length, 1)];
+  const match =
+    matchId === undefined
+      ? null
+      : ((await call(
+          'match',
+          'GET',
+          `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
+        )) as ProbeMatch | null);
   await sleep(gap);
-  const market = match?.markets?.[0];
-  const selection = market?.selections[0];
-  if (match !== null && market !== undefined && selection !== undefined) {
-    // The BFF never places at a price the player has not seen, and a retried key is the same bet (T68, T69).
-    const bet = (await call('bet', 'POST', '/api/wallet/bet', {
-      key: crypto.randomUUID(),
-      matchId: match.matchId,
-      stake: '1.00',
-      picks: [{ market: market.market, selectionId: selection.selectionId, odds: selection.odds }],
-    })) as { decision?: string; ticket?: string; reasonCodes?: string[] } | null;
+  const [open] = match === null ? [] : allBettable([match]);
+  if (open === undefined) {
+    candidates = []; // gone live or locked since the list: look again next round
+  } else {
+    const bet = (await call(
+      'bet',
+      'POST',
+      '/api/wallet/bet',
+      betSlipOf(open, crypto.randomUUID()),
+    )) as { decision?: string; ticket?: string; reasonCodes?: string[] } | null;
     const decision = `${String(bet?.decision)} ${(bet?.reasonCodes ?? []).join(',')}`.trim();
     decisions.set(decision, (decisions.get(decision) ?? 0) + 1);
     await sleep(gap);
     if (bet?.decision === 'ACCEPTED' && bet.ticket) {
       await call('settle', 'POST', '/api/wallet/settle', {
-        matchId: match.matchId,
+        matchId: open.matchId,
         tickets: [bet.ticket],
       });
       await sleep(gap);
+    } else {
+      candidates = [];
     }
   }
   await call('wallet', 'GET', '/api/demo/wallet');

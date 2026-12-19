@@ -9,6 +9,8 @@ export interface Sample {
   /** Time to the response headers; the rest of `ms` is the body. */
   readonly ttfbMs: number;
   readonly isNewConnection: boolean;
+  /** Time until the connection (TCP and TLS) was ready; 0 on a reused connection. Part of `ttfbMs`. */
+  readonly connectMs: number;
   /** Cloudflare `cf-ray` (request id and edge location); empty when the request did not cross it. */
   readonly ray: string;
   readonly serverTiming: string;
@@ -51,6 +53,30 @@ function routeRow(route: string, samples: readonly Sample[]): string {
   return `| ${route} | ${String(sorted.length)} | ${quantiles(sorted, [50, 95, 99, 100])} | ${String(slow)} | ${String(fresh)} |`;
 }
 
+/**
+ * New connections apart from the rest: the time to connect (client side, TLS included) against the wait for the
+ * first byte once connected, so a slow handshake is not read as a slow server (T75).
+ */
+function connectionLines(byRoute: ReadonlyMap<string, readonly Sample[]>): string[] {
+  const rows: string[] = [];
+  for (const [route, samples] of byRoute) {
+    const fresh = samples.filter((item) => item.isNewConnection);
+    if (fresh.length === 0) continue;
+    const connect = sortedBy(fresh.map((item) => item.connectMs));
+    const wait = sortedBy(fresh.map((item) => item.ttfbMs - item.connectMs));
+    rows.push(
+      `| ${route} | ${String(fresh.length)} | ${quantiles(connect, [50, 99])} | ${quantiles(wait, [99])} |`,
+    );
+  }
+  if (rows.length === 0) return [];
+  return [
+    '',
+    '| route | new conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |',
+    '|---|---:|---:|---:|---:|',
+    ...rows,
+  ];
+}
+
 function serverTimingLines(byRoute: ReadonlyMap<string, readonly Sample[]>): string[] {
   const lines: string[] = [];
   for (const [route, samples] of byRoute) {
@@ -80,7 +106,7 @@ function slowLines(samples: readonly Sample[]): string[] {
   const slow = samples.filter((item) => item.ms >= BUDGET_MS);
   const lines = slow.slice(0, SLOW_LISTED).map((item) => {
     const connection = item.isNewConnection ? 'new connection' : 'reused connection';
-    const detail = `ttfb ${item.ttfbMs.toFixed(0)}, ${connection}, ray ${item.ray || '-'}`;
+    const detail = `ttfb ${item.ttfbMs.toFixed(0)}, connect ${item.connectMs.toFixed(0)}, ${connection}, ray ${item.ray || '-'}`;
     return `${item.at} ${item.route} ${String(item.status)} ${item.ms.toFixed(0)} ms (${detail})`;
   });
   if (slow.length > SLOW_LISTED) lines.push(`... ${String(slow.length - SLOW_LISTED)} more`);
@@ -103,6 +129,7 @@ export function report(samples: readonly Sample[]): { lines: string[]; isWithinB
     `| route | n | p50 ms | p95 ms | p99 ms | max ms | >= ${String(BUDGET_MS)} ms | new conn. |`,
     '|---|---:|---:|---:|---:|---:|---:|---:|',
     ...[...byRoute].map(([route, list]) => routeRow(route, list)),
+    ...connectionLines(byRoute),
     ...serverTimingLines(byRoute),
     ...slowLines(samples),
     '',
