@@ -1,6 +1,6 @@
 # Diagram 1 - System: components, bet journey and failures
 
-Sources: `specs/003-wallet-api.md` (money model, idempotency, out-of-order), `specs/005-deploy-and-ops.md` (topology, chaos plan), `specs/002-risk-model.md` (hard limits under the wallet lock), decisions D913 (player BFF), D914 and D916 (two hostnames), D917 (sportsbook pages). Every arrow was checked against `infra/prod/docker-compose.yml`, `infra/prod/caddy/Caddyfile`, `apps/web` and `apps/api/src` (see the last section for what the first drawing got wrong). Rendered SVGs sit next to this file (`01-system-1.svg` ... `01-system-11.svg`, in the order of the diagrams below; regenerate with the command in `docs/test-evidence/*-T20-diagram1-*.txt`, which uses `puppeteer-config.json` to point mermaid-cli at the container's Playwright Chromium).
+Sources: `specs/003-wallet-api.md` (money model, idempotency, out-of-order), `specs/005-deploy-and-ops.md` (topology, chaos plan), `specs/002-risk-model.md` (hard limits under the wallet lock), decisions D913 (player BFF), D914 and D916 (two hostnames), D917 (sportsbook pages), D924 and D925 (player login and top-up), D134 to D138 (closed events, per-player outcomes), D142 (liability shards), D144 (back-office role), D145 (risk outbox), D928 (operations view). Every arrow was checked against `infra/prod/docker-compose.yml`, `infra/prod/caddy/Caddyfile`, `apps/web` and `apps/api/src` (see the last section for what the first drawing got wrong). Rendered SVGs sit next to this file (`01-system-1.svg` ... `01-system-11.svg`, in the order of the diagrams below; regenerate with the command in `docs/test-evidence/*-T20-diagram1-*.txt`, which uses `puppeteer-config.json` to point mermaid-cli at the container's Playwright Chromium).
 
 ## 1. Components
 
@@ -60,7 +60,7 @@ flowchart LR
     Internal --> Api1
     Internal --> Api2
     Internal --> Api3
-    Api1 --> PG
+    Api1 -->|"two pools:<br/>gannar_api (money),<br/>gannar_bo (back office)"| PG
     Api2 --> PG
     Api3 --> PG
     Migrate --> PG
@@ -69,6 +69,8 @@ flowchart LR
     PG -.-> Api2
     PG -.-> Api3
 ```
+
+**Database roles** (D124, D144): `migrate` runs as the owner (`POSTGRES_PASSWORD`). Each API opens two pools: `gannar_api` (`APP_DB_PASSWORD`) for the money path, demo and risk, and `gannar_bo` (`BACKOFFICE_DB_PASSWORD`), a member of the `gannar_backoffice` group, for the back office: it reads, publishes rules and sets overrides, and cannot write wallets, ledger, bets or operations, nor run a money function. Other secrets from `infra/prod/.env`: `PROVIDER_API_KEY`, `DEMO_RESULT_SECRET`, `DEMO_SESSION_SECRET`, `PLAYER_JWT_SECRET`.
 
 The same Caddy answers both hostnames; what each host may reach (the app checks again in `apps/web/proxy.ts`, same list `HOST_ROUTES`, D914 and D916):
 
@@ -102,23 +104,30 @@ What lives inside one API instance and the database call it makes:
 ```mermaid
 flowchart TB
     Req["HTTP request"] --> Parse["Fastify + zod pipe<br/>parse and validate"]
-    Parse --> Guard["Guard per route, no global guard:<br/>ProviderKeyGuard (wallet, demo; constant-time compare)<br/>SessionGuard (back office, by role)<br/>@Public(): login, health, ready, metrics"]
+    Parse --> Guard["Guard per route, no global guard:<br/>ProviderKeyGuard (wallet, demo, player login; constant-time compare)<br/>SessionGuard (back office, by role)<br/>@Public(): login, health, ready, metrics"]
     Guard --> Pure["TypeScript pure checks<br/>payout mismatch, odds range, selection count<br/>(cached rule set)"]
     Pure --> Fn["ONE round trip: PL/pgSQL wallet_reserve / debit / settle / cancel"]
 
     subgraph Tx["Single transaction in PostgreSQL"]
+        Closing["demo legs only: per-player advisory lock,<br/>closed_events -> EVENT_CLOSED"]
         Idem["INSERT ... ON CONFLICT<br/>idempotency key (operation, reserveId)"]
         Lock["SELECT ... FOR UPDATE<br/>wallet row"]
-        Limits["Hard limits vs stored level<br/>+ event liability (K=1 row per event by default)"]
-        Write["ledger (append-only), bet,<br/>decision rows"]
-        Idem --> Lock --> Limits --> Write
+        Limits["Hard limits vs stored level<br/>+ event liability<br/>(K shard rows per event, see below)"]
+        Write["ledger (append-only), bet,<br/>decision and risk_outbox rows"]
+        Closing --> Idem --> Lock --> Limits --> Write
     end
 
-    Fn --> Idem
+    Fn --> Closing
     Write --> Resp["jsonb response stored with<br/>hash of canonical payload"]
     Resp --> Out["2xx only after COMMIT"]
     Out --> Metrics["/metrics stage histograms<br/>JSON decision log line"]
+    Out --> Risk["after the commit: apply the risk_outbox event<br/>(delete it and update player_risk in one transaction)"]
+    Sweeper["RiskOutboxJob, every replica, every 2 s<br/>picks up events older than 3 s"] --> Risk
 ```
+
+**Event liability shards** (D016, D142): the seeded rule set has `eventLiabilityShards: 1` (one counter row per event). For a hot event, the owner script `apps/api/db/ops/shard-event-liability.sql` publishes the same rules with K = 8 (each shard capped at floor(cap / 8)); `deploy.sh` does not run it, so a deployment has K = 1 until someone does.
+
+**Risk counters** (D145): the money transaction writes one `risk_outbox` row, so an event exists exactly when the money committed; a crash delays the update by a few seconds, never loses it. An event that fails 5 times goes to `risk_outbox_dead`.
 
 ## 2. Bet journey: reserve -> debit -> settle, with retries
 
@@ -228,67 +237,70 @@ sequenceDiagram
     end
 ```
 
-### 2.2 The player front: the same journey through the BFF (D913, D128)
+### 2.2 The player front: login, then the same journey through the BFF (D913, D924, D925, D134, D137)
 
-The browser never holds the provider key and never names a player. Only these BFF routes exist for it: `POST /api/demo/session`, `GET /api/demo/match`, `GET /api/demo/wallet`, `GET /api/demo/bets`, `POST /api/demo/signout`, `POST /api/wallet/bet`, `POST /api/wallet/settle`. Every one first applies the per-IP limit (300 requests/min per web replica, 30 new demo players/hour), and every write refuses a cross-site request (`Sec-Fetch-Site` / `Origin`).
+The browser never holds the provider key and never names a player. There is no sign-up and no anonymous session: five fixed demo accounts `player1`..`player5` (public password, simulated money). Only these BFF routes exist for it:
+
+- Session: `POST /api/player/login`, `GET /api/player/me`, `POST /api/player/logout`, `POST /api/player/logout-all`, `POST /api/player/topup`.
+- Views: `GET /api/demo/match`, `GET /api/demo/matches` (public, a visitor sees a neutral "preview" timeline), `GET /api/demo/wallet`, `GET /api/demo/bets` (session).
+- Money: `POST /api/wallet/bet`, `POST /api/wallet/settle` (session).
+
+Every one first applies the per-IP limit of its web replica, and every write refuses a cross-site request (`Sec-Fetch-Site` / `Origin`).
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant B as Player browser
-    participant C as Caddy (PLAY_HOST)
     participant W as web replica (BFF)
-    participant I as Caddy :8081 (internal)
     participant A as API instance
     participant D as PostgreSQL
 
-    B->>C: POST /api/demo/session
-    C->>W: web pool (round robin)
-    W->>I: POST /v1/demo/players (provider key)
-    I->>A: api pool
-    A->>D: create demo player, 1,000.00 USD
-    A-->>W: player web-<24 hex>
-    W-->>B: 200 + Set-Cookie __Host-demo_player=id.HMAC (HttpOnly, Secure, SameSite=Strict)
+    Note over W,A: every BFF to API call goes through Caddy :8081 with the provider key
+    B->>W: POST /api/player/login {username, password}
+    W->>A: POST /v1/demo/players/login
+    A->>D: argon2id check, shared login limiter
+    A-->>W: player, token version, balance
+    W-->>B: 200 + Set-Cookie __Host-player_session (HS256 JWT, 8 h, HttpOnly, Secure, SameSite=Lax)
 
     B->>W: POST /api/wallet/bet {matchId, stake, picks} (cookie)
-    Note over W: verify cookie HMAC, per-IP limit, cross-site check,<br/>strict schema (max 3 picks, one per market)
-    W->>I: GET /v1/demo/match?matchId (odds come from the server)
-    I->>A: api pool
-    A-->>W: match with deterministic odds
+    W->>A: GET /v1/demo/players/{id}/auth?jti= (token version, revoked?)
+    A->>D: one indexed read (players, player_revoked_tokens)
+    W->>A: GET /v1/demo/match?matchId (odds come from the server, the player's own timeline)
     Note over W: payout = bigint helper expectedPayout, no float
-    W->>I: POST /v1/wallet/reserve (reserveId W-uuid, provider key)
-    I->>A: api pool
-    A->>D: wallet_reserve (the flow of section 2)
-    D-->>A: ACCEPTED or REJECTED
+    W->>A: POST /v1/wallet/reserve (reserveId W-uuid)
+    A->>D: wallet_reserve (section 2, a closed event is rejected EVENT_CLOSED)
     A-->>W: decision
     alt ACCEPTED
-        W->>I: POST /v1/wallet/debit (same reserveId)
-        I->>A: api pool
+        W->>A: POST /v1/wallet/debit (same reserveId)
         A->>D: wallet_debit
-        A-->>W: DEBITED, balance
         W-->>B: ACCEPTED + signed ticket (bet, stake, payout, picks)
     else REJECTED
         W-->>B: REJECTED + reason code, nothing debited
     end
 
-    B->>W: POST /api/wallet/settle {matchId, tickets} (up to 50)
-    Note over W: every ticket must verify, belong to this player and this match, else 403 before any API call
-    W->>I: POST /v1/demo/matches/{id}/results
-    I->>A: api pool
-    A-->>W: match results
+    B->>W: POST /api/wallet/settle {matchId, tickets}
+    Note over W: every ticket must verify, belong to this player and this match, else 403 before any money call
+    loop each ticket: outcome of that bet only
+        W->>A: POST /v1/demo/matches/{id}/results {playerId, reserveId}
+        A-->>W: outcome of the bet's own selection (per-player timeline)
+    end
     loop each ticket, in order, stop at the first failure
-        W->>I: POST /v1/wallet/settle (WON = signed payout, LOST = 0.00)
-        I->>A: api pool
-        A->>D: wallet_settle
+        W->>A: POST /v1/wallet/settle (WON = signed payout, LOST = 0.00)
+        A->>D: wallet_settle, same transaction writes closed_events (player, event, instance)
         A-->>W: SETTLED or stored response (idempotent replay)
     end
-    W-->>B: results + settled bets + balance
+    W-->>B: outcomes of own picks + settled bets + balance
 
-    B->>W: POST /api/demo/signout
-    W-->>B: 204 + cookie expired (next visit = a new demo player)
+    B->>W: POST /api/player/logout
+    W->>A: PUT /v1/demo/players/{id}/revoked-tokens/{jti}
+    W-->>B: 204 + cookie expired
 ```
 
-The operator console uses a different BFF on the other host: `/api/backoffice/*` relays to `/v1/backoffice/*` with the operator session cookie only (never the provider key), and `/api/simulation*` runs the simulator inside the web replica that started the run (sticky route).
+**Demo outcomes are per player** (D137): a match timeline is drawn from `HMAC(DEMO_RESULT_SECRET, matchId, instance, playerId)`, so what one account learns says nothing about another's. **A settled demo event is closed for that player** (`closed_events`, D134, D137): `wallet_reserve` rejects a new leg on it with `EVENT_CLOSED`; a per-player advisory lock serialises the reserve with the settle (D138).
+
+**Logout and refill:** logout revokes one token id (`player_revoked_tokens`); "log out everywhere" raises `players.token_version`. The top-up is a ledger row (`DEMO_TOPUP`, under the wallet lock, D925), so reconciliation holds. Secrets: `PLAYER_JWT_SECRET` signs the session, `DEMO_SESSION_SECRET` signs the bet tickets, both equal on the two web replicas.
+
+The operator console uses a different BFF on the other host: `/api/backoffice/*` relays to `/v1/backoffice/*` with the operator session cookie only (never the provider key), and `/api/simulation*` runs the simulator inside the web replica that started the run (sticky route). Its live operations page reads `GET /v1/backoffice/operations`: the last 5 minutes of the decision log (rate, p50/p95/p99 per stage, rejections, slowest ten), not `/metrics` (D928).
 
 ## 3. Failure scenarios
 
@@ -405,6 +417,8 @@ sequenceDiagram
 | One cloudflared connector dies | The other connector of the same tunnel keeps both hostnames up | Nothing touches money: the tunnel carries requests, Caddy and the API decide | 005 (T41 deploy, `*-T41-deploy-bosgame-*`) |
 | One web replica dies | Caddy health probe (`/`, 2 s) drops it, the failed attempt is retried on the other replica (3 s window); a simulator run started on it is lost (sticky cookie, D907) | The BFF holds no money state: bets are idempotent API calls, tickets are signed and the browser keeps them | D907, D913 |
 | Player BFF abused (forged ticket, other player, cross-site POST, flood) | `403`, `429` or a cross-site refusal before any API call | Session cookie and tickets are HMAC-signed, writes check `Sec-Fetch-Site`/`Origin`, per-IP limit; the money rules still hold in the API | D913 |
+| Crash between the money commit and the risk update | The sweeper of any replica applies the `risk_outbox` row | The event was written in the money transaction and is deleted in the one that counts it (exactly once) | D145, `apps/api/test/risk/risk-outbox.test.ts` |
+| Flaw in the operator API | It can only use the `gannar_backoffice` role | No write on wallets, ledger, bets or operations, no money functions | D144, `apps/api/test/db/backoffice-role.test.ts` |
 | Operator route probed on the player host | Bare 404 from Caddy (and from `proxy.ts`) | Two independent layers, one list (`HOST_ROUTES`), parsed against the Caddyfile by a test | D914, D916 |
 | Postgres is a single node | Known single point of failure on the BOSGAME host | The AWS design (diagram 2) uses Multi-AZ RDS; documented in the README | spec 005 |
 
@@ -435,7 +449,7 @@ flowchart LR
 | One public host; Caddy sends everything to api or web | Two hostnames on one tunnel, Caddy routes by `Host`: play host deny-list (`@operator` 404), back office host allowlist, loopback host answers `/health` and `/ready` only, unknown host 404 (`Caddyfile`, D914, D916) | Components diagram and the host routing diagram |
 | `Web -> Caddy` as one arrow | The web replicas call an internal, unpublished Caddy listener `:8081` that serves only `/v1/*` and appends the replica to `X-Forwarded-For` | Components diagram |
 | Caddy published as the stack's edge | `127.0.0.1:8580` only; the tunnel reaches `proxy:80` on the `edge` network; `app` and `db` networks are internal | Components diagram |
-| Event liability in K=16 shards | K=1 row per event by default (D016, `eventLiabilityShards: 1` in rule set v1); D010's 16 was replaced | Inside-one-API diagram |
+| Event liability in K=16 shards | K=1 row per event in rule set v1 (D016); K=8 only through the owner script (D142); D010's 16 was replaced | Inside-one-API diagram |
 | `HOLD_TTL` (120 s) | It is `holdTtlSeconds` of the active rule set (120 in v1), read by `wallet_reserve` | Section 2 |
 | Table `dead_letter` | Table `dead_letters`, reason `INBOX_EXPIRED` (also `RESERVE_REJECTED`) | Section 2.1 |
 | "Guard: provider key" for every route | No global guard: `ProviderKeyGuard` (wallet, demo), `SessionGuard` (back office), explicit `@Public()` on login, health, ready, metrics (D129) | Inside-one-API diagram |

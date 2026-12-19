@@ -395,3 +395,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the operator login (argon2id, uniform failure, Postgres limiter) as the model for the API side; `jose` for the JWT; a seeded `e2e-*` account per test so balances stay isolated; the real-API test stack to prove a token dies at logout.
 - **Discarded:** a session table, SameSite=Strict, a hard lockout, a short token life instead of revocation (D924). A first attempt shared the limiter counters with the operators; the scope prefix fixed it.
 - **Verified:** red runs `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, then green; API suite 602 tests, web player tests with the real API, e2e (login, logout, redirect back, axe), quality, smoke-prod.
+
+## T62: diagrams up to date (lane B, 2026-12-18)
+
+- **Used:** the compose file, deploy.sh, BFF route files and decisions D134-D145, D924-D928 as the facts; a consistency test (apps/web/test/diagrams-consistency.test.ts) written first.
+- **Discarded:** the K = 16 and "the deploy runs the shard script" assumptions: deploy.sh does not run it, so the diagram says so.
+- **Verified:** *-T62-diagrams-red-FAIL.txt then *-T62-diagrams-green-pass.txt; renders *-T62-render-diagram1-pass.txt and *-T62-render-diagram2-pass.txt (a first render failed on a semicolon in a mermaid message).
