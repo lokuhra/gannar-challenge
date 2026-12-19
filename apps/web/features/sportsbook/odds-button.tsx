@@ -115,8 +115,8 @@ export function OddsButton({
       className={cn(
         'ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring',
         active
-          ? 'bg-primary text-foreground'
-          : 'bg-secondary text-foreground-alt hover:bg-secondary-hover',
+          ? 'bg-primary text-foreground enabled:hover:brightness-125'
+          : 'bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover',
         locked && 'opacity-50',
         variant === 'card'
           ? 'flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center'

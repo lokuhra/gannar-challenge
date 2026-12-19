@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartColumn, ChevronDown, ChevronsRight, ClipboardList, Star, Table2 } from 'lucide-react';
+import { ChevronDown, ChevronsRight, Star } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
@@ -32,21 +32,6 @@ export function StarButton({ itemKey, name }: { itemKey: string; name: string })
     >
       <Star aria-hidden={true} className={cn('size-4', active && 'fill-current text-brand-300')} />
     </button>
-  );
-}
-
-/** Scoreboard, lineup and stats of the reference live rows; decorative until those pages exist. */
-function StatIcons(): ReactElement {
-  return (
-    <span
-      data-testid="stat-icons"
-      aria-hidden="true"
-      className="ml-auto flex items-center gap-2 text-muted-foreground"
-    >
-      <Table2 className="size-4" />
-      <ClipboardList className="size-4" />
-      <ChartColumn className="size-4" />
-    </span>
   );
 }
 
@@ -232,14 +217,8 @@ export function MatchRow({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <StarButton itemKey={matchKey(match.matchId)} name={name} />
           <When match={match} />
-          {match.isLive ? <StatIcons /> : null}
           {match.competition === undefined ? null : (
-            <span
-              className={cn(
-                'flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground',
-                !match.isLive && 'ml-auto',
-              )}
-            >
+            <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
               <CountryFlag code={match.countryCode} />
               <span>{labels.league(match.competition, match.countryCode)}</span>
             </span>

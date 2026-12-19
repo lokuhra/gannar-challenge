@@ -21,7 +21,7 @@ function CardHeader({ match }: { match: DemoMatch }): ReactElement {
   return (
     <Link
       href={`/match/${encodeURIComponent(match.matchId)}`}
-      className="flex flex-col gap-1 rounded-md outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
+      className="flex flex-col gap-1 rounded-md outline-none hover:bg-secondary hover:text-brand-300 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"
     >
       <span className="flex items-center gap-2 text-sm font-bold">
         <BallIcon className="size-4 shrink-0" />

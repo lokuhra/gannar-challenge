@@ -1,0 +1,334 @@
+command:   scripts\pnpm.cmd --filter web e2e pointer --project=en
+timestamp: 2026-12-19T19:02:47.055Z
+commit:    34102db
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test pointer --project\=en
+
+
+Running 3 tests using 1 worker
+
+  ✘  1 [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page (29.4s)
+  ✘  2 [en] › e2e/pointer.spec.ts:187:1 › the player login and the phone drawers (4.4s)
+  ✘  3 [en] › e2e/pointer.spec.ts:202:1 › the back office: every page, its dialogs and filters (4.1m)
+
+
+  1) [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page ────────
+
+    Error: upcoming list with a pick
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 10
+
+    - Array []
+    + Array [
+    +   "no hover: a \"\"",
+    +   "no hover: a \"Upcoming matches\"",
+    +   "no hover: a \"19/12 · 14:00Italy - Serie AFC Empoli Al\"",
+    +   "no hover: button \"FC Empoli Alta5.78\"",
+    +   "no hover: button \"Today20\"",
+    +   "no hover: button \"First market column\"",
+    +   "no hover: button \"Slip\"",
+    +   "no hover: button \"My bets\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:151:3
+
+    Error: market select
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "cursor default: div \"1X2\"",
+    +   "cursor default: div \"Both teams to score\"",
+    +   "cursor default: div \"Most corners\"",
+    +   "cursor default: div \"Double chance\"",
+    +   "cursor default: div \"Total goals 2.5\"",
+    +   "cursor default: div \"First half winner\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:155:3
+
+    Error: account menu
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "cursor default: a \"See all my bets\"",
+    +   "cursor default: div \"Reset demo balance\"",
+    +   "cursor default: div \"Log out everywhere\"",
+    +   "cursor default: div \"Log out\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:164:3
+
+    Error: language menu
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "cursor default: div \"English\"",
+    +   "cursor default: div \"Español\"",
+    +   "cursor default: div \"Português\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:172:3
+
+    Error: event page
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no hover: a \"Football\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:177:3
+
+    Error: /
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "pointer on disabled button \"Place bet\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:183:5
+
+    Error: /live
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "pointer on disabled button \"Place bet\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:183:5
+
+    Error: /responsible-gaming
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no hover: a \"Responsible gaming\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:183:5
+
+    Error Context: e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/pointer-the-player-front-lists-slip-menus-and-event-page-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/pointer.spec.ts:187:1 › the player login and the phone drawers ─────────────────────
+
+    Error: /login
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no hover: a \"\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:190:3
+
+    Error: menu drawer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no hover: a \"Upcoming matches\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:196:3
+
+    Error: slip sheet
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "no hover: button \"Slip\"",
+    +   "no hover: button \"My bets\"",
+    +   "pointer on disabled button \"Place bet\"",
+    + ]
+
+      128 |   await page.mouse.move(0, 0);
+      129 |   expect(seen, `${where}: nothing clickable found`).toBeGreaterThan(0);
+    > 130 |   expect.soft(problems, where).toEqual([]);
+          |                                ^
+      131 | }
+      132 |
+      133 | async function expectNoViolations(page: Page): Promise<void> {
+        at expectClickable (/work/apps/web/e2e/pointer.spec.ts:130:32)
+        at /work/apps/web/e2e/pointer.spec.ts:199:3
+
+    Error Context: e2e/.results/pointer-the-player-login-and-the-phone-drawers-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/pointer-the-player-login-and-the-phone-drawers-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/pointer-the-player-login-and-the-phone-drawers-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [en] › e2e/pointer.spec.ts:202:1 › the back office: every page, its dialogs and filters ───────
+
+    Test timeout of 240000ms exceeded.
+
+    Error: page.waitForLoadState: Test timeout of 240000ms exceeded.
+
+      206 |   await expectClickable(app, 'back office login');
+      207 |   await signIn(app, t, 'operator');
+    > 208 |   await app.waitForLoadState('networkidle');
+          |             ^
+      209 |   await expectClickable(app, 'overview');
+      210 |
+      211 |   await open(app, '/backoffice/players');
+        at /work/apps/web/e2e/pointer.spec.ts:208:13
+
+    Error Context: e2e/.results/pointer-the-back-office-every-page-its-dialogs-and-filters-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/pointer-the-back-office-every-page-its-dialogs-and-filters-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/pointer-the-back-office-every-page-its-dialogs-and-filters-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [en] › e2e/pointer.spec.ts:146:1 › the player front: lists, slip, menus and event page ─────────
+    [en] › e2e/pointer.spec.ts:187:1 › the player login and the phone drawers ──────────────────────
+    [en] › e2e/pointer.spec.ts:202:1 › the back office: every page, its dialogs and filters ────────
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test pointer --project\=en`
+Exit status 1

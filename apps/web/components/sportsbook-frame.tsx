@@ -51,7 +51,7 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
           <button
             type="button"
             aria-haspopup="dialog"
-            className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-center gap-2 bg-primary text-sm font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-center gap-2 bg-primary text-sm font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             onClick={() => {
               setSheetOpen(true);
             }}

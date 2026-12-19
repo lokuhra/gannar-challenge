@@ -602,3 +602,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: sticky inner box (`top-20`) in the player rail and, for the same reason, in the back office sidebar; the mobile drawer is unchanged.
 - Discarded: a fixed-position rail; raising the login rate limit when the new specs pushed the e2e suite over it (the specs browse signed out instead).
 - Verified: `*-T102-side-menu-behaviour-red-FAIL.txt`, `*-T102-side-menu-pass.txt` (en/es/pt, axe), `*-T102-e2e-pass.txt` (102 tests), `*-T102-full-pass.txt`, `*-T102-quality-pass.txt`.
+
+## T103 (lane B): pointer cursor and hover on everything clickable
+
+- Asked: the owner saw the default cursor on the market select's options; give every clickable control the pointer and a hover state, and nothing else a button look.
+- Kept: one base-layer cursor rule, per-component hover states, removal of icons and boxes that did nothing (D942).
+- Discarded: a global brightness filter as hover state; wiring decorative icons to pages that do not exist.
+- Verified: `*-T103-pointer-red-FAIL.txt`, `*-T103-pointer-pass-pass.txt` (en/es/pt, axe), `*-T103-e2e-pass.txt` (111 tests), `*-T103-full-pass.txt`, `*-T103-quality-pass.txt`.

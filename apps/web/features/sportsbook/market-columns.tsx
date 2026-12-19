@@ -26,7 +26,7 @@ function ColumnSelect({
       <SelectTrigger
         aria-label={label}
         // .gnr-input is unlayered, so its height, padding and size need the important modifier to give way
-        className="h-10! w-full justify-center gap-2 border-input-border! bg-secondary px-3! py-0! text-center text-sm! font-semibold text-foreground hover:bg-secondary-hover focus-visible:border-input-border data-[state=open]:border-primary! data-[state=open]:text-brand-300"
+        className="h-10! w-full justify-center gap-2 border-input-border! bg-secondary px-3! py-0! text-center text-sm! font-semibold text-foreground hover:border-primary! focus-visible:border-input-border data-[state=open]:border-primary! data-[state=open]:text-brand-300"
       >
         <SelectValue />
       </SelectTrigger>

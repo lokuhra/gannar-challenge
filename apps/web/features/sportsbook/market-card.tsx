@@ -1,6 +1,6 @@
 'use client';
 
-import { Minus, Plus, Star } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, type ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
@@ -14,7 +14,7 @@ const COLUMNS = {
   3: 'grid-cols-1 sm:grid-cols-3',
 } as const;
 
-/** One market as a collapsible card: star, title, minus; selections as wide buttons in 2 or 3 columns. */
+/** One market as a collapsible card: title, minus; selections as wide buttons in 2 or 3 columns. */
 export function MarketCard({ match, market }: { match: DemoMatch; market: Market }): ReactElement {
   const t = useTranslations('sportsbook');
   const labels = useLabels();
@@ -25,7 +25,6 @@ export function MarketCard({ match, market }: { match: DemoMatch; market: Market
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl bg-card p-3">
       <div className="mb-2 flex items-center gap-2">
-        <Star aria-hidden={true} className="size-4 shrink-0 text-foreground-alt" />
         <h2 id={`${id}-title`} className="flex-1 truncate text-sm font-bold">
           {title}
         </h2>
