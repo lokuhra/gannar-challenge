@@ -1,0 +1,46 @@
+# Deploy runbook (BOSGAME E5, compose project `gannar-challenge`)
+
+Only the project `gannar-challenge` is ever touched: no prune, no global docker command, no other stack.
+
+## Steps of a deploy
+
+Run by the supervisor with the owner's OK: `node scripts/deploy-bosgame.ts --server user@host --ref <commit> --public-url https://...`
+(`git archive` of the commit, scp, then `infra/prod/bosgame/deploy.sh` on the server). Inside `deploy.sh`, in order:
+
+1. Unpack the archive into `$GANNAR_APP_DIR` (default `~/apps/gannar-challenge`), keeping `infra/prod/.env` and `infra/prod/secrets/`.
+2. Create `infra/prod/.env` if missing, or add the secrets introduced later (see below).
+3. Fix the tunnel token ownership (uid 65532) if `secrets/tunnel_token` exists; the tunnel profile starts only then.
+4. `build` the images, tagged with the commit.
+5. **Stop `api-1`, `api-2`, `api-3`** (N1 of the T67 review). Migration 4000 marks the open catalogue bets in `prefixture_bets`;
+   a reserve committed by an old-version replica after that marking would be decided on the new fixture. Web and proxy stay up:
+   players see a few seconds of 503 on bets, nothing else. On a first deploy this is a no-op.
+6. `up -d --remove-orphans --wait`: `migrate` runs first (advisory lock, a re-run is harmless), then the new api replicas start
+   through `depends_on`, then web, proxy, backup, tunnel.
+7. Event liability sharding to K = 8 (`apps/api/db/ops/shard-event-liability.sql`): idempotent, a no-op once K >= 8.
+   It runs after the new replicas are up; if it fails the deploy goes on with a warning.
+8. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
+9. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
+
+## Secrets `deploy.sh` generates
+
+All in `infra/prod/.env` (mode 0600, never overwritten, never printed, never committed), random via `openssl rand -hex`:
+`POSTGRES_PASSWORD`, `APP_DB_PASSWORD` (limited API login), `BACKOFFICE_DB_PASSWORD`, `DEMO_RESULT_SECRET`, `DEMO_SESSION_SECRET`,
+`PLAYER_JWT_SECRET`, `PROVIDER_API_KEY` (first deploy only), plus `GANNAR_HTTP_PORT` (default 8580). An older `.env` gets the missing
+ones appended. **Not generated:** `secrets/tunnel_token`, which the owner saves once. Hosts come from `PLAY_HOST` / `BACKOFFICE_HOST`
+(defaults `gannar.sealwise.org`, `gannar-backoffice.sealwise.org`).
+
+## Rollback
+
+- **Code and images:** redeploy the previous commit with the same script (images are tagged by commit). That is the only rollback.
+- **Migrations: there is none.** Once wallets are USD and migrations 4000 and 4100 are applied, the schema and the data are no longer
+  readable by the old code, and no down migration exists. Rolling the code back across that point is not supported.
+- **If the data is wrong,** restore the nightly `pg_dump` (custom format, 14 days, volume `backups`) with `pg_restore -d gannar <file>`
+  into the project's postgres, accepting the loss of everything since that dump. Decide it with the owner; never improvise on live money.
+
+## What the owner checks after
+
+- The script ended with the five local checks answering 200 and `ps` shows every service healthy.
+- `node scripts/smoke-prod.ts` against the public URL passes (front, API health, `/metrics` NOT public).
+- Play host loads, a demo bet is accepted and the balance moves once; back office login works on its own host.
+- `docker compose -p gannar-challenge ps` shows `api-1..3` running on the new commit tag.
+- No bet was lost: the 503 window lasted only seconds, and a bet that got 503 was not charged (check the wallet history).
