@@ -1,0 +1,54 @@
+command: ssh sauron@BOSGAME docker run node:22-alpine node --experimental-transform-types latency-public.ts --url https://gannar.sealwise.org (from the server, through Cloudflare; probe of T83)
+timestamp: 2026-12-19T06:27Z
+exit code: 0
+note: only 5 of 125 bets were accepted (120 EVENT_CLOSED for burnt player/match pairs), so settle n=5 is thin; the T61 run (50 accepted) backs it up
+------
+public latency, https://gannar.sealwise.org, 600 s at ~4 req/s, 5 demo players
+| route | n | p50 ms | p95 ms | p99 ms | max ms | >= 300 ms | new conn. |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| login | 5 | 88 | 255 | 255 | 255 | 0 | 1 |
+| topup | 5 | 28 | 31 | 31 | 31 | 0 | 0 |
+| probe-edge | 932 | 8 | 9 | 11 | 157 | 0 | 0 |
+| probe-health | 932 | 15 | 19 | 23 | 168 | 0 | 0 |
+| matches | 808 | 48 | 77 | 124 | 338 | 1 | 0 |
+| match | 125 | 26 | 31 | 58 | 64 | 0 | 0 |
+| bet | 125 | 39 | 49 | 77 | 87 | 0 | 0 |
+| wallet | 932 | 25 | 30 | 63 | 143 | 0 | 0 |
+| settle | 5 | 36 | 39 | 39 | 39 | 0 | 0 |
+
+| route | new conn. | connect p50 ms | connect p99 ms | ttfb p99 ms, connect excluded |
+|---|---:|---:|---:|---:|
+| login | 1 | 162 | 162 | 92 |
+
+| route | server-timing | n | p50 ms | p99 ms |
+|---|---|---:|---:|---:|
+| login | cfEdge | 5 | 38 | 61 |
+| login | cfOrigin | 5 | 41 | 44 |
+| topup | cfEdge | 5 | 3 | 3 |
+| topup | cfOrigin | 5 | 15 | 20 |
+| probe-health | cfEdge | 932 | 3 | 5 |
+| probe-health | cfOrigin | 932 | 6 | 9 |
+| matches | cfEdge | 808 | 3 | 5 |
+| matches | cfOrigin | 808 | 29 | 81 |
+| match | cfEdge | 125 | 3 | 4 |
+| match | cfOrigin | 125 | 14 | 47 |
+| bet | cfEdge | 125 | 3 | 4 |
+| bet | cfOrigin | 125 | 28 | 64 |
+| wallet | cfEdge | 932 | 3 | 5 |
+| wallet | cfOrigin | 932 | 14 | 40 |
+| settle | cfEdge | 5 | 3 | 5 |
+| settle | cfOrigin | 5 | 24 | 25 |
+
+requests of 300 ms or more: 1
+2026-12-19T06:18:44.357Z matches 200 338 ms (ttfb 330, connect 0, reused connection, ray a6c44aab3adb0ec7-EZE)
+
+CA-5 bet: n=125, p99 77 ms
+CA-5 settle: n=5, p99 39 ms
+CA-5 wallet: n=932, p99 63 ms
+client path (probe-edge, n=932): p99 11 ms
+CA-5: p99 under 300 ms on bet, settle, wallet
+statuses: {"login 200":5,"topup 200":5,"probe-edge 200":932,"probe-health 200":932,"matches 200":808,"match 200":125,"bet 200":125,"wallet 200":932,"settle 200":5}
+bets: 125 placed, 5 accepted, 120 rejected
+rejected by reason: {"EVENT_CLOSED":120}
+burnt (player, match) pairs: 120
+exit 0
