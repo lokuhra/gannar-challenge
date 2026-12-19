@@ -6,7 +6,13 @@ import { DATABASE_PROBE, type DatabaseProbe } from '../src/database/database.ser
 import { HealthModule } from '../src/health/health.module';
 
 let isDatabaseUp = true;
-const fakeDatabase: DatabaseProbe = { isReachable: () => Promise.resolve(isDatabaseUp) };
+let probes = 0;
+const fakeDatabase: DatabaseProbe = {
+  isReachable: () => {
+    probes += 1;
+    return new Promise((resolve) => setTimeout(resolve, 20, isDatabaseUp));
+  },
+};
 
 let app: NestFastifyApplication;
 
@@ -66,6 +72,20 @@ describe('GET /ready', () => {
       status: 'unavailable',
       reason: 'DATABASE_UNREACHABLE',
     });
+  });
+
+  // T116: the route is public and never shed, so a flood of it must not queue one pool client each.
+  it('shares one database probe between requests that arrive together, and probes again after', async () => {
+    const ready = (): Promise<{ statusCode: number }> =>
+      app.inject({ method: 'GET', url: '/ready' });
+    probes = 0;
+    const answers = await Promise.all(Array.from({ length: 20 }, ready));
+    expect(answers.map((answer) => answer.statusCode)).toEqual(Array(20).fill(200));
+    expect(probes).toBe(1);
+
+    isDatabaseUp = false;
+    expect((await ready()).statusCode).toBe(503);
+    expect(probes).toBe(2);
   });
 });
 

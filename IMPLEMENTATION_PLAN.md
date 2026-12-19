@@ -598,6 +598,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 ## Loop log - lane A
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-19 | T116 | (this commit) | `*-T116-public-surface-red-FAIL.txt`, `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-audit-prod-pass.txt`, `*-T116-full-*` | Security review of the public surface: no High or Medium; two Lows fixed in the API (unstorable text gave 500, `/ready` queued one pool client per request, D164); web Lows listed |
 | 2026-12-19 | T115 | (this commit) | `*-T115-quality-gate-after-fix-pass.txt`, `*-T115-typecheck-lint-pass.txt`, `*-T115-risk-tests-pass.txt` | `docs/publish-check.md`: no real secret; P1-P8 need the owner's decision. Gates pass (nestjs-doctor 100). Full test suite not run |
 | 2026-12-18 | T01 | (this commit) | `20261218T0020-T01-scaffold-pass.txt` | Monorepo, Nest/Fastify skeleton, /health, /ready, dev Postgres, Dockerfile (built and smoke-tested) |
 | 2026-12-18 | T02 | (this commit) | `20261218T0028-T02-contracts-pass.txt` (red: `20261218T0024-T02-contracts-red-FAIL.txt`) | zod schemas for all 41 component schemas + every JSON body, enum/shape/example parity with the OpenAPI file, bigint money/odds helpers + payout rule (D101), fast-check property tests; scripts/ back under ESLint/Prettier/tsc. Delegated to one Sonnet subagent, re-verified by me |

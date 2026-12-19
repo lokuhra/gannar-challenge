@@ -80,3 +80,22 @@ No High or Medium finding, so no code changed and no test was added.
 | S6 | Fixed | `MAX_STREAMS_PER_SESSION = 5`; the opener answers `503 OVERLOADED` above it. Red `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt` |
 | S7 | Fixed (T87, D157) | The hourly demo job deletes sessions and revoked tokens expired for over a day. Not in `createSession` or any request path; a revoked, unexpired token stays revoked |
 | S8 | Fixed | `.dockerignore` now has `**/.env`, `**/.env.*` (except `.env.example`) and `**/secrets`. Red `docs/test-evidence/20261219T0614-T85-dockerignore-red-FAIL.txt` |
+
+## T116 - the public surface again (2026-12-19)
+
+Scope: the code on `main` at T115, with the changes since `83900ef` (T85-T113). Method: the `security-review` skill and `conventions/05`, by reading the code; the two findings fixed here were reproduced with failing tests first. Nothing was sent to the public URL or the server. `pnpm audit` (all dependencies and `--prod`): "No known vulnerabilities found" (`*-T116-audit-all-pass.txt`, `*-T116-audit-prod-pass.txt`).
+
+No High or Medium finding.
+
+| # | Severity | Where | Finding and proof | Status |
+|---|---|---|---|---|
+| P1 | Low | `apps/api/src/http/zod-validation.pipe.ts` | A string with a NUL character (or a lone surrogate) passed the schemas and failed in PostgreSQL: the operator login, **without a session**, answered `500 INTERNAL` and logged an error; so did the player login and reserve. No internals in the body, nothing written | **Fixed** (D164): `400 VALIDATION_FAILED` naming the field |
+| P2 | Low | `apps/api/src/health/health.controller.ts` | `/ready` is public on both hosts, is never shed and took one pool client per request, so a flood of it queued in front of the bets and could push the queue over the shedding threshold. Proof: 20 requests together ran 20 probes | **Fixed** (D164): one probe at a time per replica |
+| W1 | Low | `apps/web/lib/player/handlers.ts` (`handleWallet`, `handleLogin` errors) | `/api/demo/wallet` answers a player's balance without `cache-control: no-store`, unlike `me` and `bets`. Not cached by the edge as configured (no static extension) | Open, lane B |
+| W2 | Low | `apps/web/lib/player/handlers.ts` (`handleSettle`) | One request may carry 50 tickets, repeats included, and asks the API for their results in parallel. Bounded by the body limit and the per-address rate limit; a repeated settle only replays | Open, lane B: drop repeated tickets |
+| I1 | Info | `infra/prod/caddy/Caddyfile` (`respond @private 404`) | By Caddy's directive order the `handle` blocks run first, so this line does not decide `/metrics`. It is still not reachable: only `/v1/*`, `/health` and `/ready` are proxied to the API | Not changed |
+| I2 | Info | `apps/api/src/create-app.ts` (`ROUTE_BODY_LIMITS`) | `POST /v1/demo/players` accepts 1 MiB and Fastify parses it before the guard refuses a request without the key | Accepted (D910) |
+
+S3 of the first review is now closed in code too: a run of the simulator is followed by a 30 s cooldown (`features/simulation/manager.ts`).
+
+**Checked and found in order:** every API route has the provider key guard or the session guard with a role (the public ones are login, `/health`, `/ready`, `/metrics`); `/v1/backoffice*` answers 404 on the player host; the player id, odds, payout and result are decided on the server; the simulator needs a session and the operator role to start or stop a run; login limits count before verifying and use the address Caddy wrote; web pages send a nonce CSP, `X-Frame-Options`, `nosniff` and HSTS; 500 answers carry no internals and logs redact the key and the cookies.

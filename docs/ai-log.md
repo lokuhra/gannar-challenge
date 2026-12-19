@@ -679,3 +679,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `docs/publish-check.md` (no real secret; third-party material, the brief, skill licences and personal names listed for the owner); a useless `async` removed from `risk.repository.ts`.
 - Discarded: removing module exports for four unscored `info` notes (at least one is a false positive); redacting or deleting anything (owner's call).
 - Verified: gitleaks and trufflehog offline plus pattern greps over every object; `*-T115-quality-gate-after-fix-pass.txt`, `*-T115-typecheck-lint-pass.txt`, `*-T115-risk-tests-pass.txt`. The full workspace tests were not run (lane B's browser tests were running).
+
+## T116 - security review of the public surface (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: review the public surface (auth, sessions, BFF, validation, leakage, headers, Caddy, dependencies), report each finding with severity, proof and status, fix the real ones in the API and the edge, without probing the live system.
+- Kept: unstorable text is a 400 instead of a 500; `/ready` shares one probe (D164); findings in `docs/security-review.md`.
+- Discarded: the unused `respond @private` line of the Caddyfile and the 1 MiB demo route stay as they are (not exploitable); web findings left to lane B.
+- Verified: `*-T116-public-surface-red-FAIL.txt` then `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-full-*`.
