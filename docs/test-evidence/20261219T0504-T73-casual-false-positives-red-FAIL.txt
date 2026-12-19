@@ -1,0 +1,70 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/profile-hit-table.test.ts
+timestamp: 2026-12-19T05:04:13.780Z
+commit:    d2cf84a
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+[90mstdout[2m | test/risk/profile-hit-table.test.ts[2m > [22m[2msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22m[2mprints the table: players per profile that hit each signal and level
+[22m[39m
+| Profile | Bets | Rejected | STAKE_SPIKE | SHARP_PROFIT | LIVE_HEAVY | BURST_CADENCE | LIMIT_PROBING | LONGSHOT_ACCA | HIGH_REJECT_RATIO | MEDIUM+ | HIGH+ | BLOCKED |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| casual | 167 | 0 | 0/6 | 3/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 3/6 | 0/6 | 0/6 |
+| high_roller | 140 | 37 | 0/6 | 2/6 | 1/6 | 0/6 | 5/6 | 0/6 | 0/6 | 2/6 | 2/6 | 0/6 |
+| sharp | 165 | 0 | 0/6 | 6/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 0/6 |
+| bot | 1018 | 0 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 0/6 | 6/6 | 4/6 | 0/6 |
+| prober | 166 | 133 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 5/6 | 5/6 | 0/6 | 0/6 |
+| chaser | 144 | 5 | 6/6 | 4/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 5/6 | 2/6 | 0/6 |
+
+Rejections by reason:
+- casual: none
+- high_roller: STAKE_ABOVE_MAX 37, PAYOUT_ABOVE_MAX 4, PLAYER_EXPOSURE_LIMIT 1
+- sharp: none
+- bot: none
+- prober: STAKE_ABOVE_MAX 130, PAYOUT_ABOVE_MAX 13, PLAYER_EXPOSURE_LIMIT 6
+- chaser: STAKE_ABOVE_MAX 5
+
+ [31m❯[39m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 18759[2mms[22m[39m
+   [31m❯[39m signal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes) [2m(5)[22m
+     [32m✓[39m prints the table: players per profile that hit each signal and level[32m 2[2mms[22m[39m
+[31m     [31m×[31m casual players are never HIGH or BLOCKED and are rarely MEDIUM (false positives)[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m LONGSHOT_ACCA fires on the simulator traffic (D153)[39m[32m 1[2mms[22m[39m
+     [32m✓[39m the sharp and bot profiles keep reaching MEDIUM or more on every player but one (D153)[32m 0[2mms[22m[39m
+     [32m✓[39m each targeted profile hits its signal on at least half of its players[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 05:03:53
+[2m   Duration [22m 20.01s[2m (tests 96%, transform 3%, import 1%, setup 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/risk/profile-hit-table.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts[2m > [22msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22mcasual players are never HIGH or BLOCKED and are rarely MEDIUM (false positives)
+[31m[1mAssertionError[22m: expected 3 to be less than or equal to 1[39m
+[36m [2m❯[22m test/risk/profile-hit-table.test.ts:[2m227:58[22m[39m
+    [90m225|[39m     // D153: at most 1 of 6 reaches MEDIUM (was 3 of 6 while the simul…
+    [90m226|[39m     // win rate, whatever the odds, which made the casual traffic prof…
+    [90m227|[39m     expect(casual.levelPlayers.get('MEDIUM')?.size ?? 0).toBeLessThanO…
+    [90m   |[39m                                                          [31m^[39m
+    [90m228|[39m   })[33m;[39m
+    [90m229|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts[2m > [22msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22mLONGSHOT_ACCA fires on the simulator traffic (D153)
+[31m[1mAssertionError[22m: expected 0 to be greater than or equal to 1[39m
+[36m [2m❯[22m test/risk/profile-hit-table.test.ts:[2m235:17[22m[39m
+    [90m233|[39m       [34m0[39m[33m,[39m
+    [90m234|[39m     )[33m;[39m
+    [90m235|[39m     [34mexpect[39m(hit)[33m.[39m[34mtoBeGreaterThanOrEqual[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m236|[39m   })[33m;[39m
+    [90m237|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

@@ -54,18 +54,19 @@ export interface Plan {
 }
 
 interface ProfileSpec {
-  winRate: number;
+  /** Win probability = edge / combined odds (capped): 1 is a fair price, below 1 the bookmaker margin. */
+  edge: number;
   maxSelections: number;
   liveRate: number;
 }
 
 const PROFILES: Record<DemoProfile, ProfileSpec> = {
-  casual: { winRate: 0.35, maxSelections: 2, liveRate: 0.2 },
-  high_roller: { winRate: 0.4, maxSelections: 3, liveRate: 0.3 },
-  sharp: { winRate: 0.85, maxSelections: 1, liveRate: 0.2 },
-  bot: { winRate: 0.3, maxSelections: 1, liveRate: 0.9 },
-  prober: { winRate: 0.4, maxSelections: 2, liveRate: 0.3 },
-  chaser: { winRate: 0.4, maxSelections: 2, liveRate: 0.3 },
+  casual: { edge: 0.9, maxSelections: 2, liveRate: 0.2 },
+  high_roller: { edge: 0.9, maxSelections: 3, liveRate: 0.3 },
+  sharp: { edge: 2, maxSelections: 1, liveRate: 0.2 },
+  bot: { edge: 0.9, maxSelections: 1, liveRate: 0.9 },
+  prober: { edge: 0.9, maxSelections: 2, liveRate: 0.3 },
+  chaser: { edge: 0.9, maxSelections: 2, liveRate: 0.3 },
 };
 
 /** Every market of the T47 catalogue, so the simulated traffic spreads over all of them. */
@@ -73,6 +74,9 @@ const MARKETS = MARKET_DEFS.map((def) => ({ market: def.id, selections: def.sele
 
 const EVENT_COUNT = 40;
 const MAX_BURST = 8;
+const MAX_WIN_PROBABILITY = 0.95;
+/** Share of the high roller's bets that are a three-leg tail accumulator (every leg 3.50 to 6.00). */
+const TAIL_ACCA_RATE = 0.5;
 
 function assignProfiles(config: SimulationConfig): DemoProfile[] {
   const weights = DEMO_PROFILES.map((profile) => ({
@@ -111,7 +115,8 @@ function buildPlayers(config: SimulationConfig): PlannedPlayer[] {
 }
 
 function pickSelections(rng: Rng, profile: DemoProfile): PlannedSelection[] {
-  const count = rng.int(1, PROFILES[profile].maxSelections);
+  const tailAcca = profile === 'high_roller' && rng.chance(TAIL_ACCA_RATE);
+  const count = tailAcca ? 3 : rng.int(1, PROFILES[profile].maxSelections);
   const events = new Set<number>();
   while (events.size < count) events.add(rng.int(1, EVENT_COUNT));
   return [...events].map((event) => {
@@ -121,7 +126,7 @@ function pickSelections(rng: Rng, profile: DemoProfile): PlannedSelection[] {
       eventId: `SIM-E${String(event).padStart(3, '0')}`,
       market: market.market,
       selectionId: rng.pick(market.selections),
-      odds: formatOdds(BigInt(longshot ? rng.int(800, 3000) : rng.int(130, 600))),
+      odds: formatOdds(BigInt(longshot ? rng.int(800, 3000) : rng.int(tailAcca ? 350 : 130, 600))),
       isLive: rng.chance(PROFILES[profile].liveRate),
     };
   });
@@ -217,7 +222,10 @@ export function buildPlan(config: SimulationConfig): Plan {
   const bets = slots.map((slot, index): PlannedBet => {
     const stakeMinor = book.next(slot.playerId, slot.profile);
     const selections = pickSelections(rng, slot.profile);
-    const won = rng.chance(PROFILES[slot.profile].winRate);
+    const combinedOdds = selections.reduce((total, s) => total * Number(s.odds), 1);
+    const won = rng.chance(
+      Math.min(MAX_WIN_PROBABILITY, PROFILES[slot.profile].edge / combinedOdds),
+    );
     book.remember(slot.playerId, stakeMinor, !won);
     const potential = formatMoney(
       expectedPayout(
