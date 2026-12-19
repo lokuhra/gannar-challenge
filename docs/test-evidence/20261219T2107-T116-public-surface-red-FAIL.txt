@@ -1,0 +1,162 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/health.test.ts test/http/unstorable-text.test.ts
+timestamp: 2026-12-19T21:07:56.834Z
+commit:    454cae6
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 239[2mms[22m[39m
+   [32m✓[39m GET /health [2m(2)[22m
+     [32m✓[39m answers ok even when the database is down[32m 106[2mms[22m[39m
+     [32m✓[39m shows the commit this build was deployed from (T54), or unknown outside a deploy[32m 10[2mms[22m[39m
+   [32m✓[39m GET /health with a deployed commit [2m(1)[22m
+     [32m✓[39m reports it[32m 8[2mms[22m[39m
+   [31m❯[39m GET /ready [2m(3)[22m
+     [32m✓[39m answers ready when the database is reachable[32m 28[2mms[22m[39m
+     [32m✓[39m answers 503 when the database is unreachable[32m 31[2mms[22m[39m
+[31m     [31m×[31m shares one database probe between requests that arrive together, and probes again after[39m[32m 39[2mms[22m[39m
+   [32m✓[39m loadAppConfig [2m(2)[22m
+     [32m✓[39m applies defaults and parses numbers[32m 8[2mms[22m[39m
+     [32m✓[39m fails fast listing every invalid variable[32m 7[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/http/unstorable-text.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 613[2mms[22m[39m
+   [31m❯[39m a body string with a NUL character [2m(3)[22m
+[31m     [31m×[31m operator login, without a session: 400[39m[32m 35[2mms[22m[39m
+[31m     [31m×[31m player login: 400[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m a nested field of a reserve: 400 naming the field[39m[32m 10[2mms[22m[39m
+   [31m❯[39m a body string with a lone surrogate [2m(3)[22m
+[31m     [31m×[31m operator login, without a session: 400[39m[32m 55[2mms[22m[39m
+[31m     [31m×[31m player login: 400[39m[32m 40[2mms[22m[39m
+[31m     [31m×[31m a nested field of a reserve: 400 naming the field[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 21:07:53
+[2m   Duration [22m 2.77s[2m (transform 52%, tests 24%, import 17%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/health.test.ts test/http/unstorable-text.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/health.test.ts[2m > [22mGET /ready[2m > [22mshares one database probe between requests that arrive together, and probes again after
+[31m[1mAssertionError[22m: expected 20 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 20[39m
+
+[36m [2m❯[22m test/health.test.ts:[2m84:20[22m[39m
+    [90m 82|[39m     const answers = await Promise.all(Array.from({ length: 20 }, ready…
+    [90m 83|[39m     expect(answers.map((answer) => answer.statusCode)).toEqual(Array(2…
+    [90m 84|[39m     [34mexpect[39m(probes)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 85|[39m
+    [90m 86|[39m     isDatabaseUp [33m=[39m [35mfalse[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a NUL character[2m > [22moperator login, without a session: 400
+[31m[1mAssertionError[22m: expected 500 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/http/unstorable-text.test.ts:[2m43:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a NUL character[2m > [22mplayer login: 400
+[31m[1mAssertionError[22m: expected 500 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/http/unstorable-text.test.ts:[2m51:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a NUL character[2m > [22ma nested field of a reserve: 400 naming the field
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a lone surrogate[2m > [22ma nested field of a reserve: 400 naming the field
+[31m[1mAssertionError[22m: expected 500 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/http/unstorable-text.test.ts:[2m55:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a lone surrogate[2m > [22moperator login, without a session: 400
+[31m[1mAssertionError[22m: expected 401 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/http/unstorable-text.test.ts:[2m43:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/unstorable-text.test.ts[2m > [22ma body string with a lone surrogate[2m > [22mplayer login: 400
+[31m[1mAssertionError[22m: expected 401 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectError test/backoffice/backoffice-helpers.ts:[2m74:25[22m[39m
+    [90m 72|[39m [90m/** Asserts a contract Error body with `code` and returns it. */[39m
+    [90m 73|[39m export function expectError(answer: Answer, status: number, code: ApiE…
+    [90m 74|[39m   [34mexpect[39m(answer[33m.[39mstatus)[33m.[39m[34mtoBe[39m(status)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 75|[39m   [35mconst[39m error [33m=[39m [33mErrorSchema[39m[33m.[39m[34mparse[39m(answer[33m.[39mbody)[33m;[39m
+    [90m 76|[39m   [34mexpect[39m(error[33m.[39mcode)[33m.[39m[34mtoBe[39m(code)[33m;[39m
+[90m [2m❯[22m test/http/unstorable-text.test.ts:[2m51:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

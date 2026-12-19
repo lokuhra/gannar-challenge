@@ -4,6 +4,8 @@ import { Public } from '../http/public.decorator';
 
 @Controller()
 export class HealthController {
+  private probe: Promise<boolean> | null = null;
+
   constructor(@Inject(DATABASE_PROBE) private readonly database: DatabaseProbe) {}
 
   /** Liveness: the process answers, and which commit it is. Never touches the database. */
@@ -20,12 +22,24 @@ export class HealthController {
   @Get('ready')
   @Public()
   async getReady(): Promise<{ status: 'ready' }> {
-    if (!(await this.database.isReachable())) {
+    if (!(await this.isDatabaseReachable())) {
       throw new ServiceUnavailableException({
         status: 'unavailable',
         reason: 'DATABASE_UNREACHABLE',
       });
     }
     return { status: 'ready' };
+  }
+
+  /**
+   * One probe at a time per replica (T116): the route is public and never shed, so requests that arrive
+   * together share the answer instead of each queueing for a pool client behind the bets. Nothing is
+   * cached: the next request after the answer probes again.
+   */
+  private isDatabaseReachable(): Promise<boolean> {
+    this.probe ??= this.database.isReachable().finally(() => {
+      this.probe = null;
+    });
+    return this.probe;
   }
 }
