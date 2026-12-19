@@ -112,6 +112,7 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   return {
+    key: crypto.randomUUID(),
     matchId: match.matchId,
     stake,
     selections: [

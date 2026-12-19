@@ -45,6 +45,32 @@ const newKey = (): string =>
 const sameMarket = (a: SlipSelection, b: { eventId: string; market: string }): boolean =>
   a.eventId === b.eventId && a.market === b.market;
 
+/** The slip after a click on an odd. A change of picks is a new bet, so it forgets the attempt key. */
+function toggled(
+  current: SlipSelection[],
+  selection: SlipSelection,
+): { result: 'added' | 'removed' | 'full'; patch: Partial<SlipState> } {
+  const changed = (selections: SlipSelection[]): Partial<SlipState> => ({
+    selections,
+    full: false,
+    betKey: null,
+  });
+  // A bet names one match (spec 004): a pick of another match starts a new slip (D917).
+  if (current.some((item) => item.eventId !== selection.eventId)) {
+    return { result: 'added', patch: changed([selection]) };
+  }
+  const existing = current.find((item) => sameMarket(item, selection));
+  if (existing?.selectionId === selection.selectionId) {
+    return { result: 'removed', patch: changed(current.filter((item) => item !== existing)) };
+  }
+  if (existing) {
+    const selections = current.map((item) => (item === existing ? selection : item));
+    return { result: 'added', patch: changed(selections) };
+  }
+  if (current.length >= MAX_SELECTIONS) return { result: 'full', patch: { full: true } };
+  return { result: 'added', patch: changed([...current, selection]) };
+}
+
 /** Bet slip: client-only state. Balances and matches live in TanStack Query. */
 export const useSlipStore = create<SlipState>()((set, get) => ({
   selections: [],
@@ -60,35 +86,9 @@ export const useSlipStore = create<SlipState>()((set, get) => ({
     set({ betKey: null });
   },
   toggle: (selection) => {
-    // A bet names one match (spec 004): a pick of another match starts a new slip (D917).
-    if (get().selections.some((item) => item.eventId !== selection.eventId)) {
-      set({ selections: [selection], full: false, betKey: null });
-      return 'added';
-    }
-    const current = get().selections;
-    const existing = current.find((item) => sameMarket(item, selection));
-    if (existing?.selectionId === selection.selectionId) {
-      set({
-        selections: current.filter((item) => item !== existing),
-        full: false,
-        betKey: null,
-      });
-      return 'removed';
-    }
-    if (existing) {
-      set({
-        selections: current.map((item) => (item === existing ? selection : item)),
-        full: false,
-        betKey: null,
-      });
-      return 'added';
-    }
-    if (current.length >= MAX_SELECTIONS) {
-      set({ full: true });
-      return 'full';
-    }
-    set({ selections: [...current, selection], full: false, betKey: null });
-    return 'added';
+    const { result, patch } = toggled(get().selections, selection);
+    set(patch);
+    return result;
   },
   remove: (eventId, market) => {
     set({

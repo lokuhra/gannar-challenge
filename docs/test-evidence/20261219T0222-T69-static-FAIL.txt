@@ -1,0 +1,36 @@
+command:   scripts\pnpm.cmd typecheck && scripts\pnpm.cmd lint && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-19T02:22:38.865Z
+commit:    227572c
+exit code: 2
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 typecheck /work
+> tsc --noEmit -p tsconfig.json
+
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+. typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: test/real-api/real-api.test.ts(114,3): error TS2741: Property 'key' is missing in type '{ matchId: string; stake: string; selections: { eventId: string; market: string; selectionId: string; label: string; odds: string; isLive: boolean; }[]; }' but required in type 'PlaceBetInput'.
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

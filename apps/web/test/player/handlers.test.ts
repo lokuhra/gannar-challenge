@@ -314,53 +314,53 @@ describe('bet: rejections and refusals', () => {
 });
 
 // T69: the browser names each bet attempt, so a retried attempt is the same bet.
-describe('bet: a retried attempt is the same bet', () => {
-  interface Answer {
-    decision?: string;
-    code?: string;
-    ticket?: string;
-    reserveId?: string;
-  }
-  const press = async (
-    body: Record<string, unknown> = slip,
-    playerId = 'web-abc',
-  ): Promise<{ status: number; json: Answer }> => {
-    const response = await handleBet(request('/api/wallet/bet', playerId, body), deps);
-    return { status: response.status, json: (await response.json()) as Answer };
-  };
-  const paths = (): string[] => sent.map((call) => call.path.split('?')[0] ?? '');
-  const existing = (reserveId: string, state: string): Record<string, unknown> => ({
-    ...BET,
-    reserveId,
-    state,
-    payout: null,
-    settleResult: null,
-    selections: [
-      {
-        eventId: 'LM-01',
-        market: 'match_winner',
-        odds: '2.30',
-        isLive: false,
-        selectionId: 'home',
-      },
-    ],
-  });
-  /** Places the bet once, then starts over with the API holding it in that state. */
-  const placedIn = async (state: string): Promise<string> => {
-    const { json } = await press();
-    const reserveId = json.reserveId ?? '';
-    listed = [existing(reserveId, state)];
-    sent = [];
-    return reserveId;
-  };
-  const moved = {
-    ...match,
-    markets: match.markets.map((market) => ({
-      ...market,
-      selections: market.selections.map((item) => ({ ...item, odds: '1.50' })),
-    })),
-  };
+interface Answer {
+  decision?: string;
+  code?: string;
+  ticket?: string;
+  reserveId?: string;
+}
+const press = async (
+  body: Record<string, unknown> = slip,
+  playerId = 'web-abc',
+): Promise<{ status: number; json: Answer }> => {
+  const response = await handleBet(request('/api/wallet/bet', playerId, body), deps);
+  return { status: response.status, json: (await response.json()) as Answer };
+};
+const paths = (): string[] => sent.map((call) => call.path.split('?')[0] ?? '');
+const existing = (reserveId: string, state: string): Record<string, unknown> => ({
+  ...BET,
+  reserveId,
+  state,
+  payout: null,
+  settleResult: null,
+  selections: [
+    {
+      eventId: 'LM-01',
+      market: 'match_winner',
+      odds: '2.30',
+      isLive: false,
+      selectionId: 'home',
+    },
+  ],
+});
+/** Places the bet once, then starts over with the API holding it in that state. */
+const placedIn = async (state: string): Promise<string> => {
+  const { json } = await press();
+  const reserveId = json.reserveId ?? '';
+  listed = [existing(reserveId, state)];
+  sent = [];
+  return reserveId;
+};
+const moved = {
+  ...match,
+  markets: match.markets.map((market) => ({
+    ...market,
+    selections: market.selections.map((item) => ({ ...item, odds: '1.50' })),
+  })),
+};
 
+describe('bet: a retried attempt is the same bet', () => {
   it('derives the reserveId from the key and the player', async () => {
     const first = (await press()).json.reserveId;
     expect((await press()).json.reserveId).toBe(first);
@@ -389,7 +389,9 @@ describe('bet: a retried attempt is the same bet', () => {
     expect(paths()).toContain('/v1/wallet/debit');
     expect(paths()).not.toContain('/v1/wallet/reserve');
   });
+});
 
+describe('bet: a retry that cannot simply report the bet', () => {
   it.each([
     ['CANCELLED', 'INVALID_STATE'],
     ['EXPIRED', 'RESERVE_EXPIRED'],

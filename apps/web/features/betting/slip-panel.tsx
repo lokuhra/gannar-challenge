@@ -163,6 +163,25 @@ function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactE
   );
 }
 
+/** What the slip holds too much of: it is full, or it has more than the one selection a bet takes (C2). */
+function SlipLimits({ full, count }: { full: boolean; count: number }): ReactElement {
+  const t = useTranslations();
+  return (
+    <>
+      {full ? (
+        <p role="status" className="text-warning">
+          {t('slip.maxSelections', { max: MAX_SELECTIONS })}
+        </p>
+      ) : null}
+      {count > 1 ? (
+        <p role="status" className="text-warning">
+          {t('slip.oneSelection')}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function BetSlip({
   currency,
   onResult,
@@ -188,8 +207,6 @@ function BetSlip({
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
-  // A bet takes one selection of one match (C2): say so instead of letting the BFF answer 400.
-  const tooMany = selections.length > 1;
   const canPlace =
     selections.length === 1 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
@@ -200,16 +217,7 @@ function BetSlip({
       ) : (
         <SlipLines odds={odds} statuses={statuses} />
       )}
-      {full ? (
-        <p role="status" className="text-warning">
-          {t('slip.maxSelections', { max: MAX_SELECTIONS })}
-        </p>
-      ) : null}
-      {tooMany ? (
-        <p role="status" className="text-warning">
-          {t('slip.oneSelection')}
-        </p>
-      ) : null}
+      <SlipLimits full={full} count={selections.length} />
       <OddsChanged changes={changes} />
       <StakeField stake={stake} valid={stakeOk} />
       <p className="mt-2">

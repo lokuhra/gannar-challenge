@@ -485,7 +485,8 @@ async function report(
 ): Promise<Response> {
   if (!isSameBet(bet, attempt))
     return errorResponse(409, 'IDEMPOTENCY_CONFLICT', 'the key names another bet');
-  if (bet.state === 'CANCELLED') return errorResponse(409, 'INVALID_STATE', 'the bet was cancelled');
+  if (bet.state === 'CANCELLED')
+    return errorResponse(409, 'INVALID_STATE', 'the bet was cancelled');
   if (bet.state === 'EXPIRED') return errorResponse(409, 'RESERVE_EXPIRED', 'the reserve expired');
   const ticket = ticketOf(attempt, bet.potentialPayout);
   if (bet.state === 'RESERVED') return accepted(ticket, await debit(client, ticket), secret);
