@@ -178,7 +178,7 @@ Discarded with data: more event shards, bigger pools, `synchronous_commit = off`
 | settle | 76 | 50 / 122 / 846 | 846 |
 | wallet | 76 | 40 / 97 / 302 | 302 |
 
-With 76 samples per route the p99 is the slowest request, not a stable percentile; read it as "no request took more than 0.85 s". **The public path therefore is not shown to meet p99 < 300 ms** (bet 355, settle 846). The script now takes about 500 samples per route and separates Cloudflare and the tunnel from our stack (D148); that measurement has not been run against production yet.
+With 76 samples per route the p99 is the slowest request, not a stable percentile; read it as "no request took more than 0.85 s". **The public path therefore is not shown to meet p99 < 300 ms** (bet 355, settle 846). The script now takes about 500 samples per route and separates Cloudflare and the tunnel from our stack (D148); its first production run ([`0518-T59-latency-public-before-FAIL`](docs/test-evidence/20261219T0518-T59-latency-public-before-FAIL.txt)) is not valid: its bet probe answered `400` every time, so no bet was timed. The probe was fixed to place real bets and report connection time apart from origin time (T75, [`0521-T75-latency-probe-green-pass`](docs/test-evidence/20261219T0521-T75-latency-probe-green-pass.txt)); it has not been run against production since.
 
 **Runs after later changes.** The match catalogue, the risk outbox, the database roles and the live schedule changed the money path after the full-rate run above, and the full suite was not repeated. The last mixed reserve + debit run is at 30% of the rate (300 req/s, 5 min), all thresholds passing: [`0257-T58-k6-reserve-30pct-auth-pass`](docs/test-evidence/20261219T0257-T58-k6-reserve-30pct-auth-pass.txt). Earlier runs that failed are kept next to it.
 
@@ -243,11 +243,19 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 ## Testing and evidence
 
 - **Test-driven (conventions/13):** for every acceptance criterion the failing run is saved first (`*-red-FAIL.txt`), then the passing one. Where the risk is a race or a crash, a **naive implementation is also run** to show the test can fail (naive reds are kept). Failed runs are not deleted.
-- **Latest run of every package: 1,296 tests passing**, run package by package: api 700 ([run](docs/test-evidence/20261219T0230-T69-test-api-pass.txt)), web 459 ([run](docs/test-evidence/20261219T0228-T69-test-web-pass.txt)), contracts 38, ui 30, i18n 35, simulator 18 ([run](docs/test-evidence/20261219T0229-T69-test-rest-pass.txt)), repo 16 ([run](docs/test-evidence/20261219T0229-T69-test-repo-pass.txt)). The changes made after it (D149 and the latency script) were checked with their own test files and a typecheck.
-- **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 83 passed ([`0144-T68-e2e-2-pass`](docs/test-evidence/20261219T0144-T68-e2e-2-pass.txt)).
+- **Latest full run: 1,434 tests passing, typecheck, lint and both quality gates green** (`typecheck && -r lint && -r test && check-quality` on commit `812ce53`, [run](docs/test-evidence/20261219T0519-T74-merged-main-verify-pass.txt)): api 753, web 495, contracts 44, i18n 39, ui 31, k6 helpers 31, repo 23, simulator 18. Later changes (the latency probe, T75) were checked with their own test files, typecheck and lint.
+- **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 84 passed ([`0432-T71-e2e-full-pass`](docs/test-evidence/20261219T0432-T71-e2e-full-pass.txt)).
 - **Public smoke:** all checks passed over both public hostnames ([`0140-T54-k8-prod-public-smoke-pass`](docs/test-evidence/20261219T0140-T54-k8-prod-public-smoke-pass.txt)).
 - **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 1,000 saved files; about a third are red or failed runs kept on purpose.
 - Contract: `contracts/openapi.yaml` is linted ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) and the zod schemas in `packages/contracts` are tested against its examples, so the API and the contract cannot drift.
+
+## Assumptions
+
+- The provider is trusted to send `potentialPayout` and `selections`, and is authenticated by a key; the API still checks the payout against stake x product(odds) (`PAYOUT_MISMATCH`) and all limits.
+- Money is simulated, in the wallet's own currency; there is no KYC, payment rail or real odds feed (out of scope in the brief).
+- Load: 1,000 req/s for 3 h a day, 30 days a month, and 50 req/s otherwise, is the basis of the AWS cost in [`docs/aws-cost.md`](docs/aws-cost.md).
+- On the demo front a bet names one match; through the provider API a bet may have several. Any event can arrive before the debit (D008) or more than once (idempotency, D106).
+- Demo credentials are public on purpose; the hourly reset keeps the public operator from breaking the demo (D126).
 
 ## Known limits and honest numbers
 
@@ -266,7 +274,7 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Failover capacity.** At 1,000 req/s offered with a replica killed, some runs shed `503 Retry-After` or cross the 300 ms p99; money stays exact. The failing runs are saved (D147). Next steps, not tried: PostgreSQL on its own disk or host (the waits are on WAL writes), then 4 API replicas on more than one host.
 - **One hot wallet is serialised** at roughly 400 reserves per second by design (see above).
 - **Risk update lag.** Counters are applied after the money commit, so requests of one player decided while an update is in flight use the old level; the lag is bounded by the old level's velocity cap (D121). A crash no longer loses an event: it travels as an outbox row in the money transaction (D145).
-- **Not repeated or not run:** the full-rate k6 suite after the later money-path changes (only 30% of the rate), the public latency measurement with the new script (D148), a load test through the public URL, and an AWS proof run. To close them, in that order: the whole k6 and chaos suite on a quiet machine, two latency runs (public, then on the server itself), k6 from outside the home network with a temporary provider key, and the AWS stack for a few hours.
+- **Not repeated or not run:** the full-rate k6 suite after the later money-path changes (only 30% of the rate), the public latency measurement with the fixed probe (D148, T75), k6 against the provider API from outside the home network (the public run of T61 went through the web host at 5 req/s), and an AWS proof run. To close them, in that order: the whole k6 and chaos suite on a quiet machine, two latency runs (public, then on the server itself), k6 from outside the home network with a temporary provider key, and the AWS stack for a few hours.
 - **k6 players are checked for internal consistency**, not against a provider expectation (k6 keeps no record of what it sent); the witness provider in the chaos runs is exact two-sided.
 - **Demo only:** match outcomes come from a seeded generator, the demo operator is public, per-IP limits are per web replica, the demo players are shared and their password is public, and the es/pt translations are not reviewed by a native speaker.
 - **Football only, on made-up fixtures.** More sports (T49) were not built; the UI takes generic markets, so they plug in without screen rewrites (D917).

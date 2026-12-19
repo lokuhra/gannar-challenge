@@ -450,3 +450,35 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Asked:** rewrite `AI.md` as one reviewer document: use of AI, delegation vs owner decisions, where the AI was wrong, method, limits. Fix `PROMPT.md` so the per-task entry goes to this file and `AI.md` stays the summary (it had grown a second copy of the log).
 - **Kept:** facts and links to saved evidence only. The T67 H1 review text is not saved as a file, so `AI.md` cites the plan conditions and D146 and says so. The words "NO-GO" appear in no file of the repository and were not used.
 - **Verified:** links checked against `docs/test-evidence/`; typecheck and lint at the root. Docs only, no red step (conventions/13).
+
+## T71: QA pass on the front and the back office (lane B, 2026-12-19)
+
+- **Used:** Playwright against the local stack in en/es/pt at 390 and 1280 px, player and back office, signed in and out; before/after screenshots in `docs/test-evidence/T71-qa/`. Each fault was written as a failing test first (`*-T71-*-red-FAIL.txt`), then fixed.
+- **Found and fixed:** the home list opened on one finished live card (D936); a stake of `10` or `10,5` was refused, only `10.00` worked; stacked table cards lost their labels on a phone; an empty live limit in the rules form was unexplained; odds ignored the language; es used mixed forms of address (D937).
+- **Discarded:** forwarding the typed stake to the API as typed (the API still gets `10.00`); changing the frozen contract.
+- **Verified:** `*-T71-lint-typecheck-pass.txt`, `*-T71-e2e-full-pass.txt` (84 passed). Two runs of the default-section test failed on the way (`*-T71-default-section-red-FAIL.txt`, `*-T71-default-section-green-FAIL.txt`).
+
+## T72: video rehearsal script and recording checklist (lane B, 2026-12-19)
+
+- **Asked:** a script that plays the video path against any URL, and a checklist of what the owner does with their hands.
+- **Kept:** `apps/web/e2e/video-rehearsal.ts` (on demand, takes a base URL; logs in, bets 20, finishes the match, bets 900 and sees it rejected, opens the back office, runs the simulator) and `docs/video-checklist.md`. Prettier fix in `d9fc3ba`.
+- **Verified:** typecheck and lint of `apps/web`; the commit does not record a run of the script itself. Docs and tooling, no red step.
+
+## T73 and T74: checklist and self-check follow the changed main (lane B, 2026-12-19)
+
+- **T73 (B):** the screenshots spec bets from Upcoming so it does not depend on the hour; the checklist follows the new home list (D936). Lane A's change of the simulator (D153) is its own entry.
+- **T74 (B):** `docs/self-check.md` F1/F2/F4 and the checklist follow the deployed commit `85a87d3`; no code touched.
+- **Verified:** by reading against the deployed main; `*-T60prep-bettable-list-e2e-pass.txt` for the spec change (a first merged-main e2e run failed: `*-T60prep-merged-main-web-e2e-FAIL.txt`).
+
+## T75: known limits and honest numbers in the READMEs (lane B, 2026-12-19)
+
+- **Asked:** the six points of `docs/agent-tasks/T75-readme-limits.md` in `README.md` and `README.es.md`, with evidence links.
+- **Kept:** each number copied from the saved file it links to (T61 report: bet p99 114 ms, settle p99 78 ms, 0 unexpected errors; prod reconciliation clean). Commit `1c3e723`.
+- **Verified:** `*-T75-typecheck-pass.txt`, `*-T75-lint-pass.txt`. Docs only, no red step.
+
+## T79: README review as a reviewer (lane B, 2026-12-19)
+
+- **Method:** both READMEs read end to end against `specs/001-challenge-requirements.md` (CA-10..CA-18) and every relative link checked to exist.
+- **Changed:** test counts and e2e count now point at the last full run (`T74-merged-main-verify`: 1,434 tests, quality gates green; e2e 84 in `T71-e2e-full-pass`), they said 1,296 and 83; the public-latency paragraph said the new script was not run, but its first production run exists and is invalid (every bet probe answered 400), fixed by lane A's T75 probe, not re-run; the "not run" list claimed no public load test, but T61 ran at 5 req/s through the web host, so it now says what is still missing (k6 against the provider API from outside); an Assumptions section was missing (CA-13).
+- **Not changed, still open:** the video link (CA-16, the owner records it), the p99 figures through the public host, the full-rate k6 re-run.
+- **Verified:** links; `*-T79-typecheck-pass.txt`, `*-T79-lint-pass.txt`. Docs only.

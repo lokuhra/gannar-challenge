@@ -550,6 +550,10 @@ A README section, in en and es, for reviewers. It covers:
 - where every CA is proven.
 **Dep.:** T55, T60 · **Size:** S
 
+### - [x] T75 [B]: "Known limits and honest numbers" in the READMEs (2026-12-19)
+Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142, D151), the T58 target not met in every run (D147), the public load test at 5 req/s (`docs/public-load-test.md`), the T61 result from the owner's PC, native date inputs, the anonymous `GET /api/player/me` 401.
+**Done:** commit `1c3e723`, merged `1e5c271`; `*-T75-typecheck-pass.txt`, `*-T75-lint-pass.txt`. Docs only, no red step (conventions/13). Lane A's T75 (latency probe) is a different task with the same number: see the loop log of lane A.
+
 ---
 
 ## Spec coverage (specs/001 CA -> tasks)
@@ -665,3 +669,4 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-19 | T40 (security review), T65 | (this commit) | `20261219T0303-T40-login-burst-red-FAIL.txt`, `20261219T0304-T40-login-burst-pass.txt`; T65 is docs only (no red step) | `docs/security-review.md`: no High, one Medium fixed (parallel login guesses, D149), Low ones listed; `docs/reviewer-guide.md`. Single test files, typecheck and targeted lint only (supervisor measuring on this machine) |
 | 2026-12-19 | T59 (open) | (this commit) | `*-T59-latency-report-red-FAIL.txt`, `*-T59-latency-report-3-pass.txt` | D148: latency-public splits edge, tunnel and origin, 600 s, lists slow requests. No production run yet |
 | 2026-12-19 | T42, T43, T44 | (this commit) | `*-T42-docs-format-pass.txt`, `*-T59-merge-typecheck-pass.txt`, `*-T59-merge-lint-pass.txt` | Docs only (no red step): `AI.md` short with the per-task log moved to `docs/ai-log.md`, video script with a Spanish line per scene, both READMEs brought up to date and saying what was not re-run. Video not rehearsed against the running product |
+| 2026-12-19 | T75 (B), T79 | (this commit) | `*-T75-typecheck-pass.txt`, `*-T75-lint-pass.txt`, `*-T79-typecheck-pass.txt`, `*-T79-lint-pass.txt` | T75 ticked (README limits section, docs only). T79: README.md and README.es.md read end to end against spec 001: test counts and e2e count follow the last full run (1,434 tests, e2e 84), the public latency paragraph and the "not run" list follow T59/T61/T75 evidence, an Assumptions section added (CA-13) |
