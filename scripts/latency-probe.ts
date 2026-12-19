@@ -5,6 +5,7 @@
 export interface ProbeMatch {
   matchId: string;
   phase: string;
+  startsAt: string;
   markets: {
     market: string;
     isSuspended: boolean;
@@ -16,7 +17,7 @@ export interface BetSlip {
   key: string;
   matchId: string;
   stake: string;
-  picks: { market: string; selectionId: string; odds: string }[];
+  picks: { market: string; selectionId: string; odds: string; startsAt: string }[];
 }
 
 /** The market of a match a bet can go on now: open and with a selection to pick. */
@@ -42,7 +43,14 @@ export function betSlipOf(match: ProbeMatch, key: string): BetSlip {
     key,
     matchId: match.matchId,
     stake: '1.00',
-    picks: [{ market: market.market, selectionId: selection.selectionId, odds: selection.odds }],
+    picks: [
+      {
+        market: market.market,
+        selectionId: selection.selectionId,
+        odds: selection.odds,
+        startsAt: match.startsAt,
+      },
+    ],
   };
 }
 

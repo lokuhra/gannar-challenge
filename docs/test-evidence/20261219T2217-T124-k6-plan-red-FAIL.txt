@@ -1,0 +1,104 @@
+command:   scripts\pnpm.cmd --filter ./loadtest/k6 test
+timestamp: 2026-12-19T22:17:04.265Z
+commit:    5a2ded8
+exit code: 1
+------------------------------------------------------------
+
+> loadtest-k6@0.0.0 test /work/loadtest/k6
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [31m❯[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 21[2mms[22m[39m
+   [32m✓[39m the limits the plan assumes [2m(1)[22m
+     [32m✓[39m are the ones apps/web enforces[32m 5[2mms[22m[39m
+   [32m✓[39m publicPlan [2m(3)[22m
+     [32m✓[39m keeps the default rate at half of the per-replica limit, sign-ins included[32m 1[2mms[22m[39m
+     [32m✓[39m cannot reach 60 requests per second: one address gets 600 a minute over two replicas[32m 0[2mms[22m[39m
+     [32m✓[39m the ceiling stays under the share and one more iteration per minute would cross it[32m 0[2mms[22m[39m
+   [32m✓[39m parsePublicArgs [2m(7)[22m
+     [32m✓[39m defaults to 60 iterations a minute for 3 minutes[32m 1[2mms[22m[39m
+     [32m✓[39m refuses [][32m 1[2mms[22m[39m
+     [32m✓[39m refuses ["--url","http://gannar.sealwise.org"][32m 0[2mms[22m[39m
+     [32m✓[39m refuses ["--url","https://gannar.sealwise.org","--rate","0"][32m 0[2mms[22m[39m
+     [32m✓[39m refuses ["--url","https://gannar.sealwise.org","--rate","600"][32m 0[2mms[22m[39m
+     [32m✓[39m refuses ["--url","https://gannar.sealwise.org","--duration","soon"][32m 0[2mms[22m[39m
+     [32m✓[39m refuses ["--url","https://gannar.sealwise.org","--speed","3"][32m 0[2mms[22m[39m
+   [32m✓[39m accountFor [2m(1)[22m
+     [32m✓[39m spreads the virtual users over player1..player5[32m 0[2mms[22m[39m
+   [32m✓[39m classify [2m(1)[22m
+     [32m✓[39m counts 429 apart and every other non-200 as an error[32m 1[2mms[22m[39m
+   [31m❯[39m chooseBet [2m(3)[22m
+[31m     [31m×[31m takes only upcoming matches with an open market[39m[32m 6[2mms[22m[39m
+     [32m✓[39m spreads over the upcoming matches by seed and wraps[32m 0[2mms[22m[39m
+     [32m✓[39m is null when nothing is bettable[32m 0[2mms[22m[39m
+   [31m❯[39m betBody [2m(1)[22m
+[31m     [31m×[31m carries the key, the match, one pick and the odds and kickoff the player saw[39m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m32 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 22:17:03
+[2m   Duration [22m 268ms[2m (transform 48%, import 33%, tests 14%, worker 4%)[22m
+
+/work/loadtest/k6:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  loadtest-k6@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts[2m > [22mchooseBet[2m > [22mtakes only upcoming matches with an open market
+[31m[1mAssertionError[22m: expected { matchId: 'LM-03', …(3) } to deeply equal { matchId: 'LM-03', …(4) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "market": "Both teams score",[22m
+[2m    "matchId": "LM-03",[22m
+[2m    "odds": "2.10",[22m
+[2m    "selectionId": "Both teams score-home",[22m
+[32m-   "startsAt": "2026-12-19T20:00:00.000Z",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/public-plan.test.ts:[2m125:35[22m[39m
+    [90m123|[39m       ])[33m,[39m
+    [90m124|[39m     ][33m;[39m
+    [90m125|[39m     [34mexpect[39m([34mchooseBet[39m(matches[33m,[39m [34m0[39m))[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                   [31m^[39m
+    [90m126|[39m       matchId[33m:[39m [32m'LM-03'[39m[33m,[39m
+    [90m127|[39m       market[33m:[39m [32m'Both teams score'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts[2m > [22mbetBody[2m > [22mcarries the key, the match, one pick and the odds and kickoff the player saw
+[31m[1mAssertionError[22m: expected { key: '0123456789abcdef-1', …(3) } to deeply equal { key: '0123456789abcdef-1', …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -4,10 +4,9 @@[39m
+[2m    "picks": [[22m
+[2m      {[22m
+[2m        "market": "Match winner",[22m
+[2m        "odds": "1.90",[22m
+[2m        "selectionId": "home",[22m
+[32m-       "startsAt": "2026-12-19T20:00:00.000Z",[39m
+[2m      },[22m
+[2m    ],[22m
+[2m    "stake": "1.00",[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/public-plan.test.ts:[2m151:74[22m[39m
+    [90m149|[39m     [35mconst[39m startsAt [33m=[39m [32m'2026-12-19T20:00:00.000Z'[39m[33m;[39m
+    [90m150|[39m     const pick = { market: 'Match winner', selectionId: 'home', odds: …
+    [90m151|[39m     expect(betBody('0123456789abcdef-1', { matchId: 'LM-03', ...pick }…
+    [90m   |[39m                                                                          [31m^[39m
+    [90m152|[39m       key[33m:[39m [32m'0123456789abcdef-1'[39m[33m,[39m
+    [90m153|[39m       matchId[33m:[39m [32m'LM-03'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

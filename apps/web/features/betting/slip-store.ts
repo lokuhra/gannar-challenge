@@ -12,6 +12,8 @@ export interface SlipSelection {
   label: string;
   odds: string;
   isLive: boolean;
+  /** Kickoff of the fixture the player saw: the same id plays another one later (T124). */
+  startsAt: string;
   /** Display only ("Home vs Away"); the BFF never receives it. */
   eventName?: string;
 }
@@ -55,8 +57,13 @@ function toggled(
     full: false,
     betKey: null,
   });
-  // A bet names one match (spec 004): a pick of another match starts a new slip (D917).
-  if (current.some((item) => item.eventId !== selection.eventId)) {
+  // A bet names one match (spec 004): a pick of another match starts a new slip (D917), and so does one of
+  // another fixture of the same id (T124).
+  if (
+    current.some(
+      (item) => item.eventId !== selection.eventId || item.startsAt !== selection.startsAt,
+    )
+  ) {
     return { result: 'added', patch: changed([selection]) };
   }
   const existing = current.find((item) => sameMarket(item, selection));

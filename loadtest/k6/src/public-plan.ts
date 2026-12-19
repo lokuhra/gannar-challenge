@@ -79,6 +79,7 @@ interface Market {
 }
 export interface MatchView {
   matchId: string;
+  startsAt: string;
   isLive: boolean;
   phase: string;
   markets: Market[];
@@ -89,6 +90,7 @@ export interface BetChoice {
   market: string;
   selectionId: string;
   odds: string;
+  startsAt: string;
 }
 
 /** A selection of an open market of an upcoming match (phase PRE), the match chosen by `seed`; null when there is none. */
@@ -104,19 +106,27 @@ export function chooseBet(matches: readonly MatchView[], seed: number): BetChoic
         market: market.market,
         selectionId: selection.selectionId,
         odds: selection.odds,
+        startsAt: match.startsAt,
       };
     }
   }
   return null;
 }
 
-/** The body of `POST /api/wallet/bet`: the key names the attempt, the odds are the ones the player saw (T68, T69). */
+/** The body of `POST /api/wallet/bet`: the key names the attempt, odds and kickoff are the ones the player saw (T68, T69, T124). */
 export function betBody(key: string, choice: BetChoice, stake = '1.00'): Record<string, unknown> {
   return {
     key,
     matchId: choice.matchId,
     stake,
-    picks: [{ market: choice.market, selectionId: choice.selectionId, odds: choice.odds }],
+    picks: [
+      {
+        market: choice.market,
+        selectionId: choice.selectionId,
+        odds: choice.odds,
+        startsAt: choice.startsAt,
+      },
+    ],
   };
 }
 

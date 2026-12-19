@@ -176,6 +176,7 @@ describe('slip: odds changed, accept?', () => {
       label: 'home',
       odds: '2.30',
       isLive: false,
+      startsAt: '2026-12-18T20:00:00.000Z',
     });
     render(
       <Wrapper client={client}>

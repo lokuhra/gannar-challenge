@@ -11,14 +11,18 @@ export function selectionOdds(
     ?.selections.find((selection) => selection.selectionId === pick.selectionId)?.odds;
 }
 
-export type PickStatus = 'offered' | 'notOffered' | 'suspended';
+export type PickStatus = 'offered' | 'notOffered' | 'suspended' | 'otherFixture';
 
-/** Whether the match still takes a pick of the slip (T68). A match not loaded yet says nothing against it. */
+/**
+ * Whether the match still takes a pick of the slip (T68): the same fixture (T124), still offering it. A match
+ * not loaded yet says nothing against it.
+ */
 export function pickStatus(
   match: DemoMatch | undefined,
-  pick: Pick<SlipSelection, 'market' | 'selectionId'>,
+  pick: Pick<SlipSelection, 'market' | 'selectionId' | 'startsAt'>,
 ): PickStatus {
   if (match === undefined) return 'offered';
+  if (match.startsAt !== pick.startsAt) return 'otherFixture';
   if (selectionOdds(match, pick) === undefined) return 'notOffered';
   const market = match.markets.find((item) => item.market === pick.market);
   return market?.isSuspended === true ? 'suspended' : 'offered';

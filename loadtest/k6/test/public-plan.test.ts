@@ -31,6 +31,7 @@ const match = (
 ): MatchView => ({
   matchId,
   phase,
+  startsAt: '2026-12-19T20:00:00.000Z',
   isLive: phase === '1H' || phase === '2H' || phase === 'HT',
   markets,
 });
@@ -126,6 +127,7 @@ describe('chooseBet', () => {
       market: 'Both teams score',
       selectionId: 'Both teams score-home',
       odds: '2.10',
+      startsAt: '2026-12-19T20:00:00.000Z',
     });
   });
 
@@ -143,13 +145,14 @@ describe('chooseBet', () => {
 });
 
 describe('betBody', () => {
-  it('carries the key, the match, one pick and the odds the player saw', () => {
-    const choice = { matchId: 'LM-03', market: 'Match winner', selectionId: 'home', odds: '1.90' };
-    expect(betBody('0123456789abcdef-1', choice)).toEqual({
+  it('carries the key, the match, one pick and the odds and kickoff the player saw', () => {
+    const startsAt = '2026-12-19T20:00:00.000Z';
+    const pick = { market: 'Match winner', selectionId: 'home', odds: '1.90', startsAt };
+    expect(betBody('0123456789abcdef-1', { matchId: 'LM-03', ...pick })).toEqual({
       key: '0123456789abcdef-1',
       matchId: 'LM-03',
       stake: '1.00',
-      picks: [{ market: 'Match winner', selectionId: 'home', odds: '1.90' }],
+      picks: [pick],
     });
   });
 });
