@@ -1,5 +1,6 @@
 // Runs the k6 load scenarios in the pinned k6 container and checks reconciliation after each one.
 // Usage: node loadtest/run.ts chaos [kill-replica|restart-stack|all]  (T17, see chaos/chaos-load.ts)
+//        node loadtest/run.ts public --url https://host [--rate N/min] [--duration 3m]  (T61, public-run.ts)
 //        node loadtest/run.ts all|<scenario> [--rate N | --scale 0.05] [--duration 30s|5m]
 //   env: PROVIDER_KEY (required), API_URL (default http://127.0.0.1:8080),
 //        OPERATOR_USER / OPERATOR_PASSWORD (back-office login, when the API guards reconciliation)
@@ -142,6 +143,16 @@ async function main(): Promise<void> {
       { stdio: 'inherit' },
     );
     process.exitCode = chaos.status ?? 1;
+    return;
+  }
+  // T61: `public --url https://host [--rate N] [--duration 3m]` loads the public URL as a browser does (no key).
+  if (process.argv[2] === 'public') {
+    const publicRun = spawnSync(
+      process.execPath,
+      [path.join(import.meta.dirname, 'public-run.ts'), ...process.argv.slice(3)],
+      { stdio: 'inherit' },
+    );
+    process.exitCode = publicRun.status ?? 1;
     return;
   }
   const args = parseArgs(process.argv.slice(2));

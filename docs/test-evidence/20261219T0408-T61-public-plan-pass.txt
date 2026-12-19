@@ -1,0 +1,27 @@
+command:   scripts\pnpm.cmd exec prettier --write loadtest/k6/src/public-load.ts loadtest/k6/test/public-plan.test.ts && scripts\pnpm.cmd --filter loadtest-k6 exec vitest run test/public-plan.test.ts && scripts\pnpm.cmd --filter loadtest-k6 typecheck && scripts\pnpm.cmd --filter loadtest-k6 lint && scripts\pnpm.cmd exec prettier --check loadtest
+timestamp: 2026-12-19T04:08:40.483Z
+commit:    d8c5cef
+exit code: 0
+------------------------------------------------------------
+[90mloadtest/k6/src/public-load.ts[39m 119ms (unchanged)
+[90mloadtest/k6/test/public-plan.test.ts[39m 29ms (unchanged)
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 04:08:30
+[2m   Duration [22m 240ms[2m (transform 55%, import 29%, tests 13%, worker 4%)[22m
+
+
+> loadtest-k6@0.0.0 typecheck /work/loadtest/k6
+> tsc --noEmit -p tsconfig.json
+
+
+> loadtest-k6@0.0.0 lint /work/loadtest/k6
+> eslint . --max-warnings 0
+
+Checking formatting...
+All matched files use Prettier code style!

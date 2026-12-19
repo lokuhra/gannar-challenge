@@ -1,0 +1,37 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/db/prod-upgrade-data.test.ts
+timestamp: 2026-12-19T04:51:21.683Z
+commit:    f71a0e8
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/prod-upgrade-data.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 628[2mms[22m[39m
+   [31m❯[39m upgrading a production database that holds data [2m(1)[22m
+[31m     [31m×[31m marks the open catalogue bets, leaves the money alone and accepts the new enum label[39m[32m 293[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 04:51:19
+[2m   Duration [22m 1.41s[2m (tests 58%, transform 29%, setup 10%, import 3%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/db/prod-upgrade-data.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/prod-upgrade-data.test.ts[2m > [22mupgrading a production database that holds data[2m > [22mmarks the open catalogue bets, leaves the money alone and accepts the new enum label
+[31m[1merror[22m: inconsistent types deduced for parameter $2[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m bet test/db/prod-upgrade-data.test.ts:[2m25:3[22m[39m
+    [90m 23|[39m   state[33m:[39m [32m'RESERVED'[39m [33m|[39m [32m'DEBITED'[39m [33m|[39m [32m'SETTLED'[39m[33m,[39m
+    [90m 24|[39m )[33m:[39m [33mPromise[39m[33m<[39m[35mvoid[39m[33m>[39m {
+    [90m 25|[39m   [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 26|[39m     `INSERT INTO bets (reserve_id, player_id, state, currency, stake, …
+    [90m 27|[39m                        liability_shard, is_live, selections, rule_set_…
+[90m [2m❯[22m test/db/prod-upgrade-data.test.ts:[2m64:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

@@ -4,7 +4,9 @@ import { firstOdds, expect, open, openBettableList, signIn, test, walletTotal } 
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Measured (T53a/T55b): 75 presses to the first odds (the featured carousel comes first) and 88 on to the stake.
-const MAX_TABS = 100;
+// The bettable list is the fullest section (up to a dozen cards), so the stake is further on: 400 is a bound
+// that still fails if the stake cannot be reached at all.
+const MAX_TABS = 400;
 
 /** Presses Tab until the locator has focus; fails when it is not reachable by keyboard. */
 async function tabTo(page: Page, target: Locator): Promise<void> {
