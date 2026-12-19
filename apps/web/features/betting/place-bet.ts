@@ -4,6 +4,8 @@ import { isValidStake } from './slip-math';
 import type { SlipSelection } from './slip-store';
 
 export interface PlaceBetInput {
+  /** Names this attempt; the same on a retry (T69). */
+  key: string;
   matchId: string;
   stake: string;
   selections: readonly SlipSelection[];
@@ -30,6 +32,7 @@ export async function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
   }
   try {
     const answer = await bettingApi.placeBet({
+      key: input.key,
       matchId: input.matchId,
       stake: input.stake,
       picks: input.selections.map(({ market, selectionId, odds }) => ({

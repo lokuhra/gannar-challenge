@@ -42,11 +42,12 @@ export function useMatches(): UseQueryResult<DemoMatch[]> {
   });
 }
 
-/** One match by id (the event page): the id derives the same match; refreshed like the list (T67). */
+/** One match by id: the id derives the same match; refreshed like the list (T67). No id, no request (T69). */
 export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
   return useQuery({
     queryKey: bettingKeys.match(matchId),
     queryFn: () => bettingApi.getMatch(matchId),
+    enabled: matchId !== '',
     ...LIVE,
   });
 }
@@ -71,6 +72,10 @@ export function useWallet(hasSession: boolean): UseQueryResult<Balance> {
   });
 }
 
+/** Errors that say the key can place nothing more: its bet is over, or it names another one. */
+const isSpentKey = (code: string): boolean =>
+  ['IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'RESERVE_EXPIRED'].includes(code);
+
 /** Place bet: the balance is refetched after every outcome, accepted or not. */
 export function usePlaceBet(
   matchId: string,
@@ -80,6 +85,10 @@ export function usePlaceBet(
   return useMutation({
     mutationFn: (input: PlaceBetInput) => placeBet(input),
     onSuccess: async (result, input) => {
+      // After these answers this attempt is over; after any other the player retries the same one (T69).
+      if (result.kind === 'rejected' || (result.kind === 'error' && isSpentKey(result.code))) {
+        useSlipStore.getState().endAttempt();
+      }
       if (result.kind === 'accepted') {
         useOpenBetsStore.getState().add({
           reserveId: result.reserveId,

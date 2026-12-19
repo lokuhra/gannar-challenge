@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import {
   BalanceSchema,
   DemoBetSchema,
@@ -6,6 +6,7 @@ import {
   DemoMatchResultsSchema,
   DemoMatchSchema,
   ErrorSchema,
+  parseMoney,
   EventIdSchema,
   classifyDemoEvent,
   OperationResponseSchema,
@@ -14,6 +15,7 @@ import {
   PlayerTopupResultSchema,
   ReserveResponseSchema,
   type Balance,
+  type DemoBet,
   type DemoMatch,
   type DemoMatchResults,
   type Selection,
@@ -23,6 +25,7 @@ import {
   PlaceBetRequestSchema,
   SettleMatchRequestSchema,
   type PlaceBetPick,
+  type PlaceBetRequest,
   type PlaceBetResponse,
   type SettleMatchResponse,
 } from '../../features/betting/bff-schemas';
@@ -334,7 +337,8 @@ function resolvePick(
   const market = match.markets.find((item) => item.market === pick.market);
   const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
   if (!market || !choice) return 'MARKET_SUSPENDED';
-  if (choice.odds !== pick.odds) return 'ODDS_CHANGED';
+  // A locked market goes to the API whatever its price, so the refusal is recorded (T69).
+  if (market.isSuspended !== true && choice.odds !== pick.odds) return 'ODDS_CHANGED';
   return {
     eventId: match.matchId,
     market: market.market,
@@ -355,89 +359,198 @@ async function refused(
   return Response.json(answer);
 }
 
+/**
+ * The reserveId of an attempt: the same key of the same player always names the same bet, so a retry can
+ * never make a second one (T69). Keyed, so nobody can name another player's bet.
+ */
+function reserveIdOf(secret: string, playerId: string, key: string): string {
+  const digest = createHmac('sha256', secret).update(`bet:${playerId}:${key}`).digest('hex');
+  return `W-${digest.slice(0, 32)}`;
+}
+
+/** The API lists at most this many bets; a retry follows its attempt closely. */
+const LOOKUP_BETS = 20;
+
+interface Attempt {
+  playerId: string;
+  reserveId: string;
+  request: PlaceBetRequest;
+  pick: PlaceBetPick;
+}
+
+/** A well formed slip and the bet it names, or why the BFF refuses it. */
+function readAttempt(secret: string, playerId: string, body: unknown): Attempt | Response {
+  const parsed = PlaceBetRequestSchema.safeParse(body);
+  if (!parsed.success)
+    return invalid('the bet must name a key, a match, a stake and up to 3 picks');
+  const { key, matchId, picks } = parsed.data;
+  if (!isCatalogueMatch(matchId)) return invalid('matchId is not a match of the catalogue');
+  // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
+  const [pick] = picks;
+  if (picks.length !== 1 || !pick) return invalid('a bet takes one selection of one match');
+  const reserveId = reserveIdOf(secret, playerId, key);
+  return { playerId, reserveId, request: parsed.data, pick };
+}
+
 interface BetPlan {
   ticket: Ticket;
   selections: Selection[];
 }
 
+function ticketOf(attempt: Attempt, potential: string): Ticket {
+  const { playerId, reserveId, request, pick } = attempt;
+  return {
+    reserveId,
+    playerId,
+    matchId: request.matchId,
+    stake: request.stake,
+    potentialPayout: potential,
+    picks: [{ market: pick.market, selectionId: pick.selectionId }],
+  };
+}
+
 /**
- * Validates the slip and prices it from the API's match: the odds the browser names are only compared with
- * the offer, never sent on, so a bet is placed at the price the player saw or not at all (T68).
+ * Prices the attempt from the API's match: the odds the browser names are only compared with the offer,
+ * never sent on, so a bet is placed at the price the player saw or not at all (T68).
  */
-async function planBet(
-  client: ApiClient,
-  playerId: string,
-  body: unknown,
-): Promise<BetPlan | Response> {
-  const parsed = PlaceBetRequestSchema.safeParse(body);
-  if (!parsed.success) return invalid('the bet must name a match, a stake and up to 3 picks');
-  const { matchId, stake, picks } = parsed.data;
-  if (!isCatalogueMatch(matchId)) return invalid('matchId is not a match of the catalogue');
-  // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
-  const [pick] = picks;
-  if (picks.length !== 1 || !pick) return invalid('a bet takes one selection of one match');
+async function planBet(client: ApiClient, attempt: Attempt): Promise<BetPlan | Response> {
+  const { playerId, request, pick } = attempt;
   const match = await client.get(
-    viewPath('/v1/demo/match', [['matchId', matchId]], playerId),
+    viewPath('/v1/demo/match', [['matchId', request.matchId]], playerId),
     DemoMatchSchema,
     PROVIDER,
   );
   const selection = resolvePick(match, pick);
   if (typeof selection === 'string') return refused(client, playerId, selection);
-  const selections = [selection];
-  const payout = potentialPayout(stake, [selection.odds]);
+  const payout = potentialPayout(request.stake, [selection.odds]);
   if (payout === null) return invalid('stake or payout out of range');
-  const reserveId = `W-${randomUUID()}`;
-  const ticket: Ticket = {
-    reserveId,
-    playerId,
-    matchId,
-    stake,
-    potentialPayout: payout,
-    picks: [{ market: pick.market, selectionId: pick.selectionId }],
-  };
-  return { ticket, selections };
+  return { ticket: ticketOf(attempt, payout), selections: [selection] };
 }
 
-/** `POST /api/wallet/bet`: reserve, and only when ACCEPTED debit the same reserve (spec 003). */
-export async function handleBet(request: Request, deps: PlayerDeps): Promise<Response> {
-  const client = clientOf(deps);
+/** The bet the attempt already made, if any. */
+async function findAttempt(client: ApiClient, attempt: Attempt): Promise<DemoBet | undefined> {
+  const bets = await client.get(
+    `/v1/demo/players/${attempt.playerId}/bets?limit=${String(LOOKUP_BETS)}`,
+    z.array(DemoBetSchema),
+    PROVIDER,
+  );
+  return bets.find((bet) => bet.reserveId === attempt.reserveId);
+}
+
+/** The debit of a reserve. A lost answer is asked again once: the API replays the same debit. */
+async function debit(client: ApiClient, ticket: Ticket): Promise<Balance> {
+  const send = (): Promise<{ balance: Balance }> =>
+    client.post('/v1/wallet/debit', OperationResponseSchema, {
+      ...PROVIDER,
+      body: { reserveId: ticket.reserveId, playerId: ticket.playerId, amount: ticket.stake },
+    });
   try {
-    const playerId = await authenticate(request, deps);
-    if (playerId === null) return noSession();
-    const plan = await planBet(client, playerId, await readBody(request));
-    if (plan instanceof Response) return plan;
-    const { ticket, selections } = plan;
-    const decision = await client.post('/v1/wallet/reserve', ReserveResponseSchema, {
+    return (await send()).balance;
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) throw error;
+    return (await send()).balance;
+  }
+}
+
+function accepted(ticket: Ticket, balance: Balance, secret: string): Response {
+  const answer: PlaceBetResponse = {
+    decision: 'ACCEPTED',
+    reserveId: ticket.reserveId,
+    potentialPayout: ticket.potentialPayout,
+    balance,
+    ticket: issueTicket(ticket, secret),
+  };
+  return Response.json(answer);
+}
+
+function isSameBet(bet: DemoBet, attempt: Attempt): boolean {
+  const [selection] = bet.selections;
+  return (
+    selection?.eventId === attempt.request.matchId &&
+    selection.market === attempt.pick.market &&
+    (selection.selectionId ?? attempt.pick.selectionId) === attempt.pick.selectionId &&
+    parseMoney(bet.stake) === parseMoney(attempt.request.stake)
+  );
+}
+
+/**
+ * The answer for an attempt that already made a bet: the same ticket, whatever the price is now. A bet left
+ * reserved is debited; one that was cancelled or expired holds no money and cannot be placed again.
+ */
+async function report(
+  client: ApiClient,
+  attempt: Attempt,
+  bet: DemoBet,
+  secret: string,
+): Promise<Response> {
+  if (!isSameBet(bet, attempt))
+    return errorResponse(409, 'IDEMPOTENCY_CONFLICT', 'the key names another bet');
+  if (bet.state === 'CANCELLED') return errorResponse(409, 'INVALID_STATE', 'the bet was cancelled');
+  if (bet.state === 'EXPIRED') return errorResponse(409, 'RESERVE_EXPIRED', 'the reserve expired');
+  const ticket = ticketOf(attempt, bet.potentialPayout);
+  if (bet.state === 'RESERVED') return accepted(ticket, await debit(client, ticket), secret);
+  const balance = await client.get(
+    `/v1/demo/players/${attempt.playerId}/wallet`,
+    BalanceSchema,
+    PROVIDER,
+  );
+  return accepted(ticket, balance, secret);
+}
+
+const isConflict = (error: unknown): boolean => error instanceof ApiError && error.status === 409;
+
+/** Reserve, and only when ACCEPTED debit the same reserve (spec 003). */
+async function place(
+  client: ApiClient,
+  attempt: Attempt,
+  plan: BetPlan,
+  secret: string,
+): Promise<Response> {
+  const { ticket, selections } = plan;
+  let decision;
+  try {
+    decision = await client.post('/v1/wallet/reserve', ReserveResponseSchema, {
       ...PROVIDER,
       body: {
         reserveId: ticket.reserveId,
-        playerId,
+        playerId: ticket.playerId,
         currency: DEMO_CURRENCY,
         stake: ticket.stake,
         potentialPayout: ticket.potentialPayout,
         selections,
       },
     });
-    if (decision.decision === 'REJECTED') {
-      const rejected: PlaceBetResponse = {
-        decision: 'REJECTED',
-        reasonCodes: decision.reasonCodes,
-        balance: decision.balance,
-      };
-      return Response.json(rejected);
-    }
-    const debit = await client.post('/v1/wallet/debit', OperationResponseSchema, {
-      ...PROVIDER,
-      body: { reserveId: ticket.reserveId, playerId, amount: ticket.stake },
-    });
-    const accepted: PlaceBetResponse = {
-      decision: 'ACCEPTED',
-      reserveId: ticket.reserveId,
-      potentialPayout: ticket.potentialPayout,
-      balance: debit.balance,
-      ticket: issueTicket(ticket, deps.secret),
+  } catch (error) {
+    // Another send of this attempt got there first, maybe at another price: report its bet (T69).
+    const bet = isConflict(error) ? await findAttempt(client, attempt) : undefined;
+    if (bet === undefined) throw error;
+    return report(client, attempt, bet, secret);
+  }
+  if (decision.decision === 'REJECTED') {
+    const rejected: PlaceBetResponse = {
+      decision: 'REJECTED',
+      reasonCodes: decision.reasonCodes,
+      balance: decision.balance,
     };
-    return Response.json(accepted);
+    return Response.json(rejected);
+  }
+  return accepted(ticket, await debit(client, ticket), secret);
+}
+
+/** `POST /api/wallet/bet`: the bet of an attempt is made once; a retry reports it (T69). */
+export async function handleBet(request: Request, deps: PlayerDeps): Promise<Response> {
+  const client = clientOf(deps);
+  try {
+    const playerId = await authenticate(request, deps);
+    if (playerId === null) return noSession();
+    const attempt = readAttempt(deps.secret, playerId, await readBody(request));
+    if (attempt instanceof Response) return attempt;
+    // Before the odds check: a retry after a price move must find the bet, not be refused (T69).
+    const bet = await findAttempt(client, attempt);
+    if (bet !== undefined) return await report(client, attempt, bet, deps.secret);
+    const plan = await planBet(client, attempt);
+    if (plan instanceof Response) return plan;
+    return await place(client, attempt, plan, deps.secret);
   } catch (error) {
     return fromUpstream(error);
   }

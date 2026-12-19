@@ -75,6 +75,7 @@ while (Date.now() < end) {
     odds: selection.odds,
   };
   const bet = (await call('bet', 'POST', '/api/wallet/bet', {
+    key: crypto.randomUUID(),
     matchId: match.matchId,
     stake: '1.00',
     picks: [pick],

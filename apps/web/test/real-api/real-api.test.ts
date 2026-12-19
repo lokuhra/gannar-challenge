@@ -343,6 +343,7 @@ async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: st
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   const bet = {
+    key: crypto.randomUUID(),
     matchId: match.matchId,
     stake: '10.00',
     picks: [{ market: market.market, selectionId: pick.selectionId, odds: pick.odds }],

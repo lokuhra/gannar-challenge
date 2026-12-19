@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { DemoMatch } from 'contracts';
 import { expect, firstOdds, OPENING_BALANCE, openPlayerFront, test, walletTotal } from './support';
 
@@ -40,6 +41,7 @@ test('the BFF refuses a gone pick and an unseen price, and moves no money', asyn
     const response = await app.request.post('/api/wallet/bet', {
       headers: { origin: new URL(app.url()).origin },
       data: {
+        key: randomUUID(),
         matchId: match.matchId,
         stake: '10.00',
         picks: [{ market: market.market, ...pick }],

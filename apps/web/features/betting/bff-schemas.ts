@@ -30,7 +30,11 @@ export type Pick = z.infer<typeof PickSchema>;
 export const PlaceBetPickSchema = PickSchema.extend({ odds: OddsSchema });
 export type PlaceBetPick = z.infer<typeof PlaceBetPickSchema>;
 
+/** Names one bet attempt: the browser sends the same key when it retries it (T69). */
+const BetKeySchema = z.string().regex(/^[A-Za-z0-9-]{16,64}$/);
+
 export const PlaceBetRequestSchema = z.strictObject({
+  key: BetKeySchema,
   matchId: EventIdSchema,
   stake: MoneySchema,
   picks: z.array(PlaceBetPickSchema).min(1).max(MAX_PICKS),

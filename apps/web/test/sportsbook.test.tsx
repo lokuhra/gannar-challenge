@@ -541,6 +541,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
       {
         url: '/api/wallet/bet',
         body: {
+          key: expect.any(String) as string,
           matchId: 'E-1',
           stake: '10.00',
           picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],

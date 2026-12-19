@@ -188,8 +188,10 @@ function BetSlip({
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
+  // A bet takes one selection of one match (C2): say so instead of letting the BFF answer 400.
+  const tooMany = selections.length > 1;
   const canPlace =
-    selections.length > 0 && stakeOk && !placing.isPending && offered && changes.length === 0;
+    selections.length === 1 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
   return (
     <div>
@@ -201,6 +203,11 @@ function BetSlip({
       {full ? (
         <p role="status" className="text-warning">
           {t('slip.maxSelections', { max: MAX_SELECTIONS })}
+        </p>
+      ) : null}
+      {tooMany ? (
+        <p role="status" className="text-warning">
+          {t('slip.oneSelection')}
         </p>
       ) : null}
       <OddsChanged changes={changes} />
@@ -215,7 +222,10 @@ function BetSlip({
         disabled={!canPlace}
         onClick={() => {
           // A session that ended meanwhile sends the player to log in and back here
-          if (requireLogin()) placing.mutate({ matchId, stake, selections });
+          if (requireLogin()) {
+            const key = useSlipStore.getState().attemptKey();
+            placing.mutate({ key, matchId, stake, selections });
+          }
         }}
       >
         {placing.isPending ? t('slip.placing') : t('slip.place')}

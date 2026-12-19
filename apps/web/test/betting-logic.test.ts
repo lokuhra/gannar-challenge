@@ -79,6 +79,7 @@ const balance = {
 
 describe('placeBet (through the player BFF, D913)', () => {
   const input = {
+    key: 'attempt-0000000000000001',
     matchId: 'E-1',
     stake: '20.00',
     selections: [
@@ -106,6 +107,7 @@ describe('placeBet (through the player BFF, D913)', () => {
       {
         url: '/api/wallet/bet',
         body: {
+          key: 'attempt-0000000000000001',
           matchId: 'E-1',
           stake: '20.00',
           picks: [
@@ -128,6 +130,7 @@ describe('placeBet (through the player BFF, D913)', () => {
 
 describe('placeBet: rejections and errors', () => {
   const input = {
+    key: 'attempt-0000000000000001',
     matchId: 'E-1',
     stake: '20.00',
     selections: [selection('match_winner', 'home', '2.30')],

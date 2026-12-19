@@ -142,7 +142,12 @@ const pick = {
 };
 
 const stake = '10.00';
-const bet = await call('POST', '/api/wallet/bet', { matchId: match.matchId, stake, picks: [pick] });
+const bet = await call('POST', '/api/wallet/bet', {
+  key: crypto.randomUUID(),
+  matchId: match.matchId,
+  stake,
+  picks: [pick],
+});
 const placed = bet.json as { decision?: string; ticket?: string; reserveId?: string };
 check(
   'bet accepted',

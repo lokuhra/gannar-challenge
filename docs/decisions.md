@@ -744,3 +744,12 @@ Format:
 **Why.** These are reason codes of the contract, not error codes (`contracts/` is frozen), and the slip already renders rejections with "balance unchanged".
 **Cost.** A refusal made by the BFF has no row in `decisions`, like the `VALIDATION_FAILED` it replaces; if the price moves between the BFF's read and the reserve, the API rejects and records it. A BFF test that expected 400 for an unknown selection now expects this rejection.
 **Discarded.** New error codes (contract change); sending the browser's odds to the API to get a recorded decision (lets a client choose the numbers the money call carries); storing the odds in the ticket (settlement uses the signed payout).
+
+## D930 - One key per bet attempt; the BFF derives the reserveId from it (2026-12-18, T69, lane B)
+
+**Context.** The BFF minted a new `reserveId` on every request, so a retry after a lost answer could place a second bet, and the odds check could refuse the retry of a bet already made.
+
+**Decision.** (1) The browser sends a random `key` per attempt; it keeps it on errors and drops it on an accepted or rejected answer, or when picks or stake change (accepting a new price keeps it). (2) `reserveId = W- + HMAC(secret, player, key)`. (3) The BFF looks the bet up in the player's latest 20 bets before reading the match: a debited or settled bet is reported with a new ticket, a reserved one is debited, a cancelled or expired one answers 409, another match, market or stake answers 409. (4) A 409 from the reserve is looked up again. (5) A lost debit answer is asked again once. (6) A suspended market skips the BFF price check, so the API records the refusal (replaces D929 point 3).
+**Why.** The API is already idempotent by `reserveId`; a stable id is all the retry needs, with no contract change.
+**Cost.** One extra read per bet. The selection id is compared only when the API returns it. A pick that disappears after a lost answer cannot be pressed again; that bet is in My bets.
+**Discarded.** A client-chosen `reserveId` (a player could name another's bet); a `GET` bet by id (contract change); storing attempts in the BFF (several instances, no store).
