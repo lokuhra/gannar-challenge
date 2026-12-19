@@ -42,7 +42,7 @@ export class PlayerAuthService {
   }
 
   async login(command: PlayerLoginRequest): Promise<PlayerSession> {
-    const decision = await this.limiter.check(command.client, command.username);
+    const decision = await this.limiter.admit(command.client, command.username);
     if (!decision.isAllowed) {
       throw new ApiException(
         HttpStatus.TOO_MANY_REQUESTS,
@@ -50,7 +50,6 @@ export class PlayerAuthService {
         'Too many login attempts',
       ).withHeaders({ 'retry-after': String(decision.retryAfterSeconds) });
     }
-    await this.limiter.recordAttempt(command.client);
     const account = await this.players.findLoginAccount(command.username);
     const isMatch = await verifyPassword(
       account?.passwordHash ?? (await this.decoyHash),
@@ -58,7 +57,6 @@ export class PlayerAuthService {
     );
     const balance = account === null ? null : await this.players.findWallet(account.playerId);
     if (account === null || !isMatch || balance === null) {
-      await this.limiter.recordFailure(command.client, command.username);
       throw new ApiException(HttpStatus.UNAUTHORIZED, 'UNAUTHORIZED', INVALID_CREDENTIALS);
     }
     await this.limiter.recordSuccess(command.client, command.username);

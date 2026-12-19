@@ -1,0 +1,70 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/backoffice/login-burst.test.ts
+timestamp: 2026-12-19T03:03:14.167Z
+commit:    564be6c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/backoffice/login-burst.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 997[2mms[22m[39m
+   [31m❯[39m parallel password guesses [2m(2)[22m
+[31m     [31m×[31m back office: only the allowed number of guesses is checked[39m[32m 258[2mms[22m[39m
+[31m     [31m×[31m player: only the allowed number of guesses is checked[39m[32m 229[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 03:03:10
+[2m   Duration [22m 3.43s[2m (transform 48%, tests 33%, import 14%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/backoffice/login-burst.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-burst.test.ts[2m > [22mparallel password guesses[2m > [22mback office: only the allowed number of guesses is checked
+[31m[1mAssertionError[22m: expected { checked: 20, refused: +0 } to deeply equal { checked: 5, refused: 15 }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "checked": 5,[39m
+[32m-   "refused": 15,[39m
+[31m+   "checked": 20,[39m
+[31m+   "refused": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/backoffice/login-burst.test.ts:[2m41:28[22m[39m
+    [90m 39|[39m       })[33m,[39m
+    [90m 40|[39m     )[33m;[39m
+    [90m 41|[39m     [34mexpect[39m([34mtally[39m(answers))[33m.[39m[34mtoEqual[39m(bounded)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 42|[39m   })[33m;[39m
+    [90m 43|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/backoffice/login-burst.test.ts[2m > [22mparallel password guesses[2m > [22mplayer: only the allowed number of guesses is checked
+[31m[1mAssertionError[22m: expected { checked: 20, refused: +0 } to deeply equal { checked: 5, refused: 15 }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "checked": 5,[39m
+[32m-   "refused": 15,[39m
+[31m+   "checked": 20,[39m
+[31m+   "refused": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/backoffice/login-burst.test.ts:[2m51:28[22m[39m
+    [90m 49|[39m       })[33m,[39m
+    [90m 50|[39m     )[33m;[39m
+    [90m 51|[39m     [34mexpect[39m([34mtally[39m(answers))[33m.[39m[34mtoEqual[39m(bounded)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m 52|[39m   })[33m;[39m
+    [90m 53|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

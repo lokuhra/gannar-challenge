@@ -400,4 +400,6 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 
 - T58 (lane A, not met): repeated the chaos runs on a quiet machine before believing the first ones; a control with no kill showed the p99 limit also fails without failover. Discarded with data: pool sizes, fresh-volume WAL allocation. Kept the shed threshold at 300 after an alternating A/B (D147); the task stays unticked.
 
+- T40/T65 (lane A): **Used** a read-through of `main` for the security review and reproduced the one Medium finding with a failing test before fixing it (20 of 20 parallel guesses verified). **Discarded:** rating the web body size as Medium without measuring it. **Not verified:** the web and Caddy findings were not exercised against a running system.
+
 - T59 (lane A, open): read the old result before optimising. With 76 samples the p99 was one request, and the API's share of the median is small, so no speculative code change; prepared a measurement that separates network path from our stack (D148). Verified with unit tests (red first) and a local fake server; nothing was sent to production.

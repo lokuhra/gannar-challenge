@@ -50,17 +50,15 @@ export class AuthService {
   }
 
   async login(command: LoginCommand): Promise<LoginOutcome> {
-    const decision = await this.limiter.check(command.client, command.username);
+    const decision = await this.limiter.admit(command.client, command.username);
     if (!decision.isAllowed) {
       return { kind: 'RATE_LIMITED', retryAfterSeconds: decision.retryAfterSeconds };
     }
-    await this.limiter.recordAttempt(command.client);
 
     const stored = await this.repository.findOperator(command.username);
     const hash = stored?.passwordHash ?? (await this.decoyHash);
     const isMatch = await verifyPassword(hash, command.password);
     if (!stored || !isMatch) {
-      await this.limiter.recordFailure(command.client, command.username);
       return { kind: 'INVALID_CREDENTIALS' };
     }
     await this.limiter.recordSuccess(command.client, command.username);

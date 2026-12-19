@@ -754,6 +754,12 @@ No pair had more errors at 300. The price is a deeper queue, so a worse tail in 
 **Not tried:** 4 replicas (on one host they share the same CPU and the same PostgreSQL disk, where the waits are); PostgreSQL on its own disk or host.
 **Observed:** waits during shed seconds are mostly `LWLock:WALWrite` and `WALInsert`; in the kept runs some errors start when a killed replica rejoins, not when it dies.
 
+## D149 - A login guess is counted before it is verified (2026-12-19, T40, lane A)
+
+**Problem:** the limiter counted a failure after the argon2id verification, so requests sent in parallel all passed the check: 20 of 20 wrong passwords were verified against a limit of 5.
+**Decision:** `LoginRateLimiter.admit` takes a slot with the atomic upsert before verifying and refuses the counts above the limit; a success clears the account counter. Used by the operator and the player login. Accepted cost: more than 5 simultaneous logins of one account from one address get `429` even with the right password.
+**Discarded:** holding a row or advisory lock during the verification (serialises logins and keeps a database connection for the whole argon2 run); an in-memory in-flight counter (per replica, which D125 removed).
+
 ## D148 - How public p99 is measured and split (2026-12-19, T59, lane A)
 
 **Problem:** the T41 run had 76 samples per route, so its p99 was the single slowest request, and one number mixed Cloudflare, tunnel, Caddy, BFF, API and database.
