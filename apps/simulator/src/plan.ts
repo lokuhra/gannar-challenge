@@ -64,7 +64,7 @@ const PROFILES: Record<DemoProfile, ProfileSpec> = {
   casual: { edge: 0.9, maxSelections: 2, liveRate: 0.2 },
   high_roller: { edge: 0.9, maxSelections: 3, liveRate: 0.3 },
   sharp: { edge: 2, maxSelections: 1, liveRate: 0.2 },
-  bot: { edge: 0.9, maxSelections: 1, liveRate: 0.9 },
+  bot: { edge: 1.5, maxSelections: 1, liveRate: 0.9 },
   prober: { edge: 0.9, maxSelections: 2, liveRate: 0.3 },
   chaser: { edge: 0.9, maxSelections: 2, liveRate: 0.3 },
 };

@@ -1,0 +1,34 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/profile-hit-table.test.ts
+timestamp: 2026-12-19T05:15:21.498Z
+commit:    4506803
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+[90mstdout[2m | test/risk/profile-hit-table.test.ts[2m > [22m[2msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22m[2mprints the table: players per profile that hit each signal and level
+[22m[39m
+| Profile | Bets | Rejected | STAKE_SPIKE | SHARP_PROFIT | LIVE_HEAVY | BURST_CADENCE | LIMIT_PROBING | LONGSHOT_ACCA | HIGH_REJECT_RATIO | MEDIUM+ | HIGH+ | BLOCKED |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| casual | 167 | 0 | 0/6 | 1/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 1/6 | 0/6 | 0/6 |
+| high_roller | 140 | 56 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 5/6 | 3/6 | 4/6 | 0/6 | 0/6 |
+| sharp | 165 | 0 | 0/6 | 6/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 0/6 |
+| bot | 1018 | 0 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 0/6 | 6/6 | 6/6 | 0/6 |
+| prober | 166 | 92 | 0/6 | 1/6 | 0/6 | 0/6 | 6/6 | 0/6 | 3/6 | 4/6 | 1/6 | 0/6 |
+| chaser | 144 | 22 | 6/6 | 2/6 | 0/6 | 0/6 | 5/6 | 0/6 | 0/6 | 5/6 | 1/6 | 0/6 |
+
+Rejections by reason:
+- casual: none
+- high_roller: STAKE_ABOVE_MAX 56, PAYOUT_ABOVE_MAX 12
+- sharp: none
+- bot: none
+- prober: STAKE_ABOVE_MAX 91, PAYOUT_ABOVE_MAX 7, PLAYER_EXPOSURE_LIMIT 2
+- chaser: STAKE_ABOVE_MAX 22
+
+ [32m✓[39m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 17510[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 05:15:02
+[2m   Duration [22m 18.61s[2m (tests 96%, transform 3%, import 1%, setup 1%)[22m
+
