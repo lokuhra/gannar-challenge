@@ -305,13 +305,13 @@ From the fresh-context security and spec reviews (2026-12-18):
 ### - [ ] T41 [S]: Deploy to BOSGAME (owner OK required)
 Domain/hostname on the owner's Cloudflare, its own tunnel (never the existing ones), WAF managed rules / Bot Fight / rate limiting off for the app and API hostnames, `/v1/*` not cached, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
 
-### - [ ] T42 [S]: README.md and README.es.md
+### - [x] T42 [S]: README.md and README.es.md
 How to run, demo credentials, architecture, risk rules and levels with rationale, p99 local vs public URL, money guarantees and how they are proved (links to evidence), decisions and alternatives, assumptions, AWS monthly cost, load test results, what is missing and how to solve it.
 
-### - [ ] T43 [S]: AI.md final pass
+### - [x] T43 [S]: AI.md final pass
 Tools, prompts that worked, answers discarded, how each was verified; consolidated from the per-task entries.
 
-### - [ ] T44 [S]: Demo video script
+### - [x] T44 [S]: Demo video script
 Under 5 minutes: a bet from the front, simulator activity, a rejection with the balance intact, back office explaining players' risk levels. Seed script for a reproducible demo.
 
 ### - [ ] T45 [S]: Final verification and rubric self-check
@@ -661,3 +661,4 @@ A README section, in en and es, for reviewers. It covers:
 | 2026-12-18 | T58 (not met) | (this commit) | `*-T58-shed-default-red-FAIL.txt`, `*-T58-shed-default-green-pass.txt`, `*-T58-ab-kill-replica-*`, `*-T58-quiet-*`, `*-T58-warmwal-*` | D147: shed 300, chaos back to 1,000 req/s with `replica-down`; p99 < 300 ms and 0 errors do not hold in every run |
 | 2026-12-19 | T40 (security review), T65 | (this commit) | `20261219T0303-T40-login-burst-red-FAIL.txt`, `20261219T0304-T40-login-burst-pass.txt`; T65 is docs only (no red step) | `docs/security-review.md`: no High, one Medium fixed (parallel login guesses, D149), Low ones listed; `docs/reviewer-guide.md`. Single test files, typecheck and targeted lint only (supervisor measuring on this machine) |
 | 2026-12-19 | T59 (open) | (this commit) | `*-T59-latency-report-red-FAIL.txt`, `*-T59-latency-report-3-pass.txt` | D148: latency-public splits edge, tunnel and origin, 600 s, lists slow requests. No production run yet |
+| 2026-12-19 | T42, T43, T44 | (this commit) | `*-T42-docs-format-pass.txt`, `*-T59-merge-typecheck-pass.txt`, `*-T59-merge-lint-pass.txt` | Docs only (no red step): `AI.md` short with the per-task log moved to `docs/ai-log.md`, video script with a Spanish line per scene, both READMEs brought up to date and saying what was not re-run. Video not rehearsed against the running product |

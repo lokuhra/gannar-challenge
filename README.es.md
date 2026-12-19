@@ -14,8 +14,19 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 | Contrato de la API (congelado) | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
 | Cada decisión, con las alternativas descartadas | [`docs/decisions.md`](docs/decisions.md) |
 | Plan de tareas y bitácora del loop | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
-| Cómo se usó la IA | [`AI.md`](AI.md) |
-| Modelo de amenazas | [`docs/threat-model.md`](docs/threat-model.md) |
+| Cómo se usó la IA | [`AI.md`](AI.md) (resumen), [`docs/ai-log.md`](docs/ai-log.md) (por tarea) |
+| Modelo de amenazas y revisión de seguridad | [`docs/threat-model.md`](docs/threat-model.md), [`docs/security-review.md`](docs/security-review.md) |
+| Costo mensual en AWS | [`docs/aws-cost.md`](docs/aws-cost.md) |
+| Ejecuciones guardadas de tests, carga y caídas | [`docs/test-evidence/`](docs/test-evidence/) |
+| Guion del video de demo | [`docs/video-script.md`](docs/video-script.md) |
+
+## Para quien revisa
+
+[`docs/reviewer-guide.md`](docs/reviewer-guide.md) (en inglés) tiene un recorrido de 10 minutos, los límites que se pueden alcanzar y la prueba de cada línea de la rúbrica. En resumen:
+
+1. En el front del jugador, elegir una cuota, entrar como `player1` y apostar `10`; después apostar `900` y ver el rechazo con el saldo sin cambios.
+2. En el back office, como `operator`: abrir esa decisión, correr el simulador desde **Overview**, mirar **Operations**, bajar el stake máximo en **Rules** y abrir un jugador riesgoso en **Players**.
+3. La API del provider y k6 contra la URL pública necesitan una provider key, que se envía en privado y no está en este repositorio.
 
 ## Acceso a la demo
 
@@ -46,7 +57,8 @@ docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait
 docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build   # optional: 2 web replicas
 node scripts/smoke.ts               # brings the stack up if needed, then 24 checks (round trip, replays, reconciliation)
 node scripts/smoke-public.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org   # 24 checks over the public hosts
-node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 120 --rps 3   # one paced demo player, through Cloudflare
+node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 600 --rps 4    # one paced demo player; exit 1 if bet, settle or wallet p99 >= 300 ms (D148)
+scripts\pnpm.cmd --filter simulator start -- --base-url <url> --provider-key <key> --seed 7 --rate 50 --duration 30 --chaos   # simulator (also on the back office Overview); <url> as seen from the container
 node scripts/check-quality.ts       # react-doctor + nestjs-doctor (see Gates de calidad del código)
 
 # Load tests (k6 runs in a pinned container); bash syntax, PROVIDER_KEY is the stack's provider key
@@ -105,6 +117,9 @@ Modelo completo y criterios de aceptación: [`specs/002-risk-model.md`](specs/00
 | `TOO_MANY_SELECTIONS`, `ODDS_OUT_OF_RANGE`, `DUPLICATE_SELECTION`, `CURRENCY_MISMATCH` | 10; 1,01-1000,00; mismo evento+mercado dos veces; moneda de la billetera | entrada inválida o correlacionada |
 | `PAYOUT_MISMATCH` | el payout declarado difiere de stake x producto(odds) en más de 1 centavo | el provider no puede declarar de menos la liability |
 | `PLAYER_BLOCKED` | nivel BLOCKED | bloqueo por operador o por score |
+| `MARKET_SUSPENDED`, `ODDS_CHANGED` | en los partidos de la demo: el mercado no se ofrece (el juego en vivo lo cerró) o el precio no es el actual | el precio es del servidor; no se apuesta sobre lo que ya pasó (D132, D146) |
+| `EVENT_CLOSED` | el jugador ya liquidó ese partido, así que conoce el resultado | no se apuesta sobre un resultado conocido (D134, D137) |
+| `SAME_EVENT_LEGS` | dos mercados del mismo partido en una apuesta | las selecciones correlacionadas no se multiplican como si fueran independientes (D134) |
 
 2. **Score de comportamiento y nivel.** Siete señales calculadas a partir de contadores móviles (EWMA y ventanas fijas, nunca un escaneo):
 
@@ -146,7 +161,7 @@ Descartado con datos: más shards de eventos, pools más grandes, `synchronous_c
 
 **Compromiso de la billetera caliente.** Cada operación de dinero sobre una billetera retiene el lock de la fila de esa billetera hasta que hace commit: reserve unos 1,6 ms, debit y settle unos 0,8 ms, más unos 0,6 ms del commit durable ([`1206-T18-measure-lock-hold-low-rate`](docs/test-evidence/20261218T1206-T18-measure-lock-hold-low-rate.md)). Así, una billetera procesa aproximadamente 400 reserves por segundo, y 400 apuestas concurrentes sobre la misma billetera se esperan entre sí (p99 174,5 ms en la tabla de arriba). Es deliberado: el lock es lo que hace imposible un doble gasto, y la fila de decisión hace commit junto con el dinero. Sacar la escritura de la decisión del lock sería más rápido y rompería "decisión y dinero hacen commit juntos", por eso se rechazó. El tráfico repartido entre muchos jugadores no se ve afectado.
 
-**Capacidad de failover (D119).** Con una réplica caída, las dos que quedan cargan con todo el tráfico. El escenario kill-replica de la suite de caos usa por defecto 700 req/s ofrecidos; matar cada réplica por turno pasó 3 de 3 ejecuciones con 0 requests fallidos (ejecución guardada [`1346-T17-kill-replica-pass`](docs/test-evidence/20261218T1346-T17-kill-replica-pass.md): 58.022 requests a 580 req/s durante 100 s, 0 fallidos, reserve p99 de 41 ms). Con cerca de 1.000 req/s ofrecidos, las dos réplicas sobrevivientes **descartan cerca del 3% de los requests como `503 OVERLOADED` con `Retry-After`** (una ejecución guardada: 2,9% fallidos, todos 503, con 880 req/s ofrecidos, [`1337-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1337-T17-kill-replica-FAIL.md)), con el dinero exacto en todas las ejecuciones. Es decir, kill-replica se prueba a 700 req/s y lo que ocurre por encima es shedding, por diseño, no una falla; la capacidad real con dos réplicas es una pregunta de capacity planning, no de caos. Antes del arreglo se perdía entre el 20% y el 27% de los requests porque el balanceador reintentaba los POST con el body vacío ([`1242-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1242-T17-kill-replica-FAIL.md)); se encontró en el log de Caddy y se arregló con `request_buffers` (D119).
+**Capacidad de failover (D119, D147).** La suite de caos mata réplicas con 1.000 req/s ofrecidos y exige 0 requests fallidos y reserve p99 bajo 300 ms. **Este objetivo no se cumple de forma confiable en la máquina de prueba.** El dinero fue exacto en todas las ejecuciones. Con el umbral de load shed en 300, 3 de 5 ejecuciones con una réplica caída hasta el final y 2 de 6 ejecuciones sobre un stack nuevo matando cada réplica por turno cumplieron ambos límites; la peor perdió 8,9% de los requests como `503 OVERLOADED` con `Retry-After`. El límite de p99 también se cruza sin matar nada (341 y 453 ms en dos de tres ejecuciones de control), así que parte de la cola viene del host y su disco de Docker (esperas de `WALWrite`), no del failover. Detalle de cada ejecución: [D147](docs/decisions.md). Antes del arreglo de D119 se perdía entre el 20% y el 27% de los requests porque el balanceador reintentaba los POST con el body vacío ([`1242-T17-kill-replica-FAIL`](docs/test-evidence/20261218T1242-T17-kill-replica-FAIL.md)); se encontró en el log de Caddy y se arregló con `request_buffers`.
 
 **Latencia pública a través de Cloudflare (T41).** [`1653-T41-public-latency-final-pass`](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt): `node scripts/latency-public.ts --url https://gannar.sealwise.org --seconds 120 --rps 3`. Es **un solo jugador de demo, con el ritmo en unos 3 req/s para quedar por debajo del límite por IP del BFF; no es una prueba de carga** (los números de carga son las ejecuciones de k6 de arriba). Recorre el flujo completo por el host público, 76 rondas, todas las llamadas `200` y todas las apuestas `ACCEPTED`:
 
@@ -158,7 +173,9 @@ Descartado con datos: más shards de eventos, pools más grandes, `synchronous_c
 | settle | 76 | 50 / 122 / 846 | 846 |
 | wallet | 76 | 40 / 97 / 302 | 302 |
 
-Con 76 muestras por ruta el p99 es la solicitud más lenta, no un percentil estable; léase como "ninguna solicitud tardó más de 0,85 s".
+Con 76 muestras por ruta el p99 es la solicitud más lenta, no un percentil estable; léase como "ninguna solicitud tardó más de 0,85 s". **Por lo tanto, no está demostrado que el camino público cumpla p99 < 300 ms** (bet 355, settle 846). El script ahora toma unas 500 muestras por ruta y separa Cloudflare y el túnel de nuestro stack (D148); esa medición todavía no se corrió contra producción.
+
+**Ejecuciones tras cambios posteriores.** El catálogo de partidos, el outbox de riesgo, los roles de base de datos y el calendario en vivo cambiaron el camino del dinero después de la ejecución a tasa completa de arriba, y la suite completa no se repitió. La última ejecución mixta de reserve + debit es al 30% de la tasa (300 req/s, 5 min), con todos los umbrales en verde: [`0257-T58-k6-reserve-30pct-auth-pass`](docs/test-evidence/20261219T0257-T58-k6-reserve-30pct-auth-pass.txt). Las ejecuciones anteriores que fallaron se conservan al lado.
 
 **Smoke público, 24 de 24 verificaciones** ([`1651-T41-public-smoke-two-hosts-pass`](docs/test-evidence/20261218T1651-T41-public-smoke-two-hosts-pass.txt)) contra los dos hostnames públicos: health y readiness, `/metrics` no público, una sesión de demo, una apuesta aceptada y liquidada, el stake que sale y vuelve al saldo, una repetición de settle que no mueve el dinero dos veces, y la separación de hosts (cada host responde `404` para las rutas del otro).
 
@@ -167,14 +184,16 @@ Con 76 muestras por ruta el p99 es la solicitud más lenta, no un percentil esta
 Construidos con la identidad visual de GANNAR ([`docs/design-tokens.md`](docs/design-tokens.md), `design/gannar/`); i18n `en`, `es`, `pt`; accesibilidad verificada con axe en los tests end to end.
 
 - **UI de sportsbook como gannar.com** (D917): lista de partidos con secciones En vivo / Hoy / Mañana / Próximos, página de evento con grupos de mercados plegables, cupón de apuestas como panel derecho (escritorio) o bottom sheet (móvil), y una pestaña Mis apuestas con la acción de liquidar. Los mercados son genéricos (clave, etiqueta, selecciones), así que un catálogo más rico se enchufa sin reescribir las pantallas. Un partido por cupón, porque una apuesta nombra un solo partido. No hay controles muertos: no se muestra nada que no tenga algo detrás (sin búsqueda, casino ni cajero).
-- **Menú de cuenta y banderas** (D128): pastilla de saldo, nombre del jugador de demo, últimas 5 apuestas, enlace al historial, cerrar sesión (un nuevo jugador de demo, porque no hay cuentas), menú de idioma con banderas SVG en línea.
+- **Partidos en vivo** (D146, D927): un calendario de partidos con reloj acelerado de 30 minutos, precios que se mueven, feed de goles y tarjetas, mercados suspendidos tras un gol o una roja, y "cambió la cuota, aceptar" en el cupón. Una selección que ya no se ofrece o cambió de precio nunca se apuesta (D929), y una apuesta reintentada es la misma apuesta (D930).
+- **Menú de cuenta y banderas** (D128, D924, D925): pastilla de saldo, nombre del jugador de demo, últimas 5 apuestas, enlace al historial, recarga de demo, cerrar sesión, menú de idioma con banderas SVG en línea.
+- **Vista de operaciones en vivo** (D928): solicitudes por segundo, p50/p95/p99 por etapa, rechazos por motivo y las decisiones más lentas de los últimos 5 minutos.
 - **Página de juego responsable** (D128): `/responsible-gaming` en el host del jugador.
 - **Back office**: editor de reglas con auditoría, niveles y overrides de jugadores, decisiones con su explicación, conciliación y el simulador de actividad ([spec 004](specs/004-apps.md)).
 - **Simulador**: perfiles con semilla (`casual`, `high_roller`, `sharp`, `bot`, `prober`, `chaser`) que manejan la API real; una semilla da la misma secuencia de requests ([spec 004](specs/004-apps.md)).
 
 ## Gates de calidad del código
 
-Regla del dueño ([`conventions/14`](conventions/14-code-quality-doctors.md), D915, D129): `apps/web` debe pasar react-doctor con **cero hallazgos**, y `apps/api` nestjs-doctor con **puntaje de al menos 98 y cero errores**. Medido sobre el árbol actual ([`1743-T41e-quality-pass`](docs/test-evidence/20261218T1743-T41e-quality-pass.txt)): **react-doctor: sin problemas; nestjs-doctor: 100/100** (cero errores; los 3 hallazgos restantes son notas informativas sobre un export de módulo sin usar). Líneas base antes del trabajo, conservadas como ejecuciones fallidas: web 53/100 con 1 error y 16 advertencias ([`1613-T41c`](docs/test-evidence/20261218T1613-T41c-react-doctor-baseline-FAIL.txt)), API 89/100 con 5 errores ([`1621-T41d`](docs/test-evidence/20261218T1621-T41d-nestjs-doctor-baseline-FAIL.txt)).
+Regla del dueño ([`conventions/14`](conventions/14-code-quality-doctors.md), D915, D129): `apps/web` debe pasar react-doctor con **cero hallazgos**, y `apps/api` nestjs-doctor con **puntaje de al menos 98 y cero errores**. Última ejecución guardada ([`0231-T69-quality-pass`](docs/test-evidence/20261219T0231-T69-quality-pass.txt)): **react-doctor: sin problemas; nestjs-doctor: 100/100**, gate aprobado. Líneas base antes del trabajo, conservadas como ejecuciones fallidas: web 53/100 con 1 error y 16 advertencias ([`1613-T41c`](docs/test-evidence/20261218T1613-T41c-react-doctor-baseline-FAIL.txt)), API 89/100 con 5 errores ([`1621-T41d`](docs/test-evidence/20261218T1621-T41d-nestjs-doctor-baseline-FAIL.txt)).
 
 - Ambos corren **sin conexión** (`--no-telemetry`) mediante `node scripts/check-quality.ts`, en un contenedor, en **cada push** (`.githooks/pre-push`) **y en CI** (`.github/workflows/code-quality.yml`), así que `--no-verify` no hace pasar código por debajo del umbral.
 - **react-doctor no tiene puntaje aquí, a propósito:** calcula su puntaje de 0 a 100 solo mediante una API remota, así que la ejecución usa `--no-score` y no envía nada afuera. Cero hallazgos es un umbral más estricto que un puntaje mínimo. nestjs-doctor calcula su puntaje en local, por eso sí informa 100/100.
@@ -190,6 +209,9 @@ Encontrado en las revisiones de fase de T40 (incluida una revisión de seguridad
 - **El operador público podía romper la demo para todos.** El permiso no se puede quitar (las credenciales públicas son el flujo del revisor), así que un job restaura las reglas base y borra los overrides cada hora, con auditoría (D126).
 - **Los resultados de la demo se podían calcular a partir del id del partido.** Ahora se sortean bajo un secreto HMAC (D127).
 - **Arreglos de dinero y riesgo:** un payout de cuota larga por encima del máximo de dinero daba `500`, ahora es una apuesta rechazada con una decisión (D123); una key cuyo evento estacionado terminó en dead-letter respondía `202 PARKED` para siempre, ahora `409` (D120); la actualización de riesgo se reintenta y la afirmación del spec sobre el desfase de nivel se corrigió de "un evento" a "acotado por el tope de velocity" (D121); bajar el tope de liability de evento con K > 1 shards se rechaza (D122).
+- **El back office y el camino del jugador usan roles de base de datos separados**, el del back office sin escrituras de dinero (D144).
+- **El límite de login se podía pasar con solicitudes en paralelo** (20 de 20 contraseñas erróneas verificadas contra un límite de 5). Ahora cada intento se cuenta antes de verificarlo (D149).
+- La última revisión ([`docs/security-review.md`](docs/security-review.md)) no encontró problemas altos; los de severidad baja (entre ellos, que la app web no fija un límite de tamaño de body y que los backups quedan sin cifrar en el mismo host) están listados ahí y siguen abiertos.
 - Base: sesiones de operador `HttpOnly; Secure; SameSite=Strict`, argon2id con hash señuelo, roles deny by default, provider key comparada en tiempo constante, CSP con nonces, límites de body y load shedding. Tabla de amenazas: [`docs/threat-model.md`](docs/threat-model.md).
 
 ## Decisiones clave y alternativas descartadas
@@ -208,15 +230,18 @@ Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón
 | [D118](docs/decisions.md) ajuste | Acortar la retención del lock de expiración | Ajustar pools o Postgres, relajar la durabilidad, sacar la fila de decisión del lock |
 | [D119](docs/decisions.md) failover | Caddy bufferiza los bodies para que funcionen los reintentos de POST | Subir los umbrales de falla (oculta una réplica caída por más tiempo) |
 | [D924](docs/decisions.md) login del jugador | JWT HS256 en una cookie `__Host-` HttpOnly, tokens revocados guardados hasta que vencen | Sesión anónima por navegador (D913), registro abierto, confiar en el navegador para el payout o los resultados |
+| [D145](docs/decisions.md) eventos de riesgo | Una fila outbox en la transacción del dinero, aplicada enseguida o por un sweeper: una caída ya no pierde ninguno | Llevar las siete señales a SQL bajo el lock de la billetera |
+| [D146](docs/decisions.md) catálogo de la demo | Un calendario de partidos con reloj acelerado de 30 minutos, derivado del id del partido | Un feed de cuotas real (fuera de alcance); una lista fija de partidos |
+| [D930](docs/decisions.md) apuesta reintentada en la web | Una key por intento de apuesta; el servidor deriva de ella el `reserveId` | Un `reserveId` elegido por el cliente |
 | [D901](docs/decisions.md) diseño en AWS | ECS Fargate, RDS Multi-AZ, sin NAT | CloudFront sobre la API del provider, NAT gateway, ElastiCache, SQS |
 
 ## Pruebas y evidencia
 
 - **Guiado por tests (conventions/13):** para cada criterio de aceptación primero se guarda la ejecución que falla (`*-red-FAIL.txt`) y después la que pasa. Donde el riesgo es una race o una caída, **también se ejecuta una implementación ingenua** para mostrar que el test puede fallar (los rojos ingenuos se conservan). Las ejecuciones fallidas no se borran.
-- **Última ejecución completa del workspace: 951 tests pasando** (api 532, web 283, ui 30, contracts 25, i18n 34, simulator 17, helpers de k6 14, repo 16), más install, typecheck, lint, los dos gates de calidad y el smoke del compose de producción: [`20261218T1750-T41e-merged-main-pass.txt`](docs/test-evidence/20261218T1750-T41e-merged-main-pass.txt).
-- **End to end:** Playwright con verificaciones de accesibilidad axe contra la API real y el build de producción de la web, 23 pasaron sobre la UI de sportsbook ([`1733-T48-e2e-pass`](docs/test-evidence/20261218T1733-T48-e2e-pass.txt); las dos ejecuciones fallidas previas, [axe](docs/test-evidence/20261218T1727-T48-e2e-axe-FAIL.txt) y [capturas](docs/test-evidence/20261218T1732-T48-e2e-screenshots-step-FAIL.txt), se conservan).
-- **Smoke público:** 24 de 24 sobre los dos hostnames públicos ([`1651-T41-public-smoke-two-hosts-pass`](docs/test-evidence/20261218T1651-T41-public-smoke-two-hosts-pass.txt)).
-- **Carpeta de evidencia:** [`docs/test-evidence/`](docs/test-evidence/) tiene más de 500 ejecuciones guardadas; cerca de un tercio son ejecuciones en rojo o fallidas conservadas a propósito.
+- **Última ejecución de cada paquete: 1.296 tests pasando**, corridos paquete por paquete: api 700 ([ejecución](docs/test-evidence/20261219T0230-T69-test-api-pass.txt)), web 459 ([ejecución](docs/test-evidence/20261219T0228-T69-test-web-pass.txt)), contracts 38, ui 30, i18n 35, simulator 18 ([ejecución](docs/test-evidence/20261219T0229-T69-test-rest-pass.txt)), repo 16 ([ejecución](docs/test-evidence/20261219T0229-T69-test-repo-pass.txt)). Los cambios posteriores (D149 y el script de latencia) se verificaron con sus propios tests y typecheck.
+- **End to end:** Playwright con verificaciones de accesibilidad axe contra la API real y el build de producción de la web, 83 pasaron ([`0144-T68-e2e-2-pass`](docs/test-evidence/20261219T0144-T68-e2e-2-pass.txt)).
+- **Smoke público:** todas las verificaciones pasaron sobre los dos hostnames públicos ([`0140-T54-k8-prod-public-smoke-pass`](docs/test-evidence/20261219T0140-T54-k8-prod-public-smoke-pass.txt)).
+- **Carpeta de evidencia:** [`docs/test-evidence/`](docs/test-evidence/) tiene más de 1.000 archivos guardados; cerca de un tercio son ejecuciones en rojo o fallidas conservadas a propósito.
 - Contrato: `contracts/openapi.yaml` pasa lint ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) y los schemas zod de `packages/contracts` se prueban contra sus ejemplos, así que la API y el contrato no pueden divergir.
 
 ## Limitaciones conocidas
@@ -224,11 +249,12 @@ Todas en [`docs/decisions.md`](docs/decisions.md), cada una con contexto, razón
 - **Los números de carga son locales; los públicos son solo de latencia.** Las cifras de k6 salen del stack en una sola máquina de 16 núcleos. Sobre la URL pública hay un solo jugador de demo con ritmo controlado (76 rondas, [ejecución](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt)), no una prueba de carga: va por debajo del límite por IP, y el host de la demo y el túnel no son el diseño de producción. El diseño en AWS es un diseño más un modelo de costos, **no está desplegado ni probado con carga**.
 - **Un único nodo de PostgreSQL en el host de la demo.** Es un punto único de falla ahí; el diseño en AWS usa RDS Multi-AZ. No se probó un corte de energía del host (los tests de caída matan procesos, con `synchronous_commit` activo).
 - **Los reinicios de Postgres o del stack completo son visibles para los clientes** (unos 14-19 s de 503 y errores de conexión en las ejecuciones de caos); solo una réplica perdida es invisible. El dinero sigue exacto en ambos casos.
-- **Capacidad de failover.** Por encima de unos 700 req/s ofrecidos con una de las tres réplicas caída, las demás descartan con `503 Retry-After` (cerca del 3% en la ejecución guardada con 880 req/s ofrecidos). Esa ejecución se conserva como una ejecución fallida de la suite de caos, que ahora usa 700 req/s por defecto para este escenario (enmienda de D119).
+- **Capacidad de failover.** Con 1.000 req/s ofrecidos y una réplica matada, algunas ejecuciones descartan con `503 Retry-After` o cruzan el p99 de 300 ms; el dinero sigue exacto. Las ejecuciones fallidas están guardadas (D147). Próximos pasos, sin probar: PostgreSQL en su propio disco o host (las esperas son de escritura de WAL) y después 4 réplicas de la API en más de un host.
 - **Una billetera caliente se serializa** a aproximadamente 400 reserves por segundo, por diseño (ver arriba).
-- **Desfase en la actualización de riesgo.** Los contadores se actualizan en una transacción aparte, después del commit del dinero. Los requests de un mismo jugador decididos mientras una actualización está en curso usan el nivel anterior; el desfase está acotado por el tope de velocity del nivel anterior (D121). Una caída entre las dos transacciones pierde ese evento de los contadores (un outbox lo resolvería; se descartó por desproporcionado).
+- **Desfase en la actualización de riesgo.** Los contadores se aplican después del commit del dinero, así que los requests de un mismo jugador decididos mientras una actualización está en curso usan el nivel anterior; el desfase está acotado por el tope de velocity del nivel anterior (D121). Una caída ya no pierde el evento: viaja como una fila outbox en la transacción del dinero (D145).
+- **Sin repetir o sin correr:** la suite de k6 a tasa completa tras los últimos cambios del camino del dinero (solo al 30%), la medición de latencia pública con el script nuevo (D148), una prueba de carga a través de la URL pública y una corrida de prueba en AWS. Para cerrarlos, en ese orden: la suite completa de k6 y caos en una máquina en reposo, dos mediciones de latencia (pública y desde el propio servidor), k6 desde fuera de la red de casa con una provider key temporal, y el stack de AWS por unas horas.
 - **A los jugadores de k6 se les verifica la consistencia interna**, no contra una expectativa del provider (k6 no guarda registro de lo que envió); el provider testigo de las ejecuciones de caos es exacto de dos lados.
 - **Solo demo:** los resultados de los partidos salen de un generador con semilla, el operador de la demo es público, los límites por IP son por réplica web, los jugadores de demo son compartidos y su contraseña es pública, y las traducciones es/pt no fueron revisadas por un hablante nativo.
-- **Hay menos mercados y deportes que en un sportsbook real.** Solo se ofrece lo que está integrado: el partido y sus mercados actuales, solo fútbol. En curso y todavía no integrado: más mercados de fútbol y un catálogo de partidos (T47) y más deportes (T49); la UI ya acepta mercados genéricos, así que se enchufan sin reescribir pantallas (D917).
+- **Solo fútbol, con partidos inventados.** No se construyeron más deportes (T49); la UI acepta mercados genéricos, así que se enchufan sin reescribir pantallas (D917).
 - **No se ofrecen draw no bet ni hándicap asiático** (T50, descartado por el dueño). Devuelven el stake o la mitad, lo que es un nuevo camino del dinero donde un error es un cobro equivocado, así que no se construyó en el tiempo disponible. Cómo se haría: agregar resultados `VOID` y `HALF_WIN` / `HALF_LOSS` con una tabla de resultados en la [spec 003](specs/003-wallet-api.md) (devolución y liberación del hold, y la responsabilidad liberada por el mismo monto), liquidarlos dentro de la misma transacción PL/pgSQL, probarlos con un test de propiedades sobre cada línea de cuartos y cada marcador, y volver a correr las suites de caída y de settle-storm contra eso.
 - **Gates de calidad:** react-doctor no tiene puntaje aquí porque su puntaje necesita una API remota (ver Gates de calidad del código).
