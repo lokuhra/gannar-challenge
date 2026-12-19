@@ -1,0 +1,109 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/sportsbook-model.test.ts
+timestamp: 2026-12-19T04:01:58.620Z
+commit:    2b4c4ab
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m27 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 22[2mms[22m[39m
+   [32m✓[39m selectionColumns: a market renders in 2 or 3 columns by its selection count [2m(7)[22m
+     [32m✓[39m 1 selections -> 1 columns[32m 3[2mms[22m[39m
+     [32m✓[39m 2 selections -> 2 columns[32m 1[2mms[22m[39m
+     [32m✓[39m 3 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 4 selections -> 2 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 5 selections -> 3 columns[32m 1[2mms[22m[39m
+     [32m✓[39m 6 selections -> 3 columns[32m 0[2mms[22m[39m
+     [32m✓[39m 8 selections -> 2 columns[32m 0[2mms[22m[39m
+   [32m✓[39m cycleIndex: the card arrows wrap around [2m(2)[22m
+     [32m✓[39m goes forward and back with wrap[32m 1[2mms[22m[39m
+     [32m✓[39m stays at 0 when there is nothing to cycle[32m 1[2mms[22m[39m
+   [32m✓[39m cardMarkets: the card shows only markets that fit three odds buttons [2m(1)[22m
+     [32m✓[39m keeps order and drops markets with fewer than 2 or more than 3 selections[32m 1[2mms[22m[39m
+   [32m✓[39m sectionOf and sectionCounts: Live / Today / Tomorrow / Upcoming [2m(3)[22m
+     [32m✓[39m puts a live match in live whatever its date[32m 0[2mms[22m[39m
+     [32m✓[39m splits non-live matches by local calendar day[32m 1[2mms[22m[39m
+     [32m✓[39m counts every match exactly once[32m 1[2mms[22m[39m
+   [31m❯[39m defaultSection: where the list opens (D936) [2m(4)[22m
+[31m     [31m×[31m opens on Live when it has at least 3 cards[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m opens on the first non-empty upcoming section when Live is thin[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m keeps Live when nothing else has cards, and on the Live-only page[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m falls back to the first visible section when everything is empty[39m[32m 0[2mms[22m[39m
+   [32m✓[39m grouping [2m(2)[22m
+     [32m✓[39m by league: groups in first-seen order, matches by kickoff, no league goes last[32m 0[2mms[22m[39m
+     [32m✓[39m by time: one group per local day, earliest first[32m 1[2mms[22m[39m
+   [32m✓[39m kickoff formatting follows the reference card: 18/12 · 14:30 [2m(2)[22m
+     [32m✓[39m pads day, month, hour and minute in local time[32m 0[2mms[22m[39m
+     [32m✓[39m formats a day key for the by-time headers[32m 1[2mms[22m[39m
+   [32m✓[39m list page model: featured and columns (T48b) [2m(3)[22m
+     [32m✓[39m featuredMatches: upcoming first by kickoff, then live, at most ten[32m 1[2mms[22m[39m
+     [32m✓[39m columnOptions: the markets that fit a row (2 or 3 buttons), once each, in catalogue order[32m 0[2mms[22m[39m
+     [32m✓[39m defaultColumns: 1x2 and total goals 2.5, falling back to the plain total and then to what exists[32m 1[2mms[22m[39m
+   [32m✓[39m list page model: lookups and favorites (T48b) [2m(3)[22m
+     [32m✓[39m marketOf finds a market by id or returns undefined[32m 0[2mms[22m[39m
+     [32m✓[39m lineOf: the market line, or 2.5 for the plain total goals market the API prices at 2.5[32m 0[2mms[22m[39m
+     [32m✓[39m sortFavorites puts starred items first and keeps the rest in order[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m23 passed[39m[22m[90m (27)[39m
+[2m   Start at [22m 04:01:56
+[2m   Duration [22m 1.48s[2m (environment 49%, transform 25%, setup 14%, import 10%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/sportsbook-model.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797652916472 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mdefaultSection: where the list opens (D936)[2m > [22mopens on Live when it has at least 3 cards
+[31m[1mTypeError[22m: defaultSection is not a function[39m
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m124:12[22m[39m
+    [90m122|[39m   })[33m;[39m
+    [90m123|[39m   [34mit[39m([32m'opens on Live when it has at least 3 cards'[39m[33m,[39m () [33m=>[39m {
+    [90m124|[39m     [34mexpect[39m([34mdefaultSection[39m(all[33m,[39m [34mcounts[39m([34m3[39m[33m,[39m [34m5[39m[33m,[39m [34m5[39m[33m,[39m [34m5[39m)))[33m.[39m[34mtoBe[39m([32m'live'[39m)[33m;[39m
+    [90m   |[39m            [31m^[39m
+    [90m125|[39m   })[33m;[39m
+    [90m126|[39m   it('opens on the first non-empty upcoming section when Live is thin'…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mdefaultSection: where the list opens (D936)[2m > [22mopens on the first non-empty upcoming section when Live is thin
+[31m[1mTypeError[22m: defaultSection is not a function[39m
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m127:12[22m[39m
+    [90m125|[39m   })[33m;[39m
+    [90m126|[39m   it('opens on the first non-empty upcoming section when Live is thin'…
+    [90m127|[39m     [34mexpect[39m([34mdefaultSection[39m(all[33m,[39m [34mcounts[39m([34m1[39m[33m,[39m [34m0[39m[33m,[39m [34m23[39m[33m,[39m [34m4[39m)))[33m.[39m[34mtoBe[39m([32m'tomorrow'[39m)[33m;[39m
+    [90m   |[39m            [31m^[39m
+    [90m128|[39m     [34mexpect[39m([34mdefaultSection[39m(all[33m,[39m [34mcounts[39m([34m2[39m[33m,[39m [34m6[39m[33m,[39m [34m23[39m[33m,[39m [34m4[39m)))[33m.[39m[34mtoBe[39m([32m'today'[39m)[33m;[39m
+    [90m129|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mdefaultSection: where the list opens (D936)[2m > [22mkeeps Live when nothing else has cards, and on the Live-only page
+[31m[1mTypeError[22m: defaultSection is not a function[39m
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m131:12[22m[39m
+    [90m129|[39m   })[33m;[39m
+    [90m130|[39m   it('keeps Live when nothing else has cards, and on the Live-only pag…
+    [90m131|[39m     [34mexpect[39m([34mdefaultSection[39m(all[33m,[39m [34mcounts[39m([34m1[39m[33m,[39m [34m0[39m[33m,[39m [34m0[39m[33m,[39m [34m0[39m)))[33m.[39m[34mtoBe[39m([32m'live'[39m)[33m;[39m
+    [90m   |[39m            [31m^[39m
+    [90m132|[39m     [34mexpect[39m([34mdefaultSection[39m([[32m'live'[39m][33m,[39m [34mcounts[39m([34m1[39m[33m,[39m [34m9[39m[33m,[39m [34m9[39m[33m,[39m [34m9[39m)))[33m.[39m[34mtoBe[39m([32m'live'[39m)[33m;[39m
+    [90m133|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-model.test.ts[2m > [22mdefaultSection: where the list opens (D936)[2m > [22mfalls back to the first visible section when everything is empty
+[31m[1mTypeError[22m: defaultSection is not a function[39m
+[36m [2m❯[22m test/sportsbook-model.test.ts:[2m135:12[22m[39m
+    [90m133|[39m   })[33m;[39m
+    [90m134|[39m   it('falls back to the first visible section when everything is empty…
+    [90m135|[39m     expect(defaultSection(['today', 'tomorrow'], counts(0, 0, 0, 0))).…
+    [90m   |[39m            [31m^[39m
+    [90m136|[39m   })[33m;[39m
+    [90m137|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

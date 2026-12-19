@@ -229,6 +229,10 @@ async function openUpcoming(user: ReturnType<typeof userEvent.setup>): Promise<v
   await user.click(tab);
 }
 
+async function openLive(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+  await user.click(screen.getByRole('tab', { name: /^Live\s*\d/ }));
+}
+
 describe('match list: the GANNAR list page (T48b)', () => {
   it('shows the circular spinner while the matches load', () => {
     renderPage(<MatchListPage scope="all" />);
@@ -337,6 +341,7 @@ describe('match list: tabs, columns and groups (T48b)', () => {
     expect(first.tagName).toBe('BUTTON');
     expect(first).toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
     expect(second).toHaveTextContent(TOTAL_GOALS);
+    await openLive(user);
     expect(within(liveRow()).getByRole('button', { name: /Over 2\.5.*1\.63/ })).toBeInTheDocument();
     expect(
       within(liveRow()).getByRole('button', { name: /Under 2\.5.*2\.23/ }),
@@ -371,10 +376,12 @@ describe('match list: market select, chevrons and card width (T48c)', () => {
 
   it('the double chevron sits next to the market label on a card and on a row', async () => {
     withCatalogue([italian, liveMatch]);
+    const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    await screen.findByRole('article', { name: /Lions vs Tigers/ });
     const label = within(group()).getByText(messages.sportsbook.shortMarket.match_winner);
     expect(label.parentElement?.querySelector('svg.lucide-chevrons-right')).not.toBeNull();
+    await openLive(user);
     expect(liveRow().querySelectorAll('svg.lucide-chevrons-right')).toHaveLength(2);
   });
 
@@ -412,8 +419,10 @@ describe('match list: market select, chevrons and card width (T48c)', () => {
 describe('match list: rows (T48b)', () => {
   it('a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match', async () => {
     withCatalogue([italian, liveMatch]);
+    const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    await screen.findByRole('article', { name: /Lions vs Tigers/ });
+    await openLive(user);
     const live = liveRow();
     expect(within(live).getByText(messages.sportsbook.liveBadge)).toBeInTheDocument();
     expect(within(live).getByText('1H | 23:00')).toBeInTheDocument();
@@ -434,7 +443,11 @@ describe('match list: rows (T48b)', () => {
     withCatalogue([italian, liveMatch]);
     const user = userEvent.setup();
     renderPage(<MatchListPage scope="all" />);
-    await screen.findByRole('article', { name: /Pumas vs Jaguars/ });
+    // Live has a single card, so the list opens on the upcoming section (D936)
+    await screen.findByRole('article', { name: /Lions vs Tigers/ });
+    expect(screen.queryByRole('article', { name: /Pumas vs Jaguars/ })).not.toBeInTheDocument();
+    await openLive(user);
+    expect(liveRow()).toBeInTheDocument();
     await openUpcoming(user);
     const upcoming = row();
     expect(within(upcoming).getByText(/^\d\d\/\d\d · \d\d:\d\d$/)).toBeInTheDocument();
