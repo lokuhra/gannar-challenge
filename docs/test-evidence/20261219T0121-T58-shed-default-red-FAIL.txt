@@ -1,0 +1,42 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/observability/load-shed-default.test.ts
+timestamp: 2026-12-19T01:21:55.435Z
+commit:    a9ea96d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/observability/load-shed-default.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 11[2mms[22m[39m
+   [31m❯[39m the load-shedding threshold [2m(1)[22m
+[31m     [31m×[31m lets a survivor queue 300 requests before it sheds[39m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 01:21:54
+[2m   Duration [22m 740ms[2m (transform 66%, setup 26%, import 5%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/observability/load-shed-default.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/load-shed-default.test.ts[2m > [22mthe load-shedding threshold[2m > [22mlets a survivor queue 300 requests before it sheds
+[31m[1mAssertionError[22m: expected 100 to be 300 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 300[39m
+[31m+ 100[39m
+
+[36m [2m❯[22m test/observability/load-shed-default.test.ts:[2m9:87[22m[39m
+    [90m  7|[39m [34mdescribe[39m([32m'the load-shedding threshold'[39m[33m,[39m () [33m=>[39m {
+    [90m  8|[39m   [34mit[39m([32m'lets a survivor queue 300 requests before it sheds'[39m[33m,[39m () [33m=>[39m {
+    [90m  9|[39m     expect(loadAppConfig({ DATABASE_URL: 'postgres://x@localhost/x' })…
+    [90m   |[39m                                                                                       [31m^[39m
+    [90m 10|[39m   })[33m;[39m
+    [90m 11|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

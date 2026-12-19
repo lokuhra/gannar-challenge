@@ -397,3 +397,5 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the operator login (argon2id, uniform failure, Postgres limiter) as the model for the API side; `jose` for the JWT; a seeded `e2e-*` account per test so balances stay isolated; the real-API test stack to prove a token dies at logout.
 - **Discarded:** a session table, SameSite=Strict, a hard lockout, a short token life instead of revocation (D924). A first attempt shared the limiter counters with the operators; the scope prefix fixed it.
 - **Verified:** red runs `*-T55-api-auth-red-FAIL.txt`, `*-T55-web-auth-red-FAIL.txt`, `*-T55-web-ui-red-FAIL.txt`, then green; API suite 602 tests, web player tests with the real API, e2e (login, logout, redirect back, axe), quality, smoke-prod.
+
+- T58 (lane A, not met): repeated the chaos runs on a quiet machine before believing the first ones; a control with no kill showed the p99 limit also fails without failover. Discarded with data: pool sizes, fresh-volume WAL allocation. Kept the shed threshold at 300 after an alternating A/B (D147); the task stays unticked.

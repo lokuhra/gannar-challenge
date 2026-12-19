@@ -732,3 +732,24 @@ Format:
 - **What.** (1) Every money cell of the players and decisions tables is written in that row's own currency. (2) The limit checks of the decision drawer use their own `limitCheck.<CODE>` labels (falling back to the reason label), so a limit reads as a limit and not as a rejection reason. (3) Under 48rem the back office tables become one card per row, each cell led by its column name (`Table stacked`, `TableCell label` -> `data-label`, CSS class `ui-stacked`; not `gnr-*`, because the token test reserves that prefix for `design/gannar/tokens.css`). (4) The back office filters use the Radix Select of `packages/ui` instead of native selects. (5) The player shell has a "Skip to matches" link (visible on focus, en/es/pt) and `<main id="main">`.
 - **Keyboard test.** The a11y e2e now uses the skip link, and `MAX_TABS` is back to 80 (T55 had raised it to 200, which hid the real problem: the header and the side menu take dozens of Tab stops before the first match).
 - **Discarded:** horizontal scroll only on phones (a row is unreadable without its header); a custom listbox (Radix already gives roles, typeahead and focus handling).
+
+## D147 - One replica down at 1,000 req/s: shed at 300, target not met (2026-12-18, T58, lane A)
+**Change.** `LOAD_SHED_QUEUE` default 100 -> 300. The chaos suite offers 1,000 req/s in every scenario again (the D119 700 req/s exception is reverted), gains `replica-down` (one replica killed and left down) and gates 0 failed requests and reserve p99 < 300 ms. The T58 acceptance is **not** met: the task stays open.
+**Why 300.** A/B on the same machine, alternating, fresh stack, kill-replica (`*-T58-ab-kill-replica-shed*`), failed requests (all 503) / reserve p99:
+
+| Pair | 100 | 300 |
+|---|---|---|
+| 1 | 14.46% / 1015 ms | 8.90% / 1501 ms |
+| 2 | 0.27% / 327 ms | 0% / 308 ms |
+| 3 | 0% / 242 ms | 0% / 287 ms |
+
+No pair had more errors at 300. The price is a deeper queue, so a worse tail in a bad stall. Three pairs are a small sample. This revisits the "higher shed threshold" that D118 discarded: there the queue was a symptom of the expiry job, here it absorbs stalls of about a second.
+**All other runs at 300** (`*-T58-quiet-*`, `*-T58-warmwal-*`; no other lane running):
+- replica-down, fresh stack: p99 310 (fail), 221, 234 (pool 30), 192 (pool 14) ms, 0 failed requests.
+- kill-replica, fresh stack: 285 ms (pass), 482 ms, 816 ms with 0.13% failed.
+- no kill at all, fresh stack: 341, 453, 145 ms. The p99 limit is crossed without failover.
+- same stack kept and checkpointed between runs (recycled WAL): no kill 272 and 204 ms; kill-replica 1125 ms / 0.70% and 1081 ms / 1.68%; replica-down 535 ms / 0%.
+**Money:** reconciliation clean and no duplicate in every run.
+**Discarded:** changing `DB_POOL_MAX` (14, 20 and 30 are inside the run-to-run spread, one run each for 14 and 30); fresh-volume WAL allocation as the cause (a warmed stack did not help under kills); going back to 700 req/s (hides the gap).
+**Not tried:** 4 replicas (on one host they share the same CPU and the same PostgreSQL disk, where the waits are); PostgreSQL on its own disk or host.
+**Observed:** waits during shed seconds are mostly `LWLock:WALWrite` and `WALInsert`; in the kept runs some errors start when a killed replica rejoins, not when it dies.

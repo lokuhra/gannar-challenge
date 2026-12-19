@@ -1,0 +1,50 @@
+command:   node loadtest/run.ts chaos kill-replica --keep --no-up
+timestamp: 2026-12-19T02:22:57.070Z
+commit:    acebd7a
+exit code: 1
+------------------------------------------------------------
+T17 chaos under load: {"scenarios":["kill-replica"],"isNaive":false,"keep":true,"up":false,"rate":0,"witnessRate":40,"durationOverride":0}
+
+== kill-replica: 880 req/s k6 + 40 bets/s witness for 100 s, run mxtsj5c6
+rule set v2 active on every replica
+load running: events start now
+  t=15.0 s: kill api-1
+  t=29.9 s: back (kill api-1), ready
+  t=40.0 s: kill api-2
+  t=55.1 s: back (kill api-2), ready
+  t=65.0 s: kill api-3
+  t=79.9 s: back (kill api-3), ready
+k6 summary: reserve-1000rps
+  FAIL  dropped_iterations  count<=88
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  server_errors  count==0
+  FAIL  http_req_failed  rate==0
+  FAIL  iterations  count>=74052
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 86745 (855.8903130113438/s)
+
+ok   provider: every call answered: 0 unanswered
+ok   provider: no call refused: none
+ok   provider: re-sent answered calls get the stored response (idempotentReplay): 726 re-sent, 0 not a replay
+ok   server reconciliation (GET /v1/backoffice/reconciliation) is clean: {"status":"OK","mismatches":0,"negativeBalances":0,"exposureBreaches":0}
+ok   wallet: balance = opening + sum(ledger), held = sum(ledger holds): 0 of 950 wallets off the ledger
+ok   wallet: no negative balance, held or available: 0 negative
+ok   wallet: no money movement applied twice (one ledger row per bet and kind): 0 duplicated (bet, kind) pairs
+ok   wallet: every bet settled once with the provider result: open 0, settled {"WON":1760,"LOST":1882,"VOID":158}, expected WON 1760 LOST 1882 VOID 158
+ok   wallet: payouts paid exactly once (sum and per bet): paid 7833.13, expected 7833.13, 0 bets off
+ok   wallet: one stored answer per operation key (SETTLE and DEBIT): SETTLE 3800, DEBIT 3800, expected 3800 each
+ok   liability: player exposure, holds and event liability back to zero: 0 wallets with exposure or holds, event liability 0.00
+ok   risk counters: no event left in the outbox, every reserve and every WON/LOST settle counted once: pending 0, reserves counted 3800 of 3800, settles counted 3642 of 3642
+ok   nothing parked or dead-lettered: 0 rows
+ok   two-sided: every wallet equals the provider expectation and holds nothing: 0 of 950 players differ; total expected 95536.13, wallets 95536.13
+ok   global: no wallet negative (balance, held, available, exposure), k6 players included: 0 of 11805 wallets
+ok   global: every wallet equals opening + its ledger, k6 players included: 0 of 11805 wallets off the ledger
+ok   global: no money movement applied twice (one ledger row per bet and kind, all bets): 0 duplicated (bet, kind) pairs
+FAIL CA-2: k6 success rate at least 100.0% through every replica kill: 99.301% of 86745 requests
+FAIL CA-6: reserve p99 under 300 ms over the whole run: 1125 ms
+FAIL CA-2: witness success rate above 99.5%: 99.355% of 11474 sends
+FAIL recovery: every event ends with all requests succeeding within 10 s: kill api-1 0.0 s, kill api-2 16.7 s, kill api-3 0.0 s
+saved 20261219T0222-T17-kill-replica-FAIL.md
+
+CHAOS FAILED
+time="2026-12-19T02:22:51Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, iterations, server_errors' have been crossed"
