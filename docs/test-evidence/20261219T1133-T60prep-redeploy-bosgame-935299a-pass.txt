@@ -1,0 +1,426 @@
+command:   node scripts/deploy-bosgame.ts --server sauron@192.168.1.51 --ref 935299a --public-url https://gannar.sealwise.org
+timestamp: 2026-12-19T11:33:58.916Z
+commit:    935299a
+exit code: 0
+------------------------------------------------------------
+archive of 935299a: C:\Users\leand\AppData\Local\Temp\gannar-deploy-DakUf9\gannar-deploy.tar.gz
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.87kB done
+#1 DONE 0.0s
+
+#2 [web-2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.22kB done
+#2 DONE 0.0s
+
+#3 [api-1 internal] load build definition from Dockerfile
+#3 transferring dockerfile: 2.20kB done
+#3 DONE 0.0s
+
+#4 [api-3 internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#4 DONE 1.1s
+
+#5 [api-2 internal] load .dockerignore
+#5 transferring context: 187B done
+#5 DONE 0.0s
+
+#6 [migrate build  1/16] FROM docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#6 resolve docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#6 DONE 0.0s
+
+#7 [api-3 internal] load build context
+#7 transferring context: 1.50MB 0.0s done
+#7 DONE 0.1s
+
+#8 [web-2 internal] load build context
+#8 transferring context: 1.40MB 0.1s done
+#8 DONE 0.1s
+
+#9 [api-3 build  5/10] COPY apps/api/package.json apps/api/
+#9 CACHED
+
+#10 [api-3 build  4/10] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+#10 CACHED
+
+#11 [api-3 build  7/10] RUN pnpm install --frozen-lockfile --filter api...
+#11 CACHED
+
+#12 [api-3 build  6/10] COPY packages/contracts/package.json packages/contracts/
+#12 CACHED
+
+#13 [api-1 build  8/10] COPY packages/contracts packages/contracts
+#13 CACHED
+
+#14 [web-2 build  6/16] COPY apps/simulator/package.json apps/simulator/
+#14 CACHED
+
+#15 [web-2 build  8/16] COPY packages/i18n/package.json packages/i18n/
+#15 CACHED
+
+#16 [web-2 build  4/16] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+#16 CACHED
+
+#17 [web-2 build  9/16] COPY packages/ui/package.json packages/ui/
+#17 CACHED
+
+#18 [web-2 build  2/16] RUN npm install -g pnpm@10.6.4
+#18 CACHED
+
+#19 [web-2 build  5/16] COPY apps/web/package.json apps/web/
+#19 CACHED
+
+#20 [web-2 build  7/16] COPY packages/contracts/package.json packages/contracts/
+#20 CACHED
+
+#21 [web-2 build  3/16] WORKDIR /work
+#21 CACHED
+
+#22 [web-2 build 10/16] RUN pnpm install --frozen-lockfile --filter web...
+#22 CACHED
+
+#23 [api-3 build  9/10] COPY apps/api apps/api
+#23 DONE 0.1s
+
+#24 [web-1 build 11/16] COPY packages packages
+#24 DONE 0.1s
+
+#25 [web-1 build 12/16] COPY apps/simulator apps/simulator
+#25 DONE 0.1s
+
+#26 [web-2 build 13/16] COPY design/gannar design/gannar
+#26 DONE 0.0s
+
+#27 [web-1 build 14/16] COPY apps/web apps/web
+#27 DONE 0.1s
+
+#28 [api-1 build 10/10] RUN pnpm --filter contracts build && pnpm --filter api build
+#28 0.513 
+#28 0.513 > contracts@0.0.0 build /work/packages/contracts
+#28 0.513 > tsc -p tsconfig.build.json
+#28 0.513 
+#28 ...
+
+#29 [web-1 build 15/16] RUN pnpm --filter contracts build
+#29 0.431 
+#29 0.431 > contracts@0.0.0 build /work/packages/contracts
+#29 0.431 > tsc -p tsconfig.build.json
+#29 0.431 
+#29 DONE 2.6s
+
+#30 [web-1 build 16/16] RUN pnpm --filter web build
+#30 0.502 
+#30 0.502 > web@0.0.0 build /work/apps/web
+#30 0.502 > next build
+#30 0.502 
+#30 0.815 ▲ Next.js 16.5.3 (Turbopack)
+#30 0.871 ✓ Running next.config.ts took 55ms
+#30 0.882 
+#30 0.911   Creating an optimized production build ...
+#30 ...
+
+#28 [api-2 build 10/10] RUN pnpm --filter contracts build && pnpm --filter api build
+#28 2.861 
+#28 2.861 > api@0.0.0 build /work/apps/api
+#28 2.861 > tsc -p tsconfig.build.json
+#28 2.861 
+#28 DONE 8.1s
+
+#31 [api-3 prod-deps 7/7] RUN pnpm install --frozen-lockfile --prod --filter api...
+#31 CACHED
+
+#32 [api-3 runtime 2/6] WORKDIR /app
+#32 CACHED
+
+#33 [api-3 prod-deps 5/7] COPY apps/api/package.json apps/api/
+#33 CACHED
+
+#34 [api-3 runtime  3/11] COPY --from=prod-deps --chown=node:node /work/node_modules ./node_modules
+#34 CACHED
+
+#35 [api-3 prod-deps 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+#35 CACHED
+
+#36 [api-3 runtime  4/11] COPY --from=prod-deps --chown=node:node /work/apps/api/node_modules ./apps/api/node_modules
+#36 CACHED
+
+#37 [api-3 prod-deps 6/7] COPY packages/contracts/package.json packages/contracts/
+#37 CACHED
+
+#38 [api-3 runtime  5/11] COPY --from=prod-deps --chown=node:node /work/packages/contracts/node_modules ./packages/contracts/node_modules
+#38 CACHED
+
+#39 [api-3 runtime  6/11] COPY --from=build --chown=node:node /work/apps/api/dist ./apps/api/dist
+#39 DONE 0.1s
+
+#40 [api-1 runtime  7/11] COPY --from=build --chown=node:node /work/packages/contracts/dist ./packages/contracts/dist
+#40 DONE 0.1s
+
+#41 [api-2 runtime  8/11] COPY --chown=node:node packages/contracts/package.json ./packages/contracts/
+#41 DONE 0.1s
+
+#42 [api-2 runtime  9/11] COPY --chown=node:node apps/api/package.json ./apps/api/
+#42 DONE 0.1s
+
+#43 [api-2 runtime 10/11] COPY --chown=node:node apps/api/db/migrations ./apps/api/db/migrations
+#43 DONE 0.1s
+
+#44 [api-3 runtime 11/11] WORKDIR /app/apps/api
+#44 DONE 0.0s
+
+#45 [api-3] exporting to image
+#45 exporting layers 0.1s done
+#45 exporting manifest sha256:335399b3595cc83d095f3bcc7aef11bfa86cd2a832294a91f76aa183891b4081 0.0s done
+#45 exporting config sha256:2396c9a95d523d60ab11d1b2a7d988731d81a2ddf4dcc66ffff42c547f3a681e 0.0s done
+#45 exporting attestation manifest sha256:afd93b84e5c8e02d05993d4c029ace73e5b50ab5c23e2b8480ea0637b2424b7f 0.1s done
+#45 exporting manifest list sha256:b652341e701fe314f830be835a9fc6475d9395590d721ef4838c86a766f681d2
+#45 exporting manifest list sha256:b652341e701fe314f830be835a9fc6475d9395590d721ef4838c86a766f681d2 0.0s done
+#45 naming to docker.io/gannar-challenge/api:935299a 0.0s done
+#45 unpacking to docker.io/gannar-challenge/api:935299a
+#45 unpacking to docker.io/gannar-challenge/api:935299a 0.3s done
+#45 DONE 0.6s
+
+#46 [api-1] exporting to image
+#46 exporting layers 0.1s done
+#46 exporting manifest sha256:b74b02cb9ae2b0c9653c81fc20266101a0917c30883e86cf163d18e1667227eb 0.0s done
+#46 exporting config sha256:fe0095191e0c34334a173ef14bbc9e2ae6aece9274cf749fb2fdafb5e3b9febf 0.0s done
+#46 exporting attestation manifest sha256:df69210537c5797ac794e0254ff6fdd55b8596fee6ff8fe92b83d74a962da697 0.0s done
+#46 exporting manifest list sha256:bf7bb24cdcfa2609a4d24e59947352bcdbf18e55bfc57622a6f7c27f6fe60288 0.0s done
+#46 naming to docker.io/gannar-challenge/api:935299a done
+#46 unpacking to docker.io/gannar-challenge/api:935299a 0.3s done
+#46 DONE 0.6s
+
+#47 [api-2] exporting to image
+#47 exporting layers 0.1s done
+#47 exporting manifest sha256:2901df146d628f140e27c5d954c42d93e1502641e79db5271d52bb1e1a41da54 0.0s done
+#47 exporting config sha256:fe28dde763076dc798d6713e3ea8b31fbc913df6f9f49a1c8c4ecf4adefca566 0.0s done
+#47 exporting attestation manifest sha256:f5a5f67c9357b6f38df7e23417ec3f49941533dfb86675bfeb52419dde771605 0.0s done
+#47 exporting manifest list sha256:f8351d6fd6407e8138e6d7b81ba79ab84d2919e21e1372b5e00622904d0f96d1 0.0s done
+#47 naming to docker.io/gannar-challenge/api:935299a done
+#47 unpacking to docker.io/gannar-challenge/api:935299a 0.3s done
+#47 DONE 0.6s
+
+#48 [migrate] exporting to image
+#48 exporting layers 0.1s done
+#48 exporting manifest sha256:6a6618e3cd751473f55474d190dcde714990ed9a612513d0d53f71ce970f550b 0.0s done
+#48 exporting config sha256:eef7f1f7cd02ae2760331b3c77a2b328238fe7a32eeab0af6386c95cf2db0359 0.0s done
+#48 exporting attestation manifest sha256:5578620049e2f277583003394a4e09b032b72c636ef15ae5b5d1d0adc1cf4000 0.0s done
+#48 exporting manifest list sha256:8c1b5c7a9fd3660f0190d8b4fe6dc971132bc4d251a34ee0f7f20c9fd82e1cbd 0.0s done
+#48 naming to docker.io/gannar-challenge/api:935299a 0.0s done
+#48 unpacking to docker.io/gannar-challenge/api:935299a 0.3s done
+#48 DONE 0.6s
+
+#30 [web-1 build 16/16] RUN pnpm --filter web build
+#30 6.065 ✓ Compiled successfully in 5.2s
+#30 6.069   Running TypeScript ...
+#30 ...
+
+#49 [api-3] resolving provenance for metadata file
+#49 DONE 0.1s
+
+#50 [api-2] resolving provenance for metadata file
+#50 DONE 0.1s
+
+#51 [api-1] resolving provenance for metadata file
+#51 DONE 0.1s
+
+#52 [migrate] resolving provenance for metadata file
+#52 DONE 0.0s
+
+#30 [web-1 build 16/16] RUN pnpm --filter web build
+#30 11.45   Finished TypeScript in 5.4s ...
+#30 11.45   Collecting page data using 7 workers ...
+#30 12.07   Generating static pages using 7 workers (0/18) ...
+#30 12.18   Generating static pages using 7 workers (4/18) 
+#30 12.21   Generating static pages using 7 workers (8/18) 
+#30 12.25   Generating static pages using 7 workers (13/18) 
+#30 12.26 ✓ Generating static pages using 7 workers (18/18) in 192ms
+#30 12.27   Finalizing page optimization ...
+#30 12.57 
+#30 12.57 Route (app)
+#30 12.57 ┌ ƒ /
+#30 12.57 ├ ƒ /_not-found
+#30 12.57 ├ ƒ /api/backoffice/[...path]
+#30 12.57 ├ ƒ /api/demo/[...path]
+#30 12.57 ├ ƒ /api/locale
+#30 12.57 ├ ƒ /api/player/[action]
+#30 12.57 ├ ƒ /api/simulation
+#30 12.57 ├ ƒ /api/simulation/stream
+#30 12.57 ├ ƒ /api/wallet/[action]
+#30 12.57 ├ ○ /apple-icon.png
+#30 12.57 ├ ƒ /backoffice
+#30 12.57 ├ ƒ /backoffice/decisions
+#30 12.57 ├ ƒ /backoffice/login
+#30 12.57 ├ ƒ /backoffice/operations
+#30 12.57 ├ ƒ /backoffice/players
+#30 12.57 ├ ƒ /backoffice/players/[playerId]
+#30 12.57 ├ ƒ /backoffice/rules
+#30 12.57 ├ ƒ /bets
+#30 12.57 ├ ○ /icon.svg
+#30 12.57 ├ ƒ /live
+#30 12.57 ├ ƒ /login
+#30 12.57 ├ ƒ /match/[matchId]
+#30 12.57 ├ ƒ /responsible-gaming
+#30 12.57 └ ƒ /upcoming
+#30 12.57 
+#30 12.57 
+#30 12.57 ƒ Proxy (Middleware)
+#30 12.57 
+#30 12.57 ○  (Static)   prerendered as static content
+#30 12.57 ƒ  (Dynamic)  server-rendered on demand
+#30 12.57 
+#30 DONE 12.7s
+
+#32 [web-1 runtime 2/6] WORKDIR /app
+#32 CACHED
+
+#32 [web-2 runtime 2/6] WORKDIR /app
+#32 CACHED
+
+#53 [web-2 runtime 3/6] COPY --from=build --chown=node:node /work/apps/web/.next/standalone ./
+#53 DONE 0.4s
+
+#54 [web-1 runtime 4/6] COPY --from=build --chown=node:node /work/apps/web/.next/static ./apps/web/.next/static
+#54 DONE 0.1s
+
+#55 [web-2 runtime 5/6] RUN mkdir -p apps/web/public
+#55 DONE 0.2s
+
+#56 [web-1 runtime 6/6] WORKDIR /app/apps/web
+#56 DONE 0.0s
+
+#57 [web-2] exporting to image
+#57 exporting layers
+#57 exporting layers 1.7s done
+#57 exporting manifest sha256:a7160c8ebdab649b09613b9fc726a69ee6b1b96f3e9bf16dfe1a59b4f04322b0 0.0s done
+#57 exporting config sha256:4b5cb1924cc754ed27cd4ee9ac10490d52b279bb0000e0656a4c65b6b6b65dd8 0.0s done
+#57 exporting attestation manifest sha256:fe68d4b033ada90c83cf7620e9bada1f11d6eddf26ad7c967b78279225c554b8 0.0s done
+#57 exporting manifest list sha256:5cf5f75bca62bbee31a047eb1e0745c03bf1c6398f08e35e77bd17da4dee9f5f done
+#57 naming to docker.io/gannar-challenge/web:935299a done
+#57 unpacking to docker.io/gannar-challenge/web:935299a
+#57 unpacking to docker.io/gannar-challenge/web:935299a 0.5s done
+#57 DONE 2.2s
+
+#58 [web-1] exporting to image
+#58 exporting layers 1.7s done
+#58 exporting manifest sha256:6b9674dda1ed688f52a5e6b7d693a388759404336a12af0a4e3b2add2f6e2893 0.0s done
+#58 exporting config sha256:4d23f2a136ae8d346eda7681b987e7eb5d3d7dd73e254ae16c53b6be5c8738af 0.0s done
+#58 exporting attestation manifest sha256:3ee86400be1e0d98950447b40f16311765f2fed90551552651dc043014c70380 0.0s done
+#58 exporting manifest list sha256:4b2c1d6a959a3f9a14d15cf5c171c28d9cdf43f5f68d3aef45f320d6207e9f4d done
+#58 naming to docker.io/gannar-challenge/web:935299a done
+#58 unpacking to docker.io/gannar-challenge/web:935299a 0.5s done
+#58 DONE 2.2s
+
+#59 [web-2] resolving provenance for metadata file
+#59 DONE 0.0s
+
+#60 [web-1] resolving provenance for metadata file
+#60 DONE 0.0s
+NAME                               IMAGE                                                                                                      COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+gannar-challenge-api-1-1           gannar-challenge/api:935299a                                                                               "docker-entrypoint.s…"   api-1           29 seconds ago   Up 28 seconds (healthy)   3000/tcp
+gannar-challenge-api-2-1           gannar-challenge/api:935299a                                                                               "docker-entrypoint.s…"   api-2           29 seconds ago   Up 28 seconds (healthy)   3000/tcp
+gannar-challenge-api-3-1           gannar-challenge/api:935299a                                                                               "docker-entrypoint.s…"   api-3           29 seconds ago   Up 28 seconds (healthy)   3000/tcp
+gannar-challenge-backup-1          postgres:17-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85               "bash /usr/local/bin…"   backup          20 hours ago     Up 20 hours               5432/tcp
+gannar-challenge-cloudflared-1-1   cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254   "cloudflared tunnel …"   cloudflared-1   20 hours ago     Up 20 hours               
+gannar-challenge-cloudflared-2-1   cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254   "cloudflared tunnel …"   cloudflared-2   20 hours ago     Up 20 hours               
+gannar-challenge-postgres-1        postgres:17-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85               "docker-entrypoint.s…"   postgres        20 hours ago     Up 20 hours (healthy)     5432/tcp
+gannar-challenge-proxy-1           caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0                     "caddy run --config …"   proxy           6 seconds ago    Up 5 seconds (healthy)    443/tcp, 2019/tcp, 443/udp, 127.0.0.1:8580->80/tcp
+gannar-challenge-web-1-1           gannar-challenge/web:935299a                                                                               "docker-entrypoint.s…"   web-1           29 seconds ago   Up 17 seconds (healthy)   3000/tcp
+gannar-challenge-web-2-1           gannar-challenge/web:935299a                                                                               "docker-entrypoint.s…"   web-2           29 seconds ago   Up 17 seconds (healthy)   3000/tcp
+GET /health -> 200
+GET /ready -> 200
+GET / (Host gannar.sealwise.org) -> 200
+GET /backoffice/login (Host gannar-backoffice.sealwise.org) -> 200
+PASS  GET / -> 200
+PASS  GET /health -> 200
+PASS  GET /ready -> 200
+PASS  GET /metrics -> 404
+ Image gannar-challenge/api:935299a Building 
+ Image gannar-challenge/web:935299a Building 
+ Image gannar-challenge/api:935299a Building 
+ Image gannar-challenge/web:935299a Building 
+ Image gannar-challenge/api:935299a Building 
+ Image gannar-challenge/api:935299a Building 
+ Image gannar-challenge/api:935299a Built 
+ Image gannar-challenge/api:935299a Built 
+ Image gannar-challenge/api:935299a Built 
+ Image gannar-challenge/web:935299a Built 
+ Image gannar-challenge/web:935299a Built 
+ Image gannar-challenge/api:935299a Built 
+ Container gannar-challenge-api-3-1 Stopping 
+ Container gannar-challenge-api-1-1 Stopping 
+ Container gannar-challenge-api-2-1 Stopping 
+ Container gannar-challenge-api-3-1 Stopped 
+ Container gannar-challenge-api-1-1 Stopped 
+ Container gannar-challenge-api-2-1 Stopped 
+ Container gannar-challenge-proxy-1 Running 
+ Container gannar-challenge-cloudflared-1-1 Running 
+ Container gannar-challenge-postgres-1 Running 
+ Container gannar-challenge-backup-1 Running 
+ Container gannar-challenge-cloudflared-2-1 Running 
+ Container gannar-challenge-migrate-1 Recreate 
+ Container gannar-challenge-migrate-1 Recreated 
+ Container gannar-challenge-api-1-1 Recreate 
+ Container gannar-challenge-api-3-1 Recreate 
+ Container gannar-challenge-api-2-1 Recreate 
+ Container gannar-challenge-api-1-1 Recreated 
+ Container gannar-challenge-api-2-1 Recreated 
+ Container gannar-challenge-api-3-1 Recreated 
+ Container gannar-challenge-web-1-1 Recreate 
+ Container gannar-challenge-web-2-1 Recreate 
+ Container gannar-challenge-web-1-1 Recreated 
+ Container gannar-challenge-web-2-1 Recreated 
+ Container gannar-challenge-postgres-1 Waiting 
+ Container gannar-challenge-postgres-1 Healthy 
+ Container gannar-challenge-migrate-1 Starting 
+ Container gannar-challenge-migrate-1 Started 
+ Container gannar-challenge-migrate-1 Waiting 
+ Container gannar-challenge-migrate-1 Exited 
+ Container gannar-challenge-api-1-1 Starting 
+ Container gannar-challenge-api-3-1 Starting 
+ Container gannar-challenge-api-2-1 Starting 
+ Container gannar-challenge-api-1-1 Started 
+ Container gannar-challenge-api-1-1 Waiting 
+ Container gannar-challenge-api-3-1 Started 
+ Container gannar-challenge-api-3-1 Waiting 
+ Container gannar-challenge-api-2-1 Started 
+ Container gannar-challenge-api-2-1 Waiting 
+ Container gannar-challenge-api-1-1 Healthy 
+ Container gannar-challenge-api-3-1 Healthy 
+ Container gannar-challenge-api-2-1 Healthy 
+ Container gannar-challenge-web-1-1 Starting 
+ Container gannar-challenge-web-2-1 Starting 
+ Container gannar-challenge-web-1-1 Started 
+ Container gannar-challenge-web-1-1 Waiting 
+ Container gannar-challenge-web-2-1 Started 
+ Container gannar-challenge-web-2-1 Waiting 
+ Container gannar-challenge-web-1-1 Healthy 
+ Container gannar-challenge-web-2-1 Healthy 
+ Container gannar-challenge-proxy-1 Waiting 
+ Container gannar-challenge-proxy-1 Healthy 
+ Container gannar-challenge-web-1-1 Waiting 
+ Container gannar-challenge-api-2-1 Waiting 
+ Container gannar-challenge-proxy-1 Waiting 
+ Container gannar-challenge-cloudflared-1-1 Waiting 
+ Container gannar-challenge-postgres-1 Waiting 
+ Container gannar-challenge-backup-1 Waiting 
+ Container gannar-challenge-migrate-1 Waiting 
+ Container gannar-challenge-api-1-1 Waiting 
+ Container gannar-challenge-cloudflared-2-1 Waiting 
+ Container gannar-challenge-api-3-1 Waiting 
+ Container gannar-challenge-web-2-1 Waiting 
+ Container gannar-challenge-migrate-1 Exited 
+ Container gannar-challenge-api-1-1 Healthy 
+ Container gannar-challenge-backup-1 Healthy 
+ Container gannar-challenge-web-2-1 Healthy 
+ Container gannar-challenge-postgres-1 Healthy 
+ Container gannar-challenge-api-2-1 Healthy 
+ Container gannar-challenge-web-1-1 Healthy 
+ Container gannar-challenge-proxy-1 Healthy 
+ Container gannar-challenge-cloudflared-1-1 Healthy 
+ Container gannar-challenge-cloudflared-2-1 Healthy 
+ Container gannar-challenge-api-3-1 Healthy 
+ Container gannar-challenge-proxy-1 Recreate 
+ Container gannar-challenge-proxy-1 Recreated 
+ Container gannar-challenge-proxy-1 Starting 
+ Container gannar-challenge-proxy-1 Started 
+ Container gannar-challenge-proxy-1 Waiting 
+ Container gannar-challenge-proxy-1 Healthy 
