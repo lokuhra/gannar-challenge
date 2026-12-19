@@ -88,12 +88,14 @@ export async function openBettableList(page: Page): Promise<string> {
   // two: take the section tab with the most cards (the tab names end in their count), so the specs
   // that need several cards do not depend on the hour.
   const tabs = page.getByRole('tab');
-  await tabs.first().waitFor();
-  const counts = (await tabs.allInnerTexts()).map((text) =>
-    Number(/(\d+)\s*$/.exec(text)?.[1] ?? -1),
-  );
-  const fullest = counts.indexOf(Math.max(...counts));
-  if (fullest >= 0) await tabs.nth(fullest).click();
+  const sectionCounts = async (): Promise<number[]> =>
+    (await tabs.allInnerTexts()).map((text) => Number(/(\d+)\s*$/.exec(text)?.[1] ?? -1));
+  // The counts arrive with the list: wait until one section has several cards.
+  await expect
+    .poll(async () => Math.max(...(await sectionCounts())), { timeout: 15_000 })
+    .toBeGreaterThan(3);
+  const counts = await sectionCounts();
+  await tabs.nth(counts.indexOf(Math.max(...counts))).click();
   return playerId;
 }
 
