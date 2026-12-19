@@ -1,10 +1,11 @@
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { screensDir } from './screens';
 import { expect, firstOdds, open, openBettableList, placeBet, test } from './support';
 
 // T111: home, live tab and history on the real schedule with about ten matches in play (D161).
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T111-screens');
+const OUT = screensDir('T111-screens');
 const SIZES = [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },

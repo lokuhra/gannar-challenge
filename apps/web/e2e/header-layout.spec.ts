@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { screensDir } from './screens';
 import { expect, open, openPlayerFront, test } from './support';
 
 // T106: header, side menu and loading screen laid out like gannar.com (design/gannar/reference-*.png).
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ROOT = path.resolve(__dirname, '../../..');
-const OUT = path.join(ROOT, 'docs/test-evidence/T106-screens');
+const OUT = screensDir('T106-screens');
 const SIZES = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },

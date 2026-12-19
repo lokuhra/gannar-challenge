@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
+import { screensDir } from './screens';
 import { expect, open, runSimulator, signIn, test } from './support';
 
 // T53: every back office page in GANNAR style, readable at 1440 and 390, with no axe violations.
-// Screens go to docs/test-evidence/T53-screens (English run only; the other languages assert the same).
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T53-screens');
+// Screens: T53-screens, see screens.ts (English run only; the other languages assert the same).
+const OUT = screensDir('T53-screens');
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },

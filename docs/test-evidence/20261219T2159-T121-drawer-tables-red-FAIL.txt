@@ -1,0 +1,78 @@
+command:   scripts\pnpm.cmd --filter web e2e reviewer-screens.spec --project=en -g "back office"
+timestamp: 2026-12-19T21:59:01.831Z
+commit:    ff1ce12
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test reviewer-screens.spec --project\=en -g 'back office'
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 1440 (5.6s)
+  ✘  2 [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 390 (5.2s)
+
+
+  1) [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 1440 ────────
+
+    Error: table wider than the drawer
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0
+    Received:    144
+
+      84 |       .locator('.gnr-table-panel')
+      85 |       .evaluateAll((panels) => panels.map((panel) => panel.scrollWidth - panel.clientWidth));
+    > 86 |     expect(Math.max(...overflow), 'table wider than the drawer').toBeLessThanOrEqual(0);
+         |                                                                  ^
+      87 |     await shot(app, `${size.name}-backoffice-decision`);
+      88 |
+      89 |     await open(app, '/backoffice/rules');
+        at /work/apps/web/e2e/reviewer-screens.spec.ts:86:66
+
+    Error Context: e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-1440-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-1440-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-1440-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 390 ─────────
+
+    Error: table wider than the drawer
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0
+    Received:    327
+
+      84 |       .locator('.gnr-table-panel')
+      85 |       .evaluateAll((panels) => panels.map((panel) => panel.scrollWidth - panel.clientWidth));
+    > 86 |     expect(Math.max(...overflow), 'table wider than the drawer').toBeLessThanOrEqual(0);
+         |                                                                  ^
+      87 |     await shot(app, `${size.name}-backoffice-decision`);
+      88 |
+      89 |     await open(app, '/backoffice/rules');
+        at /work/apps/web/e2e/reviewer-screens.spec.ts:86:66
+
+    Error Context: e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-390-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-390-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/reviewer-screens-reviewer-screens-of-the-back-office-at-390-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 1440 ─────────
+    [en] › e2e/reviewer-screens.spec.ts:67:3 › reviewer screens of the back office at 390 ──────────
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 e2e: `playwright test reviewer-screens.spec --project\=en -g 'back office'`
+Exit status 1

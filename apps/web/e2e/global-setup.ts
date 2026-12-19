@@ -100,7 +100,11 @@ async function createDatabase(): Promise<{ name: string; url: string }> {
 
 /** Starts the real API (own database) and the production build of the web app, like the deployed stack. */
 export default async function globalSetup(): Promise<() => Promise<void>> {
-  for (const filter of ['contracts', 'api']) run(API_DIR, ['--filter', filter, 'build']);
+  // E2E_REUSE_BUILD=1 builds nothing: shards run side by side on one tree, so none may rewrite what another loads
+  const build = process.env['E2E_REUSE_BUILD'] !== '1';
+  if (build) {
+    for (const filter of ['contracts', 'api']) run(API_DIR, ['--filter', filter, 'build']);
+  }
   // `next start` is production: the demo player cookie needs its signing secret (D913).
   const webEnv = {
     API_BASE_URL: API_URL,
@@ -108,7 +112,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     DEMO_SESSION_SECRET: randomBytes(32).toString('hex'),
     PLAYER_JWT_SECRET: randomBytes(32).toString('hex'),
   };
-  if (process.env['E2E_REUSE_BUILD'] !== '1') run(WEB_DIR, ['exec', 'next', 'build'], webEnv);
+  if (build) run(WEB_DIR, ['exec', 'next', 'build'], webEnv);
   const db = await createDatabase();
   const children: ChildProcess[] = [];
   const stop = async (): Promise<void> => {

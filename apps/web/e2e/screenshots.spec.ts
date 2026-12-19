@@ -1,10 +1,11 @@
 import path from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import { screensDir } from './screens';
 import { expect, firstOdds, openBettableList, test } from './support';
 
 // T48 / T48b evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
-// design/gannar/reference/screens. Saved next to the other test evidence.
-const OUT = path.resolve(__dirname, '../../../docs/test-evidence/T48c-screens');
+// design/gannar/reference/screens. Screens: T48c-screens, see screens.ts.
+const OUT = screensDir('T48c-screens');
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },
   { name: '390', width: 390, height: 844 },
@@ -59,7 +60,8 @@ for (const size of SIZES) {
     await firstOdds(app).click();
     await shot(app, `${size.name}-04-list-with-pick`);
 
-    await app.getByRole('article').first().getByRole('link').click();
+    // The card's link to the event: after a pick it also holds the focus-only skip link (D946)
+    await app.getByRole('article').first().locator('a[href^="/match/"]').click();
     await app.waitForURL('**/match/*');
     await expect(app.getByRole('region').first()).toBeVisible();
     await shot(app, `${size.name}-05-event`, true);

@@ -122,6 +122,30 @@ describe('Decision explanation drawer (CA-9)', () => {
     expect(timings.getByText('4.8 ms')).toBeInTheDocument();
   });
 
+  it('shows the odds range as odds, never as an amount of money (T121)', async () => {
+    mockBackoffice({
+      ...routes(),
+      'GET /decisions/0b0f1e0a-1c3b-4d5e-8f70-123456789abc': () =>
+        ok(
+          'getDecision',
+          decisionDetail({
+            limitChecks: [
+              { code: 'ODDS_OUT_OF_RANGE', value: '1.61', limit: '1.01', isPassed: true },
+              { code: 'ODDS_OUT_OF_RANGE', value: '1.61', limit: '1000.00', isPassed: true },
+            ],
+          }),
+        ),
+    });
+    renderPage(<DecisionsPage />);
+    const row = (await screen.findByText('P-risky')).closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: t.details }));
+    const drawer = within(await screen.findByRole('dialog'));
+    const checks = within(await drawer.findByRole('table', { name: t.limitChecks }));
+    expect(checks.getAllByText('1.61')).toHaveLength(2);
+    expect(checks.getByText('1000.00')).toBeInTheDocument();
+    expect(checks.queryByText(/\$/)).not.toBeInTheDocument();
+  });
+
   it('shows an error inside the drawer when the explanation cannot be loaded', async () => {
     mockBackoffice({
       ...routes(),

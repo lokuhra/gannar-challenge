@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { screensDir } from './screens';
 import { expect, openPlayerFront, test } from './support';
 
 // T105: the currency menu of the header balance, compared with design/gannar/reference-currency-menu.png.
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ROOT = path.resolve(__dirname, '../../..');
-const OUT = path.join(ROOT, 'docs/test-evidence/T105-screens');
+const OUT = screensDir('T105-screens');
 const SIZES = [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },

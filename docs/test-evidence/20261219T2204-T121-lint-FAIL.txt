@@ -1,0 +1,30 @@
+command:   scripts\pnpm.cmd -r lint
+timestamp: 2026-12-19T22:04:34.593Z
+commit:    ff1ce12
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/api/bench/risk-analysis.ts
+. lint:    91:1   error  Function 'hardLimitReasons' has too many parameters (5). Maximum allowed is 4  max-params
+. lint:   132:1   error  Function 'play' has too many lines (75). Maximum allowed is 60                 max-lines-per-function
+. lint:   171:9   error  Blocks are nested too deeply (4). Maximum allowed is 3                         max-depth
+. lint:   178:9   error  Blocks are nested too deeply (4). Maximum allowed is 3                         max-depth
+. lint:   337:17  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   353:17  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   412:21  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   430:81  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   431:56  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   435:56  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   525:37  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint:   525:65  error  Forbidden non-null assertion                                                   @typescript-eslint/no-non-null-assertion
+. lint: ✖ 12 problems (12 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1
