@@ -114,3 +114,28 @@ describe('diagrams, README and compose agree (T62)', () => {
     expect(svg).toContain('player JWT');
   });
 });
+
+/** us-east-1 and sa-east-1 monthly sums of the cost table rows whose item starts with a prefix. */
+function monthly(...prefixes: string[]): [string, string] {
+  const rows = read('docs/aws-cost.md')
+    .split('\n')
+    .filter((row) => prefixes.some((prefix) => row.startsWith(`| ${prefix}`)));
+  const sum = (column: number): string => {
+    const cents = rows
+      .map((row) => Number((row.split('|')[column] ?? '').replaceAll(/[^0-9.]/g, '')) * 100)
+      .reduce((total, value) => total + Math.round(value), 0);
+    return `$${String(Math.round(cents / 100))}`;
+  };
+  return [sum(4), sum(6)];
+}
+
+describe('diagram 2 costs (T62)', () => {
+  it('carries the cost of the API replicas and of logs and metrics from the cost table', () => {
+    expect(awsMermaid).toContain(`NestJS, ${String(replicas('api'))}-6 tasks`);
+    for (const [us, sa] of [monthly('Fargate API'), monthly('CloudWatch', 'X-Ray')]) {
+      expect(us).not.toBe('$0');
+      expect(awsMermaid).toContain(`${us}/month`);
+      expect(aws).toContain(`${us} | ${sa}`);
+    }
+  });
+});

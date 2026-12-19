@@ -107,6 +107,15 @@ function nextCatalogueId(): string {
   return `LM-${String(catalogueCursor).padStart(2, '0')}`;
 }
 
+/** The schedule follows the wall clock (T67): skip fixtures already kicked off or finished. */
+async function nextUpcomingMatch(load: (id: string) => Promise<DemoMatch>): Promise<DemoMatch> {
+  for (let attempt = 0; attempt < 144; attempt += 1) {
+    const match = await load(nextCatalogueId());
+    if (match.phase === 'PRE' && match.markets.length > 0) return match;
+  }
+  throw new Error('no upcoming match in the catalogue');
+}
+
 function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   const market = match.markets[0];
   const pick = market?.selections[0];
@@ -140,7 +149,7 @@ describe('player front BFF flow against the real API (T24 + T05 + T08, T55 login
     const player = await playerAuthApi.login({ username: 'player1', password: 'player-demo' });
     expect(player.balance.total).toBe('1000.00');
     expect((await playerAuthApi.me())?.displayName).toBe('player1');
-    const match = await bettingApi.getMatch(nextCatalogueId());
+    const match = await nextUpcomingMatch((id) => bettingApi.getMatch(id));
 
     const input = betOn(match, '10.00');
     const placed = await placeBet(input);
@@ -337,9 +346,9 @@ async function sessionOf(tab: Tab, username: string): Promise<string> {
 
 /** Alice's accepted bet: its match, picks and signed ticket. */
 async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: string }> {
-  const match = (await (
-    await alice(`/api/demo/match?matchId=${nextCatalogueId()}`)
-  ).json()) as DemoMatch;
+  const match = await nextUpcomingMatch(
+    async (id) => (await (await alice(`/api/demo/match?matchId=${id}`)).json()) as DemoMatch,
+  );
   const market = match.markets[0];
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');

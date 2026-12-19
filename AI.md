@@ -403,6 +403,8 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the compose file, deploy.sh, BFF route files and decisions D134-D145, D924-D928 as the facts; a consistency test (apps/web/test/diagrams-consistency.test.ts) written first.
 - **Discarded:** the K = 16 and "the deploy runs the shard script" assumptions: deploy.sh does not run it, so the diagram says so.
 - **Verified:** *-T62-diagrams-red-FAIL.txt then *-T62-diagrams-green-pass.txt; renders *-T62-render-diagram1-pass.txt and *-T62-render-diagram2-pass.txt (a first render failed on a semicolon in a mermaid message).
+- **Cost part (2026-12-19):** diagram 2 and its draw.io carry the monthly cost of the API tasks ($97 us-east-1) and of logs and metrics ($180), summed by the test from the rows of docs/aws-cost.md. The replica count stays 3: T58 is still open and chose no other (D147). Verified by *-T62-cost-red-FAIL.txt, *-T62-cost-green-pass.txt and the two *-T62-cost-render-*-pass.txt.
+- **Time-dependent web tests found by the full check** (*-T62-cost-full-FAIL.txt): the real-API flows took catalogue matches that the T67 schedule had already finished (now they take the next upcoming one), and the live-row clock test stamped `asOf` at file load (now at test time). Green in *-T62-cost-full-pass.txt.
 
 ## T68: bet slip with a gone pick or a moved price (lane B, 2026-12-19)
 
