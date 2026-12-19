@@ -1,5 +1,24 @@
 // Shapes shared by the parts of scripts/review-traffic.ts (T93).
 
+/** The scenarios, in the order they run. */
+export const SCENARIO_NAMES = [
+  'players',
+  'settle-won',
+  'settle-lost',
+  'cancel',
+  'retries',
+  'conflict',
+  'settle-before-debit',
+  'parked',
+  'burst',
+  'rules',
+  'input',
+  'load',
+  'reconciliation',
+] as const;
+
+export type ScenarioName = (typeof SCENARIO_NAMES)[number];
+
 export interface Credentials {
   readonly username: string;
   readonly password: string;

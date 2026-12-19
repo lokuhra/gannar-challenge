@@ -534,3 +534,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: 16 runs on `a38458b` (same application code as the T60 run): 7 on a fresh stack, 3 right after `hot-event`, 3 after 30 s of quiet, 3 in the T60 order (1,000 req/s for 5 min, `hot-event`, burst); 7 runs on `f63a14c`. Both overlap (p99 132-662 ms and 149-403 ms). The `hot-event` runs inside the series use K = 1 and fail their thresholds as in T60, although the wrapper log is named `-pass`.
 - Discarded: blaming the preceding `hot-event` (not reproduced in its order) or any code change. No fix and no failing test, since there is no regression to pin. The 1.6 s run has no identified cause.
 - Verified: `docs/test-evidence/*-T92-burst-*`, `*-T92-full-*`; reconciliation clean after every burst run.
+
+## T93 (lane B): reviewer traffic tool and provider API walkthrough
+
+- Asked: create players and send provider traffic the way reviewers are likely to (retries, out of order, bursts, bad input, mixed load), with a `curl` walkthrough; tests first, against a fake that can misbehave.
+- Kept: `scripts/review-traffic.ts` and its parts, a fake provider API with faults (double payout, overdraw, ignored conflicts, 429/503, 500, mismatch), D939.
+- Discarded: testing against the fake only (its behaviour is our own reading of the contract); a load mode above 100 requests per second.
+- Verified: `docs/test-evidence/*-T93-traffic-tool-red-FAIL.txt` (14 red), `*-T93-full-*`; on a throwaway local production stack, removed afterwards, `*-T93-traffic-tool-real-api-pass.txt` (13/13, 865 load requests, 0 5xx) and `*-T93-walkthrough-real-api-pass.txt` (the guide's commands). The public URL was not called.

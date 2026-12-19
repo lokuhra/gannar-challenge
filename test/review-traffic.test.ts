@@ -78,7 +78,9 @@ describe('review traffic tool', () => {
     expect(statusOf(report, 'reconciliation')).toBe('SKIP');
     expect(report.exitCode).toBe(0);
   });
+});
 
+describe('review traffic tool against a faulty or busy API', () => {
   it.each<[string, Faults, string]>([
     ['a settle replay that pays twice', { doublePayOnReplay: true }, 'retries'],
     ['a reserve that overdraws the wallet', { overdraw: true }, 'burst'],

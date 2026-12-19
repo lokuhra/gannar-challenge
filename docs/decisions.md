@@ -924,3 +924,11 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 
 **Discarded.** Deleting in `createSession` (a write on a login path, which D156 refused); deleting at expiry with no grace (a clock skew could re-open a revoked token); a new job (one more timer and lock for two statements).
 
+## D939 - What the reviewer traffic tool calls a failure (2026-12-19, T93, lane B)
+
+**Decision.** `scripts/review-traffic.ts` exits 1 only on a failed check and 3 when nothing failed but a result could not be read (429, 503 or no answer after 8 attempts with the same request). A rule rejection in the mixed load is a valid answer with no money movement. It bets on event ids that are not demo matches, at odds 2.00, one new player per scenario, and the burst is 10 reserves so that the velocity cap (20 per 10 s) does not decide it. On the deployed site the reconciliation is read through the back office host (`--backoffice-url`, `/api/backoffice`), because the player host answers 404 to `/v1/backoffice*`. Load is capped at 100 requests per second, 600 s and 200 players.
+
+**Reason.** A shared demo is throttled and its limits can be edited by other visitors, so only what proves a money or contract fault may be called one. The caps keep a review tool from being used as a load generator.
+
+**Discarded.** Counting a 429 or 503 as a failure (documented behaviour); taking the provider key as a flag (it would stay in the shell history); opening the operator API on the player host for the tool.
+

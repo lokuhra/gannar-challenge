@@ -272,7 +272,7 @@ export async function startFakeApi(faults: Faults = {}): Promise<FakeApi> {
     const key = request.headers['x-provider-key'];
     if (typeof key === 'string') keysSeen.add(key);
     if (key !== FAKE_KEY) return error(401, 'UNAUTHORIZED');
-    let body: Body = {};
+    let body: Body;
     try {
       body = text === '' ? {} : (JSON.parse(text) as Body);
     } catch {
