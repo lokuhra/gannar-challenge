@@ -11,8 +11,9 @@ Run by the supervisor with the owner's OK: `node scripts/deploy-bosgame.ts --ser
 2. Create `infra/prod/.env` if missing, or add the secrets introduced later (see below).
 3. Fix the tunnel token ownership (uid 65532) if `secrets/tunnel_token` exists; the tunnel profile starts only then.
 4. `build` the images, tagged with the commit.
-5. **Stop `api-1`, `api-2`, `api-3`** (N1 of the T67 review). Migration 4000 marks the open catalogue bets in `prefixture_bets`;
-   a reserve committed by an old-version replica after that marking would be decided on the new fixture. Web and proxy stay up:
+5. **Stop `api-1`, `api-2`, `api-3`** (N1 of the T67 review). A schedule migration marks the bets that keep
+   the schedule they were priced on (4100 in `prefixture_bets`, 1766016005000 in `prelive_bets`); a reserve committed by an
+   old-version replica after that marking would be decided on the new schedule. Web and proxy stay up:
    players see a few seconds of 503 on bets, nothing else. On a first deploy this is a no-op.
 6. `run --rm -T migrate`: the migration runs on its own, **before `up`**. `up` removes every changed container before it starts
    any, so a migration failing inside `up` would leave no old api replica to start again (T110).
@@ -38,7 +39,7 @@ ones appended. **Not generated:** `secrets/tunnel_token`, which the owner saves 
 ## Rollback
 
 - **Code and images:** redeploy the previous commit with the same script (images are tagged by commit). That is the only rollback.
-- **Migrations: there is none.** Once wallets are USD and migrations 4000 and 4100 are applied, the schema and the data are no longer
+- **Migrations: there is none.** Once wallets are USD and migrations 4000, 4100 and 1766016005000 are applied, the schema and the data are no longer
   readable by the old code, and no down migration exists. Rolling the code back across that point is not supported.
 - **If the data is wrong,** restore the nightly `pg_dump` (custom format, 14 days, volume `backups`) with `pg_restore -d gannar <file>`
   into the project's postgres, accepting the loss of everything since that dump. Decide it with the owner; never improvise on live money.
