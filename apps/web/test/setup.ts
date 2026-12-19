@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { resetClockSync } from '../features/sportsbook/clock-sync';
 
 afterEach(() => {
   cleanup();
+  resetClockSync(); // the live clock remembers states across mounts (T100)
 });
 
 // jsdom lacks the pointer-capture, scroll and resize APIs Radix Select relies on.

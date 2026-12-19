@@ -1,0 +1,33 @@
+command:   scripts\pnpm.cmd --filter web e2e live.spec sportsbook.spec list-fixture bettable-list place-bet slip-gone-pick
+timestamp: 2026-12-19T16:28:45.252Z
+commit:    ee0cc30
+exit code: 0
+------------------------------------------------------------
+
+> web@0.0.0 e2e /work/apps/web
+> playwright test live.spec sportsbook.spec list-fixture bettable-list place-bet slip-gone-pick
+
+
+Running 19 tests using 1 worker
+
+  ✓   1 [en] › e2e/bettable-list.spec.ts:10:1 › a list whose only live match has no markets still offers a bettable pick (1.8s)
+  ✓   2 [en] › e2e/list-fixture.spec.ts:30:1 › the list shows the four live matches as rows with badge, minute, score and flags (1.4s)
+  ✓   3 [en] › e2e/list-fixture.spec.ts:56:1 › the featured carousel shows wide readable cards at 1440 (1.0s)
+  ✓   4 [en] › e2e/list-fixture.spec.ts:82:1 › stars survive a reload (1.8s)
+  ✓   5 [en] › e2e/list-fixture.spec.ts:98:1 › the market dropdowns open with the keyboard and change the odds column (1.2s)
+  ✓   6 [en] › e2e/list-fixture.spec.ts:121:1 › the list and the open dropdown have no accessibility violations (4.2s)
+  ✓   7 [en] › e2e/list-fixture.spec.ts:131:1 › at 1920 at least four whole cards fit the carousel (985ms)
+  ✓   8 [en] › e2e/list-fixture.spec.ts:148:1 › a live row writes its league whole at 1440, not cut with an ellipsis (786ms)
+  ✓   9 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 1920: no sideways overflow, screens saved (1.3s)
+  ✓  10 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 1440: no sideways overflow, screens saved (1.2s)
+  ✓  11 [en] › e2e/list-fixture.spec.ts:162:3 › list with ten matches at 390: no sideways overflow, screens saved (1.0s)
+  ✓  12 [en] › e2e/live.spec.ts:84:1 › a match goes from kickoff to full time: clock, score, odds, lock, HT and FT (2.0s)
+  ✓  13 [en] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (2.0s)
+  ✓  14 [en] › e2e/slip-gone-pick.spec.ts:19:1 › a pick that is no longer offered blocks Place bet and can be removed (6.8s)
+  ✓  15 [en] › e2e/slip-gone-pick.spec.ts:41:1 › the BFF refuses a gone pick and an unseen price, and moves no money (753ms)
+  ✓  16 [en] › e2e/sportsbook.spec.ts:13:1 › opens a match from the list, bets on its event page and settles from My bets (2.6s)
+  ✓  17 [en] › e2e/sportsbook.spec.ts:53:1 › the sports menu lists only real entries and Live / Upcoming open their lists (1.2s)
+  ✓  18 [es] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (1.7s)
+  ✓  19 [pt] › e2e/place-bet.spec.ts:12:1 › places an accepted bet and the balance drops by the stake (2.1s)
+
+  19 passed (1.8m)

@@ -582,3 +582,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: run after run while the last batch is full, a stop flag checked between batches (D160); rates measured from `bets.expired_at`.
 - Discarded: removing the per-run bound; a second expirer.
 - Verified: `*-T99-drain-shutdown-red-FAIL.txt` and `-pass`, `*-T99-expiring-before-FAIL.txt` (only `dropped_iterations` fails) and `*-T99-expiring-after-pass.txt`, `*-T99-drain-rate-windows-pass.txt`, `*-T99-full-test-pass.txt`, `*-T99-typecheck-lint-pass.txt`, `*-T99-quality-pass.txt`, `*-T99-crash-mid-batch-pass.txt`.
+
+## T100 (lane B): smooth live match clock
+
+- Asked: the owner saw the clock jump every few seconds; show every match second, independent of the browser's clock, never backwards on a poll.
+- Kept: monotonic time since the state was fetched, 150 ms repaint while visible, 30-second jitter hold shared by list and event page (D941).
+- Discarded: browser-server clock offset estimation; 300 ms repaint.
+- Verified: `*-T100-smooth-clock-red-FAIL.txt`, `*-T100-web-tests-pass.txt`, `*-T100-e2e-pass.txt` (19 tests), `*-T100-quality-pass.txt`, `*-T100-full-install-pass.txt`, `*-T100-full-typecheck-pass.txt`, `*-T100-lint-pass.txt`, `*-T100-full-test-pass.txt` (web 511/511).
