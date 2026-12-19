@@ -1009,6 +1009,12 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Decision.** `deploy.sh` runs `run --rm -T migrate` after stopping the replicas and before `up`, inside the same error trap. A failed migration leaves the old containers in place and the trap starts them. `up` then runs `migrate` once more, with nothing left to apply.
 **Discarded.** `up --no-recreate` for the API first (it would still need a second `up` to replace them, with the same failure window); keeping the old containers by renaming them (compose manages names; more state to get wrong).
 
+## D165 - The risk defaults stay, the casual false positive included (2026-12-19, T117, lane A)
+**Context.** One seed showed 1 of 6 casual simulated players at MEDIUM. Over 200 seeds it is 19% in 15 minutes, 48% in 60, all through `SHARP_PROFIT` (one long shot lifts the ratio of a few dozen bets).
+**Decision.** Keep rule set v1. MEDIUM refuses none of the casual players' bets (stakes 2 to 20 against a 250 cap), and no sample size or ratio removes the hit over long sessions without losing detection of the sharp player. The numbers are in [`risk-justification.md`](risk-justification.md).
+**Discarded.** `minSample` 30 to 50 (casual 57-61% at 60 minutes all the same; at 15 minutes 50 halves sharp detection); ratio 1.0 / 2.0 (casual still 65% at 180 minutes, sharp 71% at 15); `STAKE_SPIKE` or `LIMIT_PROBING` at 25 points (better detection on our own invented players: overfitting). A statistic that compares profit with what the odds predict is the real fix and is not built.
+**How to revert.** Nothing to revert; an operator can publish any of these values at runtime.
+
 ## D164 - Unstorable text is refused at the edge; one readiness probe at a time (2026-12-19, T116, lane A)
 **Context.** Security review. A NUL or a lone surrogate passes the zod schemas and fails inside PostgreSQL (500, the operator login included, without a session). `/ready` is public, never shed, and took one pool client per request.
 **Decision.** `ZodValidationPipe` refuses such strings in any parsed value with `400 VALIDATION_FAILED` and the field's path (the contract's error, no contract change). `/ready` shares the probe already in flight; nothing is cached.

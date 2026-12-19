@@ -12,7 +12,7 @@ No High finding. One Medium finding, fixed. The rest are Low or accepted by desi
 |---|---|---|---|---|
 | S1 | Medium | `apps/api/src/backoffice/auth/auth.service.ts:52`, `apps/api/src/demo/player-auth.service.ts:44` | Login limit bypassed by parallel requests | **Fixed** (D149) |
 | S2 | Low | `apps/web/lib/bff.ts:49`, `apps/web/lib/player/handlers.ts:61` | No body size limit set by the web app | Fixed afterwards (D931) |
-| S3 | Low | `apps/web/features/simulation/limits.ts:8` | Anyone with the public operator login can put load on the demo | Accepted by design (D156); optional cooldown stays a lane B proposal |
+| S3 | Low | `apps/web/features/simulation/limits.ts:8` | Anyone with the public operator login can put load on the demo | Closed: a 30 s cooldown follows each run (see T116 below); the load feature stays, by design (D156) |
 | S4 | Low | `apps/web/lib/player/limits.ts:12` | BFF per-IP limits are per web replica | Accepted, known limitation (README, D156) |
 | S5 | Low | `infra/prod/caddy/Caddyfile` (`handle /v1/*` of the player host) | The operator API, login included, also answers on the player host | Fixed afterwards (D933) |
 | S6 | Low | `apps/api/src/backoffice/overview/stream.service.ts:87` | The 100 live-stream slots per replica are not capped per session, so one viewer can take them all | **Fixed** (D156): 5 per session |
