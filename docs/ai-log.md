@@ -501,3 +501,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: S6 cap of 5 streams per session in the opener; S8 `**/.env`, `**/.env.*`, `**/secrets` in `.dockerignore`; S3, S4 accepted; S7 left as a proposal because it edits the session store (auth core). D156.
 - Discarded: per-IP stream cap; purging sessions on every authenticated read.
 - Verified: `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt`, `20261219T0614-T85-dockerignore-red-FAIL.txt`, `20261219T0619-T85-full-pass.txt`.
+
+## T87 - purge expired sessions (S7, 2026-12-19, lane A)
+- Asked: add the S7 purge to the hourly demo job only, with a grace day so a revoked token stays revoked until it would have expired.
+- Kept: two DELETEs in `DemoResetJob.runOnce` under its advisory lock (`sessions` and `player_revoked_tokens`, expiry older than 1 day); test with a live, a revoked-unexpired, a grace-day and two old rows; a check that `createSession` deletes nothing. D157.
+- Discarded: purging in `createSession`; no grace day; a separate job.
+- Verified: `docs/test-evidence/20261219T0620-T87-purge-red-FAIL.txt`, `20261219T0621-T87-purge-pass.txt`, and the full run below.

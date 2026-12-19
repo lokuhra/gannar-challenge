@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { RuleSetSchema } from 'contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { SessionRepository } from '../../src/backoffice/auth/session.repository';
 import { loadAppConfig } from '../../src/config/app-config';
 import { DemoResetJob } from '../../src/demo/demo-reset.job';
 import { OverrideService } from '../../src/risk/override.service';
@@ -213,5 +214,68 @@ describe('DEMO_RESET_INTERVAL configuration', () => {
     expect(() => loadAppConfig({ ...base, DEMO_RESET_INTERVAL: 'hourly' })).toThrow(
       /DEMO_RESET_INTERVAL/,
     );
+  });
+});
+
+// T87 (security review S7): operator sessions and revoked player tokens are never deleted, so the
+// tables only grow. The hourly job drops the rows whose expiry passed more than a day ago. A
+// revoked token that has not expired stays revoked: it is still the only thing that blocks it.
+describe('demo reset job purges expired sessions', () => {
+  const hash = (seed: string): Buffer => Buffer.alloc(32, seed);
+
+  async function insertSession(seed: string, expiresAt: string, revoked: boolean): Promise<void> {
+    await db.pool.query(
+      `INSERT INTO operators (username, role, password_hash)
+       VALUES ('operator', 'operator', '$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHQ$b3BlcmF0b3JoYXNo')
+       ON CONFLICT DO NOTHING`,
+    );
+    await db.pool.query(
+      `INSERT INTO sessions (token_hash, username, created_at, expires_at, revoked_at)
+       VALUES ($1, 'operator', now() - interval '5 days', ${expiresAt},
+               ${revoked ? "now() - interval '2 days'" : 'NULL'})`,
+      [hash(seed)],
+    );
+  }
+
+  it('deletes only the sessions that expired more than a day ago', async () => {
+    await insertSession('a', "now() + interval '1 hour'", false); // live
+    await insertSession('b', "now() + interval '1 hour'", true); // revoked, not expired yet
+    await insertSession('c', "now() - interval '1 hour'", false); // expired, inside the grace day
+    await insertSession('d', "now() - interval '2 days'", true); // expired and revoked, past grace
+    await insertSession('e', "now() - interval '2 days'", false); // expired, past grace
+
+    await job.runOnce();
+
+    const { rows } = await db.pool.query<{ token_hash: Buffer }>(
+      'SELECT token_hash FROM sessions ORDER BY token_hash',
+    );
+    // a, b and c stay (first byte 0x61, 0x62, 0x63); d and e are gone
+    expect(rows.map((row) => row.token_hash[0])).toEqual([0x61, 0x62, 0x63]);
+  });
+
+  it('keeps a revoked player token until it expires plus the grace day', async () => {
+    await createPlayer(db.pool, 'PURGE-1');
+    await db.pool.query(
+      `INSERT INTO player_revoked_tokens (player_id, jti, expires_at) VALUES
+         ('PURGE-1', 'live', now() + interval '1 hour'),
+         ('PURGE-1', 'grace', now() - interval '1 hour'),
+         ('PURGE-1', 'old', now() - interval '2 days')`,
+    );
+
+    await job.runOnce();
+
+    const { rows } = await db.pool.query<{ jti: string }>(
+      `SELECT jti FROM player_revoked_tokens WHERE player_id = 'PURGE-1' ORDER BY jti`,
+    );
+    expect(rows.map((row) => row.jti)).toEqual(['grace', 'live']);
+  });
+
+  it('never purges from the request path: createSession leaves old rows alone', async () => {
+    await insertSession('f', "now() - interval '3 days'", false);
+    await new SessionRepository(db.pool).createSession(hash('g'), 'operator', 60);
+    const { rows } = await db.pool.query(`SELECT 1 FROM sessions WHERE token_hash = $1`, [
+      hash('f'),
+    ]);
+    expect(rows).toHaveLength(1);
   });
 });

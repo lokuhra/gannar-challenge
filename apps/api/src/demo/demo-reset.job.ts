@@ -22,6 +22,8 @@ const OVERRIDE_REASON = 'Demo reset: operator overrides are cleared';
 const LOCK_KEY = 4_071_218;
 const MS_PER_SECOND = 1_000;
 const NO_CHANGE_ISSUE = 'No change from the active version';
+/** Rows are purged only this long after their expiry, so a revoked token never outlives its revocation. */
+const PURGE_GRACE = '1 day';
 
 /** What one run of the job did. */
 export interface DemoResetRun {
@@ -40,7 +42,7 @@ export interface DemoResetRun {
  * cap where lowering it is refused (F1, `baselineKeepingActive`), and clears every operator override. Both go through the normal services,
  * so they are validated and audited (`rule_audit`, actor `demo-reset`, plus the level history); a
  * run that finds nothing to change writes nothing. A session advisory lock keeps two replicas from
- * resetting at once. Player balances and the money ledger are never touched.
+ * resetting at once. The same run purges sessions and revoked tokens expired for over a day (S7, D157). Player balances and the money ledger are never touched.
  */
 @Injectable()
 export class DemoResetJob implements OnApplicationBootstrap, OnModuleDestroy {
@@ -82,6 +84,7 @@ export class DemoResetJob implements OnApplicationBootstrap, OnModuleDestroy {
       try {
         const isRuleSetRestored = await this.restoreBaselineRules();
         const clearedOverrides = await this.clearOverrides();
+        await this.purgeExpired();
         return { isRuleSetRestored, clearedOverrides, isSkipped: false };
       } finally {
         await client.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]);
@@ -129,6 +132,28 @@ export class DemoResetJob implements OnApplicationBootstrap, OnModuleDestroy {
       if (outcome.kind === 'APPLIED') cleared += 1;
     }
     return cleared;
+  }
+
+  /**
+   * S7: drops operator sessions and revoked player tokens whose expiry is more than a day old. Only
+   * rows past expiry plus the grace day go, so a revoked token stays revoked until it would have
+   * expired. It runs here, never in a request path.
+   */
+  private async purgeExpired(): Promise<void> {
+    const sessions = await this.database.pool.query(
+      `DELETE FROM sessions WHERE expires_at < now() - interval '${PURGE_GRACE}'`,
+    );
+    const tokens = await this.database.pool.query(
+      `DELETE FROM player_revoked_tokens WHERE expires_at < now() - interval '${PURGE_GRACE}'`,
+    );
+    const purged = (sessions.rowCount ?? 0) + (tokens.rowCount ?? 0);
+    if (purged > 0) {
+      this.logger.log({
+        message: 'demo reset: expired sessions purged',
+        sessions: sessions.rowCount,
+        revokedTokens: tokens.rowCount,
+      });
+    }
   }
 
   /** Starts a run unless the previous one is still going. */

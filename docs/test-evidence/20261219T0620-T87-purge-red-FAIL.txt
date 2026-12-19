@@ -1,0 +1,98 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/demo-reset.test.ts
+timestamp: 2026-12-19T06:20:54.470Z
+commit:    824b8e3
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 581[2mms[22m[39m
+   [32m✓[39m demo reset job [2m(2)[22m
+     [32m✓[39m does nothing when the rules are the baseline and nothing is overridden[32m 22[2mms[22m[39m
+     [32m✓[39m restores the baseline rules and clears every override, with audit rows[32m 29[2mms[22m[39m
+   [32m✓[39m demo reset job, repeated and concurrent [2m(2)[22m
+     [32m✓[39m a second run right after changes nothing[32m 4[2mms[22m[39m
+     [32m✓[39m two replicas running at once restore once (the other skips)[32m 52[2mms[22m[39m
+   [32m✓[39m demo reset job on a deployment with K = 8 [2m(2)[22m
+     [32m✓[39m restores the baseline limits, keeps K = 8 and the raised event cap, and audits it[32m 13[2mms[22m[39m
+     [32m✓[39m a second run right after changes nothing[32m 4[2mms[22m[39m
+   [32m✓[39m DEMO_RESET_INTERVAL configuration [2m(3)[22m
+     [32m✓[39m is off by default[32m 0[2mms[22m[39m
+     [32m✓[39m is read in seconds[32m 0[2mms[22m[39m
+     [32m✓[39m refuses an interval under one minute or a non-number[32m 2[2mms[22m[39m
+   [31m❯[39m demo reset job purges expired sessions [2m(3)[22m
+[31m     [31m×[31m deletes only the sessions that expired more than a day ago[39m[32m 16[2mms[22m[39m
+[31m     [31m×[31m keeps a revoked player token until it expires plus the grace day[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m never purges from the request path: createSession leaves old rows alone[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 06:20:51
+[2m   Duration [22m 2.64s[2m (transform 57%, tests 25%, import 14%, setup 5%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/demo-reset.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job purges expired sessions[2m > [22mdeletes only the sessions that expired more than a day ago
+[31m[1mAssertionError[22m: expected [ 97, 98, 99, 100, 101 ] to deeply equal [ 97, 98, 99 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    97,[22m
+[2m    98,[22m
+[2m    99,[22m
+[31m+   100,[39m
+[31m+   101,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/demo-reset.test.ts:[2m256:50[22m[39m
+    [90m254|[39m     )[33m;[39m
+    [90m255|[39m     [90m// a, b and c stay (first byte 0x61, 0x62, 0x63); d and e are gone[39m
+    [90m256|[39m     expect(rows.map((row) => row.token_hash[0])).toEqual([0x61, 0x62, …
+    [90m   |[39m                                                  [31m^[39m
+    [90m257|[39m   })[33m;[39m
+    [90m258|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job purges expired sessions[2m > [22mkeeps a revoked player token until it expires plus the grace day
+[31m[1mAssertionError[22m: expected [ 'grace', 'live', 'old' ] to deeply equal [ 'grace', 'live' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "grace",[22m
+[2m    "live",[22m
+[31m+   "old",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/demo/demo-reset.test.ts:[2m273:40[22m[39m
+    [90m271|[39m       `SELECT jti FROM player_revoked_tokens WHERE player_id = 'PURGE-…
+    [90m272|[39m     )[33m;[39m
+    [90m273|[39m     [34mexpect[39m(rows[33m.[39m[34mmap[39m((row) [33m=>[39m row[33m.[39mjti))[33m.[39m[34mtoEqual[39m([[32m'grace'[39m[33m,[39m [32m'live'[39m])[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m274|[39m   })[33m;[39m
+    [90m275|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job purges expired sessions[2m > [22mnever purges from the request path: createSession leaves old rows alone
+[31m[1merror[22m: new row for relation "sessions" violates check constraint "sessions_expiry_after_creation"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m insertSession test/demo/demo-reset.test.ts:[2m235:5[22m[39m
+    [90m233|[39m        ON CONFLICT DO NOTHING`[39m[33m,[39m
+    [90m234|[39m     )[33m;[39m
+    [90m235|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m     [31m^[39m
+    [90m236|[39m       `INSERT INTO sessions (token_hash, username, created_at, expires…
+    [90m237|[39m        VALUES ($1, 'operator', now() - interval '3 days', [39m[36m${[39mexpiresAt[36m}[39m[32m,
+[90m [2m❯[22m test/demo/demo-reset.test.ts:[2m277:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
