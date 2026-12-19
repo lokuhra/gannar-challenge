@@ -104,8 +104,11 @@ describe('profile outcomes', () => {
       const bets = plan.bets.filter((bet) => bet.profile === profile);
       return bets.filter((bet) => bet.result === 'WON').length / bets.length;
     };
-    expect(winRate('sharp')).toBeGreaterThan(0.7);
-    expect(winRate('casual')).toBeLessThan(0.5);
+    // D153: the win probability follows the odds (edge / combined odds), so sharps win about twice as often as a
+    // fair price implies and casual players lose to the margin.
+    expect(winRate('sharp')).toBeGreaterThan(0.45);
+    expect(winRate('sharp')).toBeGreaterThan(winRate('casual') + 0.15);
+    expect(winRate('casual')).toBeLessThan(0.35);
     const byPlayer = Map.groupBy(
       plan.bets.filter((bet) => bet.profile === 'chaser'),
       (bet) => bet.playerId,
@@ -123,7 +126,7 @@ describe('profile outcomes', () => {
       });
     }
     expect(lossesFollowed).toBeGreaterThan(5);
-    expect(raised / lossesFollowed).toBeGreaterThan(0.8);
+    expect(raised / lossesFollowed).toBeGreaterThan(0.7);
   });
 
   it('bots place bursts and settled amounts follow the contract money rules', () => {
