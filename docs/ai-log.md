@@ -489,3 +489,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: CA-5 verdict lines per budget route (`CA-5 bet: n=..., p99 ...`, `n=0, not measured`) and the `probe-edge` p99 as client-path baseline (information only, not subtracted). Threshold and exit code unchanged.
 - Discarded: renaming routes in the probe (already correct); dropping `wallet` from the budget routes (would weaken T59).
 - Verified: `docs/test-evidence/20261219T0603-T81-verdict-red-FAIL.txt`, `20261219T0603-T81-verdict-pass.txt`; typecheck and lint green.
+
+## T83 - latency probe places accepted bets
+- Asked: the public latency probe had 449 bets all EVENT_CLOSED (one player, matches already settled), so settle was never measured.
+- Kept: five demo players in rotation (one login and cookie jar each); `PairPicker` burns a (player, match) pair on EVENT_CLOSED for the rest of the run; `DecisionTally` reports placed/accepted/rejected-by-reason. Rate (~4 req/s), p99 < 300 ms and the "not measured" non-zero exit are unchanged; no retries added.
+- Discarded: retrying the same bet on another player in the same round (raises the request rate).
+- Verified: `docs/test-evidence/20261219T0606-T83-probe-pairs-red-FAIL.txt`, `20261219T0606-T83-probe-pairs-pass.txt`, `20261219T0609-T83-full-pass.txt`. No public run (no network by task).

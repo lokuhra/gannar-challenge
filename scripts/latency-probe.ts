@@ -45,3 +45,73 @@ export function betSlipOf(match: ProbeMatch, key: string): BetSlip {
     picks: [{ market: market.market, selectionId: selection.selectionId, odds: selection.odds }],
   };
 }
+
+export interface Pair {
+  player: string;
+  matchId: string;
+}
+
+/**
+ * EVENT_CLOSED is per player and per 90-minute instance of the demo event (T83): a player that already settled a PRE
+ * match cannot bet on it again. The picker rotates the players over the matches and drops a pair for good the
+ * moment a bet on it answers EVENT_CLOSED, so the run goes on to a pair that is still open.
+ */
+export class PairPicker {
+  private readonly burnt = new Set<string>();
+  private cursor = 0;
+
+  constructor(private readonly players: readonly string[]) {}
+
+  get burntCount(): number {
+    return this.burnt.size;
+  }
+
+  burn(player: string, matchId: string): void {
+    this.burnt.add(`${player}\u0000${matchId}`);
+  }
+
+  /** The next pair not burnt, or undefined when none is left among these matches. */
+  next(matchIds: readonly string[]): Pair | undefined {
+    const count = this.players.length;
+    const total = count * matchIds.length;
+    for (let step = 0; step < total; step += 1) {
+      const index = (this.cursor + step) % total;
+      const player = this.players[index % count];
+      const matchId = matchIds[Math.floor(index / count)];
+      if (player === undefined || matchId === undefined) continue;
+      if (this.burnt.has(`${player}\u0000${matchId}`)) continue;
+      this.cursor = index + 1;
+      return { player, matchId };
+    }
+    return undefined;
+  }
+}
+
+/** Decisions of the bets the probe placed: how many were accepted and why the others were not. */
+export class DecisionTally {
+  private placed = 0;
+  private acceptedCount = 0;
+  private readonly rejected = new Map<string, number>();
+
+  get accepted(): number {
+    return this.acceptedCount;
+  }
+
+  add(decision: string | undefined, reasonCodes: readonly string[]): void {
+    this.placed += 1;
+    if (decision === 'ACCEPTED') {
+      this.acceptedCount += 1;
+      return;
+    }
+    const reason = reasonCodes.length > 0 ? reasonCodes.join(',') : String(decision);
+    this.rejected.set(reason, (this.rejected.get(reason) ?? 0) + 1);
+  }
+
+  lines(): string[] {
+    const rejected = this.placed - this.acceptedCount;
+    return [
+      `bets: ${String(this.placed)} placed, ${String(this.acceptedCount)} accepted, ${String(rejected)} rejected`,
+      `rejected by reason: ${JSON.stringify(Object.fromEntries(this.rejected))}`,
+    ];
+  }
+}

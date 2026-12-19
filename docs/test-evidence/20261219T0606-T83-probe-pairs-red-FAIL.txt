@@ -1,0 +1,81 @@
+command:   scripts\pnpm.cmd exec vitest run test/latency-probe.test.ts
+timestamp: 2026-12-19T06:06:35.331Z
+commit:    abdf2c7
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 8[2mms[22m[39m
+   [32m✓[39m public latency probe: the bet it places (T75) [2m(4)[22m
+     [32m✓[39m takes the first PRE match of the catalogue with an open market[32m 2[2mms[22m[39m
+     [32m✓[39m finds nothing when every match is live, finished or locked[32m 0[2mms[22m[39m
+     [32m✓[39m skips a market without selections[32m 0[2mms[22m[39m
+     [32m✓[39m builds the slip the BFF accepts: a fresh key, stake 1.00 and the price as the match offers it[32m 1[2mms[22m[39m
+   [31m❯[39m public latency probe: pairs of (player, match) that are still open (T83) [2m(3)[22m
+[31m     [31m×[31m rotates the players over the matches so consecutive bets do not repeat a pair[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m never offers a burnt pair again, but the same match stays open for the other players[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m answers undefined when every pair is burnt[39m[32m 0[2mms[22m[39m
+   [31m❯[39m public latency probe: decisions tally (T83) [2m(1)[22m
+[31m     [31m×[31m counts accepted and rejected by reason, and says how many were accepted[39m[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 06:06:34
+[2m   Duration [22m 198ms[2m (transform 61%, import 24%, tests 10%, worker 4%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797660394417 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m > [22mpublic latency probe: pairs of (player, match) that are still open (T83)[2m > [22mrotates the players over the matches so consecutive bets do not repeat a pair
+[31m[1mTypeError[22m: PairPicker is not a constructor[39m
+[36m [2m❯[22m test/latency-probe.test.ts:[2m61:19[22m[39m
+    [90m 59|[39m
+    [90m 60|[39m   it('rotates the players over the matches so consecutive bets do not …
+    [90m 61|[39m     [35mconst[39m pairs [33m=[39m [35mnew[39m [33mPairPicker[39m(players)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 62|[39m     [35mconst[39m seen [33m=[39m [35mnew[39m [33mSet[39m[33m<[39mstring[33m>[39m()[33m;[39m
+    [90m 63|[39m     [35mfor[39m ([35mlet[39m i [33m=[39m [34m0[39m[33m;[39m i [33m<[39m [34m6[39m[33m;[39m i [33m+=[39m [34m1[39m) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m > [22mpublic latency probe: pairs of (player, match) that are still open (T83)[2m > [22mnever offers a burnt pair again, but the same match stays open for the other players
+[31m[1mTypeError[22m: PairPicker is not a constructor[39m
+[36m [2m❯[22m test/latency-probe.test.ts:[2m72:19[22m[39m
+    [90m 70|[39m
+    [90m 71|[39m   it('never offers a burnt pair again, but the same match stays open f…
+    [90m 72|[39m     [35mconst[39m pairs [33m=[39m [35mnew[39m [33mPairPicker[39m(players)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 73|[39m     pairs[33m.[39m[34mburn[39m([32m'player1'[39m[33m,[39m [32m'LM-01'[39m)[33m;[39m
+    [90m 74|[39m     [35mfor[39m ([35mlet[39m i [33m=[39m [34m0[39m[33m;[39m i [33m<[39m [34m10[39m[33m;[39m i [33m+=[39m [34m1[39m) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m > [22mpublic latency probe: pairs of (player, match) that are still open (T83)[2m > [22manswers undefined when every pair is burnt
+[31m[1mTypeError[22m: PairPicker is not a constructor[39m
+[36m [2m❯[22m test/latency-probe.test.ts:[2m81:19[22m[39m
+    [90m 79|[39m
+    [90m 80|[39m   [34mit[39m([32m'answers undefined when every pair is burnt'[39m[33m,[39m () [33m=>[39m {
+    [90m 81|[39m     [35mconst[39m pairs [33m=[39m [35mnew[39m [33mPairPicker[39m([[32m'player1'[39m])[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 82|[39m     pairs[33m.[39m[34mburn[39m([32m'player1'[39m[33m,[39m [32m'LM-01'[39m)[33m;[39m
+    [90m 83|[39m     [34mexpect[39m(pairs[33m.[39m[34mnext[39m([[32m'LM-01'[39m]))[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/latency-probe.test.ts[2m > [22mpublic latency probe: decisions tally (T83)[2m > [22mcounts accepted and rejected by reason, and says how many were accepted
+[31m[1mTypeError[22m: DecisionTally is not a constructor[39m
+[36m [2m❯[22m test/latency-probe.test.ts:[2m90:19[22m[39m
+    [90m 88|[39m [34mdescribe[39m([32m'public latency probe: decisions tally (T83)'[39m[33m,[39m () [33m=>[39m {
+    [90m 89|[39m   it('counts accepted and rejected by reason, and says how many were a…
+    [90m 90|[39m     [35mconst[39m tally [33m=[39m [35mnew[39m [33mDecisionTally[39m()[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 91|[39m     tally[33m.[39m[34madd[39m([32m'ACCEPTED'[39m[33m,[39m [])[33m;[39m
+    [90m 92|[39m     tally[33m.[39m[34madd[39m([32m'REJECTED'[39m[33m,[39m [[32m'EVENT_CLOSED'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
