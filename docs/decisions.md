@@ -907,3 +907,12 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Reason.** S6 and S8 are under 30 lines, outside money, locks and idempotency, and have a failing test first. S3 would be a change in `apps/web` (lane B); S4 is a documented limit. S7 edits the session store, which is the auth core, so it goes back to the supervisor as a proposal.
 
 **Discarded.** Capping streams per IP (shared by NAT, and the session is what we authenticate); deleting sessions inside `findLiveSession` (a write on every authenticated request).
+
+## D157 - Purge expired sessions and revoked tokens in the hourly demo job (2026-12-19, T87, lane A)
+
+**Decision.** `DemoResetJob.runOnce` (under its advisory lock, every `DEMO_RESET_INTERVAL`) also runs `DELETE FROM sessions WHERE expires_at < now() - interval '1 day'` and the same for `player_revoked_tokens`. It is closed S7 of the security review, approved by the supervisor. Nothing is added to `createSession` or any request path.
+
+**Reason.** Both tables only grew. The grace day means a revoked token is deleted only a day after it would have expired, so it stays revoked for its whole life (the session check also needs `expires_at > now()`). The job already has the lock, the interval and the logging, and runs on the app pool, which can delete from both tables.
+
+**Discarded.** Deleting in `createSession` (a write on a login path, which D156 refused); deleting at expiry with no grace (a clock skew could re-open a revoked token); a new job (one more timer and lock for two statements).
+

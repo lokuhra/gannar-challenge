@@ -16,7 +16,7 @@ No High finding. One Medium finding, fixed. The rest are Low or accepted by desi
 | S4 | Low | `apps/web/lib/player/limits.ts:12` | BFF per-IP limits are per web replica | Accepted, known limitation (README, D156) |
 | S5 | Low | `infra/prod/caddy/Caddyfile` (`handle /v1/*` of the player host) | The operator API, login included, also answers on the player host | Open, lane B |
 | S6 | Low | `apps/api/src/backoffice/overview/stream.service.ts:87` | The 100 live-stream slots per replica are not capped per session, so one viewer can take them all | **Fixed** (D156): 5 per session |
-| S7 | Low | `apps/api/src/backoffice/auth/session.repository.ts:44` | Expired and revoked operator sessions are never deleted | Proposal to the supervisor (D156): touches the auth core |
+| S7 | Low | `apps/api/src/backoffice/auth/session.repository.ts:44` | Expired and revoked operator sessions are never deleted | Fixed in T87 (D157): the hourly job purges them |
 | S8 | Low | `.dockerignore` | `.env` and `.env.*` match the repository root only, so `infra/prod/.env` and `infra/prod/secrets/` are sent to the build daemon. No Dockerfile copies them into an image | **Fixed** (D156) |
 | S9 | Low | `infra/prod/backup/backup.sh:10` | Database dumps (with password hashes) are not encrypted and stay on the same host | Open, lane B |
 
@@ -78,5 +78,5 @@ No High or Medium finding, so no code changed and no test was added.
 | S3 | Accepted | The load feature is what the reviewer is asked to try; it is already capped (200 req/s, 120 s, 200 players). A cooldown is in `apps/web` (lane B), so it stays a proposal |
 | S4 | Accepted | Per-replica BFF limits are documented in the README; the API limits that guard money are in the database and shared |
 | S6 | Fixed | `MAX_STREAMS_PER_SESSION = 5`; the opener answers `503 OVERLOADED` above it. Red `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt` |
-| S7 | Proposal | Add `DELETE FROM sessions WHERE expires_at < now() - interval '1 day'` to `createSession` or to the hourly job. It is in the session store (auth core), so not changed here |
+| S7 | Fixed (T87, D157) | The hourly demo job deletes sessions and revoked tokens expired for over a day. Not in `createSession` or any request path; a revoked, unexpired token stays revoked |
 | S8 | Fixed | `.dockerignore` now has `**/.env`, `**/.env.*` (except `.env.example`) and `**/secrets`. Red `docs/test-evidence/20261219T0614-T85-dockerignore-red-FAIL.txt` |
