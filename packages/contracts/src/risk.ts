@@ -108,3 +108,45 @@ export const PlayerRiskDetailSchema = PlayerRiskSummarySchema.extend({
   topups: z.array(z.object({ amount: MoneySchema, balanceAfter: MoneySchema, createdAt: DateTimeSchema })),
 });
 export type PlayerRiskDetail = z.infer<typeof PlayerRiskDetailSchema>;
+
+/** Stages of the reserve path timed on every decision (`decisions.timings`). */
+export const OPERATIONS_STAGES = ['parse', 'risk', 'db', 'total'] as const;
+
+/**
+ * Live operations (T64): the last five minutes of the decision log, across every replica. Latency is the
+ * server-side time of each decision, not what a client measured.
+ */
+export const OperationsViewSchema = z.object({
+  windowSeconds: z.int(),
+  generatedAt: DateTimeSchema,
+  /** One bucket per 10 s, oldest first; `perSecond` is the average rate inside the bucket. */
+  requestsPerSecond: z.array(z.object({ at: DateTimeSchema, perSecond: z.number() })),
+  stages: z.array(
+    z.object({
+      stage: z.enum(OPERATIONS_STAGES),
+      count: z.int(),
+      p50Ms: z.number(),
+      p95Ms: z.number(),
+      p99Ms: z.number(),
+    }),
+  ),
+  accepted: z.int(),
+  rejected: z.int(),
+  rejectionsByReason: z.record(z.string(), z.int()),
+  /** The 10 slowest decisions of the window, slowest first, with what explains each one. */
+  worst: z.array(
+    z.object({
+      decisionId: UuidSchema,
+      reserveId: ReserveIdSchema,
+      playerId: PlayerIdSchema,
+      decision: DecisionSchema,
+      reasonCodes: z.array(ReasonCodeSchema),
+      riskLevel: RiskLevelSchema,
+      score: z.int().min(0).max(100),
+      totalMs: z.number(),
+      createdAt: DateTimeSchema,
+      topSignals: z.array(SignalCodeSchema),
+    }),
+  ),
+});
+export type OperationsView = z.infer<typeof OperationsViewSchema>;

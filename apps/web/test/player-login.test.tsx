@@ -35,10 +35,13 @@ const match = {
   awayTeam: 'Tigers',
   startsAt: new Date(Date.now() + 30 * 36e5).toISOString(),
   isLive: false,
+  phase: 'PRE' as const,
+  asOf: new Date().toISOString(),
   markets: [
     {
       market: 'match_winner',
       isLive: false,
+      isSuspended: false,
       selections: [
         { selectionId: 'home', label: 'home', odds: '2.30' },
         { selectionId: 'draw', label: 'draw', odds: '3.10' },

@@ -1,4 +1,4 @@
-import type { DemoMatch } from 'contracts';
+import { MATCH_CLOCK_SPEED, type DemoMatch } from 'contracts';
 
 /** One market of a match: a stable key plus its selections (T47 markets drop in with no UI change). */
 export type Market = DemoMatch['markets'][number];
@@ -79,7 +79,8 @@ function dayNumber(date: Date): number {
 
 /** Calendar day in the display zone, so "today" and "tomorrow" are Colombian days. */
 export function sectionOf(match: DemoMatch, now: Date): Section {
-  if (match.isLive) return 'live';
+  // A match at full time stays in the live list for its short window, with the final score (T67)
+  if (match.isLive || match.phase === 'FT') return 'live';
   const diff = Math.round(dayNumber(new Date(match.startsAt)) - dayNumber(now));
   if (diff <= 0) return 'today';
   return diff === 1 ? 'tomorrow' : 'upcoming';
@@ -139,6 +140,34 @@ export function formatKickoff(iso: string): string {
 /** Period and `mm:ss` clock of a live match from its minute (the contract carries minutes, so seconds are 00). */
 export function liveClock(minute: number): { period: 1 | 2; clock: string } {
   return { period: minute <= 45 ? 1 : 2, clock: `${pad(minute)}:00` };
+}
+
+export type ClockPhase = '1H' | 'HT' | '2H' | 'FT';
+const HALF_SECONDS = 45 * 60;
+const FULL_SECONDS = 90 * 60;
+
+/**
+ * The clock of a match at `nowMs`: the server's `elapsedSeconds` at `asOf`, advanced at `MATCH_CLOCK_SPEED` while
+ * the match runs, never past the end of the half (the next poll moves it on). Null before kickoff (T67).
+ */
+export function matchClock(
+  match: DemoMatch,
+  nowMs: number,
+): { phase: ClockPhase; text: string; seconds: number } | null {
+  const live = match.live;
+  const { phase } = match;
+  if (live === undefined || phase === 'PRE') return null;
+  const base = live.elapsedSeconds;
+  const running = live.running && phase !== 'HT' && phase !== 'FT';
+  const elapsedMs = Math.max(0, nowMs - Date.parse(match.asOf));
+  const moved = running ? elapsedMs * (MATCH_CLOCK_SPEED / 1000) : 0;
+  const limit = phase === '1H' ? HALF_SECONDS : FULL_SECONDS;
+  const seconds = Math.min(Math.floor(base + moved), Math.max(limit, base));
+  const text =
+    phase === 'HT' || phase === 'FT'
+      ? phase
+      : `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+  return { phase, text, seconds };
 }
 
 /** Long local day name for a `YYYY-MM-DD` key, in the UI language. */

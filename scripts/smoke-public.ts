@@ -119,7 +119,7 @@ check(
 interface SmokeMatch {
   matchId: string;
   live?: unknown;
-  markets: { market: string; selections: { selectionId: string }[] }[];
+  markets: { market: string; selections: { selectionId: string; odds: string }[] }[];
 }
 const matchesResponse = await call('GET', '/api/demo/matches');
 const catalogue = Array.isArray(matchesResponse.json) ? (matchesResponse.json as SmokeMatch[]) : [];
@@ -135,10 +135,19 @@ if (match === undefined) throw new Error('no pre-match catalogue match with mark
 const market = match.markets.find((item) => item.market === 'match_winner') ?? match.markets[0];
 const selection = market?.selections[0];
 if (market === undefined || selection === undefined) throw new Error('match without markets');
-const pick = { market: market.market, selectionId: selection.selectionId };
+const pick = {
+  market: market.market,
+  selectionId: selection.selectionId,
+  odds: selection.odds,
+};
 
 const stake = '10.00';
-const bet = await call('POST', '/api/wallet/bet', { matchId: match.matchId, stake, picks: [pick] });
+const bet = await call('POST', '/api/wallet/bet', {
+  key: crypto.randomUUID(),
+  matchId: match.matchId,
+  stake,
+  picks: [pick],
+});
 const placed = bet.json as { decision?: string; ticket?: string; reserveId?: string };
 check(
   'bet accepted',

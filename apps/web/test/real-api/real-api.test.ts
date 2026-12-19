@@ -112,6 +112,7 @@ function betOn(match: DemoMatch, stake: string): PlaceBetInput {
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   return {
+    key: crypto.randomUUID(),
     matchId: match.matchId,
     stake,
     selections: [
@@ -343,9 +344,10 @@ async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: st
   const pick = market?.selections[0];
   if (!market || !pick) throw new Error('match without markets');
   const bet = {
+    key: crypto.randomUUID(),
     matchId: match.matchId,
     stake: '10.00',
-    picks: [{ market: market.market, selectionId: pick.selectionId }],
+    picks: [{ market: market.market, selectionId: pick.selectionId, odds: pick.odds }],
   };
   const placed = PlaceBetResponseSchema.parse(
     await (await postJson(alice, '/api/wallet/bet', bet)).json(),

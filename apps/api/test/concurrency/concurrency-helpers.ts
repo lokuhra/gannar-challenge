@@ -91,6 +91,7 @@ export async function createPlayers(
 export async function duplicatedLedgerRows(pool: Pool): Promise<string[]> {
   const { rows } = await pool.query<{ reserve_id: string; kind: string; n: number }>(
     `SELECT reserve_id, kind, count(*)::int AS n FROM ledger
+     WHERE reserve_id IS NOT NULL
      GROUP BY reserve_id, kind HAVING count(*) > 1 ORDER BY reserve_id, kind`,
   );
   return rows.map((row) => `${row.reserve_id} has ${String(row.n)} ${row.kind} ledger rows`);

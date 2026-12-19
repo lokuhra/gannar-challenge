@@ -1,6 +1,7 @@
 import type {
   DecisionDetail,
   DecisionSummary,
+  OperationsView,
   Operator,
   Overview,
   PlayerRiskDetail,
@@ -161,6 +162,41 @@ export function overview(overrides: Partial<Overview> = {}): Overview {
     deadLetterCount: 2,
     activeRuleSetVersion: 4,
     instances: 2,
+    ...overrides,
+  };
+}
+
+export function operationsView(overrides: Partial<OperationsView> = {}): OperationsView {
+  return {
+    windowSeconds: 300,
+    generatedAt: '2026-12-18T20:10:00.000Z',
+    requestsPerSecond: Array.from({ length: 30 }, (_, index) => ({
+      at: new Date(Date.parse('2026-12-18T20:05:10.000Z') + index * 10_000).toISOString(),
+      perSecond: index === 29 ? 120 : 10,
+    })),
+    stages: [
+      { stage: 'parse', count: 900, p50Ms: 0.1, p95Ms: 0.2, p99Ms: 0.4 },
+      { stage: 'risk', count: 900, p50Ms: 0.5, p95Ms: 1.5, p99Ms: 2.5 },
+      { stage: 'db', count: 900, p50Ms: 4.8, p95Ms: 6.5, p99Ms: 8.8 },
+      { stage: 'total', count: 900, p50Ms: 6, p95Ms: 9, p99Ms: 13.25 },
+    ],
+    accepted: 800,
+    rejected: 100,
+    rejectionsByReason: { STAKE_BELOW_MIN: 60, VELOCITY_LIMIT: 40 },
+    worst: [
+      {
+        decisionId: '3f1c2b0e-5a2d-4c8e-9a41-1d2e3f4a5b6c',
+        reserveId: 'R-slow-1',
+        playerId: 'player1',
+        decision: 'REJECTED',
+        reasonCodes: ['VELOCITY_LIMIT'],
+        riskLevel: 'HIGH',
+        score: 71,
+        totalMs: 88.5,
+        createdAt: '2026-12-18T20:09:30.000Z',
+        topSignals: ['BURST_CADENCE', 'STAKE_SPIKE'],
+      },
+    ],
     ...overrides,
   };
 }

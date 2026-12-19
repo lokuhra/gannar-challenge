@@ -23,23 +23,32 @@ export const bettingKeys = {
   bets: ['bets'] as const,
 };
 
-const NEVER_STALE = { staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false } as const;
+/** Live matches move, so the list and the event page ask again every few seconds (T67). */
+export const LIVE_REFRESH_MS = 5000;
+/** TanStack Query pauses an interval while the tab is hidden when `refetchIntervalInBackground` is false. */
+const LIVE = {
+  staleTime: 0,
+  refetchInterval: LIVE_REFRESH_MS,
+  refetchIntervalInBackground: false,
+  refetchOnWindowFocus: true,
+} as const;
 
-/** The matches of the list page: loaded once per page load, so a reload is the "new match". */
+/** The matches of the list page, refreshed every few seconds while the tab is visible (T67). */
 export function useMatches(): UseQueryResult<DemoMatch[]> {
   return useQuery({
     queryKey: bettingKeys.matches,
     queryFn: bettingApi.getMatches,
-    ...NEVER_STALE,
+    ...LIVE,
   });
 }
 
-/** One match by id (the event page): the id derives the same match, so it survives a reload. */
+/** One match by id: the id derives the same match; refreshed like the list (T67). No id, no request (T69). */
 export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
   return useQuery({
     queryKey: bettingKeys.match(matchId),
     queryFn: () => bettingApi.getMatch(matchId),
-    ...NEVER_STALE,
+    enabled: matchId !== '',
+    ...LIVE,
   });
 }
 
@@ -63,6 +72,10 @@ export function useWallet(hasSession: boolean): UseQueryResult<Balance> {
   });
 }
 
+/** Errors that say the key can place nothing more: its bet is over, or it names another one. */
+const isSpentKey = (code: string): boolean =>
+  ['IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'RESERVE_EXPIRED'].includes(code);
+
 /** Place bet: the balance is refetched after every outcome, accepted or not. */
 export function usePlaceBet(
   matchId: string,
@@ -72,6 +85,10 @@ export function usePlaceBet(
   return useMutation({
     mutationFn: (input: PlaceBetInput) => placeBet(input),
     onSuccess: async (result, input) => {
+      // After these answers this attempt is over; after any other the player retries the same one (T69).
+      if (result.kind === 'rejected' || (result.kind === 'error' && isSpentKey(result.code))) {
+        useSlipStore.getState().endAttempt();
+      }
       if (result.kind === 'accepted') {
         useOpenBetsStore.getState().add({
           reserveId: result.reserveId,
@@ -91,7 +108,11 @@ export function usePlaceBet(
         });
         useSlipStore.getState().clear();
       }
+      // A refusal may mean the match moved: read it again so the slip says what changed (T68).
       await Promise.all([
+        ...(result.kind === 'rejected'
+          ? [queryClient.invalidateQueries({ queryKey: bettingKeys.match(matchId) })]
+          : []),
         queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
         queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
       ]);

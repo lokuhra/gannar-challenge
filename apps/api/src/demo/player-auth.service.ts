@@ -85,7 +85,7 @@ export class PlayerAuthService {
   }
 
   /**
-   * Back to the opening amount for a demo account whose available balance fell under 500.00 (D925). The
+   * Back to the opening amount for a demo account who lost the wallet: balance plus the stake of open bets under 500.00 (D925, T55b). The
    * credit is its own audited entry and reconciliation counts it; see `demo_topup` in the migration.
    */
   async topUp(playerId: string, key: string): Promise<PlayerTopupResult> {
@@ -97,7 +97,8 @@ export class PlayerAuthService {
       amount: formatMoney(result.amount),
       // what the wallet was right after this top-up (a replay answers as it did then), not "now"
       balance: {
-        ...wallet,
+        playerId: wallet.playerId,
+        currency: wallet.currency,
         total: formatMoney(result.balance),
         held: formatMoney(result.held),
         available: formatMoney(result.balance - result.held),
