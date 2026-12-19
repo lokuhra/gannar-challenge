@@ -1,0 +1,75 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet test/concurrency
+timestamp: 2026-12-19T13:37:05.226Z
+commit:    aaa833d
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1684[2mms[22m[39m
+   [32m✓[39m T18: expiry drains its backlog in short transactions [2m(6)[22m
+     [33m[2m✓[22m[39m bounds one run so a huge backlog cannot keep the job busy forever[33m 1614[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4398[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: a single expirer across replicas [2m(4)[22m
+     [33m[2m✓[22m[39m while one replica expires, another does nothing; the backlog then drains[33m 333[2mms[22m[39m
+     [33m[2m✓[22m[39m the expirer dies mid-run: another replica takes over on its next run[33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m the expirer hangs between batches: the database drops its session and another takes over[33m 1392[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4488[2mms[22m[39m
+   [32m✓[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+     [33m[2m✓[22m[39m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[33m 627[2mms[22m[39m
+   [32m✓[39m naive event locks taken in request order (detection) [2m(1)[22m
+     [33m[2m✓[22m[39m crossing bets deadlock and the checks report the 40P01 victims[33m 1448[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2563[2mms[22m[39m
+   [32m✓[39m concurrent reserves of one player [2m(2)[22m
+     [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 799[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4507[2mms[22m[39m
+   [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+     [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 771[2mms[22m[39m
+   [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+     [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 1907[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1337[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1629[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+     [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 337[2mms[22m[39m
+   [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+     [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 376[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6402[2mms[22m[39m
+   [32m✓[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+     [33m[2m✓[22m[39m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[33m 637[2mms[22m[39m
+   [32m✓[39m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+     [33m[2m✓[22m[39m K = 1: the event ends above the cap and the checks and reconciliation report it[33m 492[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6405[2mms[22m[39m
+   [32m✓[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+     [33m[2m✓[22m[39m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[33m 1033[2mms[22m[39m
+     [33m[2m✓[22m[39m spec 002 CA-2: the open exposure of one player never passes the cap[33m 467[2mms[22m[39m
+   [32m✓[39m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+     [33m[2m✓[22m[39m the funds burst over-holds and the checks and reconciliation report it[33m 2037[2mms[22m[39m
+     [33m[2m✓[22m[39m the exposure burst passes the cap and the checks and reconciliation report it[33m 1164[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1391[2mms[22m[39m
+   [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+     [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 363[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1101[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 752[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1046[2mms[22m[39m
+   [32m✓[39m the closing is serialised with the settle (N3) [2m(1)[22m
+     [33m[2m✓[22m[39m a reserve that races an uncommitted settle of the same player waits and is then rejected[33m 422[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1037[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 995[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/concurrency/t54-races.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1371[2mms[22m[39m
+   [32m✓[39m (1) a cancel that arrives before its reserve [2m(2)[22m
+     [33m[2m✓[22m[39m a cancel that arrives while the reserve is uncommitted waits and then releases the hold[33m 328[2mms[22m[39m
+   [32m✓[39m (2) a settle that arrives while the reserve transaction has not committed [2m(1)[22m
+     [33m[2m✓[22m[39m is never lost: the bet ends settled exactly once, paid once[33m 326[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 705[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/event-liability-markets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 919[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 872[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 864[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 743[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/demo-price-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 433[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/wallet/same-event-legs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 334[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m      Tests [22m [1m[32m128 passed[39m[22m[90m (128)[39m
+[2m   Start at [22m 13:36:53
+[2m   Duration [22m 11.30s[2m (tests 75%, transform 12%, import 9%, setup 4%)[22m
+

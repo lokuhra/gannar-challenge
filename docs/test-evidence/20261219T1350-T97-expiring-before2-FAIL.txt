@@ -1,0 +1,37 @@
+command:   node loadtest/expiring.ts
+timestamp: 2026-12-19T13:50:40.470Z
+commit:    aaa833d
+exit code: 1
+------------------------------------------------------------
+
+== run 1 (creates the holds): hot-event at 2026-12-19T13:45:31.480Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  http_req_failed  rate==0
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=60
+  http_reqs: 58768 (939.0216271852121/s)
+reconciliation after: OK (clean: true); saved 20261219T1345-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+due holds before run 2: 0
+
+== run 2 (measured: holds expire during it): hot-event at 2026-12-19T13:47:31.639Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=60
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 58745 (938.3267268777485/s)
+reconciliation after: OK (clean: true); saved 20261219T1347-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+due holds after run 2: 11122
+reserved bets left: 0
+release delay after the TTL (s), p50 / p99 / max: 8.7 / 50.6 / 51.3
+time="2026-12-19T13:46:35Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
+time="2026-12-19T13:48:35Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"

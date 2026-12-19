@@ -1,0 +1,36 @@
+command:   node loadtest/expiring.ts
+timestamp: 2026-12-19T14:15:32.014Z
+commit:    aaa833d
+exit code: 0
+------------------------------------------------------------
+event liability shards: 8
+
+== run 1 (creates the holds): hot-event at 2026-12-19T14:08:25.330Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=60
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 59977 (978.9835021008146/s)
+reconciliation after: OK (clean: true); saved 20261219T1408-T16-hot-event.md
+
+ALL SCENARIOS PASSED
+due holds before run 2: 0
+
+== run 2 (measured: holds expire during it): hot-event at 2026-12-19T14:10:25.497Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=60
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 59980 (979.9706701153635/s)
+reconciliation after: OK (clean: true); saved 20261219T1410-T16-hot-event.md
+
+ALL SCENARIOS PASSED
+due holds after run 2: 35957
+reserved bets left: 0
+release delay after the TTL (s), p50 / p99 / max: 60.3 / 119.7 / 120.0

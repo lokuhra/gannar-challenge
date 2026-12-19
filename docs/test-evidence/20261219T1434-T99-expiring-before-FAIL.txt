@@ -1,0 +1,38 @@
+command:   node loadtest/expiring.ts
+timestamp: 2026-12-19T14:34:49.957Z
+commit:    d2a8a7d
+exit code: 1
+------------------------------------------------------------
+event liability shards: 8
+
+== run 1 (creates the holds): hot-event at 2026-12-19T14:27:37.771Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  dropped_iterations  count<=60
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 59941 (977.8420643037041/s)
+reconciliation after: OK (clean: true); saved 20261219T1427-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+due holds before run 2: 0
+
+== run 2 (measured: holds expire during it): hot-event at 2026-12-19T14:29:37.930Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  dropped_iterations  count<=60
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  http_reqs: 59942 (977.0220696133657/s)
+reconciliation after: OK (clean: true); saved 20261219T1429-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+due holds after run 2: 37921
+reserved bets left: 0
+release delay after the TTL (s), p50 / p99 / max: 65.2 / 124.6 / 124.9
+time="2026-12-19T14:28:40Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"
+time="2026-12-19T14:30:40Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

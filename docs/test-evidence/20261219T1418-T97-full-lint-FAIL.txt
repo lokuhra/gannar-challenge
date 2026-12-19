@@ -1,0 +1,19 @@
+command:   scripts\pnpm.cmd -r lint && scripts\pnpm.cmd lint
+timestamp: 2026-12-19T14:18:46.427Z
+commit:    aaa833d
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/loadtest/expiring.ts
+. lint:   0:0  error  Parsing error: /work/loadtest/expiring.ts was not found by the project service. Consider either including it in the tsconfig.json or including it in allowDefaultProject
+. lint: ✖ 1 problem (1 error, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

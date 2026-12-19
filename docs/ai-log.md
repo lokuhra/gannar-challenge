@@ -562,9 +562,23 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: a `BACKOFFICE_URL` against `/v1/backoffice` (no public host serves it).
 - Verified: `*-T96-backoffice-url-host-red-FAIL.txt` and `*-T96-backoffice-url-host-pass.txt`, a temporary host `node` mirror of `loadtest/k6/test/reconciliation.test.ts`. The vitest file, typecheck and lint were **not** run (no containers), and nothing was run against the public URL.
 
+## T97 (lane A): gentler hold expiry
+
+- Asked: a pause and/or smaller batch and a single expirer across replicas, with no money, risk or lock order change, a bounded expiry time, and a before/after measurement; drop it without a clear gain.
+- Kept: advisory try-lock on the batches' connection, 20 ms pause, `idle_session_timeout` for a hung holder (D159).
+- Discarded: per-batch transaction lock; smaller batches.
+- Verified: `*-T97-single-expirer-red-FAIL.txt`, `*-T97-pause-red-FAIL.txt`, `*-T97-single-expirer-pass.txt`, `*-T97-expiring-before3-*`, `*-T97-expiring-after-*`, `*-T97-expiring-after2-*`, `*-T97-crash-mid-batch-*`, `*-T97-full-test-pass`, `*-T97-full-lint2-pass`, `*-T97-full-typecheck2-pass`, `*-T97-quality-pass`, `*-T97-smoke-prod-pass`. The first two "before" runs (`expiring-before`, `before2`) are invalid: the fresh stack had K = 1, which sheds most requests with or without expiry.
+
 ## T98 - record the T61 provider run (lane B, 2026-12-19)
 
 - Asked: record `*-T61-provider-load-public-100rps-pass.txt` in the READMEs, the public load test page, the self-check, the evidence index, the traceability table and the T61 entry.
 - Kept: the figures of the saved run, with its limits (source on the server's public IP, fixed rate, no saturation point, 1,000 req/s not proven, `review-traffic.ts` and not k6).
 - Discarded: ticking T61 (its text is not met) and changing the self-check score.
 - Verified: figures compared by hand with the evidence file. Docs only, no red step and no tests or containers run.
+
+## T99 (lane A): follow-ups of the T97 review
+
+- Asked: drain a backlog without waiting for the next tick, document the real rate and the unbounded-backlog limit, stop the drain on shutdown.
+- Kept: run after run while the last batch is full, a stop flag checked between batches (D160); rates measured from `bets.expired_at`.
+- Discarded: removing the per-run bound; a second expirer.
+- Verified: `*-T99-drain-shutdown-red-FAIL.txt` and `-pass`, `*-T99-expiring-before-FAIL.txt` (only `dropped_iterations` fails) and `*-T99-expiring-after-pass.txt`, `*-T99-drain-rate-windows-pass.txt`, `*-T99-full-test-pass.txt`, `*-T99-typecheck-lint-pass.txt`, `*-T99-quality-pass.txt`, `*-T99-crash-mid-batch-pass.txt`.

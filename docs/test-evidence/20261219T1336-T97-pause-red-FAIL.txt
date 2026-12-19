@@ -1,0 +1,50 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/expiry-batches.test.ts
+timestamp: 2026-12-19T13:36:26.106Z
+commit:    aaa833d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 10[2mms[22m[39m
+   [31m❯[39m T18: expiry drains its backlog in short transactions [2m(6)[22m
+     [32m✓[39m keeps each transaction to a small batch (lock hold time of the job)[32m 2[2mms[22m[39m
+     [32m✓[39m one run expires a backlog larger than one batch, batch by batch[32m 1[2mms[22m[39m
+     [32m✓[39m stops after the first short batch (nothing left to expire)[32m 0[2mms[22m[39m
+[31m     [31m×[31m T97: pauses after each full batch and not after the short one[39m[32m 6[2mms[22m[39m
+     [32m✓[39m T97: a backlog larger than one run drains over the next runs[32m 0[2mms[22m[39m
+     [32m✓[39m bounds one run so a huge backlog cannot keep the job busy forever[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 13:36:24
+[2m   Duration [22m 777ms[2m (transform 55%, import 23%, setup 19%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/expiry-batches.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts[2m > [22mT18: expiry drains its backlog in short transactions[2m > [22mT97: pauses after each full batch and not after the short one
+[31m[1mAssertionError[22m: expected [] to deeply equal [ undefined, undefined ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   undefined,[39m
+[32m-   undefined,[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/wallet/expiry-batches.test.ts:[2m61:20[22m[39m
+    [90m 59|[39m     })[33m;[39m
+    [90m 60|[39m     [35mawait[39m job[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m 61|[39m     [34mexpect[39m(pauses)[33m.[39m[34mtoEqual[39m([[33mEXPIRY_PAUSE_MS[39m[33m,[39m [33mEXPIRY_PAUSE_MS[39m])[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 62|[39m   })[33m;[39m
+    [90m 63|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

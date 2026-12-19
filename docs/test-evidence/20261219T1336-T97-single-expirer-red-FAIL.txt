@@ -1,0 +1,74 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/expiry-single.test.ts
+timestamp: 2026-12-19T13:36:06.077Z
+commit:    aaa833d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 963[2mms[22m[39m
+   [31m❯[39m spec 003 CA-10: a single expirer across replicas [2m(4)[22m
+[31m     [31m×[31m while one replica expires, another does nothing; the backlog then drains[39m[32m 234[2mms[22m[39m
+[31m     [31m×[31m the expirer dies mid-run: another replica takes over on its next run[39m[32m 195[2mms[22m[39m
+[31m     [31m×[31m the expirer hangs between batches: the database drops its session and another takes over[39m[32m 190[2mms[22m[39m
+     [32m✓[39m a finished run frees the lock and leaves its connection without the idle timeout[32m 38[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 13:36:03
+[2m   Duration [22m 1.99s[2m (tests 57%, transform 28%, import 8%, setup 6%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/expiry-single.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts[2m > [22mspec 003 CA-10: a single expirer across replicas[2m > [22mwhile one replica expires, another does nothing; the backlog then drains
+[31m[1mAssertionError[22m: expected 'finished' to be 'paused' // Object.is equality[39m
+
+Expected: [32m"[7mpaus[27med"[39m
+Received: [31m"[7mfinish[27med"[39m
+
+[36m [2m❯[22m test/wallet/expiry-single.test.ts:[2m95:77[22m[39m
+    [90m 93|[39m     [35mconst[39m holder [33m=[39m [34mpausedJob[39m()[33m;[39m
+    [90m 94|[39m     [35mconst[39m run [33m=[39m holder[33m.[39mjob[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m 95|[39m     expect(await Promise.race([holder.paused, run.then(() => 'finished…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m 96|[39m     [35mconst[39m other [33m=[39m [35mawait[39m [35mnew[39m [33mExpiryJob[39m([34mexpiryFor[39m(otherPool))[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m 97|[39m     [34mexpect[39m(other[33m.[39mexpiredHolds)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts[2m > [22mspec 003 CA-10: a single expirer across replicas[2m > [22mthe expirer dies mid-run: another replica takes over on its next run
+[31m[1mAssertionError[22m: expected 'finished' to be 'paused' // Object.is equality[39m
+
+Expected: [32m"[7mpaus[27med"[39m
+Received: [31m"[7mfinish[27med"[39m
+
+[36m [2m❯[22m test/wallet/expiry-single.test.ts:[2m108:77[22m[39m
+    [90m106|[39m     [35mconst[39m holder [33m=[39m [34mpausedJob[39m()[33m;[39m
+    [90m107|[39m     [35mconst[39m run [33m=[39m holder[33m.[39mjob[33m.[39m[34mrunOnce[39m()[33m.[39m[35mcatch[39m(() [33m=>[39m [32m'died'[39m [35mas[39m [35mconst[39m)[33m;[39m
+    [90m108|[39m     expect(await Promise.race([holder.paused, run.then(() => 'finished…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m109|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m110|[39m       'SELECT pg_terminate_backend(pid, 5000) FROM pg_stat_activity WH…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts[2m > [22mspec 003 CA-10: a single expirer across replicas[2m > [22mthe expirer hangs between batches: the database drops its session and another takes over
+[31m[1mAssertionError[22m: expected 'finished' to be 'paused' // Object.is equality[39m
+
+Expected: [32m"[7mpaus[27med"[39m
+Received: [31m"[7mfinish[27med"[39m
+
+[36m [2m❯[22m test/wallet/expiry-single.test.ts:[2m124:77[22m[39m
+    [90m122|[39m     [35mconst[39m holder [33m=[39m [34mpausedJob[39m([33mHUNG_TIMEOUT_MS[39m)[33m;[39m
+    [90m123|[39m     [35mconst[39m run [33m=[39m holder[33m.[39mjob[33m.[39m[34mrunOnce[39m()[33m.[39m[35mcatch[39m(() [33m=>[39m [32m'died'[39m [35mas[39m [35mconst[39m)[33m;[39m
+    [90m124|[39m     expect(await Promise.race([holder.paused, run.then(() => 'finished…
+    [90m   |[39m                                                                             [31m^[39m
+    [90m125|[39m     [35mawait[39m [34msleep[39m([33mHUNG_TIMEOUT_MS[39m [33m*[39m [34m5[39m)[33m;[39m
+    [90m126|[39m     [35mconst[39m other [33m=[39m [35mawait[39m [35mnew[39m [33mExpiryJob[39m([34mexpiryFor[39m(otherPool))[33m.[39m[34mrunOnce[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

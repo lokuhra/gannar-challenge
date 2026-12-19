@@ -1,0 +1,77 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/expiry-batches.test.ts
+timestamp: 2026-12-19T14:27:08.339Z
+commit:    d2a8a7d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+[32m[Nest] 74  - [39m12/19/2026, 2:27:12 PM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(2) {
+  expiredHolds: [33m2000[39m,
+  expiredInboxEvents: [33m0[39m
+}
+[32m[Nest] 74  - [39m12/19/2026, 2:27:12 PM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(2) {
+  expiredHolds: [33m2000[39m,
+  expiredInboxEvents: [33m0[39m
+}
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1689[2mms[22m[39m
+   [32m✓[39m T18: expiry drains its backlog in short transactions [2m(6)[22m
+     [32m✓[39m keeps each transaction to a small batch (lock hold time of the job)[32m 2[2mms[22m[39m
+     [32m✓[39m one run expires a backlog larger than one batch, batch by batch[32m 62[2mms[22m[39m
+     [32m✓[39m stops after the first short batch (nothing left to expire)[32m 0[2mms[22m[39m
+     [32m✓[39m T97: pauses after each full batch and not after the short one[32m 1[2mms[22m[39m
+     [32m✓[39m T97: a backlog larger than one run drains over the next runs[32m 0[2mms[22m[39m
+     [33m[2m✓[22m[39m bounds one run so a huge backlog cannot keep the job busy forever[33m 1611[2mms[22m[39m
+   [31m❯[39m T99: a backlog does not wait for the next tick, and does not hold a shutdown [2m(2)[22m
+[31m     [31m×[31m one tick drains a backlog larger than several runs[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m a shutdown stops the drain after the batch in flight[39m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 14:27:05
+[2m   Duration [22m 2.44s[2m (tests 78%, transform 12%, import 5%, setup 4%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/expiry-batches.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts[2m > [22mT99: a backlog does not wait for the next tick, and does not hold a shutdown[2m > [22mone tick drains a backlog larger than several runs
+[31m[1mAssertionError[22m: expected [ 25, 25, 25, 25, 25, 25, 25, …(73) ] to have a length of 241 but got 80[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 241[39m
+[31m+ 80[39m
+
+[36m [2m❯[22m test/wallet/expiry-batches.test.ts:[2m95:21[22m[39m
+    [90m 93|[39m     job[33m.[39m[34monApplicationBootstrap[39m()[33m;[39m
+    [90m 94|[39m     [35mawait[39m vi[33m.[39m[34madvanceTimersByTimeAsync[39m([33mTICK_MS[39m)[33m;[39m
+    [90m 95|[39m     expect(batches).toHaveLength(Math.ceil(SEVERAL_RUNS / EXPIRY_BATCH…
+    [90m   |[39m                     [31m^[39m
+    [90m 96|[39m     [35mawait[39m job[33m.[39m[34monModuleDestroy[39m()[33m;[39m
+    [90m 97|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts[2m > [22mT99: a backlog does not wait for the next tick, and does not hold a shutdown[2m > [22ma shutdown stops the drain after the batch in flight
+[31m[1mAssertionError[22m: expected [ 25, 25, 25, 25, 25, 25, 25, …(73) ] to have a length of 1 but got 80[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 80[39m
+
+[36m [2m❯[22m test/wallet/expiry-batches.test.ts:[2m110:21[22m[39m
+    [90m108|[39m     [34mresume[39m()[33m;[39m
+    [90m109|[39m     [35mawait[39m stopped[33m;[39m
+    [90m110|[39m     [34mexpect[39m(batches)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m111|[39m   })[33m;[39m
+    [90m112|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
