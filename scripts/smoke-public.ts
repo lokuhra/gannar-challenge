@@ -123,7 +123,9 @@ interface SmokeMatch {
 }
 const matchesResponse = await call('GET', '/api/demo/matches');
 const catalogue = Array.isArray(matchesResponse.json) ? (matchesResponse.json as SmokeMatch[]) : [];
-const match = catalogue.find((item) => item.live === undefined && item.markets.length > 0);
+// A settled event is closed for that player (EVENT_CLOSED) and player1 is reused by every run: pick at random.
+const open = catalogue.filter((item) => item.live === undefined && item.markets.length > 0);
+const match = open[Math.floor(Math.random() * open.length)];
 check(
   'demo match',
   matchesResponse.status === 200 && match !== undefined,
