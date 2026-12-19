@@ -1,0 +1,25 @@
+command:   node scripts/smoke-public.ts --url https://gannar.sealwise.org
+timestamp: 2026-12-19T16:05:01.059Z
+commit:    b72a181
+exit code: 0
+------------------------------------------------------------
+PASS  GET /health  (200, 142 ms)
+PASS  GET /ready  (200, 87 ms)
+PASS  GET /  (200, 50 ms)
+PASS  GET /bets  (200)
+PASS  GET /responsible-gaming  (200)
+PASS  GET /icon.svg  (200)
+PASS  GET /apple-icon.png  (200)
+PASS  GET /metrics is not public  (404)
+PASS  no session without login  (401)
+PASS  player login  (200)
+PASS  demo balance reset answers  (200 NOT_NEEDED)
+PASS  demo match  (25)
+PASS  bet accepted  (200 ACCEPTED, 134 ms)
+PASS  this bet holds exactly its stake  (DEBITED 10.00)
+PASS  settle  (200, 87 ms)
+PASS  this bet settled once, with its payout  ([{"reserveId":"W-ef0fcc2ef848696eeaa8baa1669b76fa","result":"WON","payout":"14.00"}])
+PASS  this bet is settled and no longer holds its stake  (SETTLED payout 14.00)
+PASS  balance never negative  (992.92)
+PASS  settle replay does not pay this bet twice  (200, payout 14.00 -> 14.00)
+public smoke: all checks passed
