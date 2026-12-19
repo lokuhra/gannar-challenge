@@ -22,7 +22,7 @@ export class StreamOpener {
     request: FastifyRequest,
     reply: FastifyReply,
   ): Promise<void> {
-    if (this.stream.isFull) {
+    if (this.stream.isFull || this.stream.isFullFor(session.token)) {
       throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, 'OVERLOADED', 'Too many open streams');
     }
     reply.hijack();
@@ -36,6 +36,7 @@ export class StreamOpener {
       'x-request-id': request.id,
     });
     const client: StreamClient = {
+      session: session.token,
       send: (event, data) => {
         raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
         return raw.writableLength <= MAX_BUFFERED_BYTES;
