@@ -4,6 +4,8 @@ import {
   HALF_REAL_MS,
   HALF_TIME_REAL_MS,
   MATCH_REAL_MS,
+  clockAt,
+  instanceOf,
   instanceStart,
   realTimeOfMatchSecond,
   type DemoMatch,
@@ -125,6 +127,26 @@ describe('a finished match', () => {
         if (match.phase === 'FT') expect(match.markets).toEqual([]);
       }
     }
+  });
+});
+
+describe('how many matches the list has in play at once', () => {
+  // A match lasts 32 min on the list (30 + 2 of full time) and a slot kicks off every 30: the Live
+  // tab holds one match, and two for the 2 minutes of a full-time overlap. Web tests must not need
+  // a second live card (docs/e2e-live-list-findings.md).
+  it('is one, or two during a full-time overlap, at any minute of the 3-day cycle', () => {
+    const base = Date.UTC(2026, 11, 18, 0, 0, 0);
+    const counts = new Set<number>();
+    for (let minute = 0; minute < 3 * 24 * 60; minute += 1) {
+      const now = new Date(base + minute * 60_000 + 30_000);
+      const inPlay = CATALOGUE_IDS.filter((id) => {
+        const kickoff = instanceStart(id, instanceOf(id, now)).getTime();
+        const clock = clockAt(kickoff, now.getTime());
+        return clock.phase !== 'PRE' && !clock.isFinished;
+      });
+      counts.add(inPlay.length);
+    }
+    expect([...counts].sort()).toEqual([1, 2]);
   });
 });
 
