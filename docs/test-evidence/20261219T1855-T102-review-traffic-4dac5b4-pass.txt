@@ -1,0 +1,134 @@
+command:   node scripts/review-traffic.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org
+timestamp: 2026-12-19T18:55:03.400Z
+commit:    4dac5b4
+exit code: 0
+------------------------------------------------------------
+review traffic against https://gannar.sealwise.org, ids start with rt-mxurzvxr-mbc0
+
+players
+  ok    create players: expected 201, got 201
+  ok    create players: expected 20 wallets at the opening balance, got 20 wallets
+  ok    create the same players again: expected 201, got 201
+  ok    create the same players again: expected 20 wallets at the opening balance, got 20 wallets
+PASS  players
+
+settle-won
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    stake held after reserve: expected total 100.00 held 10.00, got total 100.00 held 10.00
+  ok    debit: expected 200 APPLIED, got 200 APPLIED
+  ok    charged after debit: expected total 90.00 held 0.00, got total 90.00 held 0.00
+  ok    settle: expected 200 APPLIED, got 200 APPLIED
+  ok    paid after settle WON: expected total 110.00 held 0.00, got total 110.00 held 0.00
+PASS  settle-won
+
+settle-lost
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    debit: expected 200 APPLIED, got 200 APPLIED
+  ok    settle: expected 200 APPLIED, got 200 APPLIED
+  ok    after settle LOST: expected total 90.00 held 0.00, got total 90.00 held 0.00
+PASS  settle-lost
+
+cancel
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    cancel: expected 200 APPLIED, got 200 APPLIED
+  ok    hold released: expected total 100.00 held 0.00, got total 100.00 held 0.00
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    debit: expected 200 APPLIED, got 200 APPLIED
+  ok    cancel: expected 200 APPLIED, got 200 APPLIED
+  ok    charged stake refunded: expected total 100.00 held 0.00, got total 100.00 held 0.00
+PASS  cancel
+
+retries
+  ok    create player: expected 201, got 201
+  ok    reserve sent twice: expected one stored answer with status 200, got 1 different answers (200 ACCEPTED)
+  ok    one hold: expected total 100.00 held 10.00, got total 100.00 held 10.00
+  ok    debit sent twice: expected one stored answer with status 200, got 1 different answers (200 APPLIED)
+  ok    one charge: expected total 90.00 held 0.00, got total 90.00 held 0.00
+  ok    settle sent twice: expected one stored answer with status 200, got 1 different answers (200 APPLIED)
+  ok    one payout: expected total 110.00 held 0.00, got total 110.00 held 0.00
+  ok    reserve sent 8 times at once: expected one stored answer with status 200, got 1 different answers (200 ACCEPTED)
+  ok    one hold: expected total 110.00 held 10.00, got total 110.00 held 10.00
+  ok    debit sent 8 times at once: expected one stored answer with status 200, got 1 different answers (200 APPLIED)
+  ok    one charge: expected total 100.00 held 0.00, got total 100.00 held 0.00
+  ok    settle sent 8 times at once: expected one stored answer with status 200, got 1 different answers (200 APPLIED)
+  ok    one payout: expected total 120.00 held 0.00, got total 120.00 held 0.00
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    cancel sent 8 times at once: expected one stored answer with status 200, got 1 different answers (200 APPLIED)
+  ok    one release: expected total 120.00 held 0.00, got total 120.00 held 0.00
+PASS  retries
+
+conflict
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    reserve: expected 409 IDEMPOTENCY_CONFLICT, got 409 IDEMPOTENCY_CONFLICT
+  ok    debit: expected 200 APPLIED, got 200 APPLIED
+  ok    debit: expected 409 IDEMPOTENCY_CONFLICT, got 409 IDEMPOTENCY_CONFLICT
+  ok    settle: expected 200 APPLIED, got 200 APPLIED
+  ok    settle: expected 409 IDEMPOTENCY_CONFLICT, got 409 IDEMPOTENCY_CONFLICT
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    cancel: expected 200 APPLIED, got 200 APPLIED
+  ok    cancel: expected 409 IDEMPOTENCY_CONFLICT, got 409 IDEMPOTENCY_CONFLICT
+  ok    conflicts move nothing: expected total 110.00 held 0.00, got total 110.00 held 0.00
+PASS  conflict
+
+settle-before-debit
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    settle: expected 200 APPLIED, got 200 APPLIED
+  ok    settle charges the stake itself: expected total 110.00 held 0.00, got total 110.00 held 0.00
+  ok    debit: expected 200 ALREADY_APPLIED, got 200 ALREADY_APPLIED
+  ok    late debit does not charge again: expected total 110.00 held 0.00, got total 110.00 held 0.00
+PASS  settle-before-debit
+
+parked
+  ok    create player: expected 201, got 201
+  ok    settle: expected 202 PARKED, got 202 PARKED
+  ok    settle: expected 202 PARKED, got 202 PARKED
+  ok    nothing moves while parked: expected total 100.00 held 0.00, got total 100.00 held 0.00
+  ok    reserve: expected 200 ACCEPTED, got 200 ACCEPTED
+  ok    parked settle applied once: expected total 110.00 held 0.00, got total 110.00 held 0.00
+PASS  parked
+
+burst
+  ok    create player: expected 201, got 201
+  ok    10 reserves at once, all decided: expected 10 decisions, got 10 decisions
+  ok    accepted stakes within the balance: expected between 1 and 5 accepted, got 5 accepted
+  ok    held equals accepted: expected total 50.00 held 50.00, got total 50.00 held 50.00
+PASS  burst
+
+rules
+  ok    create player: expected 201, got 201
+  ok    reserve: expected 200 REJECTED with STAKE_ABOVE_MAX (stake 1000000.00), got 200 REJECTED INSUFFICIENT_FUNDS,STAKE_ABOVE_MAX,PAYOUT_ABOVE_MAX,PLAYER_EXPOSURE_LIMIT
+  ok    reserve: expected 200 REJECTED with INSUFFICIENT_FUNDS (stake 101.00), got 200 REJECTED INSUFFICIENT_FUNDS
+  ok    reserve: expected 200 REJECTED with UNKNOWN_PLAYER (stake 10.00), got 200 REJECTED UNKNOWN_PLAYER
+  ok    rejected bets move nothing: expected total 100.00 held 0.00, got total 100.00 held 0.00
+PASS  rules
+
+input
+  ok    create player: expected 201, got 201
+  ok    no provider key: expected 401, got 401 UNAUTHORIZED
+  ok    wrong provider key: expected 401, got 401 UNAUTHORIZED
+  ok    body that is not JSON: expected 400, got 400 VALIDATION_FAILED
+  ok    body without its fields: expected 400, got 400 VALIDATION_FAILED
+  ok    refused requests move nothing: expected total 100.00 held 0.00, got total 100.00 held 0.00
+PASS  input
+
+load
+  ok    create players: expected 201, got 201
+  1300 requests: 400 bets accepted, 0 rejected, 100 retries answered as replays; p50 40 ms, p99 152 ms
+  ok    bets accepted: expected at least 1, got 400
+  ok    5xx answers: expected 0, got 0
+  ok    unexpected answers: expected 0, got 0
+  ok    final balance of every player: expected 20 wallets as the answers imply, got 20 wallets
+PASS  load
+
+reconciliation
+  ok    operator login: expected 200, got 200
+  ok    reconciliation: expected OK with 0 mismatches, 0 negative balances, 0 exposure breaches, got 200 OK, 264 wallets, 0 mismatches, 0 negative, 0 breaches
+PASS  reconciliation
+
+429/503 answers: 0 (retried with the same ids; none counts as a money error)
+13 PASS, 0 FAIL, 0 INCONCLUSIVE, 0 SKIP
