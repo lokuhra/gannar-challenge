@@ -501,3 +501,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: S6 cap of 5 streams per session in the opener; S8 `**/.env`, `**/.env.*`, `**/secrets` in `.dockerignore`; S3, S4 accepted; S7 left as a proposal because it edits the session store (auth core). D156.
 - Discarded: per-IP stream cap; purging sessions on every authenticated read.
 - Verified: `docs/test-evidence/20261219T0613-T85-stream-per-session-red-FAIL.txt`, `20261219T0614-T85-dockerignore-red-FAIL.txt`, `20261219T0619-T85-full-pass.txt`.
+
+## T88 - Date inputs follow the UI language (2026-12-19, lane B)
+- Asked: the back office date filters show dd/mm/yyyy in es and pt whatever the browser locale; ISO still sent to the API; keyboard and axe intact.
+- Kept: localized text field with pure format/parse helpers (D938); same internal value so `toFilters` is untouched.
+- Discarded: date-picker library; native picker next to the text field.
+- Verified: `docs/test-evidence/20261219T0621-T88-date-inputs-red-FAIL.txt`, `20261219T0622-T88-date-inputs-pass.txt`, `20261219T0628-T88-e2e-2-pass.txt` (en/es/pt at 390 and 1280).
