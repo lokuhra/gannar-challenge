@@ -658,3 +658,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: a longer timeout; checking only tracked or only changed files; rewriting the figures inside dated decisions (D146 stays as written, D161 replaces it).
 - Verified: `*-T112-utf8-slow-red-FAIL.txt` (4.9 s), `*-T112-utf8-pass-pass.txt` (under a 2 s timeout), `*-T112-utf8-bad-file-red-FAIL.txt` (a planted bad file is named), `*-T112-full-static-pass.txt`, `*-T112-full-tests-alone-pass.txt`.
 - Limit: two API demo tests (`fixtures.test.ts`, `t47b-generator.test.ts`) take 2.6-2.9 s of their 5 s timeout when run alone and timed out on a busy machine (`*-T112-full-tests-FAIL.txt`).
+
+## T113: API tests that time out on a busy machine (lane A)
+
+- Asked: measure where the time of the slow API tests goes, fix the cause (also check the product for avoidable work), give inherent time its own timeout with a reason, no assertion or case removed.
+- Kept: three changes to live pricing (event counting and Poisson draws without temporary arrays, settlement without lookups by id), 35 to 26 ms per simulation with the same SHA-256 over 12 full lists; own 30 s timeout for `fixtures` (any clock), `t47b-generator` (live score) and the hung-expirer test; an injected `sleep` in the bounded-run expiry test, which was waiting real pauses it does not prove.
+- Discarded: fewer simulations (changes prices); a global longer timeout; caching event tallies per simulated match (more code in the shared contracts package for a smaller gain).
+- Verified: `*-T113-timings-before-pass.txt` (whole API suite, one file at a time), `*-T113-pricing-before-pass.txt`, `*-T113-pricing-after-pass.txt`, `*-T113-timings-after-pass.txt`, `*-T113-full-static-pass.txt`, `*-T113-full-tests-pass.txt`.

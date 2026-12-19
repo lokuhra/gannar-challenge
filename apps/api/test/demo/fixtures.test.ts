@@ -96,19 +96,25 @@ describe('the fixture schedule', () => {
     expect(second.homeTeam).toBe(first.awayTeam);
   });
 
-  it('the matches the API serves carry their league and clubs, at any clock', () => {
-    configureLiveBudget(1_000_000, 1_000_000);
-    const base = Date.UTC(2026, 11, 18, 0, 0, 0);
-    for (let step = 0; step < 40; step += 1) {
-      const at = new Date(base + step * 97 * 60_000 + 11_000);
-      for (const id of CATALOGUE_IDS.filter((_, index) => index % 7 === step % 7)) {
-        const match = generateMatch(id, at);
-        const league = LEAGUES.find((item) => item.name === match.competition);
-        expect(league?.teams, `${id} ${at.toISOString()}`).toContain(match.homeTeam);
-        expect(league?.teams, `${id} ${at.toISOString()}`).toContain(match.awayTeam);
-        const fixture = fixtureOf(id, catalogueSlot(id), instanceOf(id, at));
-        expect(match.startsAt).toBe(fixture.kickoff.toISOString());
+  // T113: its own timeout. The time is inherent: 40 clocks over the whole catalogue price dozens of
+  // matches in play (thousands of simulated futures each), about 1.3 s alone and several times that shared.
+  it(
+    'the matches the API serves carry their league and clubs, at any clock',
+    { timeout: 30_000 },
+    () => {
+      configureLiveBudget(1_000_000, 1_000_000);
+      const base = Date.UTC(2026, 11, 18, 0, 0, 0);
+      for (let step = 0; step < 40; step += 1) {
+        const at = new Date(base + step * 97 * 60_000 + 11_000);
+        for (const id of CATALOGUE_IDS.filter((_, index) => index % 7 === step % 7)) {
+          const match = generateMatch(id, at);
+          const league = LEAGUES.find((item) => item.name === match.competition);
+          expect(league?.teams, `${id} ${at.toISOString()}`).toContain(match.homeTeam);
+          expect(league?.teams, `${id} ${at.toISOString()}`).toContain(match.awayTeam);
+          const fixture = fixtureOf(id, catalogueSlot(id), instanceOf(id, at));
+          expect(match.startsAt).toBe(fixture.kickoff.toISOString());
+        }
       }
-    }
-  });
+    },
+  );
 });

@@ -71,7 +71,8 @@ describe('T18: expiry drains its backlog in short transactions', () => {
 
   it('bounds one run so a huge backlog cannot keep the job busy forever', async () => {
     const { repository, batches } = fakeRepository(1_000_000);
-    await new ExpiryJob(repository).runOnce();
+    // The pause between batches is proved above; waiting it for real only made this slow (T113).
+    await new ExpiryJob(repository, { sleep: () => Promise.resolve() }).runOnce();
     expect(batches.length).toBeLessThanOrEqual(100);
   });
 });
