@@ -915,3 +915,12 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Reason.** A native `datetime-local` shows the browser's locale, not the UI language chosen in the app, and cannot be changed from the page (conventions/01). The text field is about 90 lines with pure parse and format helpers, no new dependency, plain keyboard and screen reader behaviour, and axe stays clean at 390 and 1280 px in en, es and pt (`e2e/date-filters.spec.ts`).
 
 **Discarded.** A date-picker library (new dependency and a big a11y surface for two filters). Keeping the native input and a native picker button beside the text field (more markup and tab stops; revisit if the owner wants a calendar popup).
+
+## D157 - Purge expired sessions and revoked tokens in the hourly demo job (2026-12-19, T87, lane A)
+
+**Decision.** `DemoResetJob.runOnce` (under its advisory lock, every `DEMO_RESET_INTERVAL`) also runs `DELETE FROM sessions WHERE expires_at < now() - interval '1 day'` and the same for `player_revoked_tokens`. It is closed S7 of the security review, approved by the supervisor. Nothing is added to `createSession` or any request path.
+
+**Reason.** Both tables only grew. The grace day means a revoked token is deleted only a day after it would have expired, so it stays revoked for its whole life (the session check also needs `expires_at > now()`). The job already has the lock, the interval and the logging, and runs on the app pool, which can delete from both tables.
+
+**Discarded.** Deleting in `createSession` (a write on a login path, which D156 refused); deleting at expiry with no grace (a clock skew could re-open a revoked token); a new job (one more timer and lock for two statements).
+

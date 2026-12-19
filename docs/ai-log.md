@@ -507,3 +507,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: localized text field with pure format/parse helpers (D938); same internal value so `toFilters` is untouched.
 - Discarded: date-picker library; native picker next to the text field.
 - Verified: `docs/test-evidence/20261219T0621-T88-date-inputs-red-FAIL.txt`, `20261219T0622-T88-date-inputs-pass.txt`, `20261219T0628-T88-e2e-2-pass.txt` (en/es/pt at 390 and 1280).
+
+## T87 - purge expired sessions (S7, 2026-12-19, lane A)
+- Asked: add the S7 purge to the hourly demo job only, with a grace day so a revoked token stays revoked until it would have expired.
+- Kept: two DELETEs in `DemoResetJob.runOnce` under its advisory lock (`sessions` and `player_revoked_tokens`, expiry older than 1 day); test with a live, a revoked-unexpired, a grace-day and two old rows; a check that `createSession` deletes nothing. D157.
+- Discarded: purging in `createSession`; no grace day; a separate job.
+- Verified: `docs/test-evidence/20261219T0620-T87-purge-red-FAIL.txt`, `20261219T0621-T87-purge-pass.txt`, and the full run below.
