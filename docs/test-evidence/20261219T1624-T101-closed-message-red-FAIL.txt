@@ -1,0 +1,89 @@
+command:   scripts\pnpm.cmd --filter i18n test
+timestamp: 2026-12-19T16:24:52.560Z
+commit:    7c8d9a0
+exit code: 1
+------------------------------------------------------------
+
+> i18n@0.0.0 test /work/packages/i18n
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+
+ [32m✓[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [31m❯[39m [30m[42m i18n [49m[39m test/event-closed.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 8[2mms[22m[39m
+   [31m❯[39m EVENT_CLOSED gives the real reason [2m(3)[22m
+[31m     [31m×[31m en: names this account and does not claim the match ended[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m es: names this account and does not claim the match ended[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m pt: names this account and does not claim the match ended[39m[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m39 passed[39m[22m[90m (42)[39m
+[2m   Start at [22m 16:24:51
+[2m   Duration [22m 533ms[2m (transform 55%, import 32%, tests 10%, worker 2%)[22m
+
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  i18n@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/event-closed.test.ts[2m > [22mEVENT_CLOSED gives the real reason[2m > [22men: names this account and does not claim the match ended
+[31m[1mAssertionError[22m: expected 'This match has finished and its resul…' to match /this account/i[39m
+
+[32m- Expected:[39m
+/this account/i
+
+[31m+ Received:[39m
+"This match has finished and its result is known: pick another match"
+
+[36m [2m❯[22m test/event-closed.test.ts:[2m17:20[22m[39m
+    [90m 15|[39m     (locale[33m,[39m cause[33m,[39m wrong) [33m=>[39m {
+    [90m 16|[39m       [35mconst[39m text [33m=[39m [34mgetMessages[39m(locale)[33m.[39mreason[33m.[39m[33mEVENT_CLOSED[39m[33m;[39m
+    [90m 17|[39m       [34mexpect[39m(text)[33m.[39m[34mtoMatch[39m(cause)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 18|[39m       [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoMatch[39m(wrong)[33m;[39m
+    [90m 19|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/event-closed.test.ts[2m > [22mEVENT_CLOSED gives the real reason[2m > [22mes: names this account and does not claim the match ended
+[31m[1mAssertionError[22m: expected 'Este partido terminó y su resultado y…' to match /esta cuenta/i[39m
+
+[32m- Expected:[39m
+/esta cuenta/i
+
+[31m+ Received:[39m
+"Este partido terminó y su resultado ya es conocido: elige otro partido"
+
+[36m [2m❯[22m test/event-closed.test.ts:[2m17:20[22m[39m
+    [90m 15|[39m     (locale[33m,[39m cause[33m,[39m wrong) [33m=>[39m {
+    [90m 16|[39m       [35mconst[39m text [33m=[39m [34mgetMessages[39m(locale)[33m.[39mreason[33m.[39m[33mEVENT_CLOSED[39m[33m;[39m
+    [90m 17|[39m       [34mexpect[39m(text)[33m.[39m[34mtoMatch[39m(cause)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 18|[39m       [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoMatch[39m(wrong)[33m;[39m
+    [90m 19|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/event-closed.test.ts[2m > [22mEVENT_CLOSED gives the real reason[2m > [22mpt: names this account and does not claim the match ended
+[31m[1mAssertionError[22m: expected 'Esta partida terminou e o resultado j…' to match /esta conta/i[39m
+
+[32m- Expected:[39m
+/esta conta/i
+
+[31m+ Received:[39m
+"Esta partida terminou e o resultado já é conhecido: escolha outra partida"
+
+[36m [2m❯[22m test/event-closed.test.ts:[2m17:20[22m[39m
+    [90m 15|[39m     (locale[33m,[39m cause[33m,[39m wrong) [33m=>[39m {
+    [90m 16|[39m       [35mconst[39m text [33m=[39m [34mgetMessages[39m(locale)[33m.[39mreason[33m.[39m[33mEVENT_CLOSED[39m[33m;[39m
+    [90m 17|[39m       [34mexpect[39m(text)[33m.[39m[34mtoMatch[39m(cause)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 18|[39m       [34mexpect[39m(text)[33m.[39mnot[33m.[39m[34mtoMatch[39m(wrong)[33m;[39m
+    [90m 19|[39m     }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
