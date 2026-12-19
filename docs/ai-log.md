@@ -672,3 +672,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: stale counts (tests, browser tests, decisions), the deployed commit, the latest quality and load runs, the "no cashier" claim, the single expirer (D159) in diagram 1's prose.
 - Discarded: changing product code, tests or specs (spec 004's "up to 3 selections" is reported, not edited); a full workspace run while lane B ran the browser tests.
 - Verified: a script checked every relative link of the edited documents (0 broken); `*-T114-docs-tests-pass.txt`.
+
+## T115 - quality gates and publish check (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: run both code quality doctors on the merged code, and audit the whole history before the repository is made public, without sending or rewriting anything.
+- Kept: `docs/publish-check.md` (no real secret; third-party material, the brief, skill licences and personal names listed for the owner); a useless `async` removed from `risk.repository.ts`.
+- Discarded: removing module exports for four unscored `info` notes (at least one is a false positive); redacting or deleting anything (owner's call).
+- Verified: gitleaks and trufflehog offline plus pattern greps over every object; `*-T115-quality-gate-after-fix-pass.txt`, `*-T115-typecheck-lint-pass.txt`, `*-T115-risk-tests-pass.txt`. The full workspace tests were not run (lane B's browser tests were running).

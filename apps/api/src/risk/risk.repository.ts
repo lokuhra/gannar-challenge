@@ -272,7 +272,7 @@ export class RiskRepository {
    * Counts a failed attempt on an event and parks it in `risk_outbox_dead` after
    * {@link OUTBOX_MAX_ATTEMPTS}. Returns true when it was parked.
    */
-  async recordOutboxFailure(
+  recordOutboxFailure(
     kind: OutboxEvent['kind'],
     reserveId: string,
     error: string,
