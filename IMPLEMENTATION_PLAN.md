@@ -277,7 +277,8 @@ Draw.io diagram with official AWS icons (skill `aws-architecture-diagram`): Clou
 **Verification:** `node scripts/evidence.ts T29 diagram2 -- node scripts/check-diagram-exports.ts docs/diagrams/02-aws-production` (a small TypeScript check, written in this task, that fails unless the `.drawio` source and its exported `.png` and `.svg` exist, are non-empty and the SVG has no error marker; red run `diagram2-red` first)
 **Dep.:** T20 · **Folders:** `docs/diagrams`, `docs/aws-cost.md` · **Size:** M
 
-### - [ ] T40 [S]: Phase reviews
+### - [x] T40 [S]: Phase reviews (2026-12-19)
+**Done:** phase reviews, the T67 review (`docs/review-T67-record.md`), the T68 review, `docs/diff-review-83900ef-main.md` and the final pass in `docs/security-review.md` (no High or Medium).
 After phases 1, 2, 3 and 4: fresh-context `code-review` (standards + spec) and `security-review` on money/auth code; real findings become tasks for the owning lane.
 
 ### - [x] T40a [A]: Fixes from the T40 reviews, API side (supervisor)
@@ -302,7 +303,8 @@ From the fresh-context security and spec reviews (2026-12-18):
 **Verification:** `node scripts/evidence.ts T40b bff -- scripts\pnpm.cmd --filter web test` plus the full check and the e2e run
 **Dep.:** T28 · **Folders:** `apps/web`, `infra/prod` · **Size:** M
 
-### - [ ] T41 [S]: Deploy to BOSGAME (owner OK required)
+### - [x] T41 [S]: Deploy to BOSGAME (owner OK required) (2026-12-19)
+**Done:** `935299a` deployed with the owner's OK; `*-T60prep-redeploy-bosgame-935299a-pass.txt`, `*-T60prep-public-smoke-935299a-pass.txt`; public load `*-T61-public-load.md`.
 Domain/hostname on the owner's Cloudflare, its own tunnel (never the existing ones), WAF managed rules / Bot Fight / rate limiting off for the app and API hostnames, `/v1/*` not cached, deploy a tagged commit, external check of front, back office and API over HTTPS (spec 005 CA-7), smoke + short k6 run against the public URL.
 
 ### - [x] T42 [S]: README.md and README.es.md
@@ -435,7 +437,8 @@ The play app and the back office keep sharing one PostgreSQL database: the back 
 **Verify:** money checks list (conventions/04) plus the back office e2e.
 **Dep.:** none · **Size:** M
 
-### - [ ] T67 [A done, B pending]: Live matches simulated in real time, and a coherent fixture list (owner request 2026-12-18)
+### - [x] T67 [A+B]: Live matches simulated in real time, and a coherent fixture list (owner request 2026-12-18)
+**Done:** lane A and lane B merged, reviewed and deployed.
 Owner choices: a demo match is accelerated to **30 real minutes** (90' plus half-time; 1 match minute ≈ 20 s). The player's **settle button stays**, so outcomes stay per player (T47b).
 
 Problems seen on prod (owner screenshot):
@@ -483,7 +486,8 @@ Problems seen on prod (owner screenshot):
 **Verify:** lane B checks plus the money checks of conventions/04, red run saved first.
 **Dep.:** T67 · **Size:** S
 
-### - [ ] T69 [B]: A retried bet is the same bet (review of T68, 2026-12-18)
+### - [x] T69 [B]: A retried bet is the same bet (review of T68, 2026-12-18)
+**Done:** merged and deployed.
 **Acceptance:**
 - The browser sends one key per bet attempt and the BFF derives `reserveId` from it; it looks that bet up before the odds check, so a retry after a price move reports the existing bet. A lost debit answer keeps the ticket.
 - An empty slip does not poll `/api/demo/match?matchId=`.
