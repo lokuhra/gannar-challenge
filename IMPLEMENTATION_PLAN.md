@@ -509,6 +509,7 @@ Today the service sheds above about 700 req/s offered with one of three replicas
 **Verify:** chaos runs saved; the D119 amendment is reverted to the 1,000 default.
 **Dep.:** T54 · **Size:** M
 **State (2026-12-18, D147): not met.** Shed threshold 300 and the 1,000 default are in; 0% errors and p99 < 300 ms do not hold in every run. Untried: 4 replicas, or separate disk/host for PostgreSQL. Waiting for the supervisor's call.
+**Update (2026-12-19, code of `935299a`):** `kill-replica` and `replica-down` at the offered rate passed twice in a row (100% success, reserve p99 under 300 ms; `*-T60-chaos-all-pass.txt`, `*-T60-chaos-all-2-pass.txt`), which meets the acceptance in these two runs. The earlier runs did not (3/5 and 2/6, D147).
 
 ### - [ ] T59 [A]: Public p99 < 300 ms on every route
 Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
@@ -521,6 +522,7 @@ Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-sta
 Pause both agents. Run the whole k6 suite at full rate on main, then reconciliation, then the chaos suite. The README load numbers and their links are updated from these runs.
 **Acceptance:** all thresholds pass, and nothing is lowered.
 **Dep.:** T54, T56, T58 · **Size:** S
+**State (2026-12-19): run, not fully met.** On the code of `935299a`: `reserve-1000rps`, `same-player-burst`, `retry-storm` and `settle-storm` pass (`*-T60-k6-all-full-rate-FAIL.txt`). `hot-event` with K = 8 passes p99 and errors but fails `dropped_iterations` on this machine (`*-T60-k6-hot-event-k8-FAIL.txt`); the failure with K = 1 is not the production setting. Chaos passed twice; `restart-stack` keeps the money intact and crosses k6 thresholds while PostgreSQL is down. READMEs updated (T91).
 
 ### - [ ] T61 [S]: Load through the public URL
 k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
@@ -674,3 +676,4 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T42, T43, T44 | (this commit) | `*-T42-docs-format-pass.txt`, `*-T59-merge-typecheck-pass.txt`, `*-T59-merge-lint-pass.txt` | Docs only (no red step): `AI.md` short with the per-task log moved to `docs/ai-log.md`, video script with a Spanish line per scene, both READMEs brought up to date and saying what was not re-run. Video not rehearsed against the running product |
 | 2026-12-19 | T75 (B), T79 | (this commit) | `*-T75-typecheck-pass.txt`, `*-T75-lint-pass.txt`, `*-T79-typecheck-pass.txt`, `*-T79-lint-pass.txt` | T75 ticked (README limits section, docs only). T79: README.md and README.es.md read end to end against spec 001: test counts and e2e count follow the last full run (1,434 tests, e2e 84), the public latency paragraph and the "not run" list follow T59/T61/T75 evidence, an Assumptions section added (CA-13) |
 | 2026-12-19 | T88 | (this commit) | `*-T88-date-inputs-red-FAIL.txt`, `*-T88-date-inputs-pass.txt`, `*-T88-e2e-2-pass.txt`, `*-T88-web-all-FAIL.txt` (only the diagrams test of T86, compose service `backup` not drawn, not from this task), `*-T88-quality-pass.txt` | D938: Decisions date filters are localized text fields (dd/mm/yyyy in es and pt), ISO value unchanged, axe clean in 3 languages at 390 and 1280 |
+| 2026-12-19 | T91 | (this commit) | `*-T91-full-*` | Docs only (no red step): T60 figures in both READMEs, evidence index, CA traceability and the T58/T60 entries. T60 stays open (`hot-event` dropped iterations) |

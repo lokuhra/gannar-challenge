@@ -520,3 +520,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: relabelled the backup node in `docs/diagrams/01-system.md` so it starts with `backup<br/>`; re-rendered the SVGs (only `01-system-1.svg` changed).
 - Discarded: loosening `DRAWN_AS` in the test.
 - Verified: `docs/test-evidence/*-T90-full-test-pass.txt` (57 files, 503 tests), `T90-typecheck`, `T90-lint`, `T90-quality`, `T90-diagram1-render`.
+
+## T91 (lane A): publish the T60 numbers
+
+- Asked: put the 2026-12-19 full-rate and chaos results in the READMEs, evidence index, CA traceability and plan, reading figures from the files.
+- Kept: the failed results next to the passing ones (`hot-event` `dropped_iterations` with K = 8, K = 1 failure, `restart-stack` thresholds); T58 and T60 stay unticked; the slower `same-player-burst` p99 (1,609.5 ms, was 174.5 ms) stated, cause not investigated.
+- Discarded: replacing the earlier chaos misses with the two passing runs.
+- Verified: `docs/test-evidence/*-T91-full-*`.

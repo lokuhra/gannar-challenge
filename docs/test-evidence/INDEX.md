@@ -16,7 +16,7 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 | [`T58-crash-mid-batch-pass`](20261219T0244-T58-crash-mid-batch-pass.txt) | The crash run repeated after the later changes to the money path | pass |
 | [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production reconciliation after the public-URL load run: clean | pass |
 
-**Honest failure, T58 (target not met).** The acceptance was 1,000 req/s with one replica down, 0 failed requests and reserve p99 below 300 ms. It was not met in every run, and the task stays open (D147). Money stayed exact in every run, only latency and 503s under load shedding missed.
+**Honest failure, T58 (target not met).** The acceptance was 1,000 req/s with one replica down, 0 failed requests and reserve p99 below 300 ms. It was not met in every run, and the task stays open (D147). Money stayed exact in every run, only latency and 503s under load shedding missed. The two latest chaos runs on 2026-12-19 met it at the offered rate ([first](20261219T1150-T60-chaos-all-pass.txt), [second](20261219T1158-T60-chaos-all-2-pass.txt)); `restart-stack` in them kept the money intact and crossed the k6 thresholds while PostgreSQL was down. The runs below are the earlier misses.
 
 - [`T58-kill-replica-1000-baseline-FAIL`](20261219T0119-T58-kill-replica-1000-baseline-FAIL.txt): the baseline that missed the target.
 - [`T58-ab-kill-replica-shed100-1-FAIL`](20261219T0229-T58-ab-kill-replica-shed100-1-FAIL.txt) and [`shed300-1-FAIL`](20261219T0231-T58-ab-kill-replica-shed300-1-FAIL.txt): A/B of the shed queue (100 vs 300); 14.5% and 8.9% failed requests in the first pair.
@@ -38,7 +38,10 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 
 | Run | What it proves | Result |
 |---|---|---|
-| [`T16-k6-final-pass`](20261218T1500-T16-k6-final-pass.txt) | k6 mixed reserve and debit at the full rate, thresholds met, `double_applied == 0` | pass |
+| [`T60-k6-all-full-rate-FAIL`](20261219T1143-T60-k6-all-full-rate-FAIL.txt) | Latest suite at full rate: `reserve-1000rps` (p99 97.6 ms), `same-player-burst`, `retry-storm`, `settle-storm` pass; `hot-event` fails with K = 1, not the production setting | **FAIL** |
+| [`T60-k6-hot-event-k8-FAIL`](20261219T1151-T60-k6-hot-event-k8-FAIL.txt) | `hot-event` with K = 8 as in production: p99 162 ms and no errors, but `dropped_iterations` fails on this machine, so T60 is not fully met | **FAIL** |
+| [`T60-chaos-all-pass`](20261219T1150-T60-chaos-all-pass.txt), [`-2`](20261219T1158-T60-chaos-all-2-pass.txt) | `kill-replica` and `replica-down` pass twice in a row (100% success, p99 under 300 ms); money intact in `restart-stack` | pass |
+| [`T16-k6-final-pass`](20261218T1500-T16-k6-final-pass.txt) | Earlier complete pass of the four scenarios of that date at full rate, `double_applied == 0` | pass |
 | [`T58-k6-reserve-30pct-auth-pass`](20261219T0257-T58-k6-reserve-30pct-auth-pass.txt) | Latest mixed run at 30% of the rate (300 req/s, 5 min) before later changes | pass |
 | [`T60prep-main-53fb986-k6-30pct-pass`](20261219T0533-T60prep-main-53fb986-k6-30pct-pass.txt) | The same run on the commit prepared for the public deploy | pass |
 | [`T41-public-latency-final-pass`](20261218T1653-T41-public-latency-final-pass.txt) | First public-URL latency, only 76 samples per route (its p99 is the slowest request) | pass, weak sample |
