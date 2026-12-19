@@ -185,7 +185,7 @@ sequenceDiagram
     A-->>P: 200 idempotentReplay=true (no payout twice)
 ```
 
-Hold expiry: a reserve not debited within the rule set's `holdTtlSeconds` (120 s in rule set v1) is expired by a job (`FOR UPDATE SKIP LOCKED`, safe on several instances) that releases the hold (ledger `RELEASE`). A later debit gets `409 RESERVE_EXPIRED`.
+Hold expiry: a reserve not debited within the rule set's `holdTtlSeconds` (120 s in rule set v1) is expired by a job (one replica at a time through an advisory try-lock, D159; `FOR UPDATE SKIP LOCKED` keeps overlapping runs safe) that releases the hold (ledger `RELEASE`). A later debit gets `409 RESERVE_EXPIRED`.
 
 ### 2.1 Out of order events
 
@@ -450,7 +450,7 @@ sequenceDiagram
 | Crash between the money commit and the risk update | The sweeper of any replica applies the `risk_outbox` row | The event was written in the money transaction and is deleted in the one that counts it (exactly once) | D145, `apps/api/test/risk/risk-outbox.test.ts` |
 | Flaw in the operator API | It can only use the `gannar_backoffice` role | No write on wallets, ledger, bets or operations, no money functions | D144, `apps/api/test/db/backoffice-role.test.ts` |
 | Operator route probed on the player host | Bare 404 from Caddy (and from `proxy.ts`) | Two independent layers, one list (`HOST_ROUTES`), parsed against the Caddyfile by a test | D914, D916 |
-| Hold expiry job runs on three replicas at once | Each replica runs the job; `FOR UPDATE SKIP LOCKED` hands every expired reserve to exactly one | One `RELEASE` ledger row per hold; a debit that arrives later gets `409 RESERVE_EXPIRED` | 003 (hold expiry), `apps/api/src/wallet/expiry.job.ts` |
+| Hold expiry job runs on three replicas at once | Every replica ticks but one at a time expires (advisory try-lock, D159); `FOR UPDATE SKIP LOCKED` still hands every expired reserve to exactly one if runs overlap | One `RELEASE` ledger row per hold; a debit that arrives later gets `409 RESERVE_EXPIRED` | 003 (hold expiry), `apps/api/src/wallet/expiry.job.ts` |
 | Hourly demo reset on several replicas | A session advisory lock lets one replica reset; the others skip the run | Resets only rules and operator overrides (through the audited services, keeping K = 8 and the active event cap); balances and ledger are never touched | D126, D151, `apps/api/src/demo/demo-reset.job.ts` |
 | Data is wrong or the volume is lost | Restore the latest nightly dump with `pg_restore` (14 days kept, volume `backups`); this is a restore, not a failover | Dumps are consistent snapshots; the loss window is up to 24 h on this host (RDS PITR on AWS closes it) | `docs/deploy-runbook.md`, `infra/prod/backup/backup.sh` |
 | Postgres is a single node | Known single point of failure on the BOSGAME host | The AWS design (diagram 2) uses Multi-AZ RDS; documented in the README | spec 005 |

@@ -90,8 +90,10 @@ Review texts: [`docs/security-review.md`](../security-review.md), [`docs/diff-re
 | [`T19-prod-smoke-final-pass`](20261218T1452-T19-prod-smoke-final-pass.txt) | Production compose smoke check | pass |
 | [`T41-public-smoke-two-hosts-pass`](20261218T1651-T41-public-smoke-two-hosts-pass.txt) | Both public hosts answer through Cloudflare, tunnel and Caddy | pass |
 | [`T59-redeploy-bosgame-85a87d3-pass`](20261219T0507-T59-redeploy-bosgame-85a87d3-pass.txt) | A redeploy to the production host and its public smoke check ([smoke](20261219T0507-T59-public-smoke-85a87d3-pass.txt)) | pass |
-| [`T60prep-redeploy-bosgame-935299a-pass`](20261219T1133-T60prep-redeploy-bosgame-935299a-pass.txt) | The deploy running now (`935299a`) and its [public smoke](20261219T1134-T60prep-public-smoke-935299a-pass.txt) | pass |
-| [`T93-merged-main-verify-pass`](20261219T1255-T93-merged-main-verify-pass.txt) | Latest full verification of `main`: typecheck, lint, 1,478 tests, both quality gates | pass |
-| [`T60prep-main-final-web-e2e-pass`](20261219T0650-T60prep-main-final-web-e2e-pass.txt) | Latest full browser suite: 90 passed | pass |
+| [`T60prep-redeploy-bosgame-935299a-pass`](20261219T1133-T60prep-redeploy-bosgame-935299a-pass.txt) | The deploy of `935299a` and its [public smoke](20261219T1134-T60prep-public-smoke-935299a-pass.txt) | pass |
+| [`T102-redeploy-bosgame-4dac5b4-pass`](20261219T1853-T102-redeploy-bosgame-4dac5b4-pass.txt) | The deploy running on 2026-12-19 (`4dac5b4`), then [provider traffic 13/13](20261219T1855-T102-review-traffic-4dac5b4-pass.txt) | pass |
+| [`T113-full-tests-pass`](20261219T2052-T113-full-tests-pass.txt), [`static`](20261219T2053-T113-full-static-pass.txt) | Latest full run: 1,529 tests, typecheck, lint | pass |
+| [`T110-quality-pass`](20261219T2031-T110-quality-pass.txt) | Latest saved quality gates (react-doctor, nestjs-doctor) | pass |
+| [`T106-e2e-pass`](20261219T2025-T106-e2e-pass.txt) | Latest full browser suite: 126 passed (local stack) | pass |
 | [`T61-public-plan-pass`](20261219T0408-T61-public-plan-pass.txt) | The public load plan tests | pass |
 | [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production money reconciles after the public run | pass |

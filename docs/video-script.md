@@ -84,11 +84,11 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 
 **Show:**
 1. `20261218T1115-T15-crash-mid-batch.md`, the verdict; then `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`.
-2. `20261218T1500-T16-k6-final-pass.txt` and `20261218T1452-T16-reserve-1000rps.md`.
+2. `20261219T1143-T60-k6-all-full-rate-FAIL.txt` and `20261219T1134-T16-reserve-1000rps.md`.
 
-**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a local three replica stack, 1,000 requests per second for five minutes: no server errors, reserve p99 64 milliseconds. These are local numbers from before the last changes to the money path. With one replica down the latency target is not always met, and the README says so."
+**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a local three replica stack, 1,000 requests per second for five minutes: no server errors, reserve p99 98 milliseconds. These are local numbers. The hot single-event scenario still misses one threshold, and with one replica down the latency target is not always met; the README says so."
 
-**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En local, a 1.000 pedidos por segundo, el p99 de la reserva fue de 64 milisegundos; con una réplica caída ese objetivo no siempre se cumple."
+**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En local, a 1.000 pedidos por segundo, el p99 de la reserva fue de 98 milisegundos; el escenario de un solo evento caliente todavía no cumple un umbral, y con una réplica caída el objetivo no siempre se cumple."
 
 ## Scene 7 - AWS design and cost (4:05-4:30)
 

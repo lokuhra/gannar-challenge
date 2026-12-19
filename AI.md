@@ -29,13 +29,13 @@ Three kinds of session ([`conventions/10`](conventions/10-loop-and-autonomy.md),
 
 **Delegated to the agents** (with the owner reviewing the result at the end, as the autonomous mode in `PROMPT.md` says):
 
-- Every choice inside the specs: the risk signals, score and levels, the hard limits, the SQL design, idempotency, the tuning. All are in `docs/decisions.md` (116 numbered decisions) with the discarded options.
+- Every choice inside the specs: the risk signals, score and levels, the hard limits, the SQL design, idempotency, the tuning. All are in `docs/decisions.md` (127 numbered decisions) with the discarded options.
 - The code, tests, diagrams and the AWS design and cost.
 - The reviews of the agents' own work, done by separate sessions with a fresh context.
 
 ## Where the AI was wrong, and what caught it
 
-These are findings, not a claim that the final system has none. The first three are the cases a reviewer asked about.
+These are findings, not a claim that the final system has none. The first three are the most instructive.
 
 | Mistake | How it was caught | What changed |
 |---|---|---|
@@ -81,7 +81,7 @@ Prompts were short and lived in files, not in chat.
 
 ## How each thing was verified
 
-- **By tests, saved:** the last full workspace run is 1,478 tests passing with typecheck, lint and both quality gates, on commit `76de556` ([`20261219T1255-T93-merged-main-verify-pass.txt`](docs/test-evidence/20261219T1255-T93-merged-main-verify-pass.txt)).
+- **By tests, saved:** the last full workspace run is 1,529 tests passing ([`20261219T2052-T113-full-tests-pass.txt`](docs/test-evidence/20261219T2052-T113-full-tests-pass.txt), with typecheck and lint in [`20261219T2053-T113-full-static-pass.txt`](docs/test-evidence/20261219T2053-T113-full-static-pass.txt)); the latest saved quality gates are [`20261219T2031-T110-quality-pass.txt`](docs/test-evidence/20261219T2031-T110-quality-pass.txt).
 - **By load, chaos and crash runs, saved:** the full-rate k6 suite ([`20261219T1143-T60-k6-all-full-rate-FAIL.txt`](docs/test-evidence/20261219T1143-T60-k6-all-full-rate-FAIL.txt); `hot-event` is still not met, see the README), the 20,000-result crash run with its naive red (T15), chaos under load with its naive red (T17), and the public run from the owner PC ([`docs/public-load-test.md`](docs/public-load-test.md)).
 - **By review:** [`docs/security-review.md`](docs/security-review.md) (T40: one Medium fixed; of the Lows, S2 and S5-S8 fixed, S9 partly, S3 and S4 accepted), [`docs/diff-review-83900ef-main.md`](docs/diff-review-83900ef-main.md) (no High; M1 fixed, M2-M4 and L1-L2 not changed), [`docs/self-check.md`](docs/self-check.md).
 - **By the supervisor:** evidence files and the risky part of each diff before merging.
