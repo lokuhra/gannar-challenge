@@ -248,6 +248,15 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 1,000 saved files; about a third are red or failed runs kept on purpose.
 - Contract: `contracts/openapi.yaml` is linted ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) and the zod schemas in `packages/contracts` are tested against its examples, so the API and the contract cannot drift.
 
+## Known limits and honest numbers
+
+- **The event cap cannot be lowered at runtime.** Event liability is split into K=8 shards, so the rule editor cannot lower the per-event cap while the stack runs (D142, D151).
+- **The T58 target was not met in every run.** The target was 0% errors and reserve p99 under 300 ms with replicas killed under load. Some runs missed it (see [D147](docs/decisions.md) and the failing runs, for example [`T58-kill-replica-1-shed300-FAIL`](docs/test-evidence/20261219T0124-T58-kill-replica-1-shed300-FAIL.txt)). Money was exact in every run.
+- **The public load test does not prove 1,000 req/s.** It runs at 5 req/s because of the per-IP limit on the BFF ([docs/public-load-test.md](docs/public-load-test.md)). The 1,000 req/s proof is the local stack run (T16, [`reserve-1000rps`](docs/test-evidence/20261218T0958-T16-reserve-1000rps.md)).
+- **Results so far.** T61 from the owner's PC passed ([report](docs/test-evidence/20261219T0534-T61-public-load.md): bet p99 114 ms, settle p99 78 ms, 0 unexpected errors), and the production reconciliation after it is clean ([`T61-prod-reconciliation-pass`](docs/test-evidence/20261219T0538-T61-prod-reconciliation-pass.txt)). The crash test ([`crash-mid-batch-pass`](docs/test-evidence/20261219T0244-T58-crash-mid-batch-pass.txt)) and the k6 run at 30% ([`k6-reserve-30pct-auth-pass`](docs/test-evidence/20261219T0257-T58-k6-reserve-30pct-auth-pass.txt)) pass.
+- **Native date inputs show mm/dd/yyyy,** whatever the UI language, because the browser decides the format.
+- **Anonymous `GET /api/player/me` answers 401** and the browser logs one console line per page. It is the session probe, not an error.
+
 ## Known limitations
 
 - **Load numbers are local; public numbers are latency only.** The k6 figures come from the stack on one 16-core machine. Over the public URL there is one paced demo player (76 rounds, [run](docs/test-evidence/20261218T1653-T41-public-latency-final-pass.txt)), not a load test: it is paced under the per-IP limit, and the demo host and tunnel are not the production design. The AWS design is a design plus a cost model, **not deployed and not load tested**.
