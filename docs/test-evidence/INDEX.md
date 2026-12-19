@@ -33,6 +33,7 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 | [`T09-rules-pass`](20261218T0801-T09-rules-pass.txt) | Rule sets are versioned and audited, stale `baseVersion` is `409`, of 12 concurrent publishes one wins | pass |
 | [`T73-casual-false-positives-pass`](20261219T0509-T73-casual-false-positives-pass.txt) | Casual players are not flagged after the simulator started drawing results from the odds (D153) | pass (red: [`...-FAIL`](20261219T0504-T73-casual-false-positives-red-FAIL.txt)) |
 | [`T74-bot-high-pass`](20261219T0515-T74-bot-high-pass.txt) | The bot profile stays HIGH (D154) | pass (red: [`...-FAIL`](20261219T0511-T74-bot-high-red-FAIL.txt)) |
+| [`T117-risk-analysis-pass`](20261219T2120-T117-risk-analysis-pass.txt) | Detection and false positives over 200 seeds of simulated players: 19% of casual and 87% of high rollers reach MEDIUM in 15 minutes ([reading](../risk-justification.md); first script: [`...-FAIL`](20261219T2116-T117-risk-analysis-FAIL.txt)) | pass |
 | [`T40a-risk-retry-pass`](20261218T1359-T40a-risk-retry-pass.txt) | A failed risk evaluation is retried and the decision is not lost | pass (red: [`...-FAIL`](20261218T1359-T40a-risk-retry-red-FAIL.txt)) |
 
 ## Performance
@@ -69,6 +70,11 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 | [`T40a-app-role-pass`](20261218T1436-T40a-app-role-pass.txt) | The API connects with the restricted database role (test of the app role) | pass (red: [`...-FAIL`](20261218T1436-T40a-app-role-red-FAIL.txt)) |
 | [`review-83900ef-prod-upgrade-data-pass`](20261219T0451-review-83900ef-prod-upgrade-data-pass.txt) | After an independent review: the migrations upgrade a database that holds data | pass (first run: [`...-FAIL`](20261219T0451-review-83900ef-prod-upgrade-data-FAIL.txt)) |
 
+| Run | What it proves | Result |
+|---|---|---|
+| [`T116-public-surface-pass`](20261219T2108-T116-public-surface-pass.txt) | Unstorable text is a `400`, one readiness probe at a time (D164) | pass (red: [`...-FAIL`](20261219T2107-T116-public-surface-red-FAIL.txt)) |
+| [`T116-audit-all-pass`](20261219T2107-T116-audit-all-pass.txt), [`prod`](20261219T2107-T116-audit-prod-pass.txt) | No known dependency vulnerability on 2026-12-19 | pass |
+
 Review texts: [`docs/security-review.md`](../security-review.md), [`docs/diff-review-83900ef-main.md`](../diff-review-83900ef-main.md), [`docs/review-T67-record.md`](../review-T67-record.md), threat model in [`docs/threat-model.md`](../threat-model.md).
 
 ## Front, simulator and back office
@@ -92,8 +98,10 @@ Review texts: [`docs/security-review.md`](../security-review.md), [`docs/diff-re
 | [`T59-redeploy-bosgame-85a87d3-pass`](20261219T0507-T59-redeploy-bosgame-85a87d3-pass.txt) | A redeploy to the production host and its public smoke check ([smoke](20261219T0507-T59-public-smoke-85a87d3-pass.txt)) | pass |
 | [`T60prep-redeploy-bosgame-935299a-pass`](20261219T1133-T60prep-redeploy-bosgame-935299a-pass.txt) | The deploy of `935299a` and its [public smoke](20261219T1134-T60prep-public-smoke-935299a-pass.txt) | pass |
 | [`T102-redeploy-bosgame-4dac5b4-pass`](20261219T1853-T102-redeploy-bosgame-4dac5b4-pass.txt) | The deploy running on 2026-12-19 (`4dac5b4`), then [provider traffic 13/13](20261219T1855-T102-review-traffic-4dac5b4-pass.txt) | pass |
-| [`T113-full-tests-pass`](20261219T2052-T113-full-tests-pass.txt), [`static`](20261219T2053-T113-full-static-pass.txt) | Latest full run: 1,529 tests, typecheck, lint | pass |
-| [`T110-quality-pass`](20261219T2031-T110-quality-pass.txt) | Latest saved quality gates (react-doctor, nestjs-doctor) | pass |
-| [`T106-e2e-pass`](20261219T2025-T106-e2e-pass.txt) | Latest full browser suite: 126 passed (local stack) | pass |
+| [`T116-full-pass`](20261219T2112-T116-full-pass.txt) | Latest full run: 1,536 tests, typecheck, lint (before the merge with T111) | pass |
+| [`T113-full-tests-FAIL`](20261219T2050-T113-full-tests-FAIL.txt) | An earlier full run on a busy day: the web `real-api` test file failed to load; the next run passed ([`tests`](20261219T2052-T113-full-tests-pass.txt), [`static`](20261219T2053-T113-full-static-pass.txt)) | **FAIL** |
+| [`T116-quality-gate-pass`](20261219T2112-T116-quality-gate-pass.txt) | Latest saved quality gates (react-doctor, nestjs-doctor) | pass |
+| [`T111-e2e-final-pass`](20261219T2121-T111-e2e-final-pass.txt) | Latest full browser suite: 128 passed (local stack) | pass |
+| [`T111-e2e-full-FAIL`](20261219T2107-T111-e2e-full-FAIL.txt), [`on the new schedule`](20261219T2046-T111-e2e-on-new-schedule-FAIL.txt) | The runs before it, one failure each: a picked match kicked off; the test of the tall side menu was wrong (D945) | **FAIL** |
 | [`T61-public-plan-pass`](20261219T0408-T61-public-plan-pass.txt) | The public load plan tests | pass |
 | [`T61-prod-reconciliation-pass`](20261219T0538-T61-prod-reconciliation-pass.txt) | Production money reconciles after the public run | pass |

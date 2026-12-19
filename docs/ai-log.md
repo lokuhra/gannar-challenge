@@ -686,9 +686,22 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: unstorable text is a 400 instead of a 500; `/ready` shares one probe (D164); findings in `docs/security-review.md`.
 - Discarded: the unused `respond @private` line of the Caddyfile and the 1 MiB demo route stay as they are (not exploitable); web findings left to lane B.
 - Verified: `*-T116-public-surface-red-FAIL.txt` then `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-full-*`.
-
 ## T117 - the risk model justified with numbers (2026-12-19, lane A, Claude Sonnet 5.5)
 - Asked: justify every threshold and weight with numbers (worst-case loss, detection and false positives over many seeds), explain the casual-player hit, fix the S3 lines of `AI.md`.
 - Kept: `apps/api/bench/risk-analysis.ts` and `docs/risk-justification.md`; defaults unchanged (D165); no daily loss limit stated as a gap.
 - Discarded: a first script that needed ESM and the contracts source condition (`*-T117-risk-analysis-FAIL.txt`); tuning points to our own simulator; the earlier "1 of 6 casual" as a rate (19% over 200 seeds).
 - Verified: `*-T117-risk-analysis-pass.txt` (its hard limits match the database run of seed 7), `*-T117-typecheck-pass.txt`, `*-T117-lint-pass.txt`, `*-T117-risk-tests-pass.txt`. Full workspace suite not run (lane B was running the web e2e).
+
+## T111 (lane B): the web on the new schedule
+
+- Asked: run the web e2e against ten live matches, look at home, live and history at 1280 and 390 px, fix what breaks, and fix the two-line demo banner at 390 px.
+- Kept: banner fixed at 24 px; finished matches left out of the carousel (found in the screenshots, not by any test); a new `live-schedule.spec.ts`; the side-menu test waits for the first load; the specs that bet from the list skip matches kicking off within 5 minutes (D945).
+- Discarded: measuring the header height in JavaScript; shorter banner texts.
+- Verified: `*-T111-e2e-on-new-schedule-FAIL.txt` (125 pass, 1 fail), `*-T111-banner-red-FAIL.txt`, `*-T111-featured-ft-red-FAIL.txt`, `*-T111-full-static-tests-pass.txt`, `*-T111-quality-pass.txt`, `*-T111-e2e-full-FAIL.txt` (127 pass, 1 fail: the picked match kicked off), `*-T111-static-after-support-pass.txt`, `*-T111-e2e-final-pass.txt` (128 pass), `T111-screens/`.
+
+## T119 - reviewer documents refreshed (2026-12-19, lane A, Claude Sonnet 5.5)
+
+- Asked: update the self-check for T111-T117, row S3 of the security review and the evidence index; docs only, nothing run because a verification run was going on this machine.
+- Kept: new gaps (casual and high-roller false positives, no daily loss limit, publication findings, web lows W1/W2); estimate 80 to 81.
+- Discarded: raising performance or front (nothing new was measured or inspected there).
+- Verified: by reading the saved runs and the code; no test, build or container run, so there is no new evidence file.
