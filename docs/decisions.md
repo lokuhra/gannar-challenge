@@ -968,3 +968,10 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Limit.** Never-debited holds arriving faster than that rate grow a backlog without bound; their funds and liability stay held, so limits reject more (fails closed).
 
 **Discarded.** Removing the per-run bound (the bound lets the stale inbox events be handled and the session be recycled during a long backlog); more than one expirer (brings back the contention of D158).
+
+## D941 - The live match clock counts on the browser's own clock and never steps back on jitter (2026-12-19, T100, lane B)
+
+- **Context:** owner report: the clock "changes every 4 s". It repainted every 1000 ms while the match advances 10/3 s per real second, and measured elapsed time as browser time minus the server's `asOf`, so a skewed browser clock froze it until the next poll.
+- **Decision:** elapsed time is `performance.now()` since the state with that `asOf` was fetched. The clock repaints every 150 ms (two per match second), only for a running match, mounted, on a visible tab. A poll up to 30 match seconds (9 real seconds) behind what is shown, same match and phase, keeps the shown value; a larger step back or a phase change follows the server.
+- **Discarded:** estimating the browser-server offset (needs a time exchange; the clock only needs a duration); a 300 ms repaint (timer jitter skips a second); never going back at all (a restarted demo timeline would stay wrong).
+- **Limit:** the response's travel time is not added, so the display trails the server by about that much. "On screen" means mounted; rows scrolled out of view still repaint.

@@ -1,0 +1,147 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/live-t100-clock.test.tsx
+timestamp: 2026-12-19T16:24:21.425Z
+commit:    ee0cc30
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/live-t100-clock.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 138[2mms[22m[39m
+   [31m❯[39m the smooth live clock [2m(8)[22m
+[31m     [31m×[31m shows every match second[39m[32m 82[2mms[22m[39m
+[31m     [31m×[31m ignores a browser clock skewed by -60000 ms[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m ignores a browser clock skewed by 60000 ms[39m[32m 5[2mms[22m[39m
+     [32m✓[39m counts from when the state arrived, not from when it was first drawn[32m 15[2mms[22m[39m
+[31m     [31m×[31m never goes back when a poll arrives a little behind, and catches up[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m keeps the shown value when the row is mounted again[39m[32m 4[2mms[22m[39m
+     [32m✓[39m follows the server across half time and the second half, and after a real step back[32m 7[2mms[22m[39m
+[31m     [31m×[31m runs a timer only for a running match on a visible tab[39m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 16:24:18
+[2m   Duration [22m 2.19s[2m (environment 42%, transform 30%, setup 13%, import 8%, tests 7%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/live-t100-clock.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797697458593 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mshows every match second
+[31m[1mAssertionError[22m: expected [ '1H | 10:00', '1H | 10:03', …(2) ] to deeply equal [ '1H | 10:00', '1H | 10:01', …(9) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "1H | 10:00",[22m
+[32m-   "1H | 10:01",[39m
+[32m-   "1H | 10:02",[39m
+[2m    "1H | 10:03",[22m
+[32m-   "1H | 10:04",[39m
+[32m-   "1H | 10:05",[39m
+[2m    "1H | 10:06",[22m
+[32m-   "1H | 10:07",[39m
+[32m-   "1H | 10:08",[39m
+[32m-   "1H | 10:09",[39m
+[2m    "1H | 10:10",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m69:23[22m[39m
+    [90m 67|[39m     }
+    [90m 68|[39m     const expected = Array.from({ length: 11 }, (_, i) => `1H | 10:${S…
+    [90m 69|[39m     [34mexpect[39m([[33m...[39mseen])[33m.[39m[34mtoEqual[39m(expected)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 70|[39m   })[33m;[39m
+    [90m 71|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mignores a browser clock skewed by -60000 ms
+[31m[1mAssertionError[22m: expected '1H | 10:00' to be '1H | 10:10' // Object.is equality[39m
+
+Expected: [32m"1H | 10:[7m1[27m0"[39m
+Received: [31m"1H | 10:[7m0[27m0"[39m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m77:25[22m[39m
+    [90m 75|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:00'[39m)[33m;[39m
+    [90m 76|[39m     [34madvance[39m([34m3000[39m)[33m;[39m
+    [90m 77|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:10'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 78|[39m   })[33m;[39m
+    [90m 79|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mignores a browser clock skewed by 60000 ms
+[31m[1mAssertionError[22m: expected '1H | 13:20' to be '1H | 10:00' // Object.is equality[39m
+
+Expected: [32m"1H | 1[7m0:0[27m0"[39m
+Received: [31m"1H | 1[7m3:2[27m0"[39m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m75:25[22m[39m
+    [90m 73|[39m     vi[33m.[39m[34msetSystemTime[39m(asOf [33m+[39m skew)[33m;[39m
+    [90m 74|[39m     [34mrender[39m([34mview[39m([34mliveMatch[39m()))[33m;[39m
+    [90m 75|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:00'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 76|[39m     [34madvance[39m([34m3000[39m)[33m;[39m
+    [90m 77|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:10'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mnever goes back when a poll arrives a little behind, and catches up
+[31m[1mAssertionError[22m: expected '1H | 10:08' to be '1H | 10:10' // Object.is equality[39m
+
+Expected: [32m"1H | 10:[7m1[27m0"[39m
+Received: [31m"1H | 10:0[7m8[27m"[39m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m92:25[22m[39m
+    [90m 90|[39m     [34madvance[39m([34m3000[39m)[33m;[39m
+    [90m 91|[39m     [34mrerender[39m([34mview[39m([34mstate[39m([34m3000[39m[33m,[39m [34m608[39m)))[33m;[39m
+    [90m 92|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:10'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 93|[39m     [34madvance[39m([34m900[39m)[33m;[39m
+    [90m 94|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:11'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mkeeps the shown value when the row is mounted again
+[31m[1mAssertionError[22m: expected '1H | 10:08' to be '1H | 10:10' // Object.is equality[39m
+
+Expected: [32m"1H | 10:[7m1[27m0"[39m
+Received: [31m"1H | 10:0[7m8[27m"[39m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m102:25[22m[39m
+    [90m100|[39m     first[33m.[39m[34munmount[39m()[33m;[39m
+    [90m101|[39m     [34mrender[39m([34mview[39m([34mstate[39m([34m3000[39m[33m,[39m [34m608[39m)))[33m;[39m
+    [90m102|[39m     [34mexpect[39m([34mclockText[39m())[33m.[39m[34mtoBe[39m([32m'1H | 10:10'[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m103|[39m   })[33m;[39m
+    [90m104|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/live-t100-clock.test.tsx[2m > [22mthe smooth live clock[2m > [22mruns a timer only for a running match on a visible tab
+[31m[1mAssertionError[22m: expected 1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m test/live-t100-clock.test.tsx:[2m126:32[22m[39m
+    [90m124|[39m     [34mexpect[39m(vi[33m.[39m[34mgetTimerCount[39m())[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m125|[39m     [34msetVisibility[39m([32m'hidden'[39m)[33m;[39m
+    [90m126|[39m     [34mexpect[39m(vi[33m.[39m[34mgetTimerCount[39m())[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                                [31m^[39m
+    [90m127|[39m     [34madvance[39m([34m3000[39m)[33m;[39m
+    [90m128|[39m     [34msetVisibility[39m([32m'visible'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

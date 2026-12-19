@@ -34,12 +34,11 @@ function Wrapper({ children }: { children: ReactElement }): ReactElement {
 }
 
 describe('matchClock', () => {
-  it('ticks from asOf at the accelerated speed while the match runs, with seconds', () => {
+  it('ticks from the arrival at the accelerated speed while the match runs, with seconds', () => {
     const live = liveMatch();
-    expect(matchClock(live, asOf)).toMatchObject({ text: '10:00', phase: '1H' });
-    const threeSecondsLater = asOf + 3000;
+    expect(matchClock(live, 0)).toMatchObject({ text: '10:00', phase: '1H' });
     // 3 real seconds = 10 match seconds
-    expect(matchClock(live, threeSecondsLater)?.text).toBe('10:10');
+    expect(matchClock(live, 3000)?.text).toBe('10:10');
     expect(MATCH_CLOCK_SPEED * 3).toBeCloseTo(10);
   });
 
@@ -54,14 +53,14 @@ describe('matchClock', () => {
         events: [],
       },
     });
-    expect(matchClock(late, asOf + 60_000)?.text).toBe('45:00');
-    expect(matchClock(halfTime(), asOf + 60_000)).toMatchObject({ phase: 'HT', text: 'HT' });
-    expect(matchClock(fullTime(), asOf + 60_000)).toMatchObject({ phase: 'FT', text: 'FT' });
+    expect(matchClock(late, 60_000)?.text).toBe('45:00');
+    expect(matchClock(halfTime(), 60_000)).toMatchObject({ phase: 'HT', text: 'HT' });
+    expect(matchClock(fullTime(), 60_000)).toMatchObject({ phase: 'FT', text: 'FT' });
   });
 
   it('has no clock before kickoff', () => {
     expect(
-      matchClock({ ...liveMatch(), isLive: false, phase: 'PRE', live: undefined }, asOf),
+      matchClock({ ...liveMatch(), isLive: false, phase: 'PRE', live: undefined }, 0),
     ).toBeNull();
   });
 });

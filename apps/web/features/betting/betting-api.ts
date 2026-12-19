@@ -7,6 +7,7 @@ import {
   type DemoMatch,
 } from 'contracts';
 import { z } from 'zod';
+import { receivedAt } from '../sportsbook/clock-sync';
 import {
   PlaceBetResponseSchema,
   SettleMatchResponseSchema,
@@ -50,6 +51,12 @@ async function call<S extends z.ZodType>(
   return schema.parse(payload);
 }
 
+/** Notes when a state arrived, the point the live clock counts from (T100). */
+function arrived(match: DemoMatch): DemoMatch {
+  receivedAt(match.asOf);
+  return match;
+}
+
 /**
  * The player BFF (D913). The browser names a match, a stake and picks with the price it shows; the server knows
  * the player (session cookie), the offer (the match) and the results. It never sends a player id or a payout.
@@ -62,9 +69,10 @@ export const bettingApi = {
         ? '/api/demo/match'
         : `/api/demo/match?matchId=${encodeURIComponent(matchId)}`,
       DemoMatchSchema,
-    ),
+    ).then(arrived),
   /** The seeded catalogue of the list page (`GET /v1/demo/matches`, T47). */
-  getMatches: (): Promise<DemoMatch[]> => call('/api/demo/matches', DemoMatchListSchema),
+  getMatches: (): Promise<DemoMatch[]> =>
+    call('/api/demo/matches', DemoMatchListSchema).then((matches) => matches.map(arrived)),
   getWallet: (): Promise<Balance> => call('/api/demo/wallet', BalanceSchema),
   placeBet: (request: PlaceBetRequest): Promise<PlaceBetResponse> =>
     call('/api/wallet/bet', PlaceBetResponseSchema, request),

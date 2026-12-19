@@ -162,27 +162,30 @@ export type ClockPhase = '1H' | 'HT' | '2H' | 'FT';
 const HALF_SECONDS = 45 * 60;
 const FULL_SECONDS = 90 * 60;
 
+/** `mm:ss` of a number of match seconds. */
+export function formatClock(seconds: number): string {
+  return `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+}
+
 /**
- * The clock of a match at `nowMs`: the server's `elapsedSeconds` at `asOf`, advanced at `MATCH_CLOCK_SPEED` while
- * the match runs, never past the end of the half (the next poll moves it on). Null before kickoff (T67).
+ * The clock of a match `sinceMs` after its state arrived (measured by the browser, T100): the server's
+ * `elapsedSeconds`, advanced at `MATCH_CLOCK_SPEED` while the match runs, never past the end of the half (the
+ * next poll moves it on). Null before kickoff (T67).
  */
 export function matchClock(
   match: DemoMatch,
-  nowMs: number,
+  sinceMs: number,
 ): { phase: ClockPhase; text: string; seconds: number } | null {
   const live = match.live;
   const { phase } = match;
   if (live === undefined || phase === 'PRE') return null;
   const base = live.elapsedSeconds;
   const running = live.running && phase !== 'HT' && phase !== 'FT';
-  const elapsedMs = Math.max(0, nowMs - Date.parse(match.asOf));
-  const moved = running ? elapsedMs * (MATCH_CLOCK_SPEED / 1000) : 0;
+  // multiplied before dividing: 900 ms are exactly 3 match seconds, not 2.999…
+  const moved = running ? (Math.max(0, sinceMs) * MATCH_CLOCK_SPEED) / 1000 : 0;
   const limit = phase === '1H' ? HALF_SECONDS : FULL_SECONDS;
-  const seconds = Math.min(Math.floor(base + moved), Math.max(limit, base));
-  const text =
-    phase === 'HT' || phase === 'FT'
-      ? phase
-      : `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+  const seconds = Math.min(Math.floor(base + moved + 1e-6), Math.max(limit, base));
+  const text = phase === 'HT' || phase === 'FT' ? phase : formatClock(seconds);
   return { phase, text, seconds };
 }
 

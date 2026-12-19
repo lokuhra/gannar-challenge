@@ -589,3 +589,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a new en/es/pt text for `reason.EVENT_CLOSED` naming the account. Player slip and back office share the key, and the sentence reads correctly in both.
 - Discarded: a separate back-office text; changing the full-time labels, which follow the match clock and are correct.
 - Verified: `*-T101-closed-message-red-FAIL.txt`, `*-T101-tests-pass.txt`, `*-T101-full-pass.txt` (typecheck, lint, tests), `*-T101-quality-pass.txt`.
+## T100 (lane B): smooth live match clock
+
+- Asked: the owner saw the clock jump every few seconds; show every match second, independent of the browser's clock, never backwards on a poll.
+- Kept: monotonic time since the state was fetched, 150 ms repaint while visible, 30-second jitter hold shared by list and event page (D941).
+- Discarded: browser-server clock offset estimation; 300 ms repaint.
+- Verified: `*-T100-smooth-clock-red-FAIL.txt`, `*-T100-web-tests-pass.txt`, `*-T100-e2e-pass.txt` (19 tests), `*-T100-quality-pass.txt`, `*-T100-full-install-pass.txt`, `*-T100-full-typecheck-pass.txt`, `*-T100-lint-pass.txt`, `*-T100-full-test-pass.txt` (web 511/511).
