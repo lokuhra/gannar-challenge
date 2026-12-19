@@ -543,7 +543,7 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
         body: {
           matchId: 'E-1',
           stake: '10.00',
-          picks: [{ market: 'match_winner', selectionId: 'home' }],
+          picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],
         },
       },
     ]);

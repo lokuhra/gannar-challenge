@@ -99,7 +99,11 @@ export function usePlaceBet(
         });
         useSlipStore.getState().clear();
       }
+      // A refusal may mean the match moved: read it again so the slip says what changed (T68).
       await Promise.all([
+        ...(result.kind === 'rejected'
+          ? [queryClient.invalidateQueries({ queryKey: bettingKeys.match(matchId) })]
+          : []),
         queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
         queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
       ]);

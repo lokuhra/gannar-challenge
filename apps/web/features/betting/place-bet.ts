@@ -32,7 +32,11 @@ export async function placeBet(input: PlaceBetInput): Promise<PlaceBetResult> {
     const answer = await bettingApi.placeBet({
       matchId: input.matchId,
       stake: input.stake,
-      picks: input.selections.map(({ market, selectionId }) => ({ market, selectionId })),
+      picks: input.selections.map(({ market, selectionId, odds }) => ({
+        market,
+        selectionId,
+        odds,
+      })),
     });
     if (answer.decision === 'REJECTED') {
       return { kind: 'rejected', reasonCodes: answer.reasonCodes, balance: answer.balance };

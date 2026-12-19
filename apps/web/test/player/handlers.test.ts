@@ -206,7 +206,7 @@ describe('match by id (T48): the event page reloads the same match', () => {
 const slip = {
   matchId: 'LM-01',
   stake: '10.00',
-  picks: [{ market: 'match_winner', selectionId: 'home' }],
+  picks: [{ market: 'match_winner', selectionId: 'home', odds: '2.30' }],
 };
 
 describe('bet', () => {
@@ -269,9 +269,15 @@ describe('bet: rejections and refusals', () => {
       { ...slip, playerId: 'web-victim' },
       { ...slip, odds: '1000.00' },
       { ...slip, potentialPayout: '999999.00' },
-      { ...slip, picks: [{ market: 'match_winner', selectionId: 'nobody' }] },
-      { ...slip, picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away' }] },
-      { ...slip, picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over' }] },
+      { ...slip, picks: [{ market: 'match_winner', selectionId: 'home' }] },
+      {
+        ...slip,
+        picks: [slip.picks[0], { market: 'match_winner', selectionId: 'away', odds: '3.00' }],
+      },
+      {
+        ...slip,
+        picks: [slip.picks[0], { market: 'total_goals', selectionId: 'over', odds: '1.90' }],
+      },
       { ...slip, matchId: 'M-0123456789ab' },
       { ...slip, matchId: 'LM-99' },
       { ...slip, matchId: 'lm-01' },
@@ -280,6 +286,28 @@ describe('bet: rejections and refusals', () => {
     }
     expect((await handleBet(request('/api/wallet/bet', null, slip), deps)).status).toBe(401);
     expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/reserve');
+  });
+});
+
+// T68, CA-11: the price the player saw travels with the pick; the BFF refuses instead of placing at another one.
+describe('bet: a pick that is gone or moved', () => {
+  const place = (pick: Record<string, string>): Promise<Response> =>
+    handleBet(request('/api/wallet/bet', 'web-abc', { ...slip, picks: [pick] }), deps);
+
+  it.each([
+    ['a selection the match no longer offers', { selectionId: 'nobody' }, 'MARKET_SUSPENDED'],
+    ['a market the match no longer offers', { market: 'total_goals_9_5' }, 'MARKET_SUSPENDED'],
+    ['a price other than the one on offer', { odds: '2.40' }, 'ODDS_CHANGED'],
+  ])('rejects %s, with nothing reserved or debited', async (_name, change, reason) => {
+    const response = await place({ ...slip.picks[0], ...change });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      decision: 'REJECTED',
+      reasonCodes: [reason],
+      balance: { playerId: 'web-abc' },
+    });
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/reserve');
+    expect(sent.map((call) => call.path)).not.toContain('/v1/wallet/debit');
   });
 });
 

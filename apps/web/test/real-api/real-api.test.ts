@@ -345,7 +345,7 @@ async function aliceBets(alice: Tab): Promise<{ bet: PlaceBetRequest; ticket: st
   const bet = {
     matchId: match.matchId,
     stake: '10.00',
-    picks: [{ market: market.market, selectionId: pick.selectionId }],
+    picks: [{ market: market.market, selectionId: pick.selectionId, odds: pick.odds }],
   };
   const placed = PlaceBetResponseSchema.parse(
     await (await postJson(alice, '/api/wallet/bet', bet)).json(),

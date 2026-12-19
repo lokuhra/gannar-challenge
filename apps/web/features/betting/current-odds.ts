@@ -10,3 +10,16 @@ export function selectionOdds(
     .find((market) => market.market === pick.market)
     ?.selections.find((selection) => selection.selectionId === pick.selectionId)?.odds;
 }
+
+export type PickStatus = 'offered' | 'notOffered' | 'suspended';
+
+/** Whether the match still takes a pick of the slip (T68). A match not loaded yet says nothing against it. */
+export function pickStatus(
+  match: DemoMatch | undefined,
+  pick: Pick<SlipSelection, 'market' | 'selectionId'>,
+): PickStatus {
+  if (match === undefined) return 'offered';
+  if (selectionOdds(match, pick) === undefined) return 'notOffered';
+  const market = match.markets.find((item) => item.market === pick.market);
+  return market?.isSuspended === true ? 'suspended' : 'offered';
+}

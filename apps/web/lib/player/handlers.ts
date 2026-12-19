@@ -22,7 +22,7 @@ import { z } from 'zod';
 import {
   PlaceBetRequestSchema,
   SettleMatchRequestSchema,
-  type Pick,
+  type PlaceBetPick,
   type PlaceBetResponse,
   type SettleMatchResponse,
 } from '../../features/betting/bff-schemas';
@@ -44,8 +44,9 @@ import {
 import { issueTicket, readTicket, type Ticket } from './ticket';
 
 /**
- * Player BFF (T40b H1, D913; login T55, D924). The browser never names a player, an odd, a result or a
- * payout: the player comes from the session JWT, the odds from the match, the result from the match results.
+ * Player BFF (T40b H1, D913; login T55, D924). The browser never names a player, a result or a payout: the
+ * player comes from the session JWT, the odds from the match (the browser's are only compared, T68), the
+ * result from the match results.
  */
 export interface PlayerDeps {
   settings: ServerSettings;
@@ -322,25 +323,36 @@ export async function handleMatches(request: Request, deps: PlayerDeps): Promise
   }
 }
 
-/** The contract selections of the picks, with the odds of the match; null for an unknown or repeated market. */
-function resolvePicks(match: DemoMatch, picks: readonly Pick[]): Selection[] | null {
-  const markets = new Set(picks.map((pick) => pick.market));
-  if (markets.size !== picks.length) return null;
-  const selections: Selection[] = [];
-  const marketsByName = new Map(match.markets.map((item) => [item.market, item]));
-  for (const pick of picks) {
-    const market = marketsByName.get(pick.market);
-    const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
-    if (!market || !choice) return null;
-    selections.push({
-      eventId: match.matchId,
-      market: market.market,
-      odds: choice.odds,
-      isLive: market.isLive,
-      selectionId: choice.selectionId,
-    });
-  }
-  return selections;
+/**
+ * The contract selection of a pick as the match offers it now, or why it cannot be bet: the match no longer
+ * offers it, or its price is not the one the player saw (T68).
+ */
+function resolvePick(
+  match: DemoMatch,
+  pick: PlaceBetPick,
+): Selection | 'MARKET_SUSPENDED' | 'ODDS_CHANGED' {
+  const market = match.markets.find((item) => item.market === pick.market);
+  const choice = market?.selections.find((item) => item.selectionId === pick.selectionId);
+  if (!market || !choice) return 'MARKET_SUSPENDED';
+  if (choice.odds !== pick.odds) return 'ODDS_CHANGED';
+  return {
+    eventId: match.matchId,
+    market: market.market,
+    odds: choice.odds,
+    isLive: market.isLive,
+    selectionId: choice.selectionId,
+  };
+}
+
+/** A refusal of the BFF itself: nothing was reserved, so the balance is the wallet's as it stands. */
+async function refused(
+  client: ApiClient,
+  playerId: string,
+  reason: 'MARKET_SUSPENDED' | 'ODDS_CHANGED',
+): Promise<Response> {
+  const balance = await client.get(`/v1/demo/players/${playerId}/wallet`, BalanceSchema, PROVIDER);
+  const answer: PlaceBetResponse = { decision: 'REJECTED', reasonCodes: [reason], balance };
+  return Response.json(answer);
 }
 
 interface BetPlan {
@@ -348,7 +360,10 @@ interface BetPlan {
   selections: Selection[];
 }
 
-/** Validates the slip and prices it from the API's match (same id, same odds), never from the browser. */
+/**
+ * Validates the slip and prices it from the API's match: the odds the browser names are only compared with
+ * the offer, never sent on, so a bet is placed at the price the player saw or not at all (T68).
+ */
 async function planBet(
   client: ApiClient,
   playerId: string,
@@ -359,24 +374,28 @@ async function planBet(
   const { matchId, stake, picks } = parsed.data;
   if (!isCatalogueMatch(matchId)) return invalid('matchId is not a match of the catalogue');
   // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
-  if (picks.length !== 1) return invalid('a bet takes one selection of one match');
+  const [pick] = picks;
+  if (picks.length !== 1 || !pick) return invalid('a bet takes one selection of one match');
   const match = await client.get(
     viewPath('/v1/demo/match', [['matchId', matchId]], playerId),
     DemoMatchSchema,
     PROVIDER,
   );
-  const selections = resolvePicks(match, picks);
-  if (selections === null) return invalid('unknown pick, or two picks of one market');
-  const payout = potentialPayout(
-    stake,
-    selections.map((selection) => selection.odds),
-  );
+  const selection = resolvePick(match, pick);
+  if (typeof selection === 'string') return refused(client, playerId, selection);
+  const selections = [selection];
+  const payout = potentialPayout(stake, [selection.odds]);
   if (payout === null) return invalid('stake or payout out of range');
   const reserveId = `W-${randomUUID()}`;
-  return {
-    ticket: { reserveId, playerId, matchId, stake, potentialPayout: payout, picks },
-    selections,
+  const ticket: Ticket = {
+    reserveId,
+    playerId,
+    matchId,
+    stake,
+    potentialPayout: payout,
+    picks: [{ market: pick.market, selectionId: pick.selectionId }],
   };
+  return { ticket, selections };
 }
 
 /** `POST /api/wallet/bet`: reserve, and only when ACCEPTED debit the same reserve (spec 003). */

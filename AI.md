@@ -401,3 +401,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Used:** the compose file, deploy.sh, BFF route files and decisions D134-D145, D924-D928 as the facts; a consistency test (apps/web/test/diagrams-consistency.test.ts) written first.
 - **Discarded:** the K = 16 and "the deploy runs the shard script" assumptions: deploy.sh does not run it, so the diagram says so.
 - **Verified:** *-T62-diagrams-red-FAIL.txt then *-T62-diagrams-green-pass.txt; renders *-T62-render-diagram1-pass.txt and *-T62-render-diagram2-pass.txt (a first render failed on a semicolon in a mermaid message).
+
+## T68: bet slip with a gone pick or a moved price (lane B, 2026-12-19)
+
+- **Used:** the reason codes and price guard of T47, the live match fixture of T67; tests written and seen failing first.
+- **Discarded:** new error codes in the frozen contract; forwarding the browser's odds to the API.
+- **Verified:** *-T68-web-red-FAIL.txt, then typecheck, lint, test (split by package), quality, smoke-prod and *-T68-e2e-2-pass.txt. The first full run stopped on a prettier warning, the first test run on a 5 s timeout with three suites in parallel, the first e2e on the login rate limit (429) because the new spec added two logins.

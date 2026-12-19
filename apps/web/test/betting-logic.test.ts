@@ -87,7 +87,7 @@ describe('placeBet (through the player BFF, D913)', () => {
     ],
   };
 
-  it('sends the match, the stake and the picks only: no player, odds or payout', async () => {
+  it('sends the match, the stake and the picks with the price shown: no player or payout', async () => {
     const calls: { url: string; body: Record<string, unknown> }[] = [];
     vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
       calls.push({ url, body: JSON.parse(init.body as string) as Record<string, unknown> });
@@ -109,8 +109,8 @@ describe('placeBet (through the player BFF, D913)', () => {
           matchId: 'E-1',
           stake: '20.00',
           picks: [
-            { market: 'match_winner', selectionId: 'home' },
-            { market: 'total_goals', selectionId: 'over' },
+            { market: 'match_winner', selectionId: 'home', odds: '2.30' },
+            { market: 'total_goals', selectionId: 'over', odds: '4.00' },
           ],
         },
       },

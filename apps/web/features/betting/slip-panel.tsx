@@ -19,7 +19,7 @@ import {
   useSessionPlayer,
   useWallet,
 } from './use-betting';
-import { selectionOdds } from './current-odds';
+import { pickStatus, selectionOdds, type PickStatus } from './current-odds';
 
 type Feedback =
   | { kind: 'accepted' }
@@ -33,7 +33,7 @@ function useMoney(): (amount: string, currency: string) => string {
   return (amount, currency) => formatMoneyForLocale(amount, currency, locale);
 }
 
-function SlipLines({ odds }: { odds: string[] }): ReactElement {
+function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] }): ReactElement {
   const t = useTranslations();
   const selections = useSlipStore((state) => state.selections);
   const remove = useSlipStore((state) => state.remove);
@@ -43,7 +43,7 @@ function SlipLines({ odds }: { odds: string[] }): ReactElement {
         {t('slip.selectionCount', { count: selections.length })}
       </p>
       <ul aria-label={t('slip.title')} className="my-2 space-y-2">
-        {selections.map((selection) => (
+        {selections.map((selection, index) => (
           <li
             key={`${selection.eventId}-${selection.market}`}
             className="flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"
@@ -57,6 +57,11 @@ function SlipLines({ odds }: { odds: string[] }): ReactElement {
               {marketText(t, selection.market)} ·{' '}
               {selectionText(t, selection.market, selection.label)}{' '}
               <strong className="text-success">{selection.odds}</strong>
+              {statuses[index] === undefined || statuses[index] === 'offered' ? null : (
+                <span role="status" className="block text-xs font-semibold text-warning">
+                  {t(`slip.${statuses[index]}`)}
+                </span>
+              )}
             </span>
             <Button
               variant="ghost"
@@ -112,18 +117,23 @@ function OddsChanged({
   );
 }
 
-/** The picks of the slip whose price at the match differs from the one they were added at (T67). */
-function useOddsChanges(
+/** How the slip compares with the match as it is now: gone or locked picks, and moved prices. */
+function useSlipCheck(
   matchId: string,
   selections: SlipSelection[],
-): { eventId: string; market: string; was: string; now: string }[] {
+): {
+  statuses: PickStatus[];
+  changes: { eventId: string; market: string; was: string; now: string }[];
+} {
   const live = useMatchById(matchId);
-  return selections.flatMap((selection) => {
+  const statuses = selections.map((selection) => pickStatus(live.data, selection));
+  const changes = selections.flatMap((selection, index) => {
     const now = selectionOdds(live.data, selection);
-    return now === undefined || now === selection.odds
+    return statuses[index] !== 'offered' || now === undefined || now === selection.odds
       ? []
       : [{ eventId: selection.eventId, market: selection.market, was: selection.odds, now }];
   });
+  return { statuses, changes };
 }
 
 function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactElement {
@@ -173,18 +183,20 @@ function BetSlip({
       onResult({ kind: 'rejected', reasonCodes: result.reasonCodes });
     else onResult({ kind: 'error', code: result.code });
   });
-  const changes = useOddsChanges(matchId, selections);
+  const { statuses, changes } = useSlipCheck(matchId, selections);
+  const offered = statuses.every((status) => status === 'offered');
   const odds = selections.map((selection) => selection.odds);
   const payout = potentialPayout(stake, odds);
   const stakeOk = isValidStake(stake);
-  const canPlace = selections.length > 0 && stakeOk && !placing.isPending && changes.length === 0;
+  const canPlace =
+    selections.length > 0 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
   return (
     <div>
       {selections.length === 0 ? (
         <p className="text-muted-foreground">{t('slip.empty')}</p>
       ) : (
-        <SlipLines odds={odds} />
+        <SlipLines odds={odds} statuses={statuses} />
       )}
       {full ? (
         <p role="status" className="text-warning">

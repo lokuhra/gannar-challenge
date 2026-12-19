@@ -63,13 +63,17 @@ const decisions = new Map<string, number>();
 while (Date.now() < end) {
   const match = (await call('match', 'GET', '/api/demo/match')) as {
     matchId: string;
-    markets: { market: string; selections: { selectionId: string }[] }[];
+    markets: { market: string; selections: { selectionId: string; odds: string }[] }[];
   };
   await sleep(gap);
   const market = match.markets[0];
   const selection = market?.selections[0];
   if (market === undefined || selection === undefined) throw new Error('match without markets');
-  const pick = { market: market.market, selectionId: selection.selectionId };
+  const pick = {
+    market: market.market,
+    selectionId: selection.selectionId,
+    odds: selection.odds,
+  };
   const bet = (await call('bet', 'POST', '/api/wallet/bet', {
     matchId: match.matchId,
     stake: '1.00',

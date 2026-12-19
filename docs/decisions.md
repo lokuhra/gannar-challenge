@@ -735,3 +735,12 @@ Format:
 **Why.** `/metrics` is per replica and a histogram since process start: it cannot give "the last 5 minutes" nor the same answer from every replica behind the load balancer, and it is not routed publicly. The decision log is shared, already holds the per-stage timings of every decision (D112) and the explanation, so one statement set gives a coherent view across replicas with no new state. No money path is touched: queries are `SELECT` only on indexed `created_at`.
 **Discarded.** Scraping `/metrics` from the back office (one replica, cumulative); a new Prometheus-style store in the API (new state to keep consistent); SSE for this page (the overview already streams; a 5 s poll is enough and simpler to keep alive behind the proxy).
 **Cost.** Five small queries per poll, each bounded by the 5-minute window on `decisions_created_idx`; if the window ever holds millions of rows, cache for 2 s per replica.
+
+## D929 - The BFF refuses a gone pick or an unseen price as a rejected bet (2026-12-19, T68, lane B)
+
+**Context.** The slip let the player place a pick the live match had stopped offering, and the BFF answered `VALIDATION_FAILED`. It also priced the bet from the match it had just read, which could differ from the price on screen.
+
+**Decision.** (1) Each pick of `POST /api/wallet/bet` carries the odds on screen (required). The BFF compares them with the match and sends the API the match's odds, never the browser's. (2) A gone market or selection is `MARKET_SUSPENDED`, a different price `ODDS_CHANGED`, both answered as `decision: REJECTED` with the wallet balance and no reserve. (3) A suspended market whose price is unchanged still goes to the API, which rejects and records it. (4) The slip labels a gone or suspended pick, disables Place bet, and reads the match again after any rejection.
+**Why.** These are reason codes of the contract, not error codes (`contracts/` is frozen), and the slip already renders rejections with "balance unchanged".
+**Cost.** A refusal made by the BFF has no row in `decisions`, like the `VALIDATION_FAILED` it replaces; if the price moves between the BFF's read and the reserve, the API rejects and records it. A BFF test that expected 400 for an unknown selection now expects this rejection.
+**Discarded.** New error codes (contract change); sending the browser's odds to the API to get a recorded decision (lets a client choose the numbers the money call carries); storing the odds in the ticket (settlement uses the signed payout).
