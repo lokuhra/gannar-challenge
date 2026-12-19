@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
+import type { DemoMatch } from 'contracts';
 import { API_URL, PROVIDER_KEY } from './env';
 
 export type Locale = 'en' | 'es' | 'pt';
@@ -75,6 +76,31 @@ export async function openPlayerFront(page: Page): Promise<string> {
   return playerId;
 }
 
+const KICKOFF_MARGIN_MS = 5 * 60_000;
+
+/**
+ * A match kicks off every 3 minutes (D161) and the next one leads the list: picked there, it can start in the
+ * middle of a test and change its price (T111). The page gets the list without those about to start.
+ */
+async function hideImminentKickoffs(page: Page): Promise<void> {
+  await page.route('**/api/demo/matches', async (route) => {
+    try {
+      const response = await route.fetch();
+      const matches = (await response.json()) as DemoMatch[];
+      const soon = Date.now() + KICKOFF_MARGIN_MS;
+      await route.fulfill({
+        response,
+        json: matches.filter(
+          (match) => match.isLive || match.phase === 'FT' || Date.parse(match.startsAt) > soon,
+        ),
+      });
+    } catch {
+      // the test ended with this poll in flight
+      await route.abort().catch(() => undefined);
+    }
+  });
+}
+
 /**
  * Opens the list a spec bets from, as a signed-in player with a fresh account, and returns its id. It is the
  * Upcoming page (no live match): the home list holds a single match in play for most of the time, and that
@@ -82,6 +108,7 @@ export async function openPlayerFront(page: Page): Promise<string> {
  * matches, and the generator always has some kicking off within 12 h.
  */
 export async function openBettableList(page: Page): Promise<string> {
+  await hideImminentKickoffs(page);
   const playerId = await loginAsNewPlayer(page);
   await open(page, '/upcoming');
   // The page opens on the first section with matches, and late in the Bogota day "Today" holds one or

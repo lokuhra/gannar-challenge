@@ -193,6 +193,13 @@ describe('list page model: featured and columns (T48b)', () => {
     expect(featuredMatches([list[1] as DemoMatch]).map((m) => m.matchId)).toEqual(['live']);
   });
 
+  it('featuredMatches: a match at full time is never featured (T111)', () => {
+    const finished = match('finished', new Date(2026, 11, 18, 9), { phase: 'FT' });
+    const next = match('next', new Date(2026, 11, 18, 18));
+    expect(featuredMatches([finished, next]).map((m) => m.matchId)).toEqual(['next']);
+    expect(featuredMatches([{ ...finished, isLive: true }])).toEqual([]);
+  });
+
   it('columnOptions: the markets that fit a row (2 or 3 buttons), once each, in catalogue order', () => {
     const a = match('a', NOW, { markets: [winner, goals, score] });
     const b = match('b', NOW, { markets: [goals, winner, goals25] });

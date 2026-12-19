@@ -206,8 +206,11 @@ export function isInPlay(match: DemoMatch): boolean {
 
 /** Cards of the carousel: upcoming matches by kickoff first, live ones only when nothing else is left. */
 export function featuredMatches(matches: readonly DemoMatch[]): DemoMatch[] {
-  const upcoming = matches.filter((match) => !match.isLive).toSorted(byKickoff);
-  const live = matches.filter((match) => match.isLive).toSorted(byKickoff);
+  // A match at full time arrives as not live: it has no odds, so it is not featured (T111)
+  const upcoming = matches
+    .filter((match) => !match.isLive && match.phase !== 'FT')
+    .toSorted(byKickoff);
+  const live = matches.filter(isInPlay).toSorted(byKickoff);
   return [...upcoming, ...live].slice(0, FEATURED_MAX);
 }
 

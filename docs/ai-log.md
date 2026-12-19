@@ -686,3 +686,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: unstorable text is a 400 instead of a 500; `/ready` shares one probe (D164); findings in `docs/security-review.md`.
 - Discarded: the unused `respond @private` line of the Caddyfile and the 1 MiB demo route stay as they are (not exploitable); web findings left to lane B.
 - Verified: `*-T116-public-surface-red-FAIL.txt` then `*-T116-public-surface-pass.txt`, `*-T116-audit-all-pass.txt`, `*-T116-full-*`.
+## T111 (lane B): the web on the new schedule
+
+- Asked: run the web e2e against ten live matches, look at home, live and history at 1280 and 390 px, fix what breaks, and fix the two-line demo banner at 390 px.
+- Kept: banner fixed at 24 px; finished matches left out of the carousel (found in the screenshots, not by any test); a new `live-schedule.spec.ts`; the side-menu test waits for the first load; the specs that bet from the list skip matches kicking off within 5 minutes (D945).
+- Discarded: measuring the header height in JavaScript; shorter banner texts.
+- Verified: `*-T111-e2e-on-new-schedule-FAIL.txt` (125 pass, 1 fail), `*-T111-banner-red-FAIL.txt`, `*-T111-featured-ft-red-FAIL.txt`, `*-T111-full-static-tests-pass.txt`, `*-T111-quality-pass.txt`, `*-T111-e2e-full-FAIL.txt` (127 pass, 1 fail: the picked match kicked off), `*-T111-static-after-support-pass.txt`, `*-T111-e2e-final-pass.txt` (128 pass), `T111-screens/`.

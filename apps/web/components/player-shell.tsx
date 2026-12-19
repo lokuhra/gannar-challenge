@@ -117,7 +117,8 @@ function PlayerTop(props: Parameters<typeof PlayerHeader>[0]): ReactElement {
     <div className="player-top">
       <p
         role="note"
-        className="flex min-h-6 items-center justify-center bg-demo-banner px-3 text-center text-xs font-semibold text-demo-banner-text"
+        // Always 24 px, because `--player-top` counts on it: on a phone es and pt take two 12 px lines (T111)
+        className="flex h-6 items-center justify-center bg-demo-banner px-3 text-center text-[11px] font-semibold leading-3 text-demo-banner-text sm:text-xs sm:leading-4"
       >
         {t('text')}
       </p>

@@ -72,6 +72,8 @@ test('a side menu taller than the screen scrolls on its own, by mouse and by key
   await open(app, '/upcoming');
   const menu = app.locator(PLAYER_MENU);
   const last = menu.getByRole('button').last();
+  // The first load hides the menu (T106): a hover that retries meanwhile scrolls the page itself (T111)
+  await expect(app.getByRole('article').first()).toBeVisible();
   await scrollToEnd(app);
   await expect(last).not.toBeInViewport();
   const pageY = await app.evaluate(() => window.scrollY);
