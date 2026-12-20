@@ -1,0 +1,114 @@
+command:   node scripts/check-quality.ts
+timestamp: 2026-12-20T12:06:14.439Z
+commit:    8d38770
+exit code: 0
+------------------------------------------------------------
+[90m  [39m
+[1mAgent guidance[22m
+[90m  - Treat React Doctor diagnostics as starting hypotheses. Read the relevant code before confirming or suppressing each finding.[39m
+[90m  - For each group, decide true positive, false positive, or needs-human-review, then assign high/medium/low confidence.[39m
+[90m  - Do not suppress a finding without evidence from the file in question. Confidence requires code context.[39m
+[90m  - Understand the root cause before editing. Fix the underlying code instead of changing react-doctor config or suppressing rules unless explicitly asked.[39m
+[90m  - Investigate deeply where relevant: race conditions, security-sensitive flows, state propagation, multi-file refactors, and downstream dependency chains.[39m
+[90m  - Ignore pure style preferences, theoretical issues without real impact, missing features, and unrelated pre-existing code.[39m
+[90m  - Start with high-confidence fixes that preserve behavior. Leave low-confidence or product-dependent changes as notes.[39m
+[90m  - Run `npx react-doctor@latest --verbose --scope changed` before and after changes, plus relevant tests after each focused batch.[39m
+[90m  - When available, spawn subagents or isolated worktrees for independent rule families, then review and merge only the best safe fixes.[39m
+[90m  - Split unrelated, broad, or behavior-changing work into separate PRs/branches instead of one large cleanup.[39m
+[90m  - When one rule spans dozens of files (a migration-scale change), fix a representative sample first, confirm the recipe holds, and get the code owner's sign-off before changing the rest. Don't mass-fix a broad pattern in one unreviewed pass.[39m
+[90m  - For confirmed issues that cannot be fixed now, create GitHub issues with the rule, file/line, confidence, impact, and proposed fix.[39m
+[90m  - If a fix needs an API, UX, or architecture decision, stop and ask before editing.[39m
+
+[32m✔[39m Scanned 255 files in 9.4s
+
+[1mReact Doctor — web[22m
+[90mScore disabled by --no-score. Want something custom to your company? Contact us at https://react.doctor/enterprise.[39m
+
+[32m✔ No issues found![39m
+[90m  Full diagnostics written to /tmp/react-doctor-76b961ea-3e3c-4877-b88d-cae3eb7b56c8[39m
+
+[2m  ────────────────────────────────────────────────────────────[22m
+
+  [1mDocs:[22m [36mhttps://react.doctor/docs[39m
+[2m  Learn more about fixing issues, setting up CI/CD, and[22m
+[2m  configuring rules with a config file[22m
+
+  [1mGitHub:[22m [36mhttps://github.com/millionco/react-doctor[39m
+[2m  Report issues and star the repository![22m
+
+quality gate: react -> PASS
+
+  [2m┌────────────────────────────────────────────────────┐[22m
+  [2m│[22m [32m┌───────┐[39m                                          [2m│[22m
+  [2m│[22m [32m│ ◠ ◠ ◠ │[39m  NestJS Doctor                           [2m│[22m
+  [2m│[22m [32m│ ╰───╯ │[39m                                          [2m│[22m
+  [2m│[22m [32m└───────┘[39m                                          [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m100[39m / 100  [32m★★★★★[39m  [32mExcellent[39m                        [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m██████████████████████████████████████████████████[39m[2m[22m [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [33m⚠ 1 warning[39m  [36m● 4 info[39m  [2macross 3/100 files[22m  [2min 1.3s[22m [2m│[22m
+  [2m└────────────────────────────────────────────────────┘[22m
+
+[2m  Project: api | NestJS 11.2.14 | 11 modules[22m
+
+  [33m⚠[39m Synchronous I/O call 'readFileSync()' blocks the event loop.
+[2m    Use the async variant (e.g., readFile instead of readFileSync) with await.[22m
+[2m    /work/apps/api/bench/risk-analysis.ts: 62[22m
+
+  [36m●[39m Module 'ObservabilityModule' exports 'MetricsService' but no importing module uses it.[36m (4)[39m
+[2m    Remove the unused export or use the provider in an importing module.[22m
+[2m    /work/apps/api/src/observability/observability.module.ts: 9, 9[22m
+[2m    /work/apps/api/src/risk/risk.module.ts: 16, 16[22m
+
+quality gate: nest -> PASS
+quality gate: all checks passed
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 21, reused 21, downloaded 0, added 0
+Progress: resolved 51, reused 39, downloaded 0, added 0
+Progress: resolved 73, reused 42, downloaded 0, added 0
+Progress: resolved 102, reused 51, downloaded 0, added 0
+Progress: resolved 137, reused 86, downloaded 0, added 0
+Progress: resolved 171, reused 111, downloaded 0, added 0
+Progress: resolved 186, reused 126, downloaded 0, added 0
+Progress: resolved 190, reused 130, downloaded 0, added 0
+Progress: resolved 214, reused 154, downloaded 0, added 0
+Progress: resolved 237, reused 177, downloaded 0, added 0
+Progress: resolved 255, reused 195, downloaded 0, added 0
+ WARN  1 deprecated subdependencies found: @opentelemetry/sdk-trace-base@2.12.0
+Packages: +194
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 260, reused 200, downloaded 0, added 79
+Progress: resolved 260, reused 200, downloaded 0, added 194, done
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 35, reused 35, downloaded 0, added 0
+Progress: resolved 56, reused 56, downloaded 0, added 0
+Packages: +57
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 57, reused 57, downloaded 0, added 57, done
+⠋ Scanning...
+⠙ Parsing filei ██░░░░░░░░░░░░░░░░░░ 8/100
+⠙ Parsing files ███░░░░░░░░░░░░░░░░░ 17/100
+⠹ Parsing files █████░░░░░░░░░░░░░░░ 26/100
+⠹ Parsing files ███████░░░░░░░░░░░░░ 36/100
+⠸ Parsing files █████████░░░░░░░░░░░ 45/100
+⠸ Parsing files ███████████░░░░░░░░░ 55/100
+⠸ Parsing files █████████████░░░░░░░ 65/100
+⠼ Parsing files ███████████████░░░░░ 75/100
+⠼ Parsing files █████████████████░░░ 85/100
+⠴ Analyzinfiles
+⠴ Analyzing the 
+⠦ Analyzing the project
+⠧ Analyzing the project █░░░░░░░░░░░░░░░░░░░ 3/100
+⠧ Analyzing the project ████████░░░░░░░░░░░░ 42/100
+⠇ Running r the █░░░░░░░░░░░░░░░░░░░ 4/100
+⠇ Running rules ██░░░░░░░░░░░░░░░░░░ 10/100
+⠏ Running rules ████░░░░░░░░░░░░░░░░ 18/100
+⠏ Running rules █████░░░░░░░░░░░░░░░ 27/100
+⠋ Running rules ███████░░░░░░░░░░░░░ 36/100
+⠋ Running rules █████████░░░░░░░░░░░ 46/100
+⠙ Running rules ████████████░░░░░░░░ 59/100
+⠙ Running rules ██████████████░░░░░░ 72/100
+⠹ Running rules █████████████████░░░ 83/100
+✔ Scan complete

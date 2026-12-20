@@ -588,7 +588,7 @@ const SENT_PICK = {
 };
 
 describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T48)', () => {
-  it('computes the potential payout and limits it to three selections', async () => {
+  it('computes the potential payout and holds one selection of a match (D949)', async () => {
     const user = userEvent.setup();
     renderPage(<EventPage matchId="E-1" />);
     await screen.findByRole('heading', { name: /Lions vs Tigers/ });
@@ -599,16 +599,12 @@ describe('bet slip panel: the reserve -> debit flow and settle are unchanged (T4
     };
     await click(messages.market.match_winner, /Lions/);
     await click(TOTAL_GOALS, /Over 2\.5.*4\.00/);
-    expect(screen.getByText('$92.00')).toBeInTheDocument(); // 10.00 x 2.30 x 4.00
-    await click(messages.market.match_winner, /Draw/); // same market: replaces
+    // Another market of the same match replaces the pick: 10.00 x 4.00, never 2.30 x 4.00
+    expect(screen.getByText('$40.00')).toBeInTheDocument();
+    await click(CORRECT_SCORE, /1-0/);
     expect(
       within(screen.getByRole('list', { name: messages.slip.title })).getAllByRole('listitem'),
-    ).toHaveLength(2);
-    await click(CORRECT_SCORE, /1-0/);
-    await click(CORRECT_SCORE, /2-0/); // same market again: replaces, still 3
-    expect(
-      screen.queryByText(messages.slip.maxSelections.replace(/\{.*/, '')),
-    ).not.toBeInTheDocument();
+    ).toHaveLength(1);
   });
 
   it('CA-2: places an accepted bet through the BFF and the balance drops by the stake', async () => {

@@ -1,25 +1,18 @@
 'use client';
 
-import { CircleCheck, CircleX, Flag, Trash2 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { CircleCheck, CircleX, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState, type ReactElement } from 'react';
-import { DEFAULT_LOCALE, formatMoneyForLocale, isLocale } from 'i18n';
 import type { ReasonCode } from 'contracts';
 import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger } from 'ui';
 import { marketText, selectionText } from '../sportsbook/labels';
 import { useOddsText } from './format-odds';
-import { useOpenBetsStore } from './open-bets-store';
+import { OpenBets, useMoney } from './open-bets';
 import type { PlaceBetResult } from './place-bet';
 import { isValidStake, normalizeStake, potentialPayout, totalOdds } from './slip-math';
 import { MAX_SELECTIONS, useSlipStore, type SlipSelection } from './slip-store';
 import { useLoginGate } from '../player-auth/use-login-gate';
-import {
-  useFinishMatch,
-  useMatchById,
-  usePlaceBet,
-  useSessionPlayer,
-  useWallet,
-} from './use-betting';
+import { useMatchesById, usePlaceBet, useSessionPlayer, useWallet } from './use-betting';
 import { pickStatus, selectionOdds, type PickStatus } from './current-odds';
 
 type Feedback =
@@ -28,55 +21,78 @@ type Feedback =
   | { kind: 'error'; code: string }
   | { kind: 'finished' };
 
-function useMoney(): (amount: string, currency: string) => string {
-  const raw = useLocale();
-  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
-  return (amount, currency) => formatMoneyForLocale(amount, currency, locale);
+/** One pick of the slip. With several legs its remove button says which one it removes. */
+function SlipLeg({
+  selection,
+  status,
+  combo,
+}: {
+  selection: SlipSelection;
+  status: PickStatus | undefined;
+  combo: boolean;
+}): ReactElement {
+  const t = useTranslations();
+  const oddsText = useOddsText();
+  const remove = useSlipStore((state) => state.remove);
+  const removeName = combo
+    ? `${t('slip.remove')}: ${selection.eventName ?? selection.eventId}`
+    : t('slip.remove');
+  return (
+    <li className="flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm">
+      <span className="min-w-0">
+        {selection.eventName === undefined ? null : (
+          <span className="block truncate text-xs text-muted-foreground">
+            {selection.eventName}
+          </span>
+        )}
+        {marketText(t, selection.market)} · {selectionText(t, selection.market, selection.label)}{' '}
+        <strong className="text-success">{oddsText(selection.odds)}</strong>
+        {status === undefined || status === 'offered' ? null : (
+          <span role="status" className="block text-xs font-semibold text-warning">
+            {t(`slip.${status}`)}
+          </span>
+        )}
+      </span>
+      <Button
+        variant="ghost"
+        aria-label={removeName}
+        onClick={() => {
+          remove(selection.eventId, selection.market);
+        }}
+      >
+        <Trash2 aria-hidden={true} className="size-4" />
+      </Button>
+    </li>
+  );
 }
 
 function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] }): ReactElement {
   const t = useTranslations();
   const oddsText = useOddsText();
   const selections = useSlipStore((state) => state.selections);
-  const remove = useSlipStore((state) => state.remove);
+  const clear = useSlipStore((state) => state.clear);
+  const combo = selections.length > 1;
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        {t('slip.selectionCount', { count: selections.length })}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          {t('slip.selectionCount', { count: selections.length })}
+        </p>
+        <Button variant="ghost" onClick={clear}>
+          {t('slip.clear')}
+        </Button>
+      </div>
       <ul aria-label={t('slip.title')} className="my-2 space-y-2">
         {selections.map((selection, index) => (
-          <li
-            key={`${selection.eventId}-${selection.market}`}
-            className="flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"
-          >
-            <span className="min-w-0">
-              {selection.eventName === undefined ? null : (
-                <span className="block truncate text-xs text-muted-foreground">
-                  {selection.eventName}
-                </span>
-              )}
-              {marketText(t, selection.market)} ·{' '}
-              {selectionText(t, selection.market, selection.label)}{' '}
-              <strong className="text-success">{oddsText(selection.odds)}</strong>
-              {statuses[index] === undefined || statuses[index] === 'offered' ? null : (
-                <span role="status" className="block text-xs font-semibold text-warning">
-                  {t(`slip.${statuses[index]}`)}
-                </span>
-              )}
-            </span>
-            <Button
-              variant="ghost"
-              aria-label={t('slip.remove')}
-              onClick={() => {
-                remove(selection.eventId, selection.market);
-              }}
-            >
-              <Trash2 aria-hidden={true} className="size-4" />
-            </Button>
-          </li>
+          <SlipLeg
+            key={selection.eventId}
+            selection={selection}
+            status={statuses[index]}
+            combo={combo}
+          />
         ))}
       </ul>
+      {combo ? <p className="text-sm text-muted-foreground">{t('slip.accumulator')}</p> : null}
       <p>
         {t('slip.totalOdds')}: <strong>{oddsText(totalOdds(odds))}</strong>
       </p>
@@ -84,15 +100,19 @@ function SlipLines({ odds, statuses }: { odds: string[]; statuses: PickStatus[] 
   );
 }
 
+interface OddsChange {
+  eventId: string;
+  eventName: string | undefined;
+  market: string;
+  was: string;
+  now: string;
+}
+
 /**
  * The picks whose price moved since they were added (T67). Placing is blocked until the player accepts, so the
  * price they see is the price the bet is made at.
  */
-function OddsChanged({
-  changes,
-}: {
-  changes: { eventId: string; market: string; was: string; now: string }[];
-}): ReactElement | null {
+function OddsChanged({ changes }: { changes: OddsChange[] }): ReactElement | null {
   const t = useTranslations();
   const oddsText = useOddsText();
   const acceptOdds = useSlipStore((state) => state.acceptOdds);
@@ -102,7 +122,8 @@ function OddsChanged({
       <p className="font-bold">{t('slip.oddsChanged')}</p>
       <ul className="mt-1">
         {changes.map((change) => (
-          <li key={`${change.eventId}-${change.market}`}>
+          <li key={change.eventId}>
+            {change.eventName === undefined ? null : `${change.eventName} · `}
             {marketText(t, change.market)}: {oddsText(change.was)} →{' '}
             <strong>{oddsText(change.now)}</strong>
           </li>
@@ -121,21 +142,20 @@ function OddsChanged({
   );
 }
 
-/** How the slip compares with the match as it is now: gone or locked picks, and moved prices. */
-function useSlipCheck(
-  matchId: string,
-  selections: SlipSelection[],
-): {
+/** How each leg compares with its match as it is now: gone or locked picks, and moved prices. */
+function useSlipCheck(selections: SlipSelection[]): {
   statuses: PickStatus[];
-  changes: { eventId: string; market: string; was: string; now: string }[];
+  changes: OddsChange[];
 } {
-  const live = useMatchById(matchId);
-  const statuses = selections.map((selection) => pickStatus(live.data, selection));
+  const matches = useMatchesById(selections.map((selection) => selection.eventId));
+  const statuses = selections.map((selection, index) =>
+    pickStatus(matches[index]?.data, selection),
+  );
   const changes = selections.flatMap((selection, index) => {
-    const now = selectionOdds(live.data, selection);
-    return statuses[index] !== 'offered' || now === undefined || now === selection.odds
-      ? []
-      : [{ eventId: selection.eventId, market: selection.market, was: selection.odds, now }];
+    const now = selectionOdds(matches[index]?.data, selection);
+    if (statuses[index] !== 'offered' || now === undefined || now === selection.odds) return [];
+    const { eventId, eventName, market, odds } = selection;
+    return [{ eventId, eventName, market, was: odds, now }];
   });
   return { statuses, changes };
 }
@@ -167,23 +187,14 @@ function StakeField({ stake, valid }: { stake: string; valid: boolean }): ReactE
   );
 }
 
-/** What the slip holds too much of: it is full, or it has more than the one selection a bet takes (C2). */
-function SlipLimits({ full, count }: { full: boolean; count: number }): ReactElement {
+/** A fourth match was refused. */
+function FullNotice({ full }: { full: boolean }): ReactElement | null {
   const t = useTranslations();
-  return (
-    <>
-      {full ? (
-        <p role="status" className="text-warning">
-          {t('slip.maxSelections', { max: MAX_SELECTIONS })}
-        </p>
-      ) : null}
-      {count > 1 ? (
-        <p role="status" className="text-warning">
-          {t('slip.oneSelection')}
-        </p>
-      ) : null}
-    </>
-  );
+  return full ? (
+    <p role="status" className="text-warning">
+      {t('slip.maxSelections', { max: MAX_SELECTIONS })}
+    </p>
+  ) : null;
 }
 
 function BetSlip({
@@ -199,14 +210,13 @@ function BetSlip({
   const selections = useSlipStore((state) => state.selections);
   const stake = useSlipStore((state) => state.stake);
   const full = useSlipStore((state) => state.full);
-  const matchId = selections[0]?.eventId ?? '';
-  const placing = usePlaceBet(matchId, (result: PlaceBetResult) => {
+  const placing = usePlaceBet((result: PlaceBetResult) => {
     if (result.kind === 'accepted') onResult({ kind: 'accepted' });
     else if (result.kind === 'rejected')
       onResult({ kind: 'rejected', reasonCodes: result.reasonCodes });
     else onResult({ kind: 'error', code: result.code });
   });
-  const { statuses, changes } = useSlipCheck(matchId, selections);
+  const { statuses, changes } = useSlipCheck(selections);
   const offered = statuses.every((status) => status === 'offered');
   const odds = selections.map((selection) => selection.odds);
   // The field keeps what the player typed; everything below works on the Money string it means
@@ -214,7 +224,7 @@ function BetSlip({
   const payout = potentialPayout(amount, odds);
   const stakeOk = isValidStake(amount);
   const canPlace =
-    selections.length === 1 && stakeOk && !placing.isPending && offered && changes.length === 0;
+    selections.length > 0 && stakeOk && !placing.isPending && offered && changes.length === 0;
 
   return (
     <div>
@@ -223,7 +233,7 @@ function BetSlip({
       ) : (
         <SlipLines odds={odds} statuses={statuses} />
       )}
-      <SlipLimits full={full} count={selections.length} />
+      <FullNotice full={full} />
       <OddsChanged changes={changes} />
       <StakeField stake={stake} valid={stakeOk} />
       <p className="mt-2">
@@ -236,7 +246,8 @@ function BetSlip({
         disabled={!canPlace}
         onClick={() => {
           // A session that ended meanwhile sends the player to log in and back here
-          if (requireLogin()) {
+          const matchId = selections[0]?.eventId;
+          if (matchId !== undefined && requireLogin()) {
             const key = useSlipStore.getState().attemptKey();
             placing.mutate({ key, matchId, stake: amount, selections });
           }
@@ -283,80 +294,6 @@ function FeedbackBanner({ feedback }: { feedback: Feedback | null }): ReactEleme
   );
 }
 
-function FinishMatchButton({
-  matchId,
-  onFinished,
-}: {
-  matchId: string;
-  onFinished: (feedback: Feedback) => void;
-}): ReactElement {
-  const t = useTranslations();
-  const finish = useFinishMatch(matchId, () => {
-    onFinished({ kind: 'finished' });
-  });
-  return (
-    <Button
-      className="mt-2"
-      variant="secondary"
-      disabled={finish.isPending}
-      onClick={() => {
-        finish.mutate();
-      }}
-    >
-      <Flag aria-hidden={true} className="size-4" />
-      {finish.isPending ? t('player.finishing') : t('player.finishMatch')}
-    </Button>
-  );
-}
-
-/** Open bets of this browser, grouped by match; finishing a match settles its tickets (spec 004, unchanged). */
-function OpenBets({
-  currency,
-  onFinished,
-}: {
-  currency: string;
-  onFinished: (feedback: Feedback) => void;
-}): ReactElement {
-  const t = useTranslations();
-  const money = useMoney();
-  const bets = useOpenBetsStore((state) => state.bets);
-  const matchIds = [...new Set(bets.map((bet) => bet.matchId))];
-  return (
-    <section aria-labelledby="open-bets-title">
-      <h2 id="open-bets-title" className="text-base font-bold">
-        {t('player.openBets')}
-      </h2>
-      {bets.length === 0 ? (
-        <p className="text-muted-foreground">{t('player.noOpenBets')}</p>
-      ) : (
-        matchIds.map((matchId) => {
-          const ofMatch = bets.filter((bet) => bet.matchId === matchId);
-          return (
-            <div key={matchId} className="mt-2">
-              {ofMatch[0]?.matchName === undefined ? null : (
-                <p className="text-xs text-muted-foreground">{ofMatch[0].matchName}</p>
-              )}
-              <ul className="space-y-1 text-sm">
-                {ofMatch.map((bet) => (
-                  <li key={bet.reserveId}>
-                    {t('player.betLine', {
-                      stake: money(bet.stake, currency),
-                      selections: bet.selections
-                        .map((s) => selectionText(t, s.market, s.label))
-                        .join(' + '),
-                    })}
-                  </li>
-                ))}
-              </ul>
-              <FinishMatchButton matchId={matchId} onFinished={onFinished} />
-            </div>
-          );
-        })
-      )}
-    </section>
-  );
-}
-
 /**
  * The bet slip: tabs Slip / My bets over the same reserve -> debit and settle flow as before (T48 only
  * moved it). On desktop it is the right panel, on mobile the bottom sheet (see `SportsbookFrame`).
@@ -383,7 +320,12 @@ export function SlipPanel(): ReactElement {
           <BetSlip currency={currency} onResult={setFeedback} />
         </TabsContent>
         <TabsContent value="bets">
-          <OpenBets currency={currency} onFinished={setFeedback} />
+          <OpenBets
+            currency={currency}
+            onFinished={() => {
+              setFeedback({ kind: 'finished' });
+            }}
+          />
         </TabsContent>
       </Tabs>
     </div>

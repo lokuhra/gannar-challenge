@@ -1,0 +1,319 @@
+command:   scripts\pnpm.cmd --filter web test test/legs.test.tsx
+timestamp: 2026-12-20T12:03:24.169Z
+commit:    8d38770
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run test/legs.test.tsx
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/legs.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 2069[2mms[22m[39m
+   [31m❯[39m history of an accumulator [2m(3)[22m
+[31m     [31m×[31m lists every leg with its teams, selection and odds[39m[33m 1050[2mms[22m[39m
+[31m     [31m×[31m keeps who hosted when the bet was made, after the next cycle swapped home and away[39m[33m 1006[2mms[22m[39m
+     [32m✓[39m shows the match id while the teams cannot be read[32m 5[2mms[22m[39m
+   [32m✓[39m finishing the matches of an accumulator [2m(1)[22m
+     [32m✓[39m settles only the bets on exactly those matches, whatever the order of their legs[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 12:03:19
+[2m   Duration [22m 3.82s[2m (tests 56%, transform 18%, import 11%, environment 11%, setup 4%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run test/legs.test.tsx`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797768199818 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/legs.test.tsx[2m > [22mhistory of an accumulator[2m > [22mlists every leg with its teams, selection and odds
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: /^Lions vs Tigers · .*Home.*1\.80/. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<ul[31m
+      [33mclass[31m=[32m"divide-y divide-border"[31m
+    [36m>[31m
+      [36m<li[31m
+        [33mclass[31m=[32m"flex items-center justify-between gap-3 py-3"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"min-w-0"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"truncate text-sm font-semibold"[31m
+          [36m>[31m
+            [0mAccumulator · 2 selections[0m
+          [36m</p>[31m
+          [36m<ul[31m
+            [33mclass[31m=[32m"my-1 space-y-0.5 text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [36m<li>[31m
+              [0mLM-05[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Home[0m
+              [0m · [0m
+              [0m1.80[0m
+            [36m</li>[31m
+            [36m<li>[31m
+              [0mLM-06[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Draw[0m
+              [0m · [0m
+              [0m3.60[0m
+            [36m</li>[31m
+          [36m</ul>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mStake[0m
+            [0m [0m
+            [0m$10.00[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"shrink-0 text-right"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-sm font-semibold"[31m
+          [36m>[31m
+            [0mPlaced[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mPotential payout $64.80[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</li>[31m
+    [36m</ul>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<ul[31m
+      [33mclass[31m=[32m"divide-y divide-border"[31m
+    [36m>[31m
+      [36m<li[31m
+        [33mclass[31m=[32m"flex items-center justify-between gap-3 py-3"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"min-w-0"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"truncate text-sm font-semibold"[31m
+          [36m>[31m
+            [0mAccumulator · 2 selections[0m
+          [36m</p>[31m
+          [36m<ul[31m
+            [33mclass[31m=[32m"my-1 space-y-0.5 text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [36m<li>[31m
+              [0mLM-05[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Home[0m
+              [0m · [0m
+              [0m1.80[0m
+            [36m</li>[31m
+            [36m<li>[31m
+              [0mLM-06[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Draw[0m
+              [0m · [0m
+              [0m3.60[0m
+            [36m</li>[31m
+          [36m</ul>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mStake[0m
+            [0m [0m
+            [0m$10.00[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"shrink-0 text-right"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-sm font-semibold"[31m
+          [36m>[31m
+            [0mPlaced[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mPotential payout $64.80[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</li>[31m
+    [36m</ul>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/legs.test.tsx:[2m83:25[22m[39m
+    [90m 81|[39m     [34mrenderList[39m()[33m;[39m
+    [90m 82|[39m     expect(screen.getByText('Accumulator · 2 selections')).toBeInTheDo…
+    [90m 83|[39m     expect(await screen.findByText(/^Lions vs Tigers · .*Home.*1\.80/)…
+    [90m   |[39m                         [31m^[39m
+    [90m 84|[39m     expect(await screen.findByText(/^Bears vs Wolves · .*Draw.*3\.60/)…
+    [90m 85|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/legs.test.tsx[2m > [22mhistory of an accumulator[2m > [22mkeeps who hosted when the bet was made, after the next cycle swapped home and away
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: /^Lions vs Tigers · /. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<ul[31m
+      [33mclass[31m=[32m"divide-y divide-border"[31m
+    [36m>[31m
+      [36m<li[31m
+        [33mclass[31m=[32m"flex items-center justify-between gap-3 py-3"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"min-w-0"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"truncate text-sm font-semibold"[31m
+          [36m>[31m
+            [0mAccumulator · 2 selections[0m
+          [36m</p>[31m
+          [36m<ul[31m
+            [33mclass[31m=[32m"my-1 space-y-0.5 text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [36m<li>[31m
+              [0mLM-05[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Home[0m
+              [0m · [0m
+              [0m1.80[0m
+            [36m</li>[31m
+            [36m<li>[31m
+              [0mLM-06[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Draw[0m
+              [0m · [0m
+              [0m3.60[0m
+            [36m</li>[31m
+          [36m</ul>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mStake[0m
+            [0m [0m
+            [0m$10.00[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"shrink-0 text-right"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-sm font-semibold"[31m
+          [36m>[31m
+            [0mPlaced[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mPotential payout $64.80[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</li>[31m
+    [36m</ul>[31m
+  [36m</div>[31m
+[36m</body>[31m
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<ul[31m
+      [33mclass[31m=[32m"divide-y divide-border"[31m
+    [36m>[31m
+      [36m<li[31m
+        [33mclass[31m=[32m"flex items-center justify-between gap-3 py-3"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"min-w-0"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"truncate text-sm font-semibold"[31m
+          [36m>[31m
+            [0mAccumulator · 2 selections[0m
+          [36m</p>[31m
+          [36m<ul[31m
+            [33mclass[31m=[32m"my-1 space-y-0.5 text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [36m<li>[31m
+              [0mLM-05[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Home[0m
+              [0m · [0m
+              [0m1.80[0m
+            [36m</li>[31m
+            [36m<li>[31m
+              [0mLM-06[0m
+              [0m · [0m
+              [0mMatch winner[0m
+              [0m · Draw[0m
+              [0m · [0m
+              [0m3.60[0m
+            [36m</li>[31m
+          [36m</ul>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mStake[0m
+            [0m [0m
+            [0m$10.00[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"shrink-0 text-right"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-sm font-semibold"[31m
+          [36m>[31m
+            [0mPlaced[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mPotential payout $64.80[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</li>[31m
+    [36m</ul>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/legs.test.tsx:[2m90:25[22m[39m
+    [90m 88|[39m     [34mstubMatches[39m([34m1[39m)[33m;[39m
+    [90m 89|[39m     [34mrenderList[39m()[33m;[39m
+    [90m 90|[39m     expect(await screen.findByText(/^Lions vs Tigers · /)).toBeInTheDo…
+    [90m   |[39m                         [31m^[39m
+    [90m 91|[39m     expect(await screen.findByText(/^Bears vs Wolves · /)).toBeInTheDo…
+    [90m 92|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

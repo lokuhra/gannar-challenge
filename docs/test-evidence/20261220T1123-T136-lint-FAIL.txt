@@ -1,0 +1,28 @@
+command:   scripts\pnpm.cmd -r lint && scripts\pnpm.cmd lint
+timestamp: 2026-12-20T11:23:05.165Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/web/features/betting/slip-panel.tsx
+. lint:    24:1  error  Function 'SlipLines' has too many lines (61). Maximum allowed is 60  max-lines-per-function
+. lint:   174:1  error  Function 'BetSlip' has too many lines (62). Maximum allowed is 60    max-lines-per-function
+. lint: /work/apps/web/features/betting/use-betting.ts
+. lint:   46:38  error  Missing return type on function  @typescript-eslint/explicit-function-return-type
+. lint: /work/apps/web/lib/player/handlers.ts
+. lint:   633:8  error  Async function 'handleSettle' has too many lines (64). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/test/backoffice/decisions.test.tsx
+. lint:   101:51  error  Arrow function has too many lines (81). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/test/betting-logic.test.ts
+. lint:   113:56  error  Arrow function has too many lines (61). Maximum allowed is 60  max-lines-per-function
+. lint: ✖ 6 problems (6 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

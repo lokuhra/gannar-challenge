@@ -1,6 +1,6 @@
 import { EventIdSchema, MoneySchema, PlayerIdSchema, ReserveIdSchema } from 'contracts';
 import { z } from 'zod';
-import { MAX_PICKS, PickSchema } from '../../features/betting/bff-schemas';
+import { LegSchema, MAX_PICKS } from '../../features/betting/bff-schemas';
 import { sign, verify } from './signing';
 
 /**
@@ -13,7 +13,7 @@ export const TicketSchema = z.strictObject({
   matchId: EventIdSchema,
   stake: MoneySchema,
   potentialPayout: MoneySchema,
-  picks: z.array(PickSchema).min(1).max(MAX_PICKS),
+  picks: z.array(LegSchema).min(1).max(MAX_PICKS),
   /** Tickets of T47a carry the moment of the bet; it is read and ignored (the API names the instance, D137, D140). */
   placedAt: z.string().optional(),
 });

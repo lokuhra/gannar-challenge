@@ -62,8 +62,12 @@ let accountCounter = 0;
 export async function loginAsNewPlayer(page: Page): Promise<string> {
   const username = `e2e-${String(test.info().workerIndex)}-${String(accountCounter)}`;
   accountCounter += 1;
+  // Each setup login has an address of its own: the BFF allows 20 a minute per address, and a whole run
+  // signs in more often than that.
+  const address = `198.18.${String(test.info().workerIndex % 256)}.${String(accountCounter % 256)}`;
   const response = await page.request.post('/api/player/login', {
     data: { username, password: DEMO_PASSWORD },
+    headers: { 'x-forwarded-for': address },
   });
   expect(response.status()).toBe(200);
   return username;

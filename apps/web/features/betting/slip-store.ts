@@ -29,7 +29,7 @@ interface SlipState {
   attemptKey: () => string;
   /** The attempt got a final answer: the next one is a new bet. */
   endAttempt: () => void;
-  /** Click on an odd: adds, replaces the pick of the same market, removes the same pick, or says it is full. */
+  /** Click on an odd: adds, replaces the pick of the same match, removes the same pick, or says it is full. */
   toggle: (selection: SlipSelection) => 'added' | 'removed' | 'full';
   remove: (eventId: string, market: string) => void;
   /** The player accepted a new price for a pick (T67): the slip holds it from now on. */
@@ -57,17 +57,14 @@ function toggled(
     full: false,
     betKey: null,
   });
-  // A bet names one match (spec 004): a pick of another match starts a new slip (D917), and so does one of
-  // another fixture of the same id (T124).
+  // One selection per match (D949): a pick of a match already held replaces that leg, also one of another
+  // fixture of the same id (T124).
+  const existing = current.find((item) => item.eventId === selection.eventId);
   if (
-    current.some(
-      (item) => item.eventId !== selection.eventId || item.startsAt !== selection.startsAt,
-    )
+    existing?.startsAt === selection.startsAt &&
+    sameMarket(existing, selection) &&
+    existing.selectionId === selection.selectionId
   ) {
-    return { result: 'added', patch: changed([selection]) };
-  }
-  const existing = current.find((item) => sameMarket(item, selection));
-  if (existing?.selectionId === selection.selectionId) {
     return { result: 'removed', patch: changed(current.filter((item) => item !== existing)) };
   }
   if (existing) {

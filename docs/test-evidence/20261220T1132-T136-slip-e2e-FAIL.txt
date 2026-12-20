@@ -1,0 +1,92 @@
+command:   scripts\pnpm.cmd --filter web exec env E2E_SAVE_SCREENS=1 playwright test e2e/slip-combo.spec.ts e2e/slip-gone-pick.spec.ts --project=en
+timestamp: 2026-12-20T11:32:51.678Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+
+Running 5 tests using 1 worker
+
+  ✘  1 [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 1280 px (11.9s)
+  ✘  2 [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 390 px (11.5s)
+  ✓  3 [en] › e2e/slip-gone-pick.spec.ts:19:1 › a pick that is no longer offered blocks Place bet and can be removed (6.2s)
+  ✓  4 [en] › e2e/slip-gone-pick.spec.ts:41:1 › a pick whose id now plays another fixture blocks Place bet (T124) (6.2s)
+  ✓  5 [en] › e2e/slip-gone-pick.spec.ts:64:1 › the BFF refuses a gone pick, another fixture and an unseen price, and moves no money (616ms)
+
+
+  1) [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 1280 px 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Bet slip' }).getByRole('listitem')
+    Expected: 2
+    Received: 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('list', { name: 'Bet slip' }).getByRole('listitem') with timeout 10000ms
+      - waiting for getByRole('list', { name: 'Bet slip' }).getByRole('listitem')
+        24 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      32 |     if (isPhone) await app.locator('#bet-slip').click();
+      33 |     const legs = app.getByRole('list', { name: t('slip.title') }).getByRole('listitem');
+    > 34 |     await expect(legs).toHaveCount(2);
+         |                        ^
+      35 |     await expect(app.getByText(t('slip.accumulator'))).toBeVisible();
+      36 |     await app.getByLabel(t('slip.stakeLabel'), { exact: true }).fill('10');
+      37 |     await app.screenshot({ path: `${screensDir('T136-screens')}/slip-combo-${String(width)}.png` });
+        at /work/apps/web/e2e/slip-combo.spec.ts:34:24
+
+    Error Context: e2e/.results/slip-combo-an-accumulator--a8d21-aced-and-settled-at-1280-px-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/slip-combo-an-accumulator--a8d21-aced-and-settled-at-1280-px-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/slip-combo-an-accumulator--a8d21-aced-and-settled-at-1280-px-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 390 px 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Bet slip' }).getByRole('listitem')
+    Expected: 2
+    Received: 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('list', { name: 'Bet slip' }).getByRole('listitem') with timeout 10000ms
+      - waiting for getByRole('list', { name: 'Bet slip' }).getByRole('listitem')
+        24 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      32 |     if (isPhone) await app.locator('#bet-slip').click();
+      33 |     const legs = app.getByRole('list', { name: t('slip.title') }).getByRole('listitem');
+    > 34 |     await expect(legs).toHaveCount(2);
+         |                        ^
+      35 |     await expect(app.getByText(t('slip.accumulator'))).toBeVisible();
+      36 |     await app.getByLabel(t('slip.stakeLabel'), { exact: true }).fill('10');
+      37 |     await app.screenshot({ path: `${screensDir('T136-screens')}/slip-combo-${String(width)}.png` });
+        at /work/apps/web/e2e/slip-combo.spec.ts:34:24
+
+    Error Context: e2e/.results/slip-combo-an-accumulator--8582e-laced-and-settled-at-390-px-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/slip-combo-an-accumulator--8582e-laced-and-settled-at-390-px-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/slip-combo-an-accumulator--8582e-laced-and-settled-at-390-px-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 1280 px 
+    [en] › e2e/slip-combo.spec.ts:23:3 › an accumulator of two matches is placed and settled at 390 px 
+  3 passed (1.6m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: env E2E_SAVE_SCREENS=1 playwright test e2e/slip-combo.spec.ts e2e/slip-gone-pick.spec.ts --project=en

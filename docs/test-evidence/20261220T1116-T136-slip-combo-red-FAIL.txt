@@ -1,0 +1,833 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/slip-combo.test.tsx test/player/combo.test.ts test/legs.test.tsx
+timestamp: 2026-12-20T11:16:58.795Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/combo.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 66[2mms[22m[39m
+   [31m❯[39m BFF: placing an accumulator [2m(9)[22m
+[31m     [31m×[31m reserves one bet with a selection per match and a payout from the server odds[39m[32m 39[2mms[22m[39m
+     [32m✓[39m refuses two legs of one match and reserves nothing[32m 3[2mms[22m[39m
+     [32m✓[39m refuses the same leg twice and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a match outside the catalogue and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a first leg that is not the named match and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses four legs and reserves nothing[32m 4[2mms[22m[39m
+[31m     [31m×[31m refuses the whole bet when the second leg has {"odds":"9.00"}[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m refuses the whole bet when the second leg has {"startsAt":"2026-12-16T20:00:00.000Z"}[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m refuses the whole bet when the second leg has {"selectionId":"gone"}[39m[32m 2[2mms[22m[39m
+   [31m❯[39m BFF: settling an accumulator [2m(2)[22m
+[31m     [31m×[31m pays when every leg wins[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m loses when one leg loses, even if another match wins the same selection[39m[32m 1[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/legs.test.tsx [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 53[2mms[22m[39m
+   [31m❯[39m history of an accumulator [2m(1)[22m
+[31m     [31m×[31m lists every leg with its match, selection and odds[39m[32m 45[2mms[22m[39m
+   [31m❯[39m finishing the matches of an accumulator [2m(1)[22m
+[31m     [31m×[31m settles only the bets on exactly those matches, whatever the order of their legs[39m[32m 5[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/slip-combo.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 178[2mms[22m[39m
+   [31m❯[39m slip store: an accumulator of different matches [2m(2)[22m
+[31m     [31m×[31m adds up to three matches and refuses a fourth[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m never holds two picks of one match: the new one replaces it, also in a full slip[39m[32m 3[2mms[22m[39m
+   [31m❯[39m bet slip: accumulator [2m(2)[22m
+[31m     [31m×[31m shows the legs with their match, the combined odds and the payout, and places them all[39m[32m 118[2mms[22m[39m
+[31m     [31m×[31m removes one leg by name and clears the slip[39m[32m 47[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m12 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 11:16:55
+[2m   Duration [22m 2.68s[2m (transform 32%, environment 26%, import 25%, setup 11%, tests 5%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/slip-combo.test.tsx test/player/combo.test.ts test/legs.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797765415478 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 12 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/legs.test.tsx[2m > [22mhistory of an accumulator[2m > [22mlists every leg with its match, selection and odds
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: Accumulator · 2 selections. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<ul[31m
+      [33mclass[31m=[32m"divide-y divide-border"[31m
+    [36m>[31m
+      [36m<li[31m
+        [33mclass[31m=[32m"flex items-center justify-between gap-3 py-3"[31m
+      [36m>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"min-w-0"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"truncate text-sm font-semibold"[31m
+          [36m>[31m
+            [0mMatch winner[0m
+            [0m +1[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mStake[0m
+            [0m [0m
+            [0m$10.00[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"shrink-0 text-right"[31m
+        [36m>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-sm font-semibold"[31m
+          [36m>[31m
+            [0mPlaced[0m
+          [36m</p>[31m
+          [36m<p[31m
+            [33mclass[31m=[32m"text-xs text-muted-foreground"[31m
+          [36m>[31m
+            [0mPotential payout $64.80[0m
+          [36m</p>[31m
+        [36m</div>[31m
+      [36m</li>[31m
+    [36m</ul>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/legs.test.tsx:[2m44:19[22m[39m
+    [90m 42|[39m       [33m<[39m[33m/[39m[33mNextIntlClientProvider[39m[33m>[39m[33m,[39m
+    [90m 43|[39m     )[33m;[39m
+    [90m 44|[39m     expect(screen.getByText('Accumulator · 2 selections')).toBeInTheDo…
+    [90m   |[39m                   [31m^[39m
+    [90m 45|[39m     expect(screen.getByText(/LM-05 · .*Home.*1\.80/)).toBeInTheDocumen…
+    [90m 46|[39m     expect(screen.getByText(/LM-06 · .*Draw.*3\.60/)).toBeInTheDocumen…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/legs.test.tsx[2m > [22mfinishing the matches of an accumulator[2m > [22msettles only the bets on exactly those matches, whatever the order of their legs
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { matchId: 'LM-05', …(1) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "matchId": "LM-05",[39m
+[32m-     "tickets": [[39m
+[32m-       "ticket-R-2",[39m
+[32m-       "ticket-R-3",[39m
+[32m-     ],[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/legs.test.tsx:[2m86:20[22m[39m
+    [90m 84|[39m       [34mopen[39m([32m'R-3'[39m[33m,[39m [[32m'LM-05'[39m[33m,[39m [32m'LM-06'[39m])[33m,[39m
+    [90m 85|[39m     ])[33m;[39m
+    [90m 86|[39m     expect(bodies).toEqual([{ matchId: 'LM-05', tickets: ['ticket-R-2'…
+    [90m   |[39m                    [31m^[39m
+    [90m 87|[39m     vi[33m.[39m[34munstubAllGlobals[39m()[33m;[39m
+    [90m 88|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-combo.test.tsx[2m > [22mslip store: an accumulator of different matches[2m > [22madds up to three matches and refuses a fourth
+[31m[1mAssertionError[22m: expected 'added' to be 'full' // Object.is equality[39m
+
+Expected: [32m"full"[39m
+Received: [31m"added"[39m
+
+[36m [2m❯[22m test/slip-combo.test.tsx:[2m85:34[22m[39m
+    [90m 83|[39m     [34mexpect[39m([34mtoggle[39m([34mleg[39m([32m'LM-02'[39m)))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m 84|[39m     [34mexpect[39m([34mtoggle[39m([34mleg[39m([32m'LM-03'[39m)))[33m.[39m[34mtoBe[39m([32m'added'[39m)[33m;[39m
+    [90m 85|[39m     [34mexpect[39m([34mtoggle[39m([34mleg[39m([32m'LM-04'[39m)))[33m.[39m[34mtoBe[39m([32m'full'[39m)[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 86|[39m     expect(legIds()).toEqual(['LM-01:home', 'LM-02:home', 'LM-03:home'…
+    [90m 87|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-combo.test.tsx[2m > [22mslip store: an accumulator of different matches[2m > [22mnever holds two picks of one match: the new one replaces it, also in a full slip
+[31m[1mAssertionError[22m: expected [ 'LM-02:over' ] to deeply equal [ 'LM-01:home', 'LM-02:over', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "LM-01:home",[39m
+[2m    "LM-02:over",[22m
+[32m-   "LM-03:home",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/slip-combo.test.tsx:[2m93:22[22m[39m
+    [90m 91|[39m     [35mfor[39m ([35mconst[39m id [35mof[39m [[32m'LM-01'[39m[33m,[39m [32m'LM-02'[39m[33m,[39m [32m'LM-03'[39m]) [34mtoggle[39m([34mleg[39m(id))[33m;[39m
+    [90m 92|[39m     expect(toggle({ ...leg('LM-02'), market: 'total_goals', selectionI…
+    [90m 93|[39m     expect(legIds()).toEqual(['LM-01:home', 'LM-02:over', 'LM-03:home'…
+    [90m   |[39m                      [31m^[39m
+    [90m 94|[39m     expect(toggle({ ...leg('LM-02'), market: 'total_goals', selectionI…
+    [90m 95|[39m     [34mexpect[39m([34mlegIds[39m())[33m.[39m[34mtoEqual[39m([[32m'LM-01:home'[39m[33m,[39m [32m'LM-03:home'[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-combo.test.tsx[2m > [22mbet slip: accumulator[2m > [22mshows the legs with their match, the combined odds and the payout, and places them all
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Match LM-05. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"space-y-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mdir[39m=[32m"ltr"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-orientation[39m=[32m"horizontal"[39m
+          [33mclass[39m=[32m"inline-flex gap-1 rounded-md bg-secondary p-1 w-full"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mrole[39m=[32m"tablist"[39m
+          [33mstyle[39m=[32m"outline: medium;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_0_-content-slip"[39m
+            [33maria-selected[39m=[32m"true"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"active"[39m
+            [33mid[39m=[32m"radix-_r_0_-trigger-slip"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSlip[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_0_-content-bets"[39m
+            [33maria-selected[39m=[32m"false"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"inactive"[39m
+            [33mid[39m=[32m"radix-_r_0_-trigger-bets"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMy bets[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_0_-trigger-slip"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"active"[39m
+          [33mid[39m=[32m"radix-_r_0_-content-slip"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mstyle[39m=[32m"animation-duration: 0s;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+            [36m>[39m
+              [0m1 selection[0m
+            [36m</p>[39m
+            [36m<ul[39m
+              [33maria-label[39m=[32m"Bet slip"[39m
+              [33mclass[39m=[32m"my-2 space-y-2"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"min-w-0"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"block truncate text-xs text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMatch LM-06[0m
+                  [36m</span>[39m
+                  [0mMatch winner[0m
+                  [0m ·[0m
+                  [0m [0m
+                  [0mDraw[0m
+                  [0m [0m
+                  [36m<strong[39m
+                    [33mclass[39m=[32m"text-success"[39m
+                  [36m>[39m
+                    [0m3.60[0m
+                  [36m</strong>[39m
+                [36m</span>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove selection"[39m
+                  [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-ghost"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-trash lucide-trash-2 size-4"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"24"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"24"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M10 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M14 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M3 6h18"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+            [36m<p>[39m
+              [0mTotal odds[0m
+              [0m: [0m
+              [36m<strong>[39m
+                [0m3.60[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"mt-3 block text-sm font-semibold"[39m
+              [33mfor[39m=[32m"stake"[39m
+            [36m>[39m
+              [0mStake[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"gnr-input"[39m
+              [33mid[39m=[32m"stake"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mvalue[39m=[32m"10.00"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mt-2"[39m
+            [36m>[39m
+              [0mPotential payout[0m
+              [0m:[0m
+              [0m [0m
+              [36m<strong>[39m
+                [0m$36.00[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-primary gnr-btn-lg mt-3 w-full"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPlace bet[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_0_-trigger-bets"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"inactive"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"radix-_r_0_-content-bets"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/slip-combo.test.tsx:[2m107:19[22m[39m
+    [90m105|[39m   it('shows the legs with their match, the combined odds and the payou…
+    [90m106|[39m     [34mrenderSlip[39m()[33m;[39m
+    [90m107|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m'Match LM-05'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m108|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m([32m'Match LM-06'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m109|[39m     [34mexpect[39m(screen[33m.[39m[34mgetByText[39m(en[33m.[39mslip[33m.[39maccumulator))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/slip-combo.test.tsx[2m > [22mbet slip: accumulator[2m > [22mremoves one leg by name and clears the slip
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an accessible element with the role "button" and name "Remove selection: Match LM-05"
+
+Here are the accessible roles:
+
+  tablist:
+
+  Name "":
+  [36m<div[39m
+    [33maria-orientation[39m=[32m"horizontal"[39m
+    [33mclass[39m=[32m"inline-flex gap-1 rounded-md bg-secondary p-1 w-full"[39m
+    [33mdata-orientation[39m=[32m"horizontal"[39m
+    [33mrole[39m=[32m"tablist"[39m
+    [33mstyle[39m=[32m"outline: medium;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  tab:
+
+  Name "Slip":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"radix-_r_3_-content-slip"[39m
+    [33maria-selected[39m=[32m"true"[39m
+    [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+    [33mdata-orientation[39m=[32m"horizontal"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"active"[39m
+    [33mid[39m=[32m"radix-_r_3_-trigger-slip"[39m
+    [33mrole[39m=[32m"tab"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "My bets":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"radix-_r_3_-content-bets"[39m
+    [33maria-selected[39m=[32m"false"[39m
+    [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+    [33mdata-orientation[39m=[32m"horizontal"[39m
+    [33mdata-radix-collection-item[39m=[32m""[39m
+    [33mdata-state[39m=[32m"inactive"[39m
+    [33mid[39m=[32m"radix-_r_3_-trigger-bets"[39m
+    [33mrole[39m=[32m"tab"[39m
+    [33mtabindex[39m=[32m"-1"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  tabpanel:
+
+  Name "Slip":
+  [36m<div[39m
+    [33maria-labelledby[39m=[32m"radix-_r_3_-trigger-slip"[39m
+    [33mclass[39m=[32m"mt-4 outline-none"[39m
+    [33mdata-orientation[39m=[32m"horizontal"[39m
+    [33mdata-state[39m=[32m"active"[39m
+    [33mid[39m=[32m"radix-_r_3_-content-slip"[39m
+    [33mrole[39m=[32m"tabpanel"[39m
+    [33mstyle[39m=[32m"animation-duration: 0s;"[39m
+    [33mtabindex[39m=[32m"0"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p[39m
+    [33mclass[39m=[32m"mt-2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  list:
+
+  Name "Bet slip":
+  [36m<ul[39m
+    [33maria-label[39m=[32m"Bet slip"[39m
+    [33mclass[39m=[32m"my-2 space-y-2"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  listitem:
+
+  Name "":
+  [36m<li[39m
+    [33mclass[39m=[32m"flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  [36m<strong[39m
+    [33mclass[39m=[32m"text-success"[39m
+  [36m/>[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  Name "":
+  [36m<strong />[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Remove selection":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Remove selection"[39m
+    [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-ghost"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Place bet":
+  [36m<button[39m
+    [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-primary gnr-btn-lg mt-3 w-full"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Stake":
+  [36m<input[39m
+    [33maria-invalid[39m=[32m"false"[39m
+    [33mclass[39m=[32m"gnr-input"[39m
+    [33mid[39m=[32m"stake"[39m
+    [33minputmode[39m=[32m"decimal"[39m
+    [33mvalue[39m=[32m"10.00"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"space-y-3"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mdata-orientation[39m=[32m"horizontal"[39m
+        [33mdir[39m=[32m"ltr"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33maria-orientation[39m=[32m"horizontal"[39m
+          [33mclass[39m=[32m"inline-flex gap-1 rounded-md bg-secondary p-1 w-full"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mrole[39m=[32m"tablist"[39m
+          [33mstyle[39m=[32m"outline: medium;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_3_-content-slip"[39m
+            [33maria-selected[39m=[32m"true"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"active"[39m
+            [33mid[39m=[32m"radix-_r_3_-trigger-slip"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mSlip[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33maria-controls[39m=[32m"radix-_r_3_-content-bets"[39m
+            [33maria-selected[39m=[32m"false"[39m
+            [33mclass[39m=[32m"rounded-sm px-3 py-1.5 text-sm font-medium text-foreground-alt outline-none focus-visible:outline-1 focus-visible:outline-ring hover:bg-secondary-hover hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-foreground data-[state=active]:hover:brightness-125 flex-1"[39m
+            [33mdata-orientation[39m=[32m"horizontal"[39m
+            [33mdata-radix-collection-item[39m=[32m""[39m
+            [33mdata-state[39m=[32m"inactive"[39m
+            [33mid[39m=[32m"radix-_r_3_-trigger-bets"[39m
+            [33mrole[39m=[32m"tab"[39m
+            [33mtabindex[39m=[32m"-1"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mMy bets[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_3_-trigger-slip"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"active"[39m
+          [33mid[39m=[32m"radix-_r_3_-content-slip"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mstyle[39m=[32m"animation-duration: 0s;"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+            [36m>[39m
+              [0m1 selection[0m
+            [36m</p>[39m
+            [36m<ul[39m
+              [33maria-label[39m=[32m"Bet slip"[39m
+              [33mclass[39m=[32m"my-2 space-y-2"[39m
+            [36m>[39m
+              [36m<li[39m
+                [33mclass[39m=[32m"flex items-center justify-between gap-2 rounded-lg bg-secondary p-2 text-sm"[39m
+              [36m>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"min-w-0"[39m
+                [36m>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"block truncate text-xs text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMatch LM-06[0m
+                  [36m</span>[39m
+                  [0mMatch winner[0m
+                  [0m ·[0m
+                  [0m [0m
+                  [0mDraw[0m
+                  [0m [0m
+                  [36m<strong[39m
+                    [33mclass[39m=[32m"text-success"[39m
+                  [36m>[39m
+                    [0m3.60[0m
+                  [36m</strong>[39m
+                [36m</span>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"Remove selection"[39m
+                  [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-ghost"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-trash lucide-trash-2 size-4"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"24"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"24"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M10 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M14 11v6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M3 6h18"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                [36m</button>[39m
+              [36m</li>[39m
+            [36m</ul>[39m
+            [36m<p>[39m
+              [0mTotal odds[0m
+              [0m: [0m
+              [36m<strong>[39m
+                [0m3.60[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"mt-3 block text-sm font-semibold"[39m
+              [33mfor[39m=[32m"stake"[39m
+            [36m>[39m
+              [0mStake[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33maria-invalid[39m=[32m"false"[39m
+              [33mclass[39m=[32m"gnr-input"[39m
+              [33mid[39m=[32m"stake"[39m
+              [33minputmode[39m=[32m"decimal"[39m
+              [33mvalue[39m=[32m"10.00"[39m
+            [36m/>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mt-2"[39m
+            [36m>[39m
+              [0mPotential payout[0m
+              [0m:[0m
+              [0m [0m
+              [36m<strong>[39m
+                [0m$36.00[0m
+              [36m</strong>[39m
+            [36m</p>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"gnr-btn gnr-btn-rim gnr-btn-primary gnr-btn-lg mt-3 w-full"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0mPlace bet[0m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33maria-labelledby[39m=[32m"radix-_r_3_-trigger-bets"[39m
+          [33mclass[39m=[32m"mt-4 outline-none"[39m
+          [33mdata-orientation[39m=[32m"horizontal"[39m
+          [33mdata-state[39m=[32m"inactive"[39m
+          [33mhidden[39m=[32m""[39m
+          [33mid[39m=[32m"radix-_r_3_-content-bets"[39m
+          [33mrole[39m=[32m"tabpanel"[39m
+          [33mtabindex[39m=[32m"0"[39m
+        [36m/>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/slip-combo.test.tsx:[2m126:27[22m[39m
+    [90m124|[39m   [34mit[39m([32m'removes one leg by name and clears the slip'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m125|[39m     [34mrenderSlip[39m()[33m;[39m
+    [90m126|[39m     [35mconst[39m remove [33m=[39m screen[33m.[39m[34mgetByRole[39m([32m'button'[39m[33m,[39m {
+    [90m   |[39m                           [31m^[39m
+    [90m127|[39m       name[33m:[39m [32m`[39m[36m${[39men[33m.[39mslip[33m.[39mremove[36m}[39m[32m: Match LM-05`[39m[33m,[39m
+    [90m128|[39m     })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: placing an accumulator[2m > [22mreserves one bet with a selection per match and a payout from the server odds
+[31m[1mAssertionError[22m: expected 400 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m test/player/combo.test.ts:[2m131:29[22m[39m
+    [90m129|[39m   it('reserves one bet with a selection per match and a payout from th…
+    [90m130|[39m     const response = await bet([pick('LM-01'), pick('LM-02'), pick('LM…
+    [90m131|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m132|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m133|[39m       decision[33m:[39m [32m'ACCEPTED'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: placing an accumulator[2m > [22mrefuses the whole bet when the second leg has {"odds":"9.00"}
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'REJECTED', …(1) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "REJECTED",[39m
+[32m-   "reasonCodes": [[39m
+[32m-     "ODDS_CHANGED",[39m
+[32m-   ],[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "3c2d7629-2cf2-4630-805a-23143fedd105",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/combo.test.ts:[2m162:35[22m[39m
+    [90m160|[39m   ])('refuses the whole bet when the second leg has %j', async (over, …
+    [90m161|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mbet[39m([[34mpick[39m([32m'LM-01'[39m)[33m,[39m [34mpick[39m([32m'LM-02'[39m[33m,[39m over)])[33m;[39m
+    [90m162|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                   [31m^[39m
+    [90m163|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+    [90m164|[39m       reasonCodes[33m:[39m [reason][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: placing an accumulator[2m > [22mrefuses the whole bet when the second leg has {"startsAt":"2026-12-16T20:00:00.000Z"}
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'REJECTED', …(1) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "REJECTED",[39m
+[32m-   "reasonCodes": [[39m
+[32m-     "MARKET_SUSPENDED",[39m
+[32m-   ],[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "e050350f-5be5-474a-aea7-249a39aa1184",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/combo.test.ts:[2m162:35[22m[39m
+    [90m160|[39m   ])('refuses the whole bet when the second leg has %j', async (over, …
+    [90m161|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mbet[39m([[34mpick[39m([32m'LM-01'[39m)[33m,[39m [34mpick[39m([32m'LM-02'[39m[33m,[39m over)])[33m;[39m
+    [90m162|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                   [31m^[39m
+    [90m163|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+    [90m164|[39m       reasonCodes[33m:[39m [reason][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: placing an accumulator[2m > [22mrefuses the whole bet when the second leg has {"selectionId":"gone"}
+[31m[1mAssertionError[22m: expected { code: 'VALIDATION_FAILED', …(2) } to match object { decision: 'REJECTED', …(1) }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "decision": "REJECTED",[39m
+[32m-   "reasonCodes": [[39m
+[32m-     "MARKET_SUSPENDED",[39m
+[32m-   ],[39m
+[31m+   "code": "VALIDATION_FAILED",[39m
+[31m+   "message": "the bet must name a key, a match, a stake and up to 3 picks",[39m
+[31m+   "requestId": "2c8ad549-7d13-4152-8021-81e4ba2f9d3e",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/player/combo.test.ts:[2m162:35[22m[39m
+    [90m160|[39m   ])('refuses the whole bet when the second leg has %j', async (over, …
+    [90m161|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mbet[39m([[34mpick[39m([32m'LM-01'[39m)[33m,[39m [34mpick[39m([32m'LM-02'[39m[33m,[39m over)])[33m;[39m
+    [90m162|[39m     [34mexpect[39m([35mawait[39m response[33m.[39m[34mjson[39m())[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m                                   [31m^[39m
+    [90m163|[39m       decision[33m:[39m [32m'REJECTED'[39m[33m,[39m
+    [90m164|[39m       reasonCodes[33m:[39m [reason][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: settling an accumulator[2m > [22mpays when every leg wins
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'lastIndexOf')[39m
+[36m [2m❯[22m verify lib/player/signing.ts:[2m20:22[22m[39m
+    [90m 18|[39m /** Returns the data when the signature is valid (constant-time compar…
+    [90m 19|[39m export function verify(secret: string, purpose: SignPurpose, signed: s…
+    [90m 20|[39m   [35mconst[39m dot [33m=[39m signed[33m.[39m[34mlastIndexOf[39m([32m'.'[39m)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m 21|[39m   [35mif[39m (dot [33m<=[39m [34m0[39m) [35mreturn[39m [35mnull[39m[33m;[39m
+    [90m 22|[39m   [35mconst[39m data [33m=[39m signed[33m.[39m[34mslice[39m([34m0[39m[33m,[39m dot)[33m;[39m
+[90m [2m❯[22m readTicket lib/player/ticket.ts:[2m28:16[22m[39m
+[90m [2m❯[22m placeAndSettle test/player/combo.test.ts:[2m175:12[22m[39m
+[90m [2m❯[22m test/player/combo.test.ts:[2m184:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: settling an accumulator[2m > [22mloses when one leg loses, even if another match wins the same selection
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'lastIndexOf')[39m
+[36m [2m❯[22m verify lib/player/signing.ts:[2m20:22[22m[39m
+    [90m 18|[39m /** Returns the data when the signature is valid (constant-time compar…
+    [90m 19|[39m export function verify(secret: string, purpose: SignPurpose, signed: s…
+    [90m 20|[39m   [35mconst[39m dot [33m=[39m signed[33m.[39m[34mlastIndexOf[39m([32m'.'[39m)[33m;[39m
+    [90m   |[39m                      [31m^[39m
+    [90m 21|[39m   [35mif[39m (dot [33m<=[39m [34m0[39m) [35mreturn[39m [35mnull[39m[33m;[39m
+    [90m 22|[39m   [35mconst[39m data [33m=[39m signed[33m.[39m[34mslice[39m([34m0[39m[33m,[39m dot)[33m;[39m
+[90m [2m❯[22m readTicket lib/player/ticket.ts:[2m28:16[22m[39m
+[90m [2m❯[22m placeAndSettle test/player/combo.test.ts:[2m175:12[22m[39m
+[90m [2m❯[22m test/player/combo.test.ts:[2m192:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯[22m[39m
+

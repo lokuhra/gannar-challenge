@@ -650,6 +650,8 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
+| 2026-12-20 | T136 | (this commit) | `*-T136-slip-combo-red-FAIL.txt`, `*-T136-web-unit-pass.txt`, `*-T136-slip-e2e-pass.txt`, `*-T136-web-e2e-pass.txt`, `*-T136-lint-pass.txt`, `*-T136-quality-gate-pass.txt`, `*-T136-full-pass.txt`, `T136-screens/` | Accumulator of up to 3 matches, one per match (CA-13, CA-14, D949). FAIL runs kept: lint and react-doctor findings, an e2e locator, a login 429 in the e2e helper. Decision-detail test written after its change |
+| 2026-12-20 | T141 | (this commit) | `*-T141-history-teams-red-FAIL.txt`, `*-T141-history-teams-green-pass.txt`, `*-T141-slip-history-e2e-pass.txt`, `*-T141-quality-gate-pass.txt`, `*-T141-full-pass.txt` | READMEs and self-check describe the accumulator; history legs show team names (D950) |
 | 2026-12-19 | T131 | (this commit) | `docs/review-t127.md` | Review of 7f79a94 (D168): GO; five low or info findings, no code changed, nothing run |
 | 2026-12-20 | T132 (B) | (this commit) | `docs/review-t129.md` | Review of 9f79a12 (D169): GO; two low and two info findings, no code changed, nothing run |
 | 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |

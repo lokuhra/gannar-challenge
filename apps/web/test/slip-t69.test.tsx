@@ -141,12 +141,4 @@ describe('bet slip: what it cannot place', () => {
     });
     expect(urls.filter((url) => url.startsWith('/api/demo/match'))).toEqual([]);
   });
-
-  it('says why two picks cannot be placed, and sends nothing', async () => {
-    pick('match_winner', 'home', '1.80');
-    pick('total_goals', 'over', '1.90');
-    renderSlip();
-    expect(await screen.findByText(en.slip.oneSelection)).toBeInTheDocument();
-    expect(placeButton()).toBeDisabled();
-  });
 });

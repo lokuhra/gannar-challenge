@@ -27,11 +27,15 @@ export const PickSchema = z.strictObject({
 });
 export type Pick = z.infer<typeof PickSchema>;
 
+/** A pick of an accumulator names its match (D949); without it, it is the match of the bet. */
+export const LegSchema = PickSchema.extend({ eventId: EventIdSchema.optional() });
+export type Leg = z.infer<typeof LegSchema>;
+
 /**
  * A pick of a new bet carries the price the player saw (T68) and the kickoff of the fixture they saw (T124):
  * one match id plays many instances. The bet is made on that fixture at that price or not at all.
  */
-export const PlaceBetPickSchema = PickSchema.extend({
+export const PlaceBetPickSchema = LegSchema.extend({
   odds: OddsSchema,
   startsAt: DateTimeSchema,
 });

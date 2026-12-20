@@ -2,6 +2,7 @@
 
 import {
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
   type UseMutationResult,
@@ -12,7 +13,7 @@ import { bettingApi } from './betting-api';
 import { playerAuthApi, type PlayerSession } from '../player-auth/player-auth-api';
 import { useOpenBetsStore } from './open-bets-store';
 import { placeBet, type PlaceBetInput, type PlaceBetResult } from './place-bet';
-import { settleOpenBets } from './settle-match';
+import { settleOpenBets, type OpenBet } from './settle-match';
 import { useSlipStore } from './slip-store';
 
 export const bettingKeys = {
@@ -42,14 +43,25 @@ export function useMatches(): UseQueryResult<DemoMatch[]> {
   });
 }
 
+const matchQuery = (
+  matchId: string,
+): typeof LIVE & {
+  queryKey: ReturnType<typeof bettingKeys.match>;
+  queryFn: () => Promise<DemoMatch>;
+} => ({
+  queryKey: bettingKeys.match(matchId),
+  queryFn: () => bettingApi.getMatch(matchId),
+  ...LIVE,
+});
+
 /** One match by id: the id derives the same match; refreshed like the list (T67). No id, no request (T69). */
 export function useMatchById(matchId: string): UseQueryResult<DemoMatch> {
-  return useQuery({
-    queryKey: bettingKeys.match(matchId),
-    queryFn: () => bettingApi.getMatch(matchId),
-    enabled: matchId !== '',
-    ...LIVE,
-  });
+  return useQuery({ ...matchQuery(matchId), enabled: matchId !== '' });
+}
+
+/** The matches of the legs of a slip, in their order (D949). An empty list asks nothing. */
+export function useMatchesById(matchIds: readonly string[]): UseQueryResult<DemoMatch>[] {
+  return useQueries({ queries: matchIds.map(matchQuery) });
 }
 
 /** The signed-in player (`GET /api/player/me`), or `null` for a visitor who only browses (T55). */
@@ -76,9 +88,35 @@ export function useWallet(hasSession: boolean): UseQueryResult<Balance> {
 const isSpentKey = (code: string): boolean =>
   ['IDEMPOTENCY_CONFLICT', 'INVALID_STATE', 'RESERVE_EXPIRED'].includes(code);
 
+/** What the browser keeps of an accepted bet; an accumulator names the match of each leg (D949). */
+function openBetOf(
+  input: PlaceBetInput,
+  result: Extract<PlaceBetResult, { kind: 'accepted' }>,
+): OpenBet {
+  const [first] = input.selections;
+  const combo = input.selections.length > 1;
+  return {
+    reserveId: result.reserveId,
+    matchId: input.matchId,
+    ...(combo || first?.eventName === undefined ? {} : { matchName: first.eventName }),
+    stake: input.stake,
+    potentialPayout: result.potentialPayout,
+    ticket: result.ticket,
+    selections: input.selections.map(
+      ({ eventId, eventName, market, selectionId, label, odds }) => ({
+        ...(combo ? { eventId } : {}),
+        ...(combo && eventName !== undefined ? { eventName } : {}),
+        market,
+        selectionId,
+        label,
+        odds,
+      }),
+    ),
+  };
+}
+
 /** Place bet: the balance is refetched after every outcome, accepted or not. */
 export function usePlaceBet(
-  matchId: string,
   onDone: (result: PlaceBetResult) => void,
 ): UseMutationResult<PlaceBetResult, Error, PlaceBetInput> {
   const queryClient = useQueryClient();
@@ -90,28 +128,15 @@ export function usePlaceBet(
         useSlipStore.getState().endAttempt();
       }
       if (result.kind === 'accepted') {
-        useOpenBetsStore.getState().add({
-          reserveId: result.reserveId,
-          matchId,
-          ...(input.selections[0]?.eventName === undefined
-            ? {}
-            : { matchName: input.selections[0].eventName }),
-          stake: input.stake,
-          potentialPayout: result.potentialPayout,
-          ticket: result.ticket,
-          selections: input.selections.map(({ market, selectionId, label, odds }) => ({
-            market,
-            selectionId,
-            label,
-            odds,
-          })),
-        });
+        useOpenBetsStore.getState().add(openBetOf(input, result));
         useSlipStore.getState().clear();
       }
       // A refusal may mean the match moved: read it again so the slip says what changed (T68).
       await Promise.all([
         ...(result.kind === 'rejected'
-          ? [queryClient.invalidateQueries({ queryKey: bettingKeys.match(matchId) })]
+          ? input.selections.map(({ eventId }) =>
+              queryClient.invalidateQueries({ queryKey: bettingKeys.match(eventId) }),
+            )
           : []),
         queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
         queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
@@ -121,16 +146,16 @@ export function usePlaceBet(
   });
 }
 
-/** Finish match: settles the open bets of the match, then refreshes the balance. */
+/** Finish match: settles the open bets of the match (or matches), then refreshes the balance. */
 export function useFinishMatch(
-  matchId: string,
+  groupKey: string,
   onDone: () => void,
 ): UseMutationResult<Awaited<ReturnType<typeof settleOpenBets>>, Error, void> {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => settleOpenBets(matchId, useOpenBetsStore.getState().bets),
+    mutationFn: () => settleOpenBets(groupKey, useOpenBetsStore.getState().bets),
     onSuccess: async () => {
-      useOpenBetsStore.getState().removeMatch(matchId);
+      useOpenBetsStore.getState().removeGroup(groupKey);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
         queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),
