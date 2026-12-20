@@ -1,0 +1,191 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/var.sh base
+timestamp: 2026-12-20T15:35:43.591Z
+commit:    0ffa35b
+exit code: 99
+------------------------------------------------------------
+variant base: replicas 3, pool 20, shared_buffers 512MB
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=180
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  iterations  count>=151470
+  http_reqs: 179284 (1477.269299626995/s)
+Second 0 is unix time 1797780815. Samples received: pg 127, vm 127, api-1 126, api-2 126, api-3 126
+Slow seconds: 7 of 116 (p99 over 300 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0     1371        0      274      319      121        2    53.70     2.12
+       1     1392        0      156      177        0        1    51.60     2.25
+       2     1287        0       59       78        0        0    49.59     2.49
+       3     1279        0       93      136        0        0    32.55     3.51
+       4     1290        0       64      108        0        0    41.36     2.91
+       5     1086        0      177      192      145        0    33.96     3.47
+       6     1439        0      201      236        0        1    46.91     2.64
+       7     1285        0       62      100        0        0    56.01     2.35
+       8     1286        0       54       79        0        0    35.76     3.15
+       9     1225        0       65       81       31        0    30.95     3.63
+      10     1335        0      116      143        0        0    40.16     2.96
+      11     1275        0       47       68        0        0    41.75     3.17
+      12     1269        0       77      111        0        0    28.57     3.80
+      13     1269        0       54       70        0        0    34.24     3.59
+      14     1285        0       40       63        0        0    34.25     3.40
+      15      939        0      296      344      307        0    27.60     3.85
+      16     1170       71      382      406      375        0    57.37     1.62
+      17     1095      116      454      473      452        0        -        -
+      18     1137       90      489      539      483        0    54.71     1.70
+      19     1174       74      499      521      514        0    54.50     1.68
+      20     1318       41      554      599      420        0    57.24     1.85
+      21     1438        0      387      429      233        0    56.12     2.04
+      22     1498        0      241      275        1        1    56.23     2.18
+      23     1326        0       85      133        0        0    56.68     2.27
+      24     1271        0       53       75        0        0    42.27     2.67
+      25     1154        0      157      180       99        1    33.53     3.50
+      26     1395        0      139      194        0        1    45.87     2.62
+      27     1276        0       54       94        0        0    44.98     2.79
+      28     1280        0       60       74        0        0    32.05     3.52
+      29     1278        0       50       70        0        0    33.40     3.31
+      30     1259        0       94      142        0        0    33.13     3.47
+      31     1283        0       39       50        0        0    45.26     2.61
+      32     1278        0       59       84        0        0    26.61     3.90
+      33     1277        0       48       54        0        0    33.40     3.36
+      34     1276        0       46       61        0        0    31.58     3.68
+      35     1069        0      193      220      168        0    30.56     3.59
+      36     1453        0      215      277        0        0    42.04     2.57
+      37     1259        0       56       97        0        0    55.97     2.12
+      38     1317        0       86      134        0        1    30.77     3.51
+      39     1277        0       77      101        0        0    37.51     3.47
+      40     1226        0      145      174        0        0    36.19     3.25
+      41     1324        0       59       79        0        0    40.04     2.99
+      42     1275        0       41       48        0        0    28.71     3.59
+      43     1277        0       46       67        0        0    31.68     3.59
+      44     1274        0       45       52        0        0    30.37     3.57
+      45     1105        0      168      193      126        0    28.32     3.66
+      46     1434        0      160      201        0        1    53.24     2.46
+      47     1250        0       69       91        2        0        -        -
+      48     1313        0      106      123        0        0    40.19     2.92
+      49     1276        0       37       44        0        1    49.44     2.55
+      50     1141        0      130      158      100        0    36.05     3.22
+      51     1348        0      177      225       15        0    49.65     2.16
+      52     1306        0       97      113        0        0    55.81     1.94
+      53     1269        0       63       89        2        0    37.38     3.07
+      54     1309        0       82      105        0        0    32.70     3.26
+      55     1106        0      182      204      136        0    41.27     2.90
+      56     1454        0      176      209        0        0    44.65     2.70
+      57     1230        0       86      125        3        0    48.48     2.46
+      58     1318        0       81      117        0        0    40.41     3.04
+      59     1271        0       55       77        0        0    36.45     3.35
+      60     1232        0       51       70        8        0    35.88     3.42
+      61     1321        0      140      154        0        0    32.40     3.40
+      62     1267        0       58       85        0        0    51.90     2.21
+      63     1255        0       53       67        0        0    29.98     3.54
+      64     1306        0       54       64        0        0    36.72     3.46
+      65     1133        0      127      155      125        0    31.85     3.37
+      66     1410        0      195      246        0        5    49.30     2.48
+      67     1263        0       45       54        8        0    53.36     2.27
+      68     1294        0       73      100        0        0    35.21     3.38
+      69     1264        0       58       73        0        0    34.54     3.53
+      70     1261        0       42       64        0        0    38.29     3.19
+      71     1297        0       95      123        0        0    35.83     3.24
+      72     1269        0       62       76        0        0    46.26     2.64
+      73     1262        0       39       45        0        0    34.89     3.40
+      74     1297        0       66       87        0        0    33.56     3.37
+      75     1023        0      211      234      226        0    32.37     3.41
+      76     1452        0      249      288       53        0    55.06     2.04
+      77     1329        0      119      168        8        0        -        -
+      78     1301        0      115      157        0        0    41.36     3.17
+      79     1257        0       65      111        0        0    43.05     2.81
+      80     1290        0       62       72        0        0    36.56     3.15
+      81     1238        0      105      122        7        0    36.02     3.25
+      82     1321        0       81      104        0        2    49.80     2.45
+      83     1274        0       67      100        0        0    33.77     3.34
+      84     1274        0       73       92        0        0    35.92     3.20
+      85     1092        0      183      209      181        0    34.61     3.30
+      86     1391        0      226      256       46        0    46.08     2.69
+      87     1309        0      121      144       25        1    56.15     2.03
+      88     1308        0       90      124        0        0    44.99     2.90
+      89     1247        0       71       83        0        0    40.51     2.91
+      90     1289        0       76      110        0        0    39.67     3.05
+      91     1251        0       99      147        0        0    36.47     3.22
+      92     1315        0       55       85        0        0    42.00     2.82
+      93     1268        0       48       77        0        0    38.56     3.25
+      94     1279        0       71       85        0        0    32.01     3.62
+      95     1086        0      178      227      109        0    36.83     3.24
+      96     1453        0      214      254       59        4    42.58     2.83
+      97     1259        0       49       60        0        0    56.83     2.09
+      98     1304        0       88      109        3        2    34.34     3.50
+      99     1273        0       64       93        0        0    42.83     2.88
+     100     1264        0      121      140        0        0    35.92     3.28
+     101     1170        0       89      108       69        0    40.93     3.36
+     102     1368        0      174      208       44        0    36.28     3.45
+     103     1284        0       54       66        0        0    50.87     2.67
+     104     1282        0       66       79        0        0    33.08     3.87
+     105     1115        0      166      192        3        0    33.62     3.86
+     106     1374        0      204      225      183        0    52.56     2.66
+     107     1267        0      122      155       11        0        -        -
+     108     1093        0      335      383       86        0    50.94     2.62
+     109     1437        0      252      283      214        0    47.22     3.31
+     110     1330        0      127      143       68        0    55.82     2.70
+     111     1269        0       86      139       23        0    51.72     2.89
+     112     1238        0      227      285       97        0    45.87     3.07
+     113     1311        0      108      138       19        0    54.72     2.71
+     114     1324        0      117      140       23        0    43.15     3.06
+     115      766        0      205      236        0        0    51.78     2.86
+
+Server log events: 0
+
+Slow seconds
+second 16: p99 382 ms, 1170 requests, 71 dropped
+    vm.writeback_mb=0.25 (normal 0.01); pg.wait.LWLock.BufferContent=16 (normal 1.13); ct.gannar-stack-api-2-1.psi.cpu.some=5.59 (normal 2.07); ct.gannar-stack-api-3-1.psi.cpu.some=5.14 (normal 2.04); ct.gannar-stack-api-1-1.psi.cpu.some=5.72 (normal 2.10); api-3.pool.waiting=126 (normal 7.69)
+second 17: p99 454 ms, 1095 requests, 116 dropped
+    api-3.pool.waiting=151 (normal 7.69); api-2.pool.waiting=151 (normal 7.50); api-1.pool.waiting=150 (normal 7.57); api-3.in_flight=171 (normal 21.98); api-2.in_flight=171 (normal 21.30); api-1.in_flight=170 (normal 21.75)
+second 18: p99 489 ms, 1137 requests, 90 dropped
+    ct.gannar-stack-api-1-1.psi.cpu.some=8.05 (normal 2.10); ct.gannar-stack-api-1-1.psi.cpu.full=4.95 (normal 1.95); api-2.pool.waiting=162 (normal 7.50); api-1.pool.waiting=162 (normal 7.57); api-3.pool.waiting=159 (normal 7.69); api-2.http.seconds=176 (normal 18.69)
+second 19: p99 499 ms, 1174 requests, 74 dropped
+    pg.wait.LWLock.BufferContent=15 (normal 1.13); api-1.pool.waiting=175 (normal 7.57); api-2.pool.waiting=171 (normal 7.50); api-1.http.seconds=188 (normal 18.70); api-3.pool.waiting=168 (normal 7.69); api-1.in_flight=195 (normal 21.75)
+second 20: p99 554 ms, 1318 requests, 41 dropped
+    api-3.http.seconds=199 (normal 18.70); api-2.http.seconds=197 (normal 18.69); api-1.http.seconds=192 (normal 18.70); api-1.pool.waiting=143 (normal 7.57); api-3.pool.waiting=139 (normal 7.69); api-1.in_flight=163 (normal 21.75)
+second 21: p99 387 ms, 1438 requests, 0 dropped
+    pg.db.write_ms=115 (normal 31.58); ct.gannar-stack-api-1-1.psi.cpu.full=4.78 (normal 1.95); ct.gannar-stack-api-3-1.psi.cpu.full=4.34 (normal 1.92); api-1.http.seconds=153 (normal 18.70); api-2.http.seconds=150 (normal 18.69); api-3.http.seconds=150 (normal 18.70)
+second 108: p99 335 ms, 1093 requests, 0 dropped
+    pg.analyze.running=1 (normal 0.08); vm.gap_s=1.01 (normal 1); ct.gannar-stack-api-2-1.psi.cpu.some=4.81 (normal 2.07); pg.active.no_wait=19 (normal 8.42); pg.autovacuum.workers=1 (normal 0.11); api-3.gap_s=1.01 (normal 1.00)
+
+episode: seconds 16-21
+  blocker 16.1: 1x behind [active]  SELECT b.stake::text AS stake, b.payout::text AS payout, b.settle_result FROM bets b JOIN
+episode: seconds 108-108
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+api-3.http.seconds                                  18.70    33.04      143      3.4
+api-1.http.seconds                                  18.70    33.57      143      3.4
+api-2.http.seconds                                  18.69    33.28      143      3.4
+api-1.pool.waiting                                   7.57    43.25      123      3.3
+api-3.pool.waiting                                   7.69    40.75      122      3.3
+api-2.pool.waiting                                   7.50    41.25      122      3.2
+api-1.in_flight                                     21.75    60.75      143      3.2
+api-3.in_flight                                     21.98    58.25      142      3.2
+api-2.in_flight                                     21.30       58      142      3.2
+pg.wait.IO.WalWrite                                     0     0.25        0      2.7
+ct.gannar-stack-api-1-1.psi.cpu.some                 2.10     2.06     4.48      2.4
+api-3.gap_s                                          1.00     1.01     1.00      2.4
+ct.gannar-stack-api-3-1.psi.cpu.some                 2.04     1.53     4.03      2.4
+ct.gannar-stack-api-3-1.psi.cpu.full                 1.92     1.48     3.39      2.3
+ct.gannar-stack-api-2-1.psi.cpu.some                 2.07     2.26     4.02      2.2
+ct.gannar-stack-api-1-1.psi.cpu.full                 1.95     1.78     3.36      2.1
+vm.psi.io.some                                       3.04     3.30     1.92      2.1
+ct.gannar-stack-postgres-1.psi.io.some               3.07     3.36     2.01      2.0
+ct.gannar-stack-caddy-1.cpu_cores                    0.85     0.84     0.79      1.9
+ct.gannar-stack-api-2-1.psi.cpu.full                 1.91     1.96     3.27      1.9
+vm.cpu.iowait_pct                                    1.50     1.64     0.75      1.9
+vm.psi.io.full                                       1.56     1.71     0.78      1.9
+ct.gannar-stack-postgres-1.psi.io.full               2.22     2.47     1.13      1.8
+ct.gannar-stalls-k6.psi.cpu.full                     4.35     3.68     5.76      1.7
+ct.gannar-stack-postgres-1.psi.cpu.full             11.54    10.60    16.95      1.7
+ct.gannar-stalls-k6.psi.cpu.some                     7.00     5.95     9.50      1.7
+api-1.gap_s                                          1.00     1.00        1      1.7
+vm.psi.cpu.some                                     40.77    38.14    55.15      1.6
+ct.gannar-stack-caddy-1.mem_mb                        132      118      143      1.5
+ct.gannar-stack-postgres-1.psi.cpu.some             29.75    27.80    43.93      1.5
+time="2026-12-20T15:35:31Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}' have been crossed"

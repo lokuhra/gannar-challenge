@@ -1132,3 +1132,7 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 ## D176: T145 not merged, no measurable gain from waiting less on commits
 
 Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes each (`docs/test-evidence/*-T145-ab-*`): baseline, risk commit unflushed, that plus `commit_delay`, baseline again. All four sustained 1,477 to 1,481 req/s and failed reserve p99 < 300 ms and `dropped_iterations`. Slow seconds: 6, 5, 6, 10; dropped: 569, 415, 543, 882. The two baselines differ from each other more than either change differs from the first one. The changes do cut WAL flush waits and syncs, but not the result, so durability settings stay as they were. The code is on branch `perf/T145-commit-waits` (its D174 and D175). An earlier 1,500 req/s run the same day had 86 slow seconds on the same code: single short runs at this rate vary a lot.
+
+## D177: stack settings stay as they are (3 API replicas, pool 20, 512 MB shared_buffers)
+
+Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes, each setting twice, alternated with the current one (`docs/test-evidence/*-T146-*`). Slow seconds: current 7 and 9; 5 replicas 51 and 78; pool 10 117 and 117; pool 40 60 and 77; `shared_buffers` 2 GB 10 and 18. No alternative is better; none is adopted. A CPU profile of one API replica (run `prof`) shows about a third of its busy time in writing queries to the PostgreSQL socket, about 6% in writing HTTP replies; this is the next thing to reduce (fewer round trips in the risk update), not tried yet.

@@ -1,0 +1,273 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/var.sh pool10
+timestamp: 2026-12-20T15:41:38.436Z
+commit:    0ffa35b
+exit code: 99
+------------------------------------------------------------
+variant pool10: replicas 3, pool 10, shared_buffers 512MB
+k6 summary: reserve-1000rps
+  FAIL  dropped_iterations  count<=180
+  FAIL  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=151470
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 177989 (1460.6614307674201/s)
+Second 0 is unix time 1797781171. Samples received: pg 128, vm 128, api-1 126, api-2 126, api-3 126
+Slow seconds: 117 of 117 (p99 over 300 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0     1117      101      527      538      563        0    37.84     3.26
+       1     1220       29      508      522      597        0    36.04     3.19
+       2     1290        9      506      512      597        0    37.96     3.24
+       3     1292        2      491      499      613        0    36.01     3.38
+       4     1266        0      467      479      582        1    39.20     3.23
+       5     1196       20      503      515      574        0    36.80     3.17
+       6     1142       99      643      662      684        0    41.47     2.99
+       7     1281        0      553      563      643        0    40.45     3.17
+       8     1227       16      589      594      706        0    39.14     3.25
+       9     1298        5      562      585      697        0    36.16     3.22
+      10     1171       38      607      623      749        0    38.81     3.24
+      11     1373        5      591      601      720        0    37.72     3.05
+      12     1236        0      575      582      670        0    36.50     3.34
+      13     1314        0      542      557      681        0    40.19     3.13
+      14     1294        0      504      510      621        0    38.16     3.17
+      15     1187        0      555      568      660        0    37.31     3.38
+      16      991      151      750      761      791        0    39.78     3.20
+      17     1152       82      891      912      902        0    45.05     2.61
+      18     1266        3      927      937      900        0    45.48     2.43
+      19     1273        2      926      942      901        0    41.95     2.51
+      20     1285        3      958      978      894        0    46.52     2.31
+      21     1292        2      955      971      898        0        -        -
+      22     1348        0      697      707      852        0    39.74     3.12
+      23     1245        0      665      676      817        0    38.39     3.29
+      24     1268        0      675      688      854        0    37.31     2.96
+      25     1286        0      670      680      836        0    38.42     3.26
+      26     1220        4      759      766      894        0    40.24     3.31
+      27     1354        0      736      746      883        0    40.72     2.71
+      28     1261        0      677      695      826        0    38.77     3.32
+      29     1277        0      670      688      802        0    37.99     3.29
+      30     1195        0      719      739      852        0    39.36     3.17
+      31     1361        0      749      763      847        0    39.50     2.99
+      32     1319        0      639      658      788        0    38.70     3.25
+      33     1243        0      669      680      804        1    38.42     3.15
+      34     1350        0      663      675      772        1    39.56     3.00
+      35     1241        0      574      585      690        0    39.27     3.34
+      36     1199        7      779      787      895        0    40.36     3.02
+      37     1328        0      710      728      831        0    40.71     2.97
+      38     1271        0      635      640      819        0    37.94     3.31
+      39     1218        0      639      647      776        0    38.43     3.12
+      40     1218        0      711      732      847        0    38.05     3.09
+      41     1318        0      728      735      868        0    39.55     2.96
+      42     1254        0      674      705      858        0    36.86     3.11
+      43     1326        0      689      705      838        0    39.66     3.07
+      44     1356        0      640      653      765        0    37.24     3.14
+      45     1191        0      642      656      754        0    37.50     3.24
+      46     1264        1      760      768      892        0    39.46     3.00
+      47     1226        0      682      685      849        0    41.47     2.63
+      48     1270        3      750      761      895        0    39.07     2.98
+      49     1267        0      742      755      875        0    40.78     2.90
+      50     1276        0      721      731      893        0    39.11     2.98
+      51     1302        0      788      801      898        0        -        -
+      52     1298        0      699      712      849        0    39.89     3.06
+      53     1332        0      660      680      826        0    37.92     3.07
+      54     1287        0      632      643      781        0    39.26     3.31
+      55     1243        0      622      633      752        0    38.40     3.22
+      56     1264        2      763      802      875        0    39.26     3.10
+      57     1323        0      656      667      783        0    41.44     3.03
+      58     1214        0      650      668      825        0    39.63     3.20
+      59     1246        0      670      680      832        0    38.35     3.18
+      60     1310        0      690      700      851        0    38.49     3.09
+      61     1247        0      722      733      899        0    39.78     3.10
+      62     1310        0      700      714      861        0    39.67     3.23
+      63     1267        0      648      659      826        0    38.79     3.13
+      64     1311        0      642      647      815        0    38.53     3.11
+      65     1225        0      670      680      809        0    37.92     3.32
+      66     1247        1      779      797      879        1    40.19     3.11
+      67     1290        0      701      710      860        0    40.70     2.80
+      68     1265        0      725      733      897        0    36.73     3.20
+      69     1258        0      702      708      874        0    38.73     3.21
+      70     1287        0      704      715      878        0    38.33     3.17
+      71     1274        0      751      765      891        0    37.58     3.12
+      72     1310        0      710      729      837        0    40.05     2.88
+      73     1313        0      651      664      781        0    38.94     3.16
+      74     1278        0      643      651      812        0    37.35     3.19
+      75     1223        0      639      650      783        1    39.09     3.05
+      76     1280        0      759      779      879        0    39.76     3.12
+      77     1268        0      680      693      865        0    40.81     3.10
+      78     1243        0      697      704      880        0    37.90     2.95
+      79     1326        0      719      730      822        0    38.89     3.23
+      80     1247        0      692      706      862        0    38.14     3.21
+      81     1247        0      758      780      893        0        -        -
+      82     1340        0      761      766      844        0    40.88     3.15
+      83     1311        0      659      675      784        0    37.29     3.19
+      84     1273        0      616      625      780        0    38.11     3.35
+      85     1242        0      628      645      758        0    39.61     3.20
+      86     1279        1      776      797      855        0    38.84     3.35
+      87     1242        0      667      682      833        0    41.76     3.05
+      88     1249        0      703      721      883        0    37.25     2.94
+      89     1315        0      698      710      833        0    38.51     3.22
+      90     1248        0      675      687      864        0    38.08     3.37
+      91     1248        0      762      776      905        0    39.46     3.29
+      92     1311        0      763      776      865        0    39.93     2.99
+      93     1288        0      669      676      841        0    37.59     3.23
+      94     1254        0      677      685      857        0    37.52     3.20
+      95     1246        0      717      732      857        0    38.02     3.19
+      96     1318        0      818      829      874        0    39.26     3.21
+      97     1320        0      680      698      818        0    41.71     3.06
+      98     1224        0      677      686      868        1    37.65     3.28
+      99     1305        0      695      704      846        0    39.38     3.04
+     100     1235        0      664      671      865        0    38.07     3.23
+     101     1247        0      698      732      885        1    36.54     3.46
+     102     1281        1      811      830      900        0    40.79     3.01
+     103     1306        0      751      770      859        0    33.98     3.35
+     104     1251        0      718      723      894        0    33.40     3.74
+     105     1263        0      762      770      889        0    32.45     3.70
+     106     1279        0      856      869      893        0    37.07     3.43
+     107     1282        0      759      769      886        0    35.26     3.54
+     108     1271        0      849      861      890        0    32.79     3.30
+     109     1271        0      939      956      903        0    35.74     3.52
+     110     1283        0      744      753      896        0    34.64     3.60
+     111     1278        0      809      818      900        0        -        -
+     112     1268        0      840      863      902        0    33.68     3.40
+     113     1288        0      806      823      890        0    37.82     3.13
+     114     1264        0      760      768      886        0    33.84     3.61
+     115     1259        0      764      775      468        1    34.34     3.47
+     116      421        0      817      821        0        0    33.79     3.73
+
+Server log events: 0
+
+Slow seconds
+second 0: p99 527 ms, 1117 requests, 101 dropped
+    nothing sampled stands out
+second 1: p99 508 ms, 1220 requests, 29 dropped
+    nothing sampled stands out
+second 2: p99 506 ms, 1290 requests, 9 dropped
+    nothing sampled stands out
+second 3: p99 491 ms, 1292 requests, 2 dropped
+    nothing sampled stands out
+second 4: p99 467 ms, 1266 requests, 0 dropped
+    nothing sampled stands out
+second 5: p99 503 ms, 1196 requests, 20 dropped
+    nothing sampled stands out
+second 6: p99 643 ms, 1142 requests, 99 dropped
+    nothing sampled stands out
+second 7: p99 553 ms, 1281 requests, 0 dropped
+    nothing sampled stands out
+second 8: p99 589 ms, 1227 requests, 16 dropped
+    nothing sampled stands out
+second 9: p99 562 ms, 1298 requests, 5 dropped
+    nothing sampled stands out
+second 10: p99 607 ms, 1171 requests, 38 dropped
+    nothing sampled stands out
+second 11: p99 591 ms, 1373 requests, 5 dropped
+    nothing sampled stands out
+second 12: p99 575 ms, 1236 requests, 0 dropped
+    nothing sampled stands out
+second 13: p99 542 ms, 1314 requests, 0 dropped
+    nothing sampled stands out
+second 14: p99 504 ms, 1294 requests, 0 dropped
+    nothing sampled stands out
+second 15: p99 555 ms, 1187 requests, 0 dropped
+    nothing sampled stands out
+second 16: p99 750 ms, 991 requests, 151 dropped
+    nothing sampled stands out
+second 17: p99 891 ms, 1152 requests, 82 dropped
+    nothing sampled stands out
+second 18: p99 927 ms, 1266 requests, 3 dropped
+    nothing sampled stands out
+second 19: p99 926 ms, 1273 requests, 2 dropped
+    nothing sampled stands out
+second 20: p99 958 ms, 1285 requests, 3 dropped
+    nothing sampled stands out
+second 21: p99 955 ms, 1292 requests, 2 dropped
+    nothing sampled stands out
+second 22: p99 697 ms, 1348 requests, 0 dropped
+    nothing sampled stands out
+second 23: p99 665 ms, 1245 requests, 0 dropped
+    nothing sampled stands out
+second 24: p99 675 ms, 1268 requests, 0 dropped
+    nothing sampled stands out
+second 25: p99 670 ms, 1286 requests, 0 dropped
+    nothing sampled stands out
+second 26: p99 759 ms, 1220 requests, 4 dropped
+    nothing sampled stands out
+second 27: p99 736 ms, 1354 requests, 0 dropped
+    nothing sampled stands out
+second 28: p99 677 ms, 1261 requests, 0 dropped
+    nothing sampled stands out
+second 29: p99 670 ms, 1277 requests, 0 dropped
+    nothing sampled stands out
+second 30: p99 719 ms, 1195 requests, 0 dropped
+    nothing sampled stands out
+second 31: p99 749 ms, 1361 requests, 0 dropped
+    nothing sampled stands out
+second 32: p99 639 ms, 1319 requests, 0 dropped
+    nothing sampled stands out
+second 33: p99 669 ms, 1243 requests, 0 dropped
+    nothing sampled stands out
+second 34: p99 663 ms, 1350 requests, 0 dropped
+    nothing sampled stands out
+second 35: p99 574 ms, 1241 requests, 0 dropped
+    nothing sampled stands out
+second 36: p99 779 ms, 1199 requests, 7 dropped
+    nothing sampled stands out
+second 37: p99 710 ms, 1328 requests, 0 dropped
+    nothing sampled stands out
+second 38: p99 635 ms, 1271 requests, 0 dropped
+    nothing sampled stands out
+second 39: p99 639 ms, 1218 requests, 0 dropped
+    nothing sampled stands out
+second 40: p99 711 ms, 1218 requests, 0 dropped
+    nothing sampled stands out
+second 41: p99 728 ms, 1318 requests, 0 dropped
+    nothing sampled stands out
+second 42: p99 674 ms, 1254 requests, 0 dropped
+    nothing sampled stands out
+second 43: p99 689 ms, 1326 requests, 0 dropped
+    nothing sampled stands out
+second 44: p99 640 ms, 1356 requests, 0 dropped
+    nothing sampled stands out
+second 45: p99 642 ms, 1191 requests, 0 dropped
+    nothing sampled stands out
+second 46: p99 760 ms, 1264 requests, 1 dropped
+    nothing sampled stands out
+second 47: p99 682 ms, 1226 requests, 0 dropped
+    nothing sampled stands out
+second 48: p99 750 ms, 1270 requests, 3 dropped
+    nothing sampled stands out
+second 49: p99 742 ms, 1267 requests, 0 dropped
+    nothing sampled stands out
+second 50: p99 721 ms, 1276 requests, 0 dropped
+    nothing sampled stands out
+second 51: p99 788 ms, 1302 requests, 0 dropped
+    nothing sampled stands out
+second 52: p99 699 ms, 1298 requests, 0 dropped
+    nothing sampled stands out
+second 53: p99 660 ms, 1332 requests, 0 dropped
+    nothing sampled stands out
+second 54: p99 632 ms, 1287 requests, 0 dropped
+    nothing sampled stands out
+second 55: p99 622 ms, 1243 requests, 0 dropped
+    nothing sampled stands out
+second 56: p99 763 ms, 1264 requests, 2 dropped
+    nothing sampled stands out
+second 57: p99 656 ms, 1323 requests, 0 dropped
+    nothing sampled stands out
+second 58: p99 650 ms, 1214 requests, 0 dropped
+    nothing sampled stands out
+second 59: p99 670 ms, 1246 requests, 0 dropped
+    nothing sampled stands out
+
+episode: seconds 0-116
+  blocker 4.2: 1x behind [idle in transaction]  UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5,
+  blocker 37.2: 2x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 37.2: 1x behind [idle] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 72.2: 1x behind [idle in transaction]  INSERT INTO player_risk (player_id) SELECT $1::text WHERE EXISTS (SELECT 1 FROM players W
+  blocker 80.2: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 98.2: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 115.2: 1x behind [active] COMMIT
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+time="2026-12-20T15:41:27Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
