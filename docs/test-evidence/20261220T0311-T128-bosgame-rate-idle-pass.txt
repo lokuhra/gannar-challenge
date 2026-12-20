@@ -1,0 +1,38 @@
+command:   ssh sauron@192.168.1.51 RATES=200\ 300 bash apps/gannar-loadtest-tmp/run.sh steps
+timestamp: 2026-12-20T03:11:13.130Z
+commit:    108a439
+exit code: 0
+------------------------------------------------------------
+host: 8 cores, load before: 3.09, 16.46, 14.91
+{"status":"ok","commit":"108a439"}
+===== rate 200
+
+== reserve-1000rps: rate 200 req/s, 2m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  iterations  count>=20196
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=24
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 24021 (198.87912966580882/s)
+reconciliation after: OK (clean: true); saved 20261220T0306-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
+{"status":"ok","commit":"108a439"}
+===== rate 300
+
+== reserve-1000rps: rate 300 req/s, 2m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  iterations  count>=30294
+  FAIL  dropped_iterations  count<=36
+  PASS  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 35949 (297.54222145592445/s)
+reconciliation after: OK (clean: true); saved 20261220T0309-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+stopped: thresholds failed at 300
+time="2026-12-20T03:11:12Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}' have been crossed"

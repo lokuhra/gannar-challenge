@@ -1,0 +1,37 @@
+command:   ssh sauron@192.168.1.51 bash apps/gannar-loadtest-tmp/run.sh all
+timestamp: 2026-12-20T02:57:13.997Z
+commit:    108a439
+exit code: 1
+------------------------------------------------------------
+host: 8 cores, load before: 0.37, 0.38, 0.45
+{"status":"ok","commit":"108a439"}
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  FAIL  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=300
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=252450
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  server_errors  count==0
+  http_reqs: 289676 (960.0159654635955/s)
+Unable to find image 'grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e' locally
+docker.io/grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e: Pulling from grafana/k6
+4f4fb700ef54: Pulling fs layer
+b46f6d67c0bc: Pulling fs layer
+2fdc73d4d0db: Pulling fs layer
+e2de96513ba9: Pulling fs layer
+e2de96513ba9: Already exists
+4f4fb700ef54: Already exists
+b46f6d67c0bc: Download complete
+44136fa355b3: Already exists
+b46f6d67c0bc: Pull complete
+ca3bf2ad0d23: Download complete
+2fdc73d4d0db: Download complete
+4f4fb700ef54: Pull complete
+2fdc73d4d0db: Pull complete
+Digest: sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+Status: Downloaded newer image for grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+time="2026-12-20T02:57:07Z" level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open '/out/20261220T0252-T16-reserve-1000rps-summary.json': open /out/20261220T0252-T16-reserve-1000rps-summary.json: permission denied"
+time="2026-12-20T02:57:07Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
+ENOENT: no such file or directory, open '/home/sauron/apps/gannar-loadtest-tmp/repo/docs/test-evidence/20261220T0252-T16-reserve-1000rps-summary.json'

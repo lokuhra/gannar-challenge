@@ -1,0 +1,22 @@
+command:   ssh sauron@192.168.1.51 bash apps/gannar-loadtest-tmp/run.sh steps
+timestamp: 2026-12-20T03:02:37.300Z
+commit:    108a439
+exit code: 0
+------------------------------------------------------------
+host: 8 cores, load before: 34.43, 25.40, 11.57
+{"status":"ok","commit":"108a439"}
+===== rate 1100
+
+== reserve-1000rps: rate 1100 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=330
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=277695
+  FAIL  http_req_failed  rate==0
+  http_reqs: 312936 (1036.78224948448/s)
+stopped: thresholds failed at 1100
+time="2026-12-20T03:02:34Z" level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open '/out/20261220T0257-T16-reserve-1000rps-summary.json': open /out/20261220T0257-T16-reserve-1000rps-summary.json: permission denied"
+time="2026-12-20T03:02:34Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
+ENOENT: no such file or directory, open '/home/sauron/apps/gannar-loadtest-tmp/repo/docs/test-evidence/20261220T0257-T16-reserve-1000rps-summary.json'

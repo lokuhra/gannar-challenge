@@ -1,0 +1,24 @@
+command:   ssh sauron@192.168.1.51 bash apps/gannar-loadtest-tmp/run.sh steps
+timestamp: 2026-12-20T03:05:18.407Z
+commit:    108a439
+exit code: 0
+------------------------------------------------------------
+host: 8 cores, load before: 23.00, 28.54, 17.46
+{"status":"ok","commit":"108a439"}
+===== rate 300
+
+== reserve-1000rps: rate 300 req/s, 2m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=36
+  PASS  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  iterations  count>=30294
+  http_reqs: 35246 (291.7824839902345/s)
+reconciliation after: OK (clean: true); saved 20261220T0303-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+stopped: thresholds failed at 300
+time="2026-12-20T03:04:24Z" level=warning msg="Insufficient VUs, reached 135 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=reserveDebit
+time="2026-12-20T03:05:17Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, iterations' have been crossed"
