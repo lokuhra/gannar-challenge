@@ -774,3 +774,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** verdict GO with five low or info findings in `docs/review-t127.md`.
 - **Discarded:** running the stack or tests (lane A was using the machine).
 - **Verified:** static reading of the old and new function, its callers, the deploy script and lane A's saved evidence. Not run: any test, `EXPLAIN` of the new `INSERT`, the full workspace check.
+
+## 2026-12-20 - T132 (lane B): adversarial review of the reserveId lock (T129)
+
+- Asked: look for deadlocks, key collisions, unlocked paths, changed replay answers, pool exhaustion, an unsafe migration and tests that pass without the fix in commit 9f79a12.
+- Kept: verdict GO; a follow-up proposed for lane A on `EXECUTE` of the new functions (F1) and on a lock-order test (F2). No product code changed.
+- Discarded: nothing.
+- Verified: static reading of the functions as finally defined and of lane A's saved evidence. Nothing was run; the grant behaviour of F1 was not checked on a server.

@@ -643,6 +643,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
 | 2026-12-19 | T131 | (this commit) | `docs/review-t127.md` | Review of 7f79a94 (D168): GO; five low or info findings, no code changed, nothing run |
+| 2026-12-20 | T132 (B) | (this commit) | `docs/review-t129.md` | Review of 9f79a12 (D169): GO; two low and two info findings, no code changed, nothing run |
 | 2026-12-18 | T20 | (this commit) | `*-T20-diagram1-pass.txt` | 8 diagrams, SVGs `01-system-1..8.svg`; first run FAIL kept (no Chromium for mermaid-cli, D900) |
 | 2026-12-18 | T20a | (this commit) | `*-T20a-diagram1-pass.txt` | Late debit `200 ALREADY_APPLIED`, cancel-before-reserve `202 PARKED`; SVGs re-rendered. TDD exception (conventions/13): diagram/docs task, no red step. Done by me (Sonnet) directly, no haiku subagent: a 2-line edit |
 | 2026-12-18 | T29 | (this commit) | `*-T29-diagram2-pass.txt`, `*-T29-diagram2-red-FAIL.txt` | AWS diagram + `docs/aws-cost.md` (us-east-1 ~$1,734/mo, sa-east-1 ~$2,720/mo). Opus subagent; no draw.io CLI (D901), SVG/PNG rendered from a Mermaid twin, `.drawio` not rendered. TDD for `scripts/check-diagram-exports.ts` (red first); diagram itself a docs exception |
