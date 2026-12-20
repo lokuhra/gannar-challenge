@@ -643,6 +643,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-19 | T112 | (this commit) | `*-T112-utf8-slow-red-FAIL.txt`, `*-T112-utf8-bad-file-red-FAIL.txt`, `*-T112-utf8-pass-pass.txt`, `*-T112-full-static-pass.txt`, `*-T112-full-tests-alone-pass.txt` | Schedule figures in specs and docs match D161-D163; the UTF-8 scan reads in parallel (4.9 s to 0.9-1.5 s). `*-T112-full-tests-FAIL.txt`: two API demo tests timed out (5 s) on a busy machine, 2.6-2.9 s when run alone |
 | 2026-12-19 | T113 | (this commit) | `*-T113-timings-before-pass.txt`, `*-T113-pricing-before-pass.txt`, `*-T113-pricing-after-pass.txt`, `*-T113-timings-after-pass.txt`, `*-T113-full-static-pass.txt`, `*-T113-full-tests-pass.txt` | Live pricing 35 to 26 ms per simulation with identical prices; `fixtures`, `t47b-generator` (now 1.3-1.4 s) and the hung-expirer test have their own timeout; `expiry-batches` no longer waits real pauses |
 | 2026-12-19 | T114 | (this commit) | `*-T114-docs-tests-pass.txt` | Brief audit, docs only (no red step): `docs/self-check.md` row per requirement, stale statements fixed; code and config gaps reported to the supervisor |
+| 2026-12-20 | T138 | (this commit) | `*-T138-unit-*`, `*-T138-low-rate-trial-pass.txt` | `loadtest/stalls.ts`: every-second samples of PostgreSQL, the Docker VM, containers and API pools next to k6, with a report of the slow seconds. Read only; tried at 50 req/s only, full-rate runs are the supervisor's |
 
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |

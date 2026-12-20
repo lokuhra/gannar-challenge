@@ -821,3 +821,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a counter per player and day kept by a ledger trigger; the decision function wrapped rather than copied; default 25,000.00 from the simulated peak losses; no change to the signals (D171).
 - Discarded: summing the day's ledger in the reserve; a column on `wallets`; publishing a rule-set version from the migration (old replicas would refuse it).
 - Verified: red first (`*-T135-daily-loss-red-FAIL.txt`), the concurrency test against a check without the wallet lock (`*-daily-loss-naive-red-FAIL.txt`: 12 accepted, 3 expected), `*-daily-loss-pass.txt`, `*-test-pass.txt`, `*-typecheck-pass.txt`, `*-lint-pass.txt`, `*-web-test-pass.txt`, `*-check-quality-pass.txt`, `*-smoke-prod-pass.txt`, `*-crash-mid-batch-pass.txt`, `*-reserve-cost-pass.txt`. The first full run failed on two naive variants that patched the renamed function, a table list and two fixtures (`*-test-FAIL.txt`); the naive variants now remove both wallet locks.
+
+## T138 - Tooling to find the cause of the latency stalls (2026-12-20, lane A)
+
+- Asked: a host script that runs a k6 scenario, samples every second on one clock what could explain a stall, and reports the slow seconds and what differs in them.
+- Kept: the clock of the Docker VM for everything; read-only samplers (psql `\watch`, one container reading `/proc` and the cgroups, `/metrics` of the replicas, the server log); parsing and correlation as pure functions with unit tests; the figures of the 2 s before each episode kept apart, so causes can be told from effects.
+- Discarded: `docker stats` (too slow for one sample a second); turning on autovacuum or lock logging in the server (a change of settings); naming a cause from a low-rate trial.
+- Verified: red first (`*-T138-unit-red-FAIL.txt`), `*-T138-unit-pass.txt` (the earlier `*-T138-unit-FAIL.txt` are lint and format), `*-T138-low-rate-trial-pass.txt` at 50 req/s (the first one with `--slow-ms 15` to exercise the comparison; it says nothing about the stalls). Not run at full rate.

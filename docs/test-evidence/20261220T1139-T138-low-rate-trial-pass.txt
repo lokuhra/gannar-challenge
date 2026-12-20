@@ -1,0 +1,111 @@
+command:   node loadtest/stalls.ts reserve-1000rps --rate 50 --duration 40s --slow-ms 15 --keep C:/Users/leand/AppData/Local/Temp/claude/s/131311267912/scratchpad/stalls
+timestamp: 2026-12-20T11:39:14.883Z
+commit:    62d2b6b
+exit code: 0
+------------------------------------------------------------
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=2
+  PASS  iterations  count>=1702
+  http_reqs: 2062 (50.01861669869061/s)
+Second 0 is unix time 1797766716. Samples received: pg 47, vm 47, api-1 45, api-2 45, api-3 45
+Slow seconds: 5 of 36 (p99 over 15 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0       43        0       26       26        0        0     1.08     0.37
+       1       43        0        9        9        0        0     0.91     0.41
+       2       43        0        9        9        0        0     0.26     0.62
+       3       42        0       11       11        0        0     0.76     0.35
+       4       44        0       14       14        0        0     0.61     0.44
+       5       43        0       10       10        0        0     1.09     0.37
+       6       43        0       24       24        0        0     0.28     0.40
+       7       43        0        9        9        0        0     0.67     0.64
+       8       43        0       15       15        0        0     0.48     0.36
+       9       43        0       10       10        0        0     0.42     0.46
+      10       43        0        9        9        0        0     0.53     0.52
+      11       43        0       11       11        0        0     0.44     0.59
+      12       43        0        9        9        0        0     0.88     0.36
+      13       43        0       11       11        0        0     0.55     0.50
+      14       43        0       12       12        0        0     0.86     0.33
+      15       43        0       12       12        0        0     0.46     0.59
+      16       43        0       21       21        0        0     0.70     0.39
+      17       43        0        9        9        0        0     0.65     0.45
+      18       43        0        9        9        0        0     0.35     0.53
+      19       43        0       12       12        0        0     0.46     0.56
+      20       43        0       12       12        0        0     0.53     0.52
+      21       43        0       11       11        0        0     1.41     0.48
+      22       43        0       10       10        0        0     0.49     0.58
+      23       43        0        9        9        0        0     0.52     0.64
+      24       43        0       10       10        0        0     0.65     0.37
+      25       43        0       10       10        0        0     0.28     0.72
+      26       43        0        9        9        0        0     0.48     0.45
+      27       43        0       11       11        0        0     0.32     0.77
+      28       43        0       13       13        0        0     0.87     0.39
+      29       43        0       12       12        0        0     1.03     0.37
+      30       43        0       12       12        0        0     1.92     0.35
+      31       43        0       11       11        0        0     1.64     0.39
+      32       43        0       13       13        0        0     1.12     0.43
+      33       43        0       11       11        0        0     1.44     0.35
+      34       43        0       26       26        0        0     0.91     0.33
+      35       13        0       11       11        0        0     0.79     0.43
+
+Server log events: 0
+
+Slow seconds
+second 0: p99 26 ms, 43 requests, 0 dropped
+    ct.gannar-dev-postgres-1.psi.cpu.some=0.35 (normal 0.00); ct.gannar-dev-postgres-1.psi.cpu.full=0.34 (normal 0.00); ct.gannar-stack-caddy-1.mem_mb=19.03 (normal 21.63); ct.gannar-stack-postgres-1.mem_mb=156 (normal 188); ct.gannar-stalls-k6-38800.mem_mb=78.11 (normal 82.37); ct.gannar-dev-postgres-1.cpu_cores=0.08 (normal 0.02)
+second 6: p99 24 ms, 43 requests, 0 dropped
+    ct.gannar-stack-postgres-1.psi.io.full=2.48 (normal 1.28); ct.gannar-stack-postgres-1.psi.io.some=2.48 (normal 1.28); ct.gannar-stack-postgres-1.mem_mb=165 (normal 188); api-1.http.seconds=0.12 (normal 0.08); pg.wal.syncs=126 (normal 94.80); pg.db.write_ms=0.60 (normal 0.41)
+second 8: p99 15 ms, 43 requests, 0 dropped
+    api-1.in_flight=2 (normal 1.08); api-1.pool.idle=1 (normal 1.92); ct.gannar-stack-api-2-1.psi.cpu.full=0.04 (normal 0.02); ct.gannar-stack-api-3-1.mem_mb=56.75 (normal 63.65); api-1.http.seconds=0.12 (normal 0.08)
+second 16: p99 21 ms, 43 requests, 0 dropped
+    ct.gannar-stalls-vm-38800.mem_mb=4.79 (normal 5.47); api-2.http.seconds=0.12 (normal 0.09); pg.db.write_ms=0.58 (normal 0.41); ct.gannar-stack-api-2-1.psi.cpu.full=0.01 (normal 0.02); vm.cpu.iowait_pct=0.37 (normal 0.32); ct.gannar-dev-postgres-1.cpu_cores=0.06 (normal 0.02)
+second 34: p99 26 ms, 43 requests, 0 dropped
+    ct.gannar-stack-api-3-1.psi.cpu.some=0.10 (normal 0.02); ct.gannar-stack-api-3-1.psi.cpu.full=0.07 (normal 0.02); vm.procs_running=8 (normal 2.04); ct.gannar-stack-api-2-1.cpu_cores=0.16 (normal 0.04); ct.gannar-stack-api-3-1.cpu_cores=0.15 (normal 0.05); ct.gannar-stack-api-1-1.cpu_cores=0.14 (normal 0.04)
+
+episode: seconds 0-0
+episode: seconds 6-8
+episode: seconds 16-16
+episode: seconds 34-34
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+ct.gannar-dev-postgres-1.psi.cpu.full                0.00     0.00     0.08      1.3
+ct.gannar-dev-postgres-1.psi.cpu.some                0.00     0.00     0.08      1.3
+ct.gannar-dev-postgres-1.mem_mb                       363      368      364      1.3
+api-1.http.seconds                                   0.08     0.09     0.11      1.2
+vm.psi.io.some                                       0.50     0.42     0.37      1.1
+api-2.gap_s                                          1.01     1.00     1.00      1.1
+api-2.http.seconds                                   0.09     0.10     0.11      1.1
+vm.psi.io.full                                       0.48     0.40     0.35      1.1
+api-1.gap_s                                          1.01     1.00     1.00      1.1
+ct.gannar-stack-api-3-1.psi.cpu.some                 0.02     0.02     0.04      1.0
+ct.gannar-stalls-vm-38800.cpu_cores                  0.08     0.09     0.08      1.0
+vm.procs_running                                     2.04     3.50     3.80      1.0
+api-1.http.count                                    17.00    17.27    20.58      1.0
+api-3.gap_s                                          1.01     1.00     1.00      0.9
+ct.gannar-stack-postgres-1.mem_mb                     188      182      177      0.9
+ct.gannar-stack-api-3-1.psi.cpu.full                 0.02     0.02     0.03      0.9
+ct.gannar-stack-caddy-1.psi.cpu.full                 0.04     0.02     0.04      0.9
+ct.gannar-stack-caddy-1.mem_mb                      21.63    20.98    20.90      0.9
+ct.gannar-stack-caddy-1.psi.cpu.some                 0.04     0.02     0.04      0.9
+pg.db.write_ms                                       0.41     0.40     0.51      0.9
+pg.db.commits                                         105    88.83      106      0.9
+pg.wal.syncs                                        94.80    80.50    98.01      0.9
+ct.gannar-stack-api-1-1.psi.cpu.full                 0.02     0.04     0.02      0.9
+ct.gannar-stack-api-1-1.psi.cpu.some                 0.02     0.04     0.02      0.8
+api-1.scrape_ms                                     14.60     9.33     9.80      0.8
+pg.wal.bytes                                       295260   247339   299561      0.8
+ct.gannar-stack-caddy-1.cpu_cores                    0.04     0.05     0.04      0.8
+ct.gannar-stack-api-3-1.mem_mb                      63.65    62.36    60.40      0.8
+ct.gannar-stalls-k6-38800.mem_mb                    82.37    81.93    81.11      0.8
+api-2.http.count                                    18.20    18.63    20.76      0.7
+FATAL:  terminating connection due to administrator command
+server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+connection to server was lost
