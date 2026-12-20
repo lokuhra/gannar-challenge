@@ -794,3 +794,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a transaction advisory lock on the reserveId taken first by reserve, debit, settle and cancel (D169); the function bodies unchanged, each entry point wraps them.
 - Discarded: a first version that wrapped `decide_reserve`, which broke the text patching of two naive test variants (`*-T129-test-api-FAIL.txt`); the wrapper moved to `wallet_reserve_core`.
 - Verified: red 12 of 12 then green (`*-T129-early-other-player-*`), all API tests, the rest of the workspace, typecheck, lint, quality, crash mid-batch, smoke of the production compose, `reserve-1000rps` at 300 req/s with reconciliation, cost A/B (`*-T129-lock-cost-*`). The first red run failed because PostgreSQL was stopped and its file was overwritten by the real red run of the same minute. Not run: `loadtest/run.ts all` at full rate.
+## 2026-12-20 - T132 (lane B): adversarial review of the reserveId lock (T129)
+
+- Asked: look for deadlocks, key collisions, unlocked paths, changed replay answers, pool exhaustion, an unsafe migration and tests that pass without the fix in commit 9f79a12.
+- Kept: verdict GO; a follow-up proposed for lane A on `EXECUTE` of the new functions (F1) and on a lock-order test (F2). No product code changed.
+- Discarded: nothing.
+- Verified: static reading of the functions as finally defined and of lane A's saved evidence. Nothing was run; the grant behaviour of F1 was not checked on a server.
