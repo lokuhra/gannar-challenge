@@ -1,6 +1,6 @@
 # The brief, line by line (2026-12-20)
 
-Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (5 pages, text extracted with pdftotext). Status: **Met** (with evidence), **Partly**, **Open** (not done). Figures come from `docs/test-evidence/`; deployed commit `048c76f`.
+Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (not part of the public copy; 5 pages, text extracted with pdftotext). Status: **Met** (with evidence), **Partly**, **Open** (not done). Figures come from `docs/test-evidence/`; deployed commit `048c76f`.
 
 ## Page 1: deadline and delivery
 

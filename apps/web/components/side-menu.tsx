@@ -13,7 +13,7 @@ import { FootballMenuIcon, SportsMenuIcon } from './menu-icons';
 const ROW =
   'mr-2 flex h-[42px] shrink-0 items-center gap-3 rounded-r-md border border-transparent px-2 focus-visible:-outline-offset-2text-sm font-semibold text-text-100 outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-brand-300 aria-[current=page]:hover:brightness-125';
 const ICON = 'size-5 shrink-0';
-// Sub items of the Sports group (design/gannar/reference/sidebar-items.md)
+// Sub items of the Sports group (design/gannar/reference/sidebar-items.md, not part of the public copy)
 const SUB =
   'mr-2 flex h-[42px] shrink-0 items-center gap-2 rounded-r-md border border-transparent px-2 focus-visible:-outline-offset-2text-[13px] font-medium text-[#B5B4CE] outline-none hover:bg-[#283152] focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring aria-[current=page]:border-[#85c7ff26] aria-[current=page]:bg-sidebar-active aria-[current=page]:text-foreground [&_svg]:text-[#7D7E97] aria-[current=page]:[&_svg]:text-brand-300 [&>span:last-child]:truncate [&>span:last-child]:text-white aria-[current=page]:hover:brightness-125';
 const SUB_ICON = 'size-[18px] shrink-0';

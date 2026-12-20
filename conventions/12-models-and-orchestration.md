@@ -18,7 +18,7 @@ Quality comes from tests, red -> green evidence and the supervisor's review; con
 ## Where each one runs
 | Session | Tree | Branch | Session model |
 |---|---|---|---|
-| Supervisor | repo root | `main` | `opusplan` (`.claude/settings.json`) |
+| Supervisor | repo root | `main` | `opusplan` (`.claude/settings.json`, not part of the public copy) |
 | Lane A | `.worktrees/loop-a` | `loop-a/<phase>` | set by the supervisor in `.worktrees/loop-a/.claude/settings.local.json` |
 | Lane B | `.worktrees/loop-b` | `loop-b/<phase>` | set by the supervisor in `.worktrees/loop-b/.claude/settings.local.json` |
 

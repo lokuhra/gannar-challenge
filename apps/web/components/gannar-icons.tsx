@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-/** Hamburger icon, exactly design/gannar/icons/menu.svg. */
+/** Hamburger icon, exactly design/gannar/icons/menu.svg (folder not part of the public copy). */
 export function MenuIcon(): ReactElement {
   return (
     <svg viewBox="0 0 17 12" fill="none" aria-hidden="true" className="size-5 text-white">
@@ -11,7 +11,7 @@ export function MenuIcon(): ReactElement {
   );
 }
 
-/** Account avatar, exactly design/gannar/icons/user-avatar.html. */
+/** Account avatar, exactly design/gannar/icons/user-avatar.html (folder not part of the public copy). */
 export function UserAvatar(): ReactElement {
   return (
     <span
