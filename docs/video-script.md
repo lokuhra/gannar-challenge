@@ -84,11 +84,11 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 
 **Show:**
 1. `20261218T1115-T15-crash-mid-batch.md`, the verdict; then `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`.
-2. `20261219T1143-T60-k6-all-full-rate-FAIL.txt` and `20261219T1134-T16-reserve-1000rps.md`.
+2. `20261220T0046-T125-k6-all-clean-machine-FAIL.txt` and `20261220T0037-T16-reserve-1000rps.md`.
 
-**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a local three replica stack, 1,000 requests per second for five minutes: no server errors, reserve p99 98 milliseconds. These are local numbers. The hot single-event scenario still misses one threshold, and with one replica down the latency target is not always met; the README says so."
+**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a local three replica stack, 1,000 requests per second for five minutes: no server errors, reserve p99 95 milliseconds. These are local numbers from a freshly restarted machine; earlier runs failed. The hot single-event scenario fails when it runs right after that load, while its unpaid holds expire, and with one replica down the latency target is not always met; the README says so."
 
-**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En local, a 1.000 pedidos por segundo, el p99 de la reserva fue de 98 milisegundos; el escenario de un solo evento caliente todavía no cumple un umbral, y con una réplica caída el objetivo no siempre se cumple."
+**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En local, a 1.000 pedidos por segundo, el p99 de la reserva fue de 95 milisegundos, con la máquina recién reiniciada; antes hubo ejecuciones fallidas. El escenario de un solo evento caliente falla si corre justo después de esa carga, mientras vencen sus reservas sin cobrar, y con una réplica caída el objetivo no siempre se cumple."
 
 ## Scene 7 - AWS design and cost (4:05-4:30)
 

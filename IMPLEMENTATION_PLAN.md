@@ -514,6 +514,7 @@ Today the service sheds above about 700 req/s offered with one of three replicas
 **Dep.:** T54 · **Size:** M
 **State (2026-12-18, D147): not met.** Shed threshold 300 and the 1,000 default are in; 0% errors and p99 < 300 ms do not hold in every run. Untried: 4 replicas, or separate disk/host for PostgreSQL. Waiting for the supervisor's call.
 **Update (2026-12-19, code of `935299a`):** `kill-replica` and `replica-down` at the offered rate passed twice in a row (100% success, reserve p99 under 300 ms; `*-T60-chaos-all-pass.txt`, `*-T60-chaos-all-2-pass.txt`), which meets the acceptance in these two runs. The earlier runs did not (3/5 and 2/6, D147).
+**Update (2026-12-20 UTC, T126):** the chaos suite passed again after a Docker restart (`*-T125-chaos-after-docker-restart-pass.txt`); the run before it on the same code failed `replica-down`. One good run: not ticked.
 
 ### - [x] T59 [A]: Public p99 < 300 ms on every route
 Public latency today: settle p99 846 ms, bet 355 ms. Profile it with the per-stage timings (CA-17): BFF, API, DB, tunnel. Fix what belongs to us. Keep the tunnel overhead separate in the report.
@@ -527,6 +528,7 @@ Pause both agents. Run the whole k6 suite at full rate on main, then reconciliat
 **Acceptance:** all thresholds pass, and nothing is lowered.
 **Dep.:** T54, T56, T58 · **Size:** S
 **State (2026-12-19): run, not fully met.** On the code of `935299a`: `reserve-1000rps`, `same-player-burst`, `retry-storm` and `settle-storm` pass (`*-T60-k6-all-full-rate-FAIL.txt`). `hot-event` with K = 8 passes p99 and errors but fails `dropped_iterations` on this machine (`*-T60-k6-hot-event-k8-FAIL.txt`); the failure with K = 1 is not the production setting. Chaos passed twice; `restart-stack` keeps the money intact and crosses k6 thresholds while PostgreSQL is down. READMEs updated (T91).
+**Update (2026-12-20 UTC, T126):** on the clean machine four of five pass in one go (`*-T125-k6-all-clean-machine-FAIL.txt`); `hot-event` fails after `reserve-1000rps` while its holds expire (D158) and passes alone once. Not ticked.
 
 ### - [ ] T61 [S]: Load through the public URL
 k6 from a machine outside the home network sends ramped load to the public URL through the provider API, using a reviewer key that is revoked afterwards. Report the throughput where the tunnel or the uplink saturates, plus p99, 5xx and reconciliation.
@@ -599,6 +601,7 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|
 | 2026-12-19 | T125 | (this commit) | `*-T125-k6-all-full-rate-FAIL.txt`, `*-T125-chaos-all-FAIL.txt`, `*-T125-crash-mid-batch-pass.txt`, `*-T125-hot-event-k8-3runs-FAIL.txt`, `*-T125-ab-reserve-*`, `*-T125-disk-vs-tmpfs-*`, `*-T125-full-*` | Full rate on `db353d0` not met (reserve p99 467.8 ms, `hot-event` drops, replica-down); money exact everywhere; machine stalls, old code fails too (D167). T58 and T60 stay open |
+| 2026-12-20 | T126 | (this commit) | `*-T126-links-pass.txt`, `*-T126-full-*` | Docs only: clean-machine runs quoted (four of five pass, chaos passes), failed runs kept, expiry limitation stated, self-check 81; T58 and T60 not ticked |
 | 2026-12-19 | T122 | (this commit) | `docs/predeploy-review.md` | Pre-deploy review of 4dac5b4..main: GO; four low or info findings (F1-F4), no code changed |
 | 2026-12-19 | T124 (B) | (this commit) | `*-T124-stale-slip-red-FAIL.txt`, `*-T124-stale-slip-pass.txt`, `*-T124-load-scripts-red-FAIL.txt`, `*-T124-k6-plan-red-FAIL.txt`, `*-T124-e2e-*`, `*-T124-full-*` | A pick keeps the kickoff the player saw; the BFF and the slip refuse another fixture of the same id (F1, D948) |
 | 2026-12-19 | T123 | (this commit) | `*-T123-deploy-guard-red-FAIL.txt`, `*-T123-deploy-guard-pass.txt`, `*-T123-deploy-script-red-FAIL.txt`, `*-T123-deploy-script-pass.txt`, `*-T123-full-pass.txt`, `*-T123-root-pass.txt` | `deploy.sh` refuses a tree older than the database before changing anything, and `deploy-bosgame.ts` runs the script of `HEAD` (F3, D166); runbook step 5 corrected (F4) |
