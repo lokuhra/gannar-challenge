@@ -15,6 +15,8 @@ CREATE TABLE player_daily_loss (
   PRIMARY KEY (player_id, day)
 );
 REVOKE INSERT, UPDATE, DELETE ON player_daily_loss FROM gannar_app;
+-- The back office reconciles the counter against the ledger.
+SELECT apply_backoffice_grants();
 
 -- Kept by a trigger on the ledger, so every path that moves money (and every running replica) is
 -- covered, and each of them already holds the wallet lock. SECURITY DEFINER: the API role reads
@@ -57,6 +59,8 @@ GROUP BY l.player_id;
 -- limit, and a replay or a conflict is answered at the operations key, before the wallet lock.
 -- The previous function is kept under another name, unused, so that the down step is a rename.
 ALTER FUNCTION decide_reserve(jsonb) RENAME TO decide_reserve_before_daily_loss;
+-- It reserves with no daily check: the app must not be able to run it.
+REVOKE EXECUTE ON FUNCTION decide_reserve_before_daily_loss(jsonb) FROM gannar_app;
 
 CREATE FUNCTION decide_reserve(p_request jsonb) RETURNS jsonb
 LANGUAGE plpgsql AS $$
@@ -269,6 +273,7 @@ $$;
 -- The enum value stays (PostgreSQL cannot drop one).
 DROP FUNCTION decide_reserve(jsonb);
 ALTER FUNCTION decide_reserve_before_daily_loss(jsonb) RENAME TO decide_reserve;
+GRANT EXECUTE ON FUNCTION decide_reserve(jsonb) TO gannar_app;
 DROP TRIGGER ledger_daily_loss ON ledger;
 DROP FUNCTION count_daily_loss();
 DROP TABLE player_daily_loss;

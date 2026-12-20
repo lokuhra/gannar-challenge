@@ -19,8 +19,10 @@ import {
   reserveRequest,
   reserveServiceFor,
   setPlayerLevel,
+  selection,
   walletState,
 } from './reserve-helpers';
+import { assertReconciled } from './reconciliation-helper';
 
 // spec 002 CA-9: a player's net loss of the UTC day plus the new stake never exceeds the limit.
 const db = useTestDatabase({ keepDemoAccounts: true });
@@ -33,7 +35,7 @@ beforeAll(async () => {
     ...rules,
     limits: {
       ...rules.limits,
-      dailyNetLoss: { base: '30.00' },
+      dailyNetLoss: { base: '30.00', live: '20.00' },
       velocityPer10s: { base: '1000' },
     },
   }));
@@ -144,6 +146,28 @@ describe('spec 002 CA-9: daily net loss limit', () => {
   });
 });
 
+describe('spec 002 CA-9: live bets', () => {
+  it('applies the live limit to a bet with a live selection', async () => {
+    const playerId = await freshPlayer();
+    const liveAsk = (stake: string): Promise<ReserveResponse> =>
+      reserve(
+        service(),
+        reserveRequest({
+          playerId,
+          stake,
+          selections: [selection('DL-LIVE', '2.00', { isLive: true })],
+        }),
+      );
+    expect((await liveAsk('10.00')).reasonCodes).toEqual([]);
+
+    expect((await liveAsk('10.01')).reasonCodes).toEqual(['DAILY_LOSS_LIMIT']);
+    expect((await liveAsk('10.00')).reasonCodes).toEqual([]);
+    // The same player still has the pre-match limit of 30.00.
+    expect(await reasons(playerId, '10.00')).toEqual([]);
+    await assertReconciled(db.pool);
+  });
+});
+
 describe('spec 002 CA-9: the UTC day, levels, concurrency and older rule sets', () => {
   it('starts at zero on a new UTC day, but an open hold of yesterday still counts', async () => {
     const playerId = await freshPlayer();
@@ -206,5 +230,8 @@ describe('spec 002 CA-9: the UTC day, levels, concurrency and older rule sets', 
 
     expect(over.reasonCodes).toEqual(['DAILY_LOSS_LIMIT']);
     expect(exact.reasonCodes).toEqual([]);
+    // The counter written above has no ledger behind it: leave the database reconcilable.
+    await db.pool.query('DELETE FROM player_daily_loss WHERE player_id = $1', [playerId]);
+    await assertReconciled(db.pool);
   });
 });

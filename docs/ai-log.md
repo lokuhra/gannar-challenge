@@ -835,3 +835,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the check inside `decide_reserve` (D172), which solves the double read and the wallet queue at once; the counter's day taken from the ledger row.
 - Discarded: `FOR SHARE` on `player_risk`; handing the level from the wrapper to the old body.
 - Verified: red first (`*-T139-races-red-FAIL.txt`: both level races accepted the bet, the replay waited for the wallet, the straddle was filed under one day); the out-of-order, replay and backfill tests passed from the start (coverage only). `*-T139-races-pass.txt`; the naive variants still fail (`*-T139-daily-loss-naive-red-FAIL.txt`, `*-T139-level-scaling-naive-red-FAIL.txt`); `*-T139-full-*`, `*-T139-lint-*`, `*-T139-smoke-prod-*`, `*-T139-crash-mid-batch-*`.
+
+## T140 - Last notes of the daily loss limit review (2026-12-20, lane A)
+
+- Asked: close the old reserve function to the app, test the limit on a live bet, reconcile the counter with the ledger, and correct the "reads only" header of the stall tooling.
+- Kept: revoke in the migration and grant back on Down; the check inside the reconciliation service, for today only (D173). The red run also showed that the back office could not read the new table.
+- Discarded: reconciling every day; a test-only check.
+- Verified: red first (`*-T140-close-red-FAIL.txt`); the live-limit test passed from the start (coverage only). `*-T140-close-pass-*`, `*-T140-full-*`, `*-T140-lint-*`, `*-T140-smoke-prod-*`.

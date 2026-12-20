@@ -11,6 +11,7 @@ export const MISMATCH_KINDS = [
   'OPEN_HOLDS_MISMATCH',
   'EXPOSURE_MISMATCH',
   'EVENT_LIABILITY_MISMATCH',
+  'DAILY_LOSS_MISMATCH',
 ] as const;
 
 /** Amounts below zero (contract `negativeBalances`); available = balance - held. */
@@ -55,6 +56,9 @@ export interface ReconciliationReport extends Reconciliation {
  *   bets; balance, held, available (balance - held) and exposure never below zero;
  * - event liability: each (event, shard) row = sum(net_liability) of the open bets charged to it,
  *   never below zero;
+ * - daily loss (D171): today's (UTC) `player_daily_loss` of each player = minus the balance moved by
+ *   the DEBIT, PAYOUT and REFUND ledger rows of today, a refund only when its debit is of today too.
+ *   Only today: it is the only day the limit reads, and older days were never backfilled;
  * - caps (spec 002): player exposure and the event liability total within the loosest cap any
  *   level could have had under the rule-set versions of the open bets (D107). A cap is compared
  *   with max(stored counter, total of the open bets), so a breach after lost counter updates is
@@ -128,6 +132,25 @@ event_totals AS (
     ON ot.event_id = t.event_id
   LEFT JOIN event_caps ec ON ec.event_id = coalesce(t.event_id, ot.event_id)
 ),
+today AS (
+  SELECT (now() AT TIME ZONE 'UTC')::date AS day
+),
+ledger_today AS (
+  SELECT l.player_id, -sum(l.balance_delta) AS net
+  FROM ledger l CROSS JOIN today t
+  WHERE l.kind IN ('DEBIT', 'PAYOUT', 'REFUND')
+    AND (l.created_at AT TIME ZONE 'UTC')::date = t.day
+    AND (l.kind <> 'REFUND' OR EXISTS (
+      SELECT 1 FROM ledger d WHERE d.reserve_id = l.reserve_id AND d.kind = 'DEBIT'
+        AND (d.created_at AT TIME ZONE 'UTC')::date = t.day))
+  GROUP BY l.player_id
+),
+daily_rows AS (
+  SELECT coalesce(c.player_id, l.player_id) AS player_id,
+    coalesce(c.net, 0) AS counted, coalesce(l.net, 0) AS moved
+  FROM (SELECT p.player_id, p.net FROM player_daily_loss p JOIN today t ON t.day = p.day) c
+  FULL JOIN ledger_today l ON l.player_id = c.player_id
+),
 violations (kind, player_id, event_id, shard, expected, actual) AS (
   SELECT 'BALANCE_MISMATCH', player_id, NULL::text, NULL::int, ledger_balance, balance
     FROM wallet_rows WHERE balance <> ledger_balance
@@ -153,6 +176,8 @@ violations (kind, player_id, event_id, shard, expected, actual) AS (
     FROM shard_rows WHERE used < 0
   UNION ALL SELECT 'EVENT_LIABILITY_ABOVE_CAP', NULL, event_id, NULL, cap, used
     FROM event_totals WHERE used > cap
+  UNION ALL SELECT 'DAILY_LOSS_MISMATCH', player_id, NULL, NULL, moved, counted
+    FROM daily_rows WHERE counted <> moved
 )
 SELECT
   (SELECT count(*) FROM wallets)::int AS "walletsChecked",

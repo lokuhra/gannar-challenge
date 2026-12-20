@@ -191,6 +191,19 @@ describe('what the back office may read, whatever order migrations ran in', () =
     }
   });
 
+  // Before the next test, which re-applies the grants and would hide a migration that forgot to.
+  it('runs the reconciliation with its own login, straight after the migrations (T140)', async () => {
+    const pool = createTestPool(boUrl, 1);
+    try {
+      await expect(new ReconciliationService(pool).reconcile()).resolves.toMatchObject({
+        status: 'OK',
+      });
+      await expect(pool.query('SELECT * FROM player_daily_loss')).resolves.toBeDefined();
+    } finally {
+      await pool.end();
+    }
+  });
+
   it('never reads player credentials or revoked tokens, and reads every other table', async () => {
     // The player login (T55, migrations 3000/3100) adds players.password_hash and
     // player_revoked_tokens; both must stay out of the back office's reach.

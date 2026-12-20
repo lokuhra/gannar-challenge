@@ -1,7 +1,9 @@
 // T138: runs one k6 scenario and samples, every second and on the clock of the Docker VM, what could
 // explain a latency stall (PostgreSQL waits, locks, checkpoints, autovacuum, hold expiry, pool
 // queues, CPU, memory and pressure per container); it ends with a report of the slow seconds and
-// what differs in them. It reads only: no setting, threshold or durability option is changed.
+// what differs in them. It only reads, with one exception: it runs
+// `CREATE EXTENSION IF NOT EXISTS pg_stat_statements` in the measured database (stalls/samplers.ts).
+// No setting, threshold or durability option is changed.
 // Usage (stack of infra/dev up; host Node, no dependencies, conventions/09):
 //   node loadtest/stalls.ts <scenario> [--rate 1000] [--duration 120s] [--slow-ms 300]
 //     [--warmup 5] [--project gannar-stack] [--script-dir dir] [--keep dir]
