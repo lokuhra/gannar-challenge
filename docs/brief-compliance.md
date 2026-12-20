@@ -1,0 +1,77 @@
+# The brief, line by line (2026-12-20)
+
+Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (5 pages, text extracted with pdftotext). Status: **Met** (with evidence), **Partly**, **Open** (not done). Figures come from `docs/test-evidence/`; deployed commit `048c76f`.
+
+## Page 1: deadline and delivery
+
+| Brief says | Status | Evidence / what is left |
+|---|---|---|
+| Plazo: 3 días calendario | **Open: check the clock** | The brief is dated 2026-12-17; today is 2026-12-20. The owner knows when the countdown started |
+| Entrega: repositorio y demo | **Partly** | Demo is live; the repository is not published (see page 4) |
+| Revisión: llamada de 60 minutos | n/a | After approval |
+
+## Page 2: what to build
+
+| Brief says | Status | Evidence / what is left |
+|---|---|---|
+| Decide in real time whether to accept a bet | **Met** | `reserve`: `specs/003`, `docs/test-evidence/*T150-suite-1000*` |
+| Define how to calculate risk, signals, levels, when to reject and why | **Met** | `specs/002`, `docs/risk-justification.md`, `docs/risk-signal-hits.md`; README "Risk model" |
+| Operator adjusts limits without deploying code | **Met** | Back office Rules, versioned, hot reload; `review-traffic` "rules" passes on the public URL |
+| Operator consults decisions and change history | **Met** | Back office Decisions, Rules history (`rule_audit`) |
+| Concurrency: over 1,000 req/s, same player in the same millisecond | **Met up to 1,000; partly above** | 1,000 req/s 5 min all thresholds pass (p99 reserve 90.8 ms). 1,200: one run passes, one fails by 7 ms. `same-player-burst` passes |
+| Retries after 2 s, after a reply, after a restart | **Met** | `retry-storm` passes; `crash-mid-batch`; chaos "re-sent answered calls get the stored response" |
+| Out-of-order results, up to 20,000 in a minute, settle before debit | **Met** | `settle-storm` passes (500 req/s, 20,000/min); `review-traffic` "settle-before-debit", "parked" pass |
+| Player front: a match and its odds, bet, same flow reserve/debit/settle | **Met** | Front with 10 live matches, slip with up to 3 matches (accumulator), `e2e` 135/135 |
+| Activity simulator: players, bets, amounts, frequency, results | **Met** | `apps/simulator`, started from the back office Overview |
+| Back office: risk per player, level, signals, requests analysed, decision per bet, adjust rules, history | **Met** | `apps/web` back office |
+| Simulated balances and activity | **Met** | |
+| GANNAR colours, typography and components in front and back office | **Met, judged by eye** | `docs/design-tokens.md`; the owner compared with gannar.com several times |
+
+## Page 3: API and guarantees
+
+| Brief says | Status | Evidence / what is left |
+|---|---|---|
+| Node.js + TypeScript + PostgreSQL, panel in React/Next.js, other pieces justified | **Met** | NestJS/Fastify, Next.js 16; extras justified in `docs/decisions.md` (D006, D007, D004) |
+| Four operations reserve, debit, settle, cancel | **Met** | `contracts/openapi.yaml`; the brief's example body is the first example of ReserveRequest |
+| Rejected bets leave the balance intact | **Met** | Test `reserve` + reconciliation; video script shows it |
+| Balance never negative, risk rules kept under concurrency | **Met** | Reconciliation clean after every run (0 negative, 0 breaches), including the public URL |
+| Retries do not duplicate money movements | **Met** | `0 duplicated (bet, kind) pairs` in every reconciliation |
+| Results kept even if the service fails while processing | **Met** | `crash-mid-batch` pass; parked inbox |
+| p99 < 300 ms at 1,000 req/s | **Met on a 16-core PC; not on the demo server** | PC: p99 90.8 ms. The demo host (4 cores) sustains about 200 to 300 req/s (measured on an older commit) |
+
+## Page 4: deployment and deliverables
+
+| Brief says | Status | Evidence / what is left |
+|---|---|---|
+| Deploy on any platform; keeps answering if an instance falls | **Met** | 3 API replicas behind Caddy; replica kills: 100% success. One physical host, so a host failure is an outage |
+| Log enough to explain a rejection and where response time goes | **Met** | Decision explanation (every limit checked) and stage timings stored per decision, `/metrics` |
+| They generate traffic and restart the service while it runs | **Partly** | Replica kills are invisible; a whole-stack restart gives errors while it is down (27.6% of k6 requests in the chaos run), nothing lost. Above the demo host's capacity the API answers 503 `Retry-After`, never a money error |
+| Public HTTPS URL, front and back office | **Met** | https://gannar.sealwise.org and https://gannar-backoffice.sealwise.org; `review-traffic` 13/13 on `048c76f` |
+| Public repository with commit history | **Open** | No remote exists. 627 commits are ready. Decisions in `docs/publish-check.md` P1 to P8 (third-party screenshots, the PDF, skills without licence, personal names, work e-mail) |
+| Two diagrams (components, whole journey, failures; AWS production with justification) | **Met** | `docs/diagrams/01-system.md`, `02-aws-production.md` (draw.io, PNG, SVG). AWS deployment is optional and not done |
+| README: how to run, risk rules and levels, decisions and alternatives, assumptions, monthly AWS cost | **Met** | `README.md` and `README.es.md`; $1,742.50/month us-east-1, $2,728.94 sa-east-1 (`docs/aws-cost.md`) |
+| README says what is missing and how to solve it, assumptions | **Met** | "Known limitations", "Assumptions" |
+| Load test and its results | **Met** | `loadtest/` (k6), `docs/test-evidence/` |
+| AI.md: tools, useful prompts, discarded answers, verification | **Met** | `AI.md`, `docs/ai-log.md` |
+| Video up to 5 minutes (bet from the front, simulator, rejection with intact balance, back office explaining risk level) | **Open** | Script and checklist ready (`docs/video-script.md`); the owner records it |
+
+## Page 5: how it is judged
+
+| Rubric area | Points | Our self-check (`docs/self-check.md`) |
+|---|---|---|
+| Money consistency under load and crashes | 25 | Strong: reconciliation clean in every run, crash and chaos |
+| Risk detection, rules, levels, justification | 20 | Strong; weak spot: false-positive rate not supported by data (`docs/risk-justification.md`) |
+| Infrastructure and diagrams | 15 | AWS not deployed (optional) |
+| Measured performance | 15 | 1,000 met; above 1,000 only partly; demo host far below the PC |
+| Front, simulator, back office in GANNAR style | 10 | Met |
+| Judgement, decisions, alternatives, AI | 10 | Met (decisions D001 to D180) |
+| Code quality and tests | 5 | Met (api 844 tests, web 568, e2e 135, doctors green) |
+
+Approval conditions: a duplicated charge, a negative balance or a broken risk rule in review traffic blocks approval. None in any run so far (0 duplicated, 0 negative, 0 breaches); the daily loss limit, the accumulator and the decision counter were each reviewed by an independent reader before merging.
+
+## What is left
+
+1. **Publish the repository** (owner's decision on P1 to P8 and explicit OK; no remote exists).
+2. **Record the video** (owner; after the last deploy, with the updated figures in the script).
+3. **Send the provider key** to the reviewers with the delivery (owner).
+4. Optional: AWS deployment (not required), an unexplained 1,200 req/s edge.
