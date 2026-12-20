@@ -40,7 +40,11 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 
 | Run | What it proves | Result |
 |---|---|---|
-| [`T127-clean-k6-all-1-FAIL`](20261220T0228-T127-clean-k6-all-1-FAIL.txt) | Latest code, quiet PC: `reserve-1000rps` fails (p99 319.2 ms, drops), the other four pass; money clean | **FAIL** |
+| [`T143-quiet-suite-FAIL`](20261220T1322-T143-quiet-suite-FAIL.txt) | Final code, quiet PC: `reserve-1000rps` passes (p99 46.6 ms) and three more; `hot-event` fails only on dropped iterations (142, limit 60); money clean | **FAIL** |
+| [`T143-official-1200-pass`](20261220T1327-T143-official-1200-pass.txt) | 1,200 req/s for 5 min, all thresholds pass (p99 92.8 ms), money clean | pass |
+| [`T143-chaos-final-pass`](20261220T1334-T143-chaos-final-pass.txt) | `kill-replica`, `replica-down`, `restart-stack` on the final code: nothing lost or duplicated | pass (T58 stays open) |
+| [`T143-stalls-1000`](20261220T1303-T143-stalls-1000-pass.txt), [`1500`](20261220T1306-T143-stalls-1500-FAIL.txt), [`1200`](20261220T1312-T143-stalls-1200-FAIL.txt), [`top-statements`](20261220T1309-T143-top-statements-1500-FAIL.txt) | Diagnosis per second: no slow second at 1,000; 1,500 fails; a 2-minute 1,200 run crossed only dropped iterations; no reconciliation in these | 1 of 4 runs pass |
+| [`T127-clean-k6-all-1-FAIL`](20261220T0228-T127-clean-k6-all-1-FAIL.txt) | Earlier the same day, quiet PC: `reserve-1000rps` fails (p99 319.2 ms, drops), the other four pass; money clean | **FAIL** |
 | [`T127-clean-k6-all-2-FAIL`](20261220T0237-T127-clean-k6-all-2-FAIL.txt) | Same code again: `hot-event` fails (p99 671.6 ms, drops), the other four pass, so T127 is not proven to fix it; money clean | **FAIL** |
 | [`T127-clean-chaos-all-pass`](20261220T0243-T127-clean-chaos-all-pass.txt) | Chaos on the quiet PC: nothing lost or duplicated | pass (T58 stays open) |
 | [`T128-clean-rate-steps`](20261220T0249-T128-clean-rate-steps-pass.txt) | 1,100 req/s for 5 min: p99 339.3 ms and drops; money clean (the file says `pass` because the script exited 0) | **thresholds failed** |
