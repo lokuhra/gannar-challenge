@@ -1,5 +1,5 @@
 import type { RiskLevel, SettleResult, SignalValue } from 'contracts';
-import type { Pool, PoolClient } from 'pg';
+import type { Pool, PoolClient, QueryResult } from 'pg';
 import type { RiskCounters, SettlementObservation } from './risk-counters';
 
 /** `player_risk` row as read under its row lock (counters not yet validated). */
@@ -52,10 +52,27 @@ interface RiskRow {
   counters: unknown;
 }
 
-interface SettlementRow {
-  stake: string;
+/** The row of `risk_open`: the event, the locked risk row and the settlement to count. */
+interface OpenRow extends OutboxRow, RiskRow {
+  has_player: boolean;
+  stake: string | null;
   payout: string | null;
-  settle_result: SettleResult;
+  settle_result: SettleResult | null;
+}
+
+/** An event claimed in the running transaction. */
+export interface ClaimedEvent {
+  readonly event: OutboxEvent;
+  /** The locked risk row; undefined when the player does not exist. */
+  readonly player: PlayerRiskRow | undefined;
+  /** SETTLE: the bet's result. RESERVE: a settle that arrived before it and is already applied. */
+  readonly settlement: SettlementObservation | undefined;
+}
+
+/** What one event writes: the new score state and, when the level changed, its history row. */
+export interface RiskWrite {
+  readonly update: ScoreUpdate;
+  readonly history: LevelHistoryEntry | undefined;
 }
 
 /**
@@ -92,13 +109,11 @@ interface OutboxRow {
 export const OUTBOX_MAX_ATTEMPTS = 5;
 
 /**
- * Claims an event by deleting it: whoever deletes it applies it, in the same transaction that
- * updates the counters. A concurrent claimer waits for the row lock and then finds nothing.
+ * Claims an event by deleting it (whoever deletes it applies it, in the same transaction that
+ * updates the counters; a concurrent claimer skips it), locks the player's risk row and reads the
+ * settlement to count, in one call (migration `risk-open`).
  */
-const CLAIM_OUTBOX_SQL = `
-  DELETE FROM risk_outbox
-  WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 FOR UPDATE SKIP LOCKED)
-  RETURNING kind, reserve_id, player_id, payload, created_at`;
+const OPEN_SQL = 'SELECT * FROM risk_open($1, $2)';
 
 const PENDING_OUTBOX_SQL = `
   SELECT kind, reserve_id, player_id, payload, created_at FROM risk_outbox
@@ -114,17 +129,6 @@ const BURY_OUTBOX_SQL = `
   WITH gone AS (DELETE FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 RETURNING *)
   INSERT INTO risk_outbox_dead (id, kind, reserve_id, player_id, payload, created_at, attempts, last_error)
   SELECT id, kind, reserve_id, player_id, payload, created_at, attempts, last_error FROM gone`;
-
-const SETTLEMENT_COLUMNS = 'b.stake::text AS stake, b.payout::text AS payout, b.settle_result';
-
-/** A settle parked before its reserve and applied by the reserve's inbox drain (spec 003 CA-7). */
-const DRAINED_SETTLEMENT_SQL = `
-  SELECT ${SETTLEMENT_COLUMNS} FROM bets b
-  JOIN inbox_events i ON i.reserve_id = b.reserve_id AND i.operation = 'SETTLE' AND i.applied_at IS NOT NULL
-  WHERE b.reserve_id = $1 AND b.state = 'SETTLED'`;
-
-const SETTLEMENT_SQL = `
-  SELECT ${SETTLEMENT_COLUMNS} FROM bets b WHERE b.reserve_id = $1 AND b.state = 'SETTLED'`;
 
 const SAVE_SCORE_SQL = `
   UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5,
@@ -145,12 +149,84 @@ const OVERRIDE_AUDIT_SQL = `
   INSERT INTO rule_audit (kind, actor, reason, player_id, diff)
   VALUES ($1, $2, $3, $4, $5)`;
 
-function toSettlement(row: SettlementRow | undefined): SettlementObservation | undefined {
-  if (!row) return undefined;
+function toSettlement(row: OpenRow): SettlementObservation | undefined {
+  if (row.stake === null || row.settle_result === null) return undefined;
   return {
     stakeMinor: BigInt(row.stake),
     payoutMinor: BigInt(row.payout ?? '0'),
     result: row.settle_result,
+  };
+}
+
+function toPlayerRisk(row: RiskRow): PlayerRiskRow {
+  return {
+    score: row.score,
+    level: row.level,
+    belowThresholdSince: row.below_threshold_since,
+    overrideLevel: row.override_level,
+    counters: row.counters,
+  };
+}
+
+/** A parameter of the statements sent as literals. */
+type SqlValue = string | number | Date | null;
+
+function historyValues(entry: LevelHistoryEntry): SqlValue[] {
+  return [
+    entry.playerId,
+    entry.fromLevel,
+    entry.toLevel,
+    entry.score,
+    entry.cause,
+    entry.actor,
+    entry.reason,
+    entry.at,
+  ];
+}
+
+/** A value as a quoted SQL literal (`escapeLiteral` of node-postgres), typed by where it lands. */
+function literal(client: PoolClient, value: SqlValue): string {
+  if (value === null) return 'NULL';
+  if (value instanceof Date) return client.escapeLiteral(value.toISOString());
+  return client.escapeLiteral(String(value));
+}
+
+/**
+ * `sql` with every `$n` replaced by the literal of `values[n-1]`, in one pass. Only for statements
+ * sent together in one message, which the protocol allows without bound parameters only.
+ * No operator text goes this way: overrides keep bound parameters.
+ */
+export function inlined(client: PoolClient, sql: string, values: readonly SqlValue[]): string {
+  return sql.replace(/\$(\d+)/g, (placeholder, position: string) => {
+    const value = values[Number(position) - 1];
+    if (value === undefined) throw new Error(`no value for ${placeholder}`);
+    return literal(client, value);
+  });
+}
+
+function writeStatements(client: PoolClient, write: RiskWrite | undefined): string[] {
+  if (!write) return [];
+  const { update, history } = write;
+  const save = inlined(client, SAVE_SCORE_SQL, [
+    update.playerId,
+    update.score,
+    update.level,
+    update.belowThresholdSince,
+    JSON.stringify(update.counters),
+    JSON.stringify(update.signals),
+    update.at,
+  ]);
+  if (!history) return [save];
+  return [save, inlined(client, HISTORY_SQL, historyValues(history))];
+}
+
+function toClaimedEvent(row: OpenRow | undefined): ClaimedEvent | undefined {
+  const event = toOutboxEvent(row);
+  if (!row || !event) return undefined;
+  return {
+    event,
+    player: row.has_player ? toPlayerRisk(row) : undefined,
+    settlement: toSettlement(row),
   };
 }
 
@@ -172,21 +248,15 @@ export class RiskTransaction {
   async lockPlayer(playerId: string): Promise<PlayerRiskRow | undefined> {
     const { rows } = await this.client.query<RiskRow>(LOCK_SQL, [playerId]);
     const row = rows[0];
-    if (!row) return undefined;
-    return {
-      score: row.score,
-      level: row.level,
-      belowThresholdSince: row.below_threshold_since,
-      overrideLevel: row.override_level,
-      counters: row.counters,
-    };
+    return row && toPlayerRisk(row);
   }
 
+  /** Claims one event (and locks its player) inside this transaction: `risk_open`. */
   async claimOutbox(
     kind: OutboxEvent['kind'],
     reserveId: string,
   ): Promise<OutboxEvent | undefined> {
-    const { rows } = await this.client.query<OutboxRow>(CLAIM_OUTBOX_SQL, [kind, reserveId]);
+    const { rows } = await this.client.query<OpenRow>(OPEN_SQL, [kind, reserveId]);
     return toOutboxEvent(rows[0]);
   }
 
@@ -201,39 +271,8 @@ export class RiskTransaction {
     return true;
   }
 
-  async drainedSettlement(reserveId: string): Promise<SettlementObservation | undefined> {
-    const { rows } = await this.client.query<SettlementRow>(DRAINED_SETTLEMENT_SQL, [reserveId]);
-    return toSettlement(rows[0]);
-  }
-
-  async settlement(reserveId: string): Promise<SettlementObservation | undefined> {
-    const { rows } = await this.client.query<SettlementRow>(SETTLEMENT_SQL, [reserveId]);
-    return toSettlement(rows[0]);
-  }
-
-  async saveScore(update: ScoreUpdate): Promise<void> {
-    await this.client.query(SAVE_SCORE_SQL, [
-      update.playerId,
-      update.score,
-      update.level,
-      update.belowThresholdSince,
-      JSON.stringify(update.counters),
-      JSON.stringify(update.signals),
-      update.at,
-    ]);
-  }
-
   async addHistory(entry: LevelHistoryEntry): Promise<void> {
-    await this.client.query(HISTORY_SQL, [
-      entry.playerId,
-      entry.fromLevel,
-      entry.toLevel,
-      entry.score,
-      entry.cause,
-      entry.actor,
-      entry.reason,
-      entry.at,
-    ]);
+    await this.client.query(HISTORY_SQL, historyValues(entry));
   }
 
   /** Sets or clears the override and writes its `rule_audit` row (who, when, before/after, why). */
@@ -280,6 +319,34 @@ export class RiskRepository {
     return this.inTransaction(async (transaction) =>
       transaction.failOutbox(kind, reserveId, error),
     );
+  }
+
+  /**
+   * One risk update in one transaction and two messages to the database (T147): `BEGIN` with
+   * `risk_open` (claim, lock, reads), then the writes with `COMMIT`. `score` runs in between, under
+   * the player's row lock; returning nothing commits the claim alone. False: nothing to claim.
+   */
+  async applyEvent(
+    kind: OutboxEvent['kind'],
+    reserveId: string,
+    score: (claimed: ClaimedEvent) => RiskWrite | undefined,
+  ): Promise<boolean> {
+    const client = await this.pool.connect();
+    try {
+      const open = inlined(client, OPEN_SQL, [kind, reserveId]);
+      const [, opened] = (await client.query(
+        `BEGIN; ${open}`,
+      )) as unknown as QueryResult<OpenRow>[];
+      const claimed = toClaimedEvent(opened?.rows[0]);
+      const write = claimed && score(claimed);
+      await client.query([...writeStatements(client, write), 'COMMIT'].join('; '));
+      return claimed !== undefined;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   /** Runs `work` in one transaction (commit on success, rollback on error). */

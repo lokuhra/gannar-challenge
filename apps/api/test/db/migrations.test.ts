@@ -64,7 +64,13 @@ describe('migrations', () => {
       );
       return rows.map((row) => row.name);
     };
-    await migrate(db.url, 'down', 1);
+    // Every migration from the daily loss limit on, so its own Down step runs.
+    const { rows } = await db.pool.query<{ steps: number }>(
+      `SELECT count(*)::int AS steps FROM pgmigrations
+       WHERE id >= (SELECT id FROM pgmigrations WHERE name = '1766016009000_daily-loss-limit')`,
+    );
+    await migrate(db.url, 'down', rows[0]?.steps);
+    expect(await tables()).not.toContain('player_daily_loss');
     expect(await executable()).toEqual(['decide_reserve']);
     await migrate(db.url, 'up');
     expect(await executable()).toEqual(['decide_reserve']);

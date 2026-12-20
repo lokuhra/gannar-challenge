@@ -1,0 +1,123 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/round-trips.test.ts
+timestamp: 2026-12-20T16:39:11.635Z
+commit:    e5b4de3
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/risk/round-trips.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[33m 520[2mms[22m[39m
+   [31m❯[39m round trips of one risk update [2m(6)[22m
+[31m     [31m×[31m an accepted reserve takes two[39m[32m 36[2mms[22m[39m
+[31m     [31m×[31m a rejected reserve takes two[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m a settlement takes two[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m a level change and its history row still take two[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m an event already applied takes two[39m[32m 10[2mms[22m[39m
+     [32m✓[39m a failure in the last message leaves the event, the counters and the level as they were[32m 19[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 16:39:09
+[2m   Duration [22m 1.69s[2m (transform 39%, tests 38%, import 15%, setup 8%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/risk/round-trips.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/round-trips.test.ts[2m > [22mround trips of one risk update[2m > [22man accepted reserve takes two
+[31m[1mAssertionError[22m: expected 6 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 6[39m
+
+[36m [2m❯[22m test/risk/round-trips.test.ts:[2m90:66[22m[39m
+    [90m 88|[39m     const request = reserveRequest({ playerId: await richPlayer(db.poo…
+    [90m 89|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mreserve[39m(reserves[33m,[39m request)[33m;[39m
+    [90m 90|[39m     expect(await messagesOf(() => risk.reserveDecided(request))).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m 91|[39m     [34mexpect[39m(response[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m 92|[39m     [34mexpect[39m([35mawait[39m [34mpendingCount[39m(request[33m.[39mplayerId))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/round-trips.test.ts[2m > [22mround trips of one risk update[2m > [22ma rejected reserve takes two
+[31m[1mAssertionError[22m: expected 5 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 5[39m
+
+[36m [2m❯[22m test/risk/round-trips.test.ts:[2m100:66[22m[39m
+    [90m 98|[39m     const request = reserveRequest({ playerId: player, stake: '0.01' }…
+    [90m 99|[39m     [35mawait[39m [34mreserve[39m(reserves[33m,[39m request)[33m;[39m
+    [90m100|[39m     expect(await messagesOf(() => risk.reserveDecided(request))).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m101|[39m     [34mexpect[39m([35mawait[39m [34mpendingCount[39m(player))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m102|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/round-trips.test.ts[2m > [22mround trips of one risk update[2m > [22ma settlement takes two
+[31m[1mAssertionError[22m: expected 6 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 6[39m
+
+[36m [2m❯[22m test/risk/round-trips.test.ts:[2m111:58[22m[39m
+    [90m109|[39m     const settle = settleRequest(request, 'WON', request.potentialPayo…
+    [90m110|[39m     [34manswered[39m([35mawait[39m operations[33m.[39m[34msettle[39m(settle))[33m;[39m
+    [90m111|[39m     [34mexpect[39m([35mawait[39m [34mmessagesOf[39m(() [33m=>[39m risk[33m.[39m[34msettled[39m(settle)))[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                                                          [31m^[39m
+    [90m112|[39m     [34mexpect[39m([35mawait[39m [34mpendingCount[39m(request[33m.[39mplayerId))[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m113|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/round-trips.test.ts[2m > [22mround trips of one risk update[2m > [22ma level change and its history row still take two
+[31m[1mAssertionError[22m: expected 7 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 7[39m
+
+[36m [2m❯[22m test/risk/round-trips.test.ts:[2m120:66[22m[39m
+    [90m118|[39m     [35mconst[39m request [33m=[39m [34mreserveRequest[39m({ playerId[33m:[39m player })[33m;[39m
+    [90m119|[39m     [35mawait[39m [34mreserve[39m(reserves[33m,[39m request)[33m;[39m
+    [90m120|[39m     expect(await messagesOf(() => risk.reserveDecided(request))).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m121|[39m     [34mexpect[39m(([35mawait[39m [34mstoredRisk[39m(db[33m.[39mpool[33m,[39m player))[33m.[39mlevel)[33m.[39m[34mtoBe[39m([32m'LOW'[39m)[33m;[39m
+    [90m122|[39m     [34mexpect[39m([35mawait[39m [34mlevelHistory[39m(db[33m.[39mpool[33m,[39m player))[33m.[39m[34mtoMatchObject[39m([
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/round-trips.test.ts[2m > [22mround trips of one risk update[2m > [22man event already applied takes two
+[31m[1mAssertionError[22m: expected 3 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m test/risk/round-trips.test.ts:[2m132:66[22m[39m
+    [90m130|[39m     [35mawait[39m [34mreserve[39m(reserves[33m,[39m request)[33m;[39m
+    [90m131|[39m     [35mawait[39m risk[33m.[39m[34mreserveDecided[39m(request)[33m;[39m
+    [90m132|[39m     expect(await messagesOf(() => risk.reserveDecided(request))).toBe(…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m133|[39m   })[33m;[39m
+    [90m134|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

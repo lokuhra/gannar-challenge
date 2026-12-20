@@ -1,0 +1,15 @@
+command:   scripts\pnpm.cmd lint && scripts\pnpm.cmd typecheck && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint
+timestamp: 2026-12-20T16:44:32.529Z
+commit:    e5b4de3
+exit code: 1
+------------------------------------------------------------
+
+> gannar-challenge@0.0.0 lint /work
+> eslint . --max-warnings 0 && prettier --check .
+
+Checking formatting...
+ ELIFECYCLE  Command failed with exit code 1.
+[[33mwarn[39m] apps/api/src/risk/risk.repository.ts
+[[33mwarn[39m] apps/api/src/risk/risk.service.ts
+[[33mwarn[39m] apps/api/test/risk/round-trips.test.ts
+[[33mwarn[39m] Code style issues found in 3 files. Run Prettier with --write to fix.
