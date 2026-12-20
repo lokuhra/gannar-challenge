@@ -1,0 +1,21 @@
+command:   sh C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/steps.sh
+timestamp: 2026-12-20T02:49:03.332Z
+commit:    7bed6e2
+exit code: 0
+------------------------------------------------------------
+===== rate 1100
+
+== reserve-1000rps: rate 1100 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  iterations  count>=277695
+  PASS  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=330
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  server_errors  count==0
+  http_reqs: 329106 (1092.626046202773/s)
+reconciliation after: OK (clean: true); saved 20261220T0243-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+stopped: thresholds failed at 1100
+time="2026-12-20T02:48:56Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}' have been crossed"
