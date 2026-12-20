@@ -18,7 +18,12 @@ import {
   type ReserveObservation,
   type RiskCounters,
 } from './risk-counters';
-import type { OutboxEvent, PlayerRiskRow, RiskRepository, RiskWrite } from './risk.repository';
+import type {
+  OutboxEvent,
+  PlayerRiskRow,
+  RiskRepository,
+  RiskTransaction,
+} from './risk.repository';
 import { evaluateSignals, scoreOf } from './signals';
 
 const PayloadSchema = z.object({
@@ -108,24 +113,32 @@ export class RiskService implements RiskEvents {
   ): Promise<boolean> {
     const { rules } = await this.ruleSets.current();
     const now = this.clock.now();
-    // False: applied already, by the inline update or by another replica.
-    return this.repository.applyEvent(kind, reserveId, ({ event, player, settlement }) => {
-      if (!player) return undefined;
-      let counters = parseCounters(player.counters);
+    return this.repository.inTransaction(async (transaction) => {
+      const event = await transaction.claimOutbox(kind, reserveId);
+      if (!event) return false; // applied already, by the inline update or by another replica
+      const row = await transaction.lockPlayer(event.playerId);
+      if (!row) return true;
+      let counters = parseCounters(row.counters);
       if (event.kind === 'RESERVE') {
         const atMs = source === 'sweep' ? event.createdAt.getTime() : now.getTime();
-        counters = recordReserve(counters, observationOf(event, atMs), rules);
+        const observation = observationOf(event, atMs);
+        counters = recordReserve(counters, observation, rules);
         // A settle parked before this reserve was applied by its inbox drain: count it once, here.
-        if (settlement) counters = recordSettlement(counters, settlement);
+        if (observation.reasonCodes.length === 0) {
+          const drained = await transaction.drainedSettlement(event.reserveId);
+          if (drained) counters = recordSettlement(counters, drained);
+        }
       } else {
-        if (!settlement) return undefined;
+        const settlement = await transaction.settlement(event.reserveId);
+        if (!settlement) return true;
         counters = recordSettlement(counters, settlement);
       }
-      return this.rescore({ playerId: event.playerId, row: player, counters, rules, now });
+      await this.rescore(transaction, { playerId: event.playerId, row, counters, rules, now });
+      return true;
     });
   }
 
-  private rescore(input: RescoreInput): RiskWrite {
+  private async rescore(transaction: RiskTransaction, input: RescoreInput): Promise<void> {
     const { playerId, row, counters, rules, now } = input;
     const signals = evaluateSignals(counters, rules, now.getTime());
     const score = scoreOf(signals);
@@ -135,22 +148,25 @@ export class RiskService implements RiskEvents {
       now,
       rules.deEscalationCooldownSeconds,
     );
-    const { change } = transition;
-    return {
-      update: { playerId, score, ...transition.state, counters, signals, at: now },
-      history: change
-        ? {
-            playerId,
-            fromLevel: change.from,
-            toLevel: change.to,
-            score,
-            cause: change.cause,
-            actor: null,
-            reason: null,
-            at: now,
-          }
-        : undefined,
-    };
+    await transaction.saveScore({
+      playerId,
+      score,
+      ...transition.state,
+      counters,
+      signals,
+      at: now,
+    });
+    if (!transition.change) return;
+    await transaction.addHistory({
+      playerId,
+      fromLevel: transition.change.from,
+      toLevel: transition.change.to,
+      score,
+      cause: transition.change.cause,
+      actor: null,
+      reason: null,
+      at: now,
+    });
   }
 }
 
