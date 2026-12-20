@@ -767,3 +767,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: one change on the hot path (a counter row is inserted only when missing, D168); two flags in `loadtest/expiring.ts` to reproduce and to run a control without expiry.
 - Discarded: changing the pace or the SQL of expiry; calling the task solved (one passing run, and the control without expiry still fails).
 - Verified: red then green (`*-T127-single-wait-red-FAIL.txt`, `*-T127-single-wait-pass.txt`), money, concurrency and database tests, `*-T127-crash-mid-batch-pass.txt`, the four `*-T127-expiring-*` runs and their `*-T18-measure-t127-*.md`, typecheck, lint, tests, quality, smoke of the production compose. Not run: `loadtest/run.ts all` and `chaos all` (waiting for a quiet machine).
+
+## T130: k6 report text and literal prompts (lane B, 2026-12-19)
+
+- **Asked:** two findings of an outside review: the k6 note said "does not prove behaviour on the multi-replica stack" for runs that used it; `AI.md` had no literal prompts.
+- **Kept:** the runner reads `docker ps` before each run and the note says what answered at the URL (stack with N replicas, one replica directly, not identified, remote); five quoted prompts in `AI.md`. Saved evidence not edited.
+- **Discarded:** assuming the stack from the port 8080; dropping the line.
+- **Verified:** `*-T130-report-target-red-FAIL.txt`, `*-T130-report-target-pass-pass.txt`, `*-T130-lint-runner-pass.txt` (the first lint run is kept as FAIL); quotes checked to be literal. Not run: a k6 run with the new note, the full workspace check.
