@@ -84,11 +84,11 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 
 **Show:**
 1. `20261218T1115-T15-crash-mid-batch.md`, the verdict; then `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`.
-2. `20261220T0237-T127-clean-k6-all-2-FAIL.txt` and `20261220T0228-T16-reserve-1000rps.md`.
+2. `20261220T1327-T143-official-1200-pass.txt` and `20261220T1317-T16-hot-event.md`.
 
-**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,000 requests per second for five minutes passed with reserve p99 31 milliseconds, but results are not stable: other runs of the same code fail, and the demo host holds only 200 to 300. The README says so."
+**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,200 requests per second for five minutes passed every threshold, with reserve p99 93 milliseconds. 1,500 fails, the single hot event drops iterations, and the demo host, on an older commit, holds only 200 to 300. The README says so."
 
-**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En una PC de desarrollo, 1.000 pedidos por segundo pasaron con p99 de reserva de 31 milisegundos, pero los resultados no son estables: otras ejecuciones del mismo código fallan, y el servidor de la demo aguanta solo entre 200 y 300. El README lo dice."
+**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En una PC de desarrollo, 1.200 pedidos por segundo pasaron cinco minutos con p99 de reserva de 93 milisegundos. Con 1.500 falla, el evento caliente descarta iteraciones y el servidor de la demo aguanta solo entre 200 y 300. El README lo dice."
 
 ## Scene 7 - AWS design and cost (4:05-4:30)
 

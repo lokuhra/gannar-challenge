@@ -862,3 +862,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `settleOpenBets` returns the `reserveIds` of the tickets it sent and the store removes only those.
 - Discarded: disabling the slip while a match is finishing.
 - Verified: `*-T142-finish-late-bet-red-FAIL.txt` (singles and accumulators). The BFF tests cover existing behaviour, so their red run is against a bet match that ignores the leg's match (`*-T142-retry-naive-match-red-FAIL.txt`, then restored); a first naive run with a wrong error-body assertion in the test was deleted and repeated. `*-T142-web-checks-*`, `*-T142-slip-e2e-*`, `*-T142-quality-gate-*` (first FAIL: react-doctor array lookup in the new `remove`, fixed with a `Set`), `*-T142-full-pass.txt`. One exact-shape assertion in `betting-logic.test.ts` gained `reserveIds`.
+
+## T144 - Final load figures in the documents (lane A)
+
+- Asked: a one-screen results summary in both READMEs and replace the older performance figures and "stall cause unknown" wording with the T143 runs.
+- Kept: every figure read from the saved runs; the limits stated next to the passes (`hot-event` drops, 1,500 req/s fails, demo host figures from an older commit, a 2-minute 1,200 run that crossed dropped iterations).
+- Discarded: claiming the earlier stalls are explained (they only did not reproduce); re-scoring the self-check (row 4 closed, score left as judged).
+- Verified: `*-T144-lint-*.txt`, `*-T144-test-*.txt`.
