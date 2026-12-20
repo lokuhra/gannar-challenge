@@ -1,0 +1,249 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/diag.sh 1500 1m
+timestamp: 2026-12-20T13:09:10.185Z
+commit:    51c976c
+exit code: 99
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+k6 summary: reserve-1000rps
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  dropped_iterations  count<=90
+  FAIL  server_errors  count==0
+  FAIL  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  iterations  count>=75735
+  http_reqs: 88357 (1437.2474074412912/s)
+Second 0 is unix time 1797772084. Samples received: pg 67, vm 68, api-1 66, api-2 66, api-3 66
+Slow seconds: 50 of 56 (p99 over 300 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0     1231       64      548      585      517        0    52.83     2.01
+       1     1273        0      469      502      522        1    52.20     2.23
+       2     1310        0      451      474      503        3    51.27     2.45
+       3     1366        0      417      436      416        0    54.71     2.04
+       4     1335        0      353      378      308        1    53.15     2.34
+       5     1101        0      391      413      260        0    56.93     2.15
+       6     1243       22      511      547      551        1    55.44     2.06
+       7     1342        0      483      508      420        0    53.78     2.34
+       8     1202        0      471      498      503        0    53.23     2.27
+       9     1379        0      443      469      443        0    54.47     2.14
+      10     1202        0      439      453      464        0    53.59     2.05
+      11     1322        0      438      465      446        0    52.62     2.09
+      12     1383        0      383      428      334        0    55.89     2.15
+      13     1377        0      296      310      252        0    55.32     2.10
+      14     1314        0      231      251      162        0    53.65     2.07
+      15     1157        0      237      264       97        3    56.06     2.07
+      16      954       19      482      527      424        1    56.65     1.96
+      17     1016      172      682      707      664        1    56.16     1.73
+      18     1038      166      736      770      734        0    54.07     1.76
+      19     1073      118      770      816      821        1    54.66     1.79
+      20     1015      176      986     1082      903        0    57.09     1.96
+      21     1342        8     1108     1137      890        0    55.00     1.73
+      22     1369        0      789      831      830        0    56.02     2.22
+      23     1224        0      686      727      791        0    56.00     2.24
+      24     1256        0      766      787      894        0    56.55     2.24
+      25     1214        0      752      790      784        0    54.80     2.01
+      26     1319        0      875      909      868        0    54.70     2.25
+      27     1264        0      750      797      875        1    53.13     1.95
+      28     1341        0      765      800      859        1    56.07     1.98
+      29     1336        0      660      697      754        0    56.26     2.33
+      30     1220        0      642      657      761        1    55.32     1.90
+      31     1373        0      678      701      790        0    55.28     2.00
+      32     1339        0      630      665      665        0    55.08     2.10
+      33     1325        0      548      584      560        1    54.81     2.15
+      34     1381        0      523      544      507        0    52.73     1.84
+      35     1165        0      472      521      402        1    55.79     2.13
+      36     1256        0      599      629      655        0    56.52     2.01
+      37     1350        0      552      591      575        0    55.11     2.02
+      38     1229        0      545      587      612        0    55.80     2.06
+      39     1340        0      514      534      520        0    56.71     2.19
+      40     1248        0      471      503      468        0    52.40     2.37
+      41     1301        0      501      540      500        0    55.74     1.77
+      42     1405        0      441      468      397        1    56.95     2.31
+      43     1381        0      326      352      283        1    56.31     2.14
+      44     1377        0      245      256      148        0    55.77     2.14
+      45     1154        0      248      266      133        0    56.47     2.29
+      46     1248        0      348      385      261        0    56.09     1.86
+      47     1336        0      294      310      263        0    58.48     1.83
+      48     1171        0      313      337      288        0    56.41     2.08
+      49     1339        0      339      378      282        0    56.60     2.17
+      50     1086        0      426      444      397        0    56.90     1.95
+      51     1140        0      542      579      586        1    57.20     2.07
+      52     1314        0      558      582      585        3    53.18     1.92
+      53     1300        0      491      515      532        0    55.50     1.92
+      54     1396        0      485      512      443        2    55.16     1.87
+      55      390        0      380      409        0        0    56.57     2.07
+
+Server log events: 0
+
+Slow seconds
+second 0: p99 548 ms, 1231 requests, 64 dropped
+    nothing sampled stands out
+second 1: p99 469 ms, 1273 requests, 0 dropped
+    nothing sampled stands out
+second 2: p99 451 ms, 1310 requests, 0 dropped
+    nothing sampled stands out
+second 3: p99 417 ms, 1366 requests, 0 dropped
+    nothing sampled stands out
+second 4: p99 353 ms, 1335 requests, 0 dropped
+    nothing sampled stands out
+second 5: p99 391 ms, 1101 requests, 0 dropped
+    nothing sampled stands out
+second 6: p99 511 ms, 1243 requests, 22 dropped
+    nothing sampled stands out
+second 7: p99 483 ms, 1342 requests, 0 dropped
+    nothing sampled stands out
+second 8: p99 471 ms, 1202 requests, 0 dropped
+    nothing sampled stands out
+second 9: p99 443 ms, 1379 requests, 0 dropped
+    nothing sampled stands out
+second 10: p99 439 ms, 1202 requests, 0 dropped
+    nothing sampled stands out
+second 11: p99 438 ms, 1322 requests, 0 dropped
+    nothing sampled stands out
+second 12: p99 383 ms, 1383 requests, 0 dropped
+    nothing sampled stands out
+second 16: p99 482 ms, 954 requests, 19 dropped
+    nothing sampled stands out
+second 17: p99 682 ms, 1016 requests, 172 dropped
+    nothing sampled stands out
+second 18: p99 736 ms, 1038 requests, 166 dropped
+    nothing sampled stands out
+second 19: p99 770 ms, 1073 requests, 118 dropped
+    nothing sampled stands out
+second 20: p99 986 ms, 1015 requests, 176 dropped
+    nothing sampled stands out
+second 21: p99 1108 ms, 1342 requests, 8 dropped
+    nothing sampled stands out
+second 22: p99 789 ms, 1369 requests, 0 dropped
+    nothing sampled stands out
+second 23: p99 686 ms, 1224 requests, 0 dropped
+    nothing sampled stands out
+second 24: p99 766 ms, 1256 requests, 0 dropped
+    nothing sampled stands out
+second 25: p99 752 ms, 1214 requests, 0 dropped
+    nothing sampled stands out
+second 26: p99 875 ms, 1319 requests, 0 dropped
+    nothing sampled stands out
+second 27: p99 750 ms, 1264 requests, 0 dropped
+    nothing sampled stands out
+second 28: p99 765 ms, 1341 requests, 0 dropped
+    nothing sampled stands out
+second 29: p99 660 ms, 1336 requests, 0 dropped
+    nothing sampled stands out
+second 30: p99 642 ms, 1220 requests, 0 dropped
+    nothing sampled stands out
+second 31: p99 678 ms, 1373 requests, 0 dropped
+    nothing sampled stands out
+second 32: p99 630 ms, 1339 requests, 0 dropped
+    nothing sampled stands out
+second 33: p99 548 ms, 1325 requests, 0 dropped
+    nothing sampled stands out
+second 34: p99 523 ms, 1381 requests, 0 dropped
+    nothing sampled stands out
+second 35: p99 472 ms, 1165 requests, 0 dropped
+    nothing sampled stands out
+second 36: p99 599 ms, 1256 requests, 0 dropped
+    nothing sampled stands out
+second 37: p99 552 ms, 1350 requests, 0 dropped
+    nothing sampled stands out
+second 38: p99 545 ms, 1229 requests, 0 dropped
+    nothing sampled stands out
+second 39: p99 514 ms, 1340 requests, 0 dropped
+    nothing sampled stands out
+second 40: p99 471 ms, 1248 requests, 0 dropped
+    nothing sampled stands out
+second 41: p99 501 ms, 1301 requests, 0 dropped
+    nothing sampled stands out
+second 42: p99 441 ms, 1405 requests, 0 dropped
+    nothing sampled stands out
+second 43: p99 326 ms, 1381 requests, 0 dropped
+    nothing sampled stands out
+second 46: p99 348 ms, 1248 requests, 0 dropped
+    nothing sampled stands out
+second 48: p99 313 ms, 1171 requests, 0 dropped
+    nothing sampled stands out
+second 49: p99 339 ms, 1339 requests, 0 dropped
+    nothing sampled stands out
+second 50: p99 426 ms, 1086 requests, 0 dropped
+    nothing sampled stands out
+second 51: p99 542 ms, 1140 requests, 0 dropped
+    nothing sampled stands out
+second 52: p99 558 ms, 1314 requests, 0 dropped
+    nothing sampled stands out
+second 53: p99 491 ms, 1300 requests, 0 dropped
+    nothing sampled stands out
+second 54: p99 485 ms, 1396 requests, 0 dropped
+    nothing sampled stands out
+second 55: p99 380 ms, 390 requests, 0 dropped
+    nothing sampled stands out
+
+episode: seconds 0-12
+  blocker -1.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 4.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 7.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 16-43
+  blocker 15.5: 3x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 17.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 19.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 20.5: 1x behind [active] COMMIT
+  blocker 22.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 23.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 27.5: 2x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 30.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 31.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 33.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 38.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 46-55
+  blocker 47.5: 1x behind [idle in transaction]  INSERT INTO player_risk (player_id) SELECT $1::text WHERE EXISTS (SELECT 1 FROM players W
+  blocker 51.5: 1x behind [idle in transaction]  UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5,
+  blocker 52.5: 2x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 52.5: 1x behind [active] COMMIT
+  blocker 54.5: 1x behind [active] COMMIT
+  blocker 54.5: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+Output format is unaligned.
+Field separator is " | ".
+calls | total_ms | mean_ms | blks | toplevel | q
+74554 | 796989 | 10.690 | 143 | t | SELECT wallet_reserve($1::jsonb) AS result
+74554 | 98559 | 1.322 | 17 | f | INSERT INTO decisions (reserve_id, player_id, decision, reason_codes, risk_level, score, explanation, rule_set_version, request_count, timings) VALUES
+74524 | 89293 | 1.198 | 17 | f | INSERT INTO bets (reserve_id, player_id, currency, stake, potential_payout, event_ids, liability_shard, is_live, selections, rule_set_version, expires
+74524 | 75476 | 1.013 | 19 | f | INSERT INTO ledger (player_id, reserve_id, kind, balance_delta, held_delta) VALUES (v_player_id, v_reserve_id, $9, $10, v_stake)
+74554 | 61521 | 0.825 | 12 | f | INSERT INTO risk_outbox (kind, reserve_id, player_id, payload) VALUES ($4, p_request ->> $5, p_request ->> $6, jsonb_build_object( $7, p_request -> $8
+74554 | 60557 | 0.812 | 8 | f | INSERT INTO operations (operation, reserve_id, payload_hash) VALUES ($13, v_reserve_id, v_hash) ON CONFLICT DO NOTHING
+74524 | 47443 | 0.637 | 12 | f | SELECT * FROM reserve_event_liability(v_event_ids, v_shard, v_net, v_limit)
+13116 | 47086 | 3.590 | 83 | t | SELECT wallet_debit($1::jsonb, $2) AS result
+74554 | 26193 | 0.351 | 7 | f | UPDATE operations SET http_status = $38, response = v_response WHERE operation = $39 AND reserve_id = v_reserve_id
+74554 | 24215 | 0.325 | 10 | t | INSERT INTO player_risk (player_id) SELECT $1::text WHERE EXISTS (SELECT $2 FROM players WHERE player_id = $1::text) ON CONFLICT (player_id) DO UPDATE
+149081 | 20446 | 0.137 | 3 | f | SELECT $2 FROM ONLY "public"."rule_sets" x WHERE "version" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+74554 | 18744 | 0.251 | 13 | t | UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5, signals = $6, updated_at = $7 WHERE player_id = $1
+13116 | 17544 | 1.338 | 37 | f | SELECT post_ledger(p_bet, $5, -p_bet.stake, -p_bet.stake)
+74554 | 16381 | 0.220 | 9 | t | DELETE FROM risk_outbox WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 FOR UPDATE SKIP LOCKED) RETURNING kind, reserve_id,
+74554 | 14109 | 0.189 | 4 | f | SELECT * FROM wallets WHERE player_id = v_player_id FOR UPDATE
+13116 | 11956 | 0.912 | 27 | f | INSERT INTO ledger (player_id, reserve_id, kind, balance_delta, held_delta) VALUES (p_bet.player_id, p_bet.reserve_id, p_kind, p_balance_delta, p_held
+74554 | 11642 | 0.156 | 1 | f | SELECT drain_inbox(p_request ->> $8, v_result #>> $9 = $10)
+74554 | 10811 | 0.145 | 2 | f | SELECT rules FROM rule_sets WHERE version = v_version
+74524 | 9602 | 0.129 | 4 | f | SELECT max(locked.used) FROM ( SELECT used FROM event_liability WHERE event_id = ANY (p_event_ids) AND shard = p_shard ORDER BY event_id FOR UPDATE ) 
+87640 | 8256 | 0.094 | 4 | f | SELECT $2 FROM ONLY "public"."bets" x WHERE "reserve_id"::pg_catalog.text OPERATOR(pg_catalog.=) $1::pg_catalog.text FOR KEY SHARE OF x
+74554 | 8154 | 0.109 | 17 | f | SELECT count(*) + $7 FROM decisions WHERE player_id = v_player_id
+745510 | 7411 | 0.010 | 0 | f | SELECT jsonb_build_object($5, p_code, $6, p_value, $7, p_limit, $8, p_is_passed)
+(22 rows)
+relname | n_live_tup | n_dead_tup | seq_scan | seq_tup_read | idx_scan | n_tup_upd | n_tup_hot_upd | autovacuum_count
+operations | 86957 | 3397 | 1 | 0 | 174520 | 87260 | 78569 | 1
+player_risk | 1985 | 6750 | 2 | 0 | 297121 | 146068 | 126115 | 1
+wallets | 2005 | 3301 | 24 | 21100 | 348958 | 87230 | 85321 | 1
+bets | 72842 | 1653 | 7 | 0 | 200366 | 12995 | 0 | 1
+ledger | 87237 | 0 | 9 | 0 | 3 | 0 | 0 | 1
+event_liability | 2400 | 2253 | 2 | 0 | 225143 | 74235 | 73821 | 1
+risk_outbox | 312 | 4978 | 60 | 7755 | 222556 | 0 | 0 | 1
+decisions | 73484 | 0 | 4 | 0 | 148530 | 0 | 0 | 1
+player_daily_loss | 1996 | 568 | 1 | 0 | 87260 | 10999 | 10922 | 1
+players | 2005 | 0 | 2 | 0 | 154101 | 0 | 0 | 1
+pgmigrations | 29 | 0 | 2 | 0 | 0 | 0 | 0 | 0
+operators | 2 | 2 | 1 | 0 | 4 | 2 | 2 | 0
+player_level_history | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 0
+rule_sets | 2 | 0 | 1 | 0 | 222832 | 0 | 0 | 0
+(14 rows)
+time="2026-12-20T13:08:59Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, iterations, server_errors' have been crossed"

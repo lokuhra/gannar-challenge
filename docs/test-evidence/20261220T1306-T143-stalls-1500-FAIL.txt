@@ -1,0 +1,335 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/diag.sh 1500 2m
+timestamp: 2026-12-20T13:06:57.355Z
+commit:    51c976c
+exit code: 99
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+k6 summary: reserve-1000rps
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  http_req_failed  rate==0
+  PASS  iterations  count>=151470
+  FAIL  dropped_iterations  count<=180
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  http_reqs: 178535 (1468.9218392360326/s)
+Second 0 is unix time 1797771889. Samples received: pg 127, vm 128, api-1 126, api-2 126, api-3 126
+Slow seconds: 86 of 116 (p99 over 300 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0     1158       62      543      568      537        2    52.86     2.10
+       1     1276       31      530      567      508        0    51.01     2.38
+       2     1264        0      510      542      513        1    51.50     2.46
+       3     1333        0      478      494      464        0    52.47     2.10
+       4     1302        0      464      492      442        0    53.98     2.17
+       5     1145        0      454      501      452        2    54.10     2.30
+       6     1143      134      674      708      573        1    54.20     2.17
+       7     1353        0      514      551      488        0    54.10     1.77
+       8     1151        0      508      524      570        0    55.18     2.29
+       9     1433        0      506      537      481        0    56.22     2.05
+      10     1217        0      519      549      557        0    57.34     2.27
+      11     1251        0      515      560      542        0    55.35     2.33
+      12     1396        0      482      512      459        1    55.17     2.17
+      13     1398        0      366      396      304        1    57.44     2.46
+      14     1301        0      322      361      274        0    54.70     2.29
+      15     1269        0      263      292      193        0    59.53     2.15
+      16      869        2      549      581      588        0    54.94     2.24
+      17     1011      163      799      837      785        0    57.11     1.38
+      18     1049      144      840      878      851        0    56.05     1.70
+      19     1226       49      877      903      885        0    59.09     1.92
+      20     1249       16      969     1025      891        0    56.52     1.92
+      21     1275        0      972     1033      856        0    56.36     1.50
+      22     1379        0      814      847      815        0    55.16     2.05
+      23     1339        0      658      692      712        0    58.42     2.08
+      24     1382        0      623      650      627        0    54.69     2.12
+      25     1178        0      564      600      631        0    56.70     2.04
+      26     1213        0      728      759      835        0    56.42     2.12
+      27     1371        0      694      716      726        2    57.94     1.80
+      28     1265        0      618      667      690        0    56.58     2.12
+      29     1367        0      578      608      583        1    57.52     2.12
+      30     1249        0      541      570      592        0    55.45     2.28
+      31     1288        0      579      602      623        0    55.84     2.08
+      32     1363        0      519      538      517        0    53.78     2.12
+      33     1412        0      444      508      366        0    55.87     2.14
+      34     1255        0      365      390      375        2    56.58     2.12
+      35     1295        0      343      359      296        0    55.95     2.32
+      36     1137        0      492      568      529        0    57.34     1.97
+      37     1384        0      444      481      410        0    54.06     1.90
+      38     1275        0      396      432      385        0    57.59     2.19
+      39     1272        0      432      449      390        0    55.94     2.07
+      40     1242        0      368      386      382        1    51.02     2.39
+      41     1269        0      441      504      425        0    53.60     1.85
+      42     1410        0      391      428      273        0    52.95     1.92
+      43     1317        0      294      334      261        1    57.36     2.03
+      44     1401        0      264      282      116        0    54.21     2.01
+      45     1236        0      176      212      112        1    58.18     2.16
+      46     1179        0      332      353      207        0    55.18     1.89
+      47     1235        0      310      323      293        2    58.52     1.95
+      48     1120        0      450      484      459        0    54.89     1.94
+      49     1357        0      451      496      378        1    53.39     2.52
+      50     1185        0      429      473      456        0    57.12     2.13
+      51     1146        0      630      666      616        0    56.80     2.16
+      52     1262        0      596      619      643        2    55.35     2.20
+      53     1272        0      582      595      642        0    54.95     1.81
+      54     1404        0      551      587      492        0    54.78     1.98
+      55     1253        0      463      495      507        0    55.18     2.09
+      56     1080        0      642      683      725        0    57.28     2.20
+      57     1330        0      643      676      671        0    57.25     1.98
+      58     1268        0      606      641      663        1    53.12     2.08
+      59     1385        0      586      616      540        2    55.37     2.25
+      60     1327        0      496      532      492        0    56.82     2.25
+      61     1226        0      501      527      549        0    55.87     2.09
+      62     1333        0      506      555      478        1    53.67     1.74
+      63     1368        0      441      468      380        0    57.09     2.20
+      64     1360        0      384      415      297        0    57.52     2.29
+      65     1204        0      328      353      351        0    53.72     2.04
+      66     1103        0      509      547      539        0    54.19     2.00
+      67     1396        0      488      522      426        0    58.19     2.12
+      68     1260        0      440      480      419        1    54.82     2.35
+      69     1375        0      412      445      330        0    56.14     2.23
+      70     1338        0      376      417      262        0    54.26     2.13
+      71     1094        0      429      466      455        0    58.30     2.10
+      72     1364        0      445      473      360        0    52.83     1.89
+      73     1361        0      402      435      267        1    54.77     2.23
+      74     1318        0      280      320      222        0    56.06     2.22
+      75     1288        0      246      292      219        0    56.58     2.05
+      76     1136        0      422      452      358        0    56.97     1.96
+      77     1303        0      349      385      318        1    57.98     1.79
+      78     1320        0      340      363      273        0    55.41     2.26
+      79     1291        0      311      338      269        1    56.89     2.34
+      80     1289        0      284      307      232        1    56.51     1.97
+      81     1243        0      292      318      258        0    55.30     1.91
+      82     1308        0      302      353      232        0    56.34     2.06
+      83     1410        0      252      314      111        0    56.31     1.96
+      84     1363        0      176      196       15        0    57.80     1.95
+      85     1159        0      142      162      140        0    54.95     2.05
+      86     1108        0      331      360      311        0    55.25     2.23
+      87     1365        0      338      397      220        0    55.89     1.99
+      88     1324        0      250      291      166        0    54.06     2.18
+      89     1303        0      252      291      134        0    61.68     2.48
+      90     1287        0      233      273      121        0    52.09     1.92
+      91     1339        0      184      219       63        1    55.83     2.13
+      92     1179        0      242      271      147        0    57.53     2.09
+      93     1423        0      192      238       26        0    60.08     2.04
+      94     1295        0       93      110        0        0    56.79     2.11
+      95     1162        0      128      144      131        1    42.50     2.88
+      96     1166        0      311      338      209        1    55.83     2.22
+      97     1408        0      260      275       75        0    57.94     1.81
+      98     1249        0      172      188      117        4    56.55     2.26
+      99     1334        0      168      200       23        0    58.77     2.19
+     100     1332        0      118      129        0        0    56.06     2.19
+     101     1260        0       82      119        0        0    51.95     2.35
+     102     1157        0      201      218      123        1    50.92     2.53
+     103     1355        0      179      203       22        0    56.87     2.18
+     104     1289        0      109      128       17        0    54.49     1.99
+     105     1234        0      113      148       90        1    52.11     2.59
+     106     1159        0      287      304      186        0    54.60     2.21
+     107     1267        0      248      291      200        1    55.87     1.64
+     108     1155        0      351      385      343        0    54.37     2.09
+     109     1293        0      386      402      292        0    55.09     1.93
+     110     1283        0      306      347      302        0    56.27     2.05
+     111     1155        0      383      415      436        1    56.47     2.16
+     112     1192        0      530      553      518        0    55.79     2.15
+     113     1266        0      511      540      539        0    55.51     2.34
+     114     1301        0      510      587      506        0    55.66     2.11
+     115      763        0      469      495        0        0    56.41     2.02
+
+Server log events: 0
+
+Slow seconds
+second 0: p99 543 ms, 1158 requests, 62 dropped
+    ct.gannar-stack-api-2-1.mem_mb=127 (normal 236); ct.gannar-stack-api-3-1.mem_mb=134 (normal 265); ct.gannar-stack-api-1-1.mem_mb=130 (normal 246); ct.gannar-stalls-k6.mem_mb=237 (normal 479); vm.mem_available_mb=21517 (normal 20104); pg.wait.Lock.transactionid=2 (normal 0.39)
+second 1: p99 530 ms, 1276 requests, 31 dropped
+    ct.gannar-stack-api-3-1.mem_mb=148 (normal 265); ct.gannar-stack-api-2-1.mem_mb=145 (normal 236); ct.gannar-stack-api-1-1.mem_mb=159 (normal 246); ct.gannar-stack-api-1-1.cpu_cores=0.90 (normal 0.67); ct.gannar-stack-api-2-1.cpu_cores=0.90 (normal 0.67); ct.gannar-stalls-k6.mem_mb=283 (normal 479)
+second 2: p99 510 ms, 1264 requests, 0 dropped
+    api-1.gap_s=1.02 (normal 1.00); api-2.gap_s=1.02 (normal 1.00); api-3.gap_s=1.02 (normal 1.00); ct.gannar-stack-api-3-1.mem_mb=181 (normal 265); ct.gannar-stalls-k6.mem_mb=284 (normal 479); ct.gannar-stack-api-1-1.cpu_cores=0.86 (normal 0.67)
+second 3: p99 478 ms, 1333 requests, 0 dropped
+    ct.gannar-stalls-k6.mem_mb=301 (normal 479); vm.mem_available_mb=21230 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=193 (normal 265); pg.wait.LWLock.BufferContent=15 (normal 0.94); ct.gannar-stack-postgres-1.mem_mb=630 (normal 2371); ct.gannar-stack-api-1-1.mem_mb=189 (normal 246)
+second 4: p99 464 ms, 1302 requests, 0 dropped
+    ct.gannar-stalls-k6.mem_mb=302 (normal 479); vm.mem_available_mb=21219 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=194 (normal 265); ct.gannar-stack-postgres-1.mem_mb=653 (normal 2371); ct.gannar-stack-api-1-1.mem_mb=191 (normal 246); ct.gannar-stack-api-2-1.mem_mb=189 (normal 236)
+second 5: p99 454 ms, 1145 requests, 0 dropped
+    ct.gannar-stalls-vm.cpu_cores=0.09 (normal 0.10); ct.gannar-stalls-k6.mem_mb=313 (normal 479); vm.mem_available_mb=21190 (normal 20104); pg.wait.Lock.transactionid=2 (normal 0.39); api-1.scrape_ms=23 (normal 7.67); ct.gannar-stack-api-3-1.mem_mb=197 (normal 265)
+second 6: p99 674 ms, 1143 requests, 134 dropped
+    vm.writeback_mb=7.75 (normal 0); pg.wait.LWLock.BufferContent=22 (normal 0.94); pg.wal.bytes=7295537 (normal 10042618); ct.gannar-stalls-k6.mem_mb=314 (normal 479); pg.db.commits=2228 (normal 2820); vm.mem_available_mb=21157 (normal 20104)
+second 7: p99 514 ms, 1353 requests, 0 dropped
+    pg.wal.fpi=23.93 (normal 0); pg.wait.LWLock.LockManager=21 (normal 1.44); ct.gannar-stalls-k6.mem_mb=318 (normal 479); vm.mem_available_mb=21137 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=201 (normal 265); ct.gannar-stack-postgres-1.mem_mb=708 (normal 2371)
+second 8: p99 508 ms, 1151 requests, 0 dropped
+    ct.gannar-stalls-k6.mem_mb=319 (normal 479); vm.mem_available_mb=21104 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=202 (normal 265); ct.gannar-stack-postgres-1.mem_mb=739 (normal 2371); ct.gannar-stack-api-1-1.mem_mb=197 (normal 246); api-1.pool.waiting=191 (normal 31.50)
+second 9: p99 506 ms, 1433 requests, 0 dropped
+    ct.gannar-stalls-vm.mem_mb=3.28 (normal 4.37); ct.gannar-stalls-k6.mem_mb=329 (normal 479); vm.mem_available_mb=21093 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=204 (normal 265); ct.gannar-stack-postgres-1.mem_mb=747 (normal 2371); ct.gannar-stack-api-1-1.mem_mb=198 (normal 246)
+second 10: p99 519 ms, 1217 requests, 0 dropped
+    pg.wait.Timeout.SpinDelay=13 (normal 0); vm.mem_available_mb=21066 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=206 (normal 265); ct.gannar-stack-postgres-1.mem_mb=773 (normal 2371); ct.gannar-stalls-k6.mem_mb=352 (normal 479); api-1.pool.waiting=186 (normal 31.50)
+second 11: p99 515 ms, 1251 requests, 0 dropped
+    pg.wait.IO.WalInitWrite=1 (normal 0); ct.gannar-stack-api-1-1.cpu_cores=0.85 (normal 0.67); pg.xact.longest_ms=73.22 (normal 33.18); ct.gannar-stack-api-3-1.cpu_cores=0.86 (normal 0.69); pg.wait.LWLock.LockManager=14 (normal 1.44); ct.gannar-stack-api-2-1.cpu_cores=0.82 (normal 0.67)
+second 12: p99 482 ms, 1396 requests, 0 dropped
+    pg.wait.LWLock.BufferContent=27 (normal 0.94); pg.wait.IO.WalSync=0 (normal 0.89); ct.gannar-stack-postgres-1.mem_mb=811 (normal 2371); vm.mem_available_mb=20975 (normal 20104); ct.gannar-stack-api-3-1.mem_mb=209 (normal 265); ct.gannar-stalls-k6.mem_mb=356 (normal 479)
+second 13: p99 366 ms, 1398 requests, 0 dropped
+    api-1.scrape_ms=23 (normal 7.67); api-3.scrape_ms=21 (normal 7.94); api-2.scrape_ms=19 (normal 6.61); ct.gannar-stack-postgres-1.mem_mb=823 (normal 2371); vm.mem_available_mb=20964 (normal 20104); pg.wal.syncs=593 (normal 474)
+second 14: p99 322 ms, 1301 requests, 0 dropped
+    vm.gap_s=0.99 (normal 1.00); api-2.scrape_ms=21 (normal 6.61); api-3.scrape_ms=21 (normal 7.94); ct.gannar-stack-postgres-1.mem_mb=850 (normal 2371); vm.mem_available_mb=20960 (normal 20104); ct.gannar-stalls-k6.mem_mb=357 (normal 479)
+second 16: p99 549 ms, 869 requests, 2 dropped
+    vm.procs_running=92 (normal 41.33); api-2.http.count=353 (normal 515); api-1.http.count=352 (normal 505); api-3.http.count=367 (normal 518); pg.wal.bytes=7450623 (normal 10042618); api-2.scrape_ms=21 (normal 6.61)
+second 17: p99 799 ms, 1011 requests, 163 dropped
+    ct.gannar-stack-postgres-1.cpu_cores=5.66 (normal 7.58); vm.psi.io.some=1.38 (normal 2.17); api-1.http.count=335 (normal 505); ct.gannar-stack-postgres-1.psi.io.some=1.47 (normal 2.20); api-3.http.count=353 (normal 518); pg.db.commits=2132 (normal 2820)
+second 18: p99 840 ms, 1049 requests, 144 dropped
+    pg.wait.IO.WalWrite=1 (normal 0); ct.gannar-stack-api-3-1.psi.cpu.some=7.37 (normal 2.84); ct.gannar-stack-postgres-1.cpu_cores=6.12 (normal 7.58); api-1.pool.waiting=284 (normal 31.50); api-3.pool.waiting=284 (normal 31.17); api-1.in_flight=304 (normal 50.83)
+second 19: p99 877 ms, 1226 requests, 49 dropped
+    api-3.pool.waiting=298 (normal 31.17); api-3.in_flight=318 (normal 50.72); api-2.pool.waiting=295 (normal 31.17); api-1.pool.waiting=292 (normal 31.50); api-2.in_flight=315 (normal 50.39); api-1.in_flight=312 (normal 50.83)
+second 20: p99 969 ms, 1249 requests, 16 dropped
+    api-1.shed=88.73 (normal 0); api-3.shed=63.75 (normal 0); api-2.shed=68.73 (normal 0); ct.gannar-stack-api-1-1.psi.cpu.some=6.58 (normal 2.68); ct.gannar-stack-api-1-1.psi.cpu.full=5.89 (normal 2.48); api-2.pool.waiting=300 (normal 31.17)
+second 21: p99 972 ms, 1275 requests, 0 dropped
+    api-2.shed=63.18 (normal 0); api-3.shed=53.31 (normal 0); api-1.shed=61.14 (normal 0); api-1.http.seconds=357 (normal 58.96); api-3.http.seconds=355 (normal 58.43); ct.gannar-stack-postgres-1.cpu_cores=5.96 (normal 7.58)
+second 22: p99 814 ms, 1379 requests, 0 dropped
+    pg.wait.LWLock.ProcArray=1 (normal 0); api-2.http.seconds=328 (normal 58.52); api-1.http.seconds=325 (normal 58.96); api-3.http.seconds=321 (normal 58.43); ct.gannar-stack-caddy-1.cpu_cores=0.75 (normal 0.87); api-3.pool.waiting=273 (normal 31.17)
+second 23: p99 658 ms, 1339 requests, 0 dropped
+    pg.wait.IO.WalInitWrite=1 (normal 0); ct.gannar-stack-api-3-1.cpu_cores=0.90 (normal 0.69); vm.gap_s=1.01 (normal 1.00); api-1.http.seconds=288 (normal 58.96); api-2.http.seconds=287 (normal 58.52); api-3.http.seconds=283 (normal 58.43)
+second 24: p99 623 ms, 1382 requests, 0 dropped
+    pg.wait.IO.DataFileExtend=1 (normal 0.11); vm.gap_s=0.99 (normal 1.00); ct.gannar-stack-caddy-1.mem_mb=165 (normal 123); api-3.http.seconds=267 (normal 58.43); api-1.http.seconds=268 (normal 58.96); api-2.http.seconds=259 (normal 58.52)
+second 25: p99 564 ms, 1178 requests, 0 dropped
+    ct.gannar-stack-caddy-1.mem_mb=169 (normal 123); api-1.pool.waiting=210 (normal 31.50); api-2.pool.waiting=211 (normal 31.17); api-3.pool.waiting=210 (normal 31.17); api-1.in_flight=230 (normal 50.83); api-2.in_flight=231 (normal 50.39)
+second 26: p99 728 ms, 1213 requests, 0 dropped
+    api-3.pool.waiting=279 (normal 31.17); api-2.pool.waiting=279 (normal 31.17); api-1.pool.waiting=277 (normal 31.50); api-3.in_flight=299 (normal 50.72); api-2.in_flight=299 (normal 50.39); api-1.in_flight=297 (normal 50.83)
+second 27: p99 694 ms, 1371 requests, 0 dropped
+    api-2.http.seconds=311 (normal 58.52); api-3.http.seconds=303 (normal 58.43); api-1.http.seconds=299 (normal 58.96); api-1.pool.waiting=244 (normal 31.50); api-1.in_flight=264 (normal 50.83); api-3.pool.waiting=241 (normal 31.17)
+second 28: p99 618 ms, 1265 requests, 0 dropped
+    api-1.scrape_ms=27 (normal 7.67); api-2.http.seconds=257 (normal 58.52); api-1.pool.waiting=230 (normal 31.50); api-3.pool.waiting=230 (normal 31.17); api-3.http.seconds=256 (normal 58.43); api-1.in_flight=250 (normal 50.83)
+second 29: p99 578 ms, 1367 requests, 0 dropped
+    api-1.http.seconds=259 (normal 58.96); api-3.http.seconds=255 (normal 58.43); api-2.http.seconds=248 (normal 58.52); ct.gannar-stack-caddy-1.mem_mb=161 (normal 123); api-2.scrape_ms=20 (normal 6.61); pg.wait.IO.WalSync=0 (normal 0.89)
+second 30: p99 541 ms, 1249 requests, 0 dropped
+    ct.gannar-stack-api-2-1.psi.cpu.some=5.42 (normal 2.76); ct.gannar-stack-caddy-1.mem_mb=162 (normal 123); pg.wait.IO.WalSync=0 (normal 0.89); api-3.pool.waiting=199 (normal 31.17); api-3.in_flight=219 (normal 50.72); api-1.pool.waiting=197 (normal 31.50)
+second 31: p99 579 ms, 1288 requests, 0 dropped
+    api-2.scrape_ms=22 (normal 6.61); api-3.scrape_ms=23 (normal 7.94); api-1.scrape_ms=23 (normal 7.67); api-3.pool.waiting=209 (normal 31.17); api-3.in_flight=229 (normal 50.72); api-2.pool.waiting=208 (normal 31.17)
+second 32: p99 519 ms, 1363 requests, 0 dropped
+    api-2.gap_s=1.02 (normal 1.00); api-3.gap_s=1.02 (normal 1.00); api-3.http.seconds=220 (normal 58.43); api-2.http.seconds=218 (normal 58.52); api-1.http.seconds=219 (normal 58.96); ct.gannar-stack-caddy-1.mem_mb=155 (normal 123)
+second 33: p99 444 ms, 1412 requests, 0 dropped
+    pg.wait.IO.WalWrite=1 (normal 0); pg.wait.IO.WalSync=0 (normal 0.89); ct.gannar-stack-caddy-1.mem_mb=157 (normal 123); api-1.gap_s=1.01 (normal 1.00); api-1.http.seconds=191 (normal 58.96); api-2.http.seconds=188 (normal 58.52)
+second 34: p99 365 ms, 1255 requests, 0 dropped
+    pg.lockwait.extend=1 (normal 0.06); pg.lockwait.total=2 (normal 0.44); ct.gannar-stack-caddy-1.mem_mb=157 (normal 123); pg.wait.LWLock.BufferContent=13 (normal 0.94); pg.lockwait.transactionid=2 (normal 0.50); ct.gannar-stack-postgres-1.mem_mb=1225 (normal 2371)
+second 35: p99 343 ms, 1295 requests, 0 dropped
+    api-2.scrape_ms=19 (normal 6.61); pg.wait.LWLock.WALInsert=2 (normal 0.50); api-3.scrape_ms=19 (normal 7.94); api-1.scrape_ms=19 (normal 7.67); ct.gannar-stack-caddy-1.mem_mb=148 (normal 123); ct.gannar-stack-postgres-1.mem_mb=1253 (normal 2371)
+second 36: p99 492 ms, 1137 requests, 0 dropped
+    api-2.http.count=399 (normal 515); api-3.http.count=403 (normal 518); api-1.pool.waiting=177 (normal 31.50); api-1.in_flight=197 (normal 50.83); api-3.pool.waiting=176 (normal 31.17); api-2.pool.waiting=176 (normal 31.17)
+second 37: p99 444 ms, 1384 requests, 0 dropped
+    pg.wal.syncs=374 (normal 474); api-3.http.seconds=186 (normal 58.43); api-1.http.seconds=186 (normal 58.96); api-2.http.seconds=185 (normal 58.52); pg.wal.bytes=8377124 (normal 10042618); ct.gannar-stack-postgres-1.mem_mb=1290 (normal 2371)
+second 38: p99 396 ms, 1275 requests, 0 dropped
+    vm.procs_running=10 (normal 41.33); api-2.gap_s=1.01 (normal 1.00); api-1.scrape_ms=19 (normal 7.67); api-1.gap_s=1.01 (normal 1.00); ct.gannar-stalls-k6.psi.cpu.full=6.97 (normal 5.40); ct.gannar-stalls-vm.mem_mb=3.61 (normal 4.37)
+second 39: p99 432 ms, 1272 requests, 0 dropped
+    api-2.gap_s=1.01 (normal 1.00); api-1.gap_s=1.01 (normal 1.00); api-3.gap_s=1.01 (normal 1.00); vm.dirty_mb=213 (normal 127); ct.gannar-stack-postgres-1.mem_mb=1329 (normal 2371)
+second 40: p99 368 ms, 1242 requests, 0 dropped
+    vm.cpu.busy_pct=76.53 (normal 81.28); ct.gannar-stack-postgres-1.psi.io.full=1.88 (normal 1.23); ct.gannar-stack-postgres-1.psi.io.some=2.79 (normal 2.20); vm.cpu.iowait_pct=1.17 (normal 0.86); vm.psi.io.full=1.21 (normal 0.90); vm.psi.cpu.some=51.02 (normal 56.12)
+second 41: p99 441 ms, 1269 requests, 0 dropped
+    ct.gannar-stack-api-1-1.cpu_cores=0.82 (normal 0.67); ct.gannar-stack-api-3-1.cpu_cores=0.82 (normal 0.69); vm.dirty_mb=12.24 (normal 127); api-2.gap_s=1.01 (normal 1.00); api-1.gap_s=1.01 (normal 1.00); ct.gannar-stalls-vm.mem_mb=3.62 (normal 4.37)
+second 42: p99 391 ms, 1410 requests, 0 dropped
+    pg.conn.api.idle in transaction=30 (normal 9.67); pg.wait.Client.ClientRead=28 (normal 9.33); pg.wait.IO.WalSync=0 (normal 0.89); ct.gannar-stack-postgres-1.psi.cpu.full=13.15 (normal 15.65); vm.procs_running=11 (normal 41.33); api-2.gap_s=1.01 (normal 1.00)
+second 46: p99 332 ms, 1179 requests, 0 dropped
+    pg.wait.LWLock.XidGen=1 (normal 0); api-2.gap_s=1.01 (normal 1.00); pg.active.no_wait=21 (normal 11.44); api-1.gap_s=1.01 (normal 1.00); api-3.gap_s=1.01 (normal 1.00); vm.procs_running=64 (normal 41.33)
+second 47: p99 310 ms, 1235 requests, 0 dropped
+    pg.autovacuum.runs=2.00 (normal 0); pg.analyze.running=1 (normal 0); pg.autovacuum.workers=1 (normal 0); pg.wait.Lock.transactionid=2 (normal 0.39); pg.lockwait.total=2 (normal 0.44); pg.lockwait.transactionid=2 (normal 0.50)
+second 48: p99 450 ms, 1120 requests, 0 dropped
+    pg.analyze.runs=3.01 (normal 0); pg.autovacuum.runs=2.00 (normal 0); pg.vacuum.running=1 (normal 0); pg.autovacuum.workers=1 (normal 0); api-3.http.count=424 (normal 518); ct.gannar-stack-api-2-1.psi.cpu.full=4.15 (normal 2.53)
+second 49: p99 451 ms, 1357 requests, 0 dropped
+    pg.autovacuum.runs=2.01 (normal 0); pg.analyze.running=1 (normal 0); pg.autovacuum.workers=1 (normal 0); pg.db.write_ms=152 (normal 65.58); vm.cpu.iowait_pct=1.16 (normal 0.86); pg.analyze.runs=1.01 (normal 0)
+second 50: p99 429 ms, 1185 requests, 0 dropped
+    pg.vacuum.running=1 (normal 0); pg.autovacuum.workers=1 (normal 0); pg.wait.LWLock.BufferContent=14 (normal 0.94); pg.gap_s=1.02 (normal 1.00); pg.analyze.runs=0.98 (normal 0); ct.gannar-stalls-vm.mem_mb=3.52 (normal 4.37)
+second 51: p99 630 ms, 1146 requests, 0 dropped
+    pg.analyze.running=1 (normal 0); ct.gannar-stalls-vm.cpu_cores=0.11 (normal 0.10); pg.autovacuum.workers=1 (normal 0); api-1.pool.waiting=206 (normal 31.50); api-1.in_flight=226 (normal 50.83); api-3.pool.waiting=205 (normal 31.17)
+second 52: p99 596 ms, 1262 requests, 0 dropped
+    pg.autovacuum.runs=1.99 (normal 0); pg.analyze.runs=1.99 (normal 0); ct.gannar-stack-api-1-1.psi.cpu.full=5.82 (normal 2.48); pg.analyze.running=1 (normal 0); ct.gannar-stack-api-1-1.psi.cpu.some=6.14 (normal 2.68); ct.gannar-stack-api-3-1.psi.cpu.full=5.46 (normal 2.59)
+second 53: p99 582 ms, 1272 requests, 0 dropped
+    pg.wal.fpi=13.06 (normal 0); pg.analyze.runs=2.01 (normal 0); pg.wal.bytes=13648663 (normal 10042618); api-2.http.seconds=242 (normal 58.52); api-2.pool.waiting=216 (normal 31.17); api-2.in_flight=236 (normal 50.39)
+second 54: p99 551 ms, 1404 requests, 0 dropped
+    pg.wait.LWLock.ProcArray=1 (normal 0); pg.wait.Client.ClientRead=27 (normal 9.33); pg.conn.api.idle in transaction=27 (normal 9.67); pg.wait.IPC.ProcarrayGroupUpdate=5 (normal 0); api-1.http.seconds=240 (normal 58.96); api-2.http.seconds=236 (normal 58.52)
+second 55: p99 463 ms, 1253 requests, 0 dropped
+    ct.gannar-stalls-vm.psi.cpu.full=4.92 (normal 1.05); ct.gannar-stalls-vm.psi.cpu.some=4.94 (normal 1.10); pg.wait.IO.WalInitWrite=1 (normal 0); vm.gap_s=1.01 (normal 1.00); pg.xact.longest_ms=76.67 (normal 33.18); pg.wait.IO.WalSync=0 (normal 0.89)
+second 56: p99 642 ms, 1080 requests, 0 dropped
+    vm.gap_s=0.99 (normal 1.00); ct.gannar-stack-caddy-1.cpu_cores=0.75 (normal 0.87); api-3.pool.waiting=242 (normal 31.17); api-1.pool.waiting=241 (normal 31.50); api-2.pool.waiting=242 (normal 31.17); api-3.in_flight=262 (normal 50.72)
+second 57: p99 643 ms, 1330 requests, 0 dropped
+    api-1.http.seconds=272 (normal 58.96); api-2.http.seconds=268 (normal 58.52); api-3.http.seconds=264 (normal 58.43); ct.gannar-stalls-k6.psi.cpu.some=12.91 (normal 9.09); api-1.pool.waiting=225 (normal 31.50); api-1.in_flight=245 (normal 50.83)
+second 58: p99 606 ms, 1268 requests, 0 dropped
+    pg.wait.LWLock.LockManager=39 (normal 1.44); api-2.pool.waiting=223 (normal 31.17); api-2.in_flight=243 (normal 50.39); api-3.pool.waiting=221 (normal 31.17); api-3.in_flight=241 (normal 50.72); api-1.pool.waiting=219 (normal 31.50)
+second 59: p99 586 ms, 1385 requests, 0 dropped
+    pg.lockwait.transactionid=3 (normal 0.50); api-2.scrape_ms=22 (normal 6.61); pg.wait.Lock.transactionid=2 (normal 0.39); pg.lockwait.longest_ms=18.35 (normal 3.94); api-3.scrape_ms=22 (normal 7.94); api-2.http.seconds=246 (normal 58.52)
+second 60: p99 496 ms, 1327 requests, 0 dropped
+    pg.wait.LWLock.BufferContent=33 (normal 0.94); api-3.scrape_ms=26 (normal 7.94); ct.gannar-stack-api-2-1.psi.cpu.full=4.55 (normal 2.53); ct.gannar-stack-caddy-1.mem_mb=156 (normal 123); ct.gannar-stack-api-2-1.psi.cpu.some=4.76 (normal 2.76); api-2.gap_s=1.01 (normal 1.00)
+second 61: p99 501 ms, 1226 requests, 0 dropped
+    ct.gannar-stack-caddy-1.mem_mb=156 (normal 123); api-3.pool.waiting=185 (normal 31.17); api-2.pool.waiting=185 (normal 31.17); api-3.in_flight=205 (normal 50.72); api-2.in_flight=205 (normal 50.39); api-1.pool.waiting=179 (normal 31.50)
+second 62: p99 506 ms, 1333 requests, 0 dropped
+    pg.wait.IO.WalInitSync=1 (normal 0); pg.lockwait.longest_ms=21.52 (normal 3.94); ct.gannar-stack-api-1-1.cpu_cores=0.86 (normal 0.67); ct.gannar-stack-api-1-1.psi.cpu.some=5.02 (normal 2.68); ct.gannar-stack-api-1-1.psi.cpu.full=4.50 (normal 2.48); pg.wait.IO.WalSync=0 (normal 0.89)
+second 63: p99 441 ms, 1368 requests, 0 dropped
+    pg.gap_s=1.02 (normal 1.00); ct.gannar-stack-caddy-1.cpu_cores=0.80 (normal 0.87); ct.gannar-stalls-vm.cpu_cores=0.10 (normal 0.10); api-1.http.seconds=184 (normal 58.96); api-3.http.seconds=182 (normal 58.43); pg.wait.LWLock.WALWrite=47 (normal 22.17)
+
+episode: seconds 0-42
+  blocker 9.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 10.7: 1x behind [active] COMMIT
+  blocker 13.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 22.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 25.7: 1x behind [idle in transaction]  DELETE FROM risk_outbox WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserv
+  blocker 27.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 31.7: 1x behind [idle in transaction]  DELETE FROM risk_outbox WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserv
+  blocker 33.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 34.7: 53x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 34.7: 6x behind [idle] COMMIT
+  blocker 34.7: 5x behind [idle] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 36.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 37.7: 1x behind [active] COMMIT
+  blocker 40.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 41.7: 1x behind [idle] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 46-73
+  blocker 45.7: 2x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 47.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 52.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 58.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 59.7: 2x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 62.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 68.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 71.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 72.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 73.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 76-79
+  blocker 77.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 78.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 79.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 82-82
+  blocker 80.7: 1x behind [active] COMMIT
+  blocker 81.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+episode: seconds 86-87
+  blocker 86.7: 1x behind [idle] COMMIT
+episode: seconds 96-96
+  blocker 95.7: 1x behind [idle in transaction]  UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5,
+episode: seconds 108-115
+  blocker 111.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+  blocker 113.7: 1x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+api-3.pool.waiting                                  31.17    51.33      160      1.7
+api-1.pool.waiting                                  31.50    50.92      159      1.7
+api-2.pool.waiting                                  31.17    50.33      160      1.7
+api-3.in_flight                                     50.72    70.75      180      1.7
+api-1.in_flight                                     50.83    70.33      179      1.7
+api-2.in_flight                                     50.39    69.83      180      1.7
+api-3.http.seconds                                  58.43    67.18      184      1.7
+api-2.http.seconds                                  58.52    67.00      184      1.7
+api-1.http.seconds                                  58.96    66.74      184      1.7
+ct.gannar-stack-postgres-1.mem_mb                    2371     2195     1516      1.2
+ct.gannar-stack-caddy-1.mem_mb                        123      130      140      1.1
+ct.gannar-stack-api-3-1.mem_mb                        265      256      238      1.1
+vm.mem_available_mb                                 20104    20132    20495      1.0
+pg.wal.bytes                                     10042618 10028573  9230917      0.8
+api-2.scrape_ms                                      6.61     5.75    10.97      0.8
+ct.gannar-stack-api-1-1.mem_mb                        246      243      230      0.7
+pg.wait.IO.DataFileExtend                            0.11        0     0.01      0.7
+pg.db.write_ms                                      65.58    56.25    45.65      0.7
+ct.gannar-stalls-k6.mem_mb                            479      484      441      0.7
+pg.wait.Lock.extend                                  0.17        0        0      0.6
+pg.wait.IO.DataFileWrite                             0.06        0        0      0.6
+api-1.scrape_ms                                      7.67     5.92    11.07      0.6
+vm.dirty_mb                                           127    92.96      106      0.6
+ct.gannar-stack-api-2-1.mem_mb                        236      237      224      0.6
+ct.gannar-stack-api-3-1.cpu_cores                    0.69     0.65     0.69      0.6
+ct.gannar-stack-caddy-1.cpu_cores                    0.87     0.88     0.85      0.6
+ct.gannar-stack-postgres-1.psi.cpu.full             15.65    14.99    15.92      0.6
+vm.cpu.busy_pct                                     81.28    80.72    81.06      0.6
+pg.wait.LWLock.WALInsert                             0.50     0.17     0.12      0.6
+ct.gannar-stalls-vm.mem_mb                           4.37     4.15     4.13      0.6
+time="2026-12-20T13:06:44Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
