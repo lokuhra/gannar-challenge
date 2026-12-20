@@ -773,3 +773,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: one change on the hot path (a counter row is inserted only when missing, D168); two flags in `loadtest/expiring.ts` to reproduce and to run a control without expiry.
 - Discarded: changing the pace or the SQL of expiry; calling the task solved (one passing run, and the control without expiry still fails).
 - Verified: red then green (`*-T127-single-wait-red-FAIL.txt`, `*-T127-single-wait-pass.txt`), money, concurrency and database tests, `*-T127-crash-mid-batch-pass.txt`, the four `*-T127-expiring-*` runs and their `*-T18-measure-t127-*.md`, typecheck, lint, tests, quality, smoke of the production compose. Not run: `loadtest/run.ts all` and `chaos all` (waiting for a quiet machine).
+
+## T131: adversarial review of T127 (lane B, 2026-12-19)
+
+- **Asked:** find any money, concurrency, deadlock, stored-decision, migration or test flaw in lane A's commit 7f79a94; change no product code.
+- **Kept:** verdict GO with five low or info findings in `docs/review-t127.md`.
+- **Discarded:** running the stack or tests (lane A was using the machine).
+- **Verified:** static reading of the old and new function, its callers, the deploy script and lane A's saved evidence. Not run: any test, `EXPLAIN` of the new `INSERT`, the full workspace check.
