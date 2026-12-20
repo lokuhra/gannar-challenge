@@ -882,3 +882,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a per-player counter moved by a trigger on `decisions` (D179); the reserve function changes by one statement.
 - Discarded: a counter on the wallet row; a migration without the backfill (kept as the second red run).
 - Verified: `*-T148-request-count-red-FAIL.txt`, `*-T148-backfill-red-FAIL.txt`, `*-T148-request-count*-pass.txt`, `*-T148-full-pass.txt`, `*-T148-lint-*.txt`, `*-T148-crash-mid-batch-pass.txt`, `*-T148-smoke-prod-pass.txt`. No load run.
+
+## T151 - Documents with the figures of the final code (lane A)
+
+- Asked: replace the T144 figures with the T150 runs, without presenting 1,200 req/s as a sure pass.
+- Kept: both 1,200 req/s runs side by side; 1,500 req/s labelled as not re-run on the final code (last runs before D179); self-check row 4 back to partial.
+- Discarded: keeping the earlier 1,200 pass as the headline figure.
+- Verified: figures read from `*-T150-*` and `*-T16-*.md`; `*-T151-lint-*.txt`, `*-T151-test-*.txt`.
