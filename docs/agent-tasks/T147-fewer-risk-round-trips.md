@@ -1,0 +1,7 @@
+# T147 (lane A): experiment, fewer round trips in the risk update. NOT to be merged until measured
+
+Approved by the owner. A CPU profile (D177) shows about a third of the API's busy time writing queries to the PostgreSQL socket; the risk update after each reserve sends BEGIN, claim, lock, save, COMMIT (plus reads) one by one. Start with `git switch -c perf/T147-risk-round-trips main` in your worktree; do not put any of this on loop-a/phase-0. When you finish, commit and switch back to loop-a/phase-0.
+
+Cut the round trips of `RiskService.apply` for the RESERVE event (and SETTLE if it falls out naturally) to as few as possible, 2 or 3: for example begin+claim+lock in one statement or one SQL function, and save+history+commit in one. Behaviour identical: same transaction atomicity and row locks, exactly-once counting (inline and sweep), same signals, score, level and history, still awaited before the response so the level applies from the next bet, `synchronous_commit` unchanged, money functions untouched. A migration is fine if needed (mind the grants of gannar_app and the Down step). Red test first: count the statements sent per applied event.
+
+Risk, rules and money tests, full test, root lint. No load runs (the supervisor measures). Save runs with `node scripts/evidence.ts T147 <name> -- <command>`, keep the failed ones too. Report the commit hash and the round trips before and after. Edit files only with Edit and Write.
