@@ -1,0 +1,69 @@
+command:   node scripts/verify-deployed.ts --url https://gannar.sealwise.org --backoffice-url https://gannar-backoffice.sealwise.org --skip-daily
+timestamp: 2026-12-20T23:16:36.494Z
+commit:    afd5ab5
+exit code: 1
+------------------------------------------------------------
+# Deployed server check 2026-12-20T23:14:08.810Z
+play https://gannar.sealwise.org
+back office https://gannar-backoffice.sealwise.org
+run vd-mxwgqd62
+
+## A. Public HTTPS and what must not be public
+PASS  play host serves the front over HTTPS: HTTP 200
+INFO  HSTS header: max-age=31536000; includeSubDomains
+FAIL  plain http does not serve the app: HTTP 200 -> 
+PASS  back office host serves its login: HTTP 200
+PASS  /health answers with the deployed commit: commit afd5ab5
+PASS  /metrics is not public: HTTP 404
+PASS  reserve without the provider key is refused: HTTP 401
+PASS  reserve with a wrong key is refused: HTTP 401
+PASS  the wallet list needs the provider key: HTTP 401
+PASS  operator API needs a session (play host): HTTP 404
+PASS  operator API needs a session (back office host): HTTP 401
+INFO  back office login on the play host: HTTP 404
+
+## B. The brief: the four operations, its own example, the guarantees
+PASS  create three simulated players with 1000.00: HTTP 201
+PASS  opening balance is 1000.00: 1000.00 held 0.00
+PASS  brief's example (2 selections, one live) is accepted: HTTP 200 ACCEPTED []
+PASS  reply carries the decision, level, rule version and balance: fields balance,decision,decidedAt,reserveId,riskLevel,decisionId,reasonCodes,holdExpiresAt,ruleSetVersion,idempotentReplay
+PASS  stake is held, balance still 1000.00: total 1000.00 held 20.00 available 980.00
+PASS  retry of the same request returns the stored answer: replay true
+PASS  the retry moved no money: held 20.00
+PASS  same id with another payload is a 409 conflict: HTTP 409
+PASS  debit confirms the charge: HTTP 200
+PASS  a repeated debit charges once: total 980.00 held 0.00
+PASS  settle WON pays 184.00: HTTP 200
+PASS  paid exactly once: 1000 - 20 + 184 = 1164.00: total 1164.00
+PASS  cancel returns the money: total 1000.00
+PASS  a bet above the balance is rejected with its reasons: REJECTED ["INSUFFICIENT_FUNDS","STAKE_ABOVE_MAX","PAYOUT_ABOVE_MAX","DAILY_LOSS_LIMIT"]
+PASS  the rejected bet left the balance intact: 1000.00 -> 1000.00, held 0.00
+PASS  a payout that does not match stake x odds is rejected: ["PAYOUT_MISMATCH"]
+PASS  the same selection twice is rejected: ["PAYOUT_MISMATCH","DUPLICATE_SELECTION"]
+PASS  a 51-selection bet is refused (contract maximum is 50): HTTP 400
+PASS  none of the rejections moved money: 1000.00
+
+## C. Same player, same millisecond (balance never negative, limits kept)
+PASS  60 simultaneous 30.00 bets on a 100.00 balance: at most 3 accepted: 3 accepted
+PASS  held never above the balance, available not negative: total 100.00 held 90.00 available 10.00
+PASS  held equals accepted x 30.00: 90.00 for 3
+
+## D. Back office: the operator can see why, and change the rules without a deploy
+PASS  the rejected bet is in the decision list: HTTP 200
+PASS  the decision explains itself: every limit with its compared values: 2155 bytes
+PASS  it records the level and the rule-set version used: 
+PASS  it records where the time went (stage timings): "timings":{"parseMs":0.478,"riskMs":0.067,"dbMs":1.157,"totalMs":1.702}
+PASS  the player shows with level, signals and requests analysed: {"playerId":"P-vd-mxwgqd62-c","displayName":"P-vd-mxwgqd62-c","isRisky":false,"level":"LOW","isLevelOverridden":false,"score":0,"topSignals":[],"requestsAnalyse
+PASS  the rules change history is readable: HTTP 200
+PASS  the active rule set is readable: {"version":2,"rules":{"limits":{"minStake":{"base":"0.10"},"maxStake":{"base":"500.00","live":"250.00"},"maxPayout":{"ba
+PASS  reconciliation: wallets equal the ledger, none negative: 474 wallets
+PASS  overview answers: HTTP 200
+
+## F. A reserve that is never debited is released by itself
+PASS  stake is held right after the reserve: 25.00
+INFO  waiting for the hold to expire: 120 s of hold + margin
+PASS  the hold was released and the balance is whole: total 500.00 held 0.00
+INFO  a debit that arrives after the expiry: HTTP 409, total 500.00, held 0.00
+PASS  reconciliation after everything: 475 wallets, 0 mismatches
+
+1 FAILED
