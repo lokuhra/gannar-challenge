@@ -1,0 +1,7 @@
+# T157 (lane A): hold expiry competes with reserves under load (D158); `hot-event` fails dropped_iterations (123 against 60)
+
+Run `git merge main` first. Money code: independent review before merge, and the supervisor measures before and after.
+
+Read D158 and the README paragraph "Limitation: the holds one load abandons can hurt the next one". The single expirer (advisory lock 4071219, `wallet_expire_holds`, batch 500) releases about 490 holds/s while a load creates 700/s, and its locks compete with reserves. Implement a bounded back-off: while the replica's pool queue or in-flight requests show load (use the signals the shedding hook already has), the expirer takes smaller batches and/or waits longer between them, and it never stops: a hold that is past its time is still released within a stated bound (write the bound in the spec and test it). It fails closed: a hold stays longer, so the limits reject more, never less. Idempotency, the lock, the order of locks and durability stay as they are. Red test first (the expirer backs off under queue pressure; catches up when idle; the bound holds; money reconciles after the expirer runs between concurrent reserves).
+
+Money, concurrency, expiry and rules tests, full test, crash-mid-batch, smoke-prod, root lint. No load runs (the supervisor measures). Save runs with `node scripts/evidence.ts T157 <name> -- <command>`, keep the failed ones. Work on a branch `perf/T157-expiry-backoff` (`git switch -c ... main`), commit, switch back to loop-a/phase-0 and report the hash. Edit files only with Edit and Write.
