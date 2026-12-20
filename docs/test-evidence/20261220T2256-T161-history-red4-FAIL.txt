@@ -1,0 +1,303 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/rules/legacy-audit.test.ts
+timestamp: 2026-12-20T22:56:39.487Z
+commit:    261c3ba
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 369[2mms[22m[39m
+   [31m❯[39m the rule change history [2m(3)[22m
+[31m     [31m×[31m lists a row whose diff is a JSON Patch, as the deployed sharding script wrote it[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m lists rows whose diff entries lack before or after[39m[32m 3[2mms[22m[39m
+     [32m✓[39m is written in the contract format by the sharding script itself[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 22:56:37
+[2m   Duration [22m 1.10s[2m (tests 46%, transform 38%, setup 12%, import 3%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/rules/legacy-audit.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts[2m > [22mthe rule change history[2m > [22mlists a row whose diff is a JSON Patch, as the deployed sharding script wrote it
+[31m[1mAssertionError[22m: expected [Function] to not throw an error but '[\n  {\n    "code": "invalid_union",\…' was thrown[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"[
+  {
+    \"code\": \"invalid_union\",
+    \"errors\": [
+      [
+        {
+          \"expected\": \"string\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected string, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"number\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected number, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"boolean\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected boolean, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"null\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected null, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"array\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected array, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"record\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected record, received undefined\"
+        }
+      ]
+    ],
+    \"path\": [
+      \"diff\",
+      0,
+      \"before\"
+    ],
+    \"message\": \"Invalid input\"
+  },
+  {
+    \"code\": \"invalid_union\",
+    \"errors\": [
+      [
+        {
+          \"expected\": \"string\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected string, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"number\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected number, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"boolean\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected boolean, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"null\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected null, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"array\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected array, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"record\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected record, received undefined\"
+        }
+      ]
+    ],
+    \"path\": [
+      \"diff\",
+      0,
+      \"after\"
+    ],
+    \"message\": \"Invalid input\"
+  }
+]"
+
+[36m [2m❯[22m everyChangeIsAnswerable test/rules/legacy-audit.test.ts:[2m24:82[22m[39m
+    [90m 22|[39m   [35mconst[39m changes [33m=[39m [35mawait[39m [35mnew[39m [33mRulesRepository[39m(db[33m.[39mpool)[33m.[39m[34mlistChanges[39m([34m50[39m)[33m;[39m
+    [90m 23|[39m   [34mexpect[39m(changes[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m 24|[39m   for (const change of changes) expect(() => RuleChangeSchema.parse(ch…
+    [90m   |[39m                                                                                  [31m^[39m
+    [90m 25|[39m }
+    [90m 26|[39m
+[90m [2m❯[22m test/rules/legacy-audit.test.ts:[2m30:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts[2m > [22mthe rule change history[2m > [22mlists rows whose diff entries lack before or after
+[31m[1mAssertionError[22m: expected [Function] to not throw an error but '[\n  {\n    "code": "invalid_union",\…' was thrown[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"[
+  {
+    \"code\": \"invalid_union\",
+    \"errors\": [
+      [
+        {
+          \"expected\": \"string\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected string, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"number\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected number, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"boolean\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected boolean, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"null\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected null, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"array\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected array, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"record\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected record, received undefined\"
+        }
+      ]
+    ],
+    \"path\": [
+      \"diff\",
+      0,
+      \"before\"
+    ],
+    \"message\": \"Invalid input\"
+  },
+  {
+    \"code\": \"invalid_union\",
+    \"errors\": [
+      [
+        {
+          \"expected\": \"string\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected string, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"number\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected number, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"boolean\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected boolean, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"null\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected null, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"array\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected array, received undefined\"
+        }
+      ],
+      [
+        {
+          \"expected\": \"record\",
+          \"code\": \"invalid_type\",
+          \"path\": [],
+          \"message\": \"Invalid input: expected record, received undefined\"
+        }
+      ]
+    ],
+    \"path\": [
+      \"diff\",
+      1,
+      \"after\"
+    ],
+    \"message\": \"Invalid input\"
+  }
+]"
+
+[36m [2m❯[22m everyChangeIsAnswerable test/rules/legacy-audit.test.ts:[2m24:82[22m[39m
+    [90m 22|[39m   [35mconst[39m changes [33m=[39m [35mawait[39m [35mnew[39m [33mRulesRepository[39m(db[33m.[39mpool)[33m.[39m[34mlistChanges[39m([34m50[39m)[33m;[39m
+    [90m 23|[39m   [34mexpect[39m(changes[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m 24|[39m   for (const change of changes) expect(() => RuleChangeSchema.parse(ch…
+    [90m   |[39m                                                                                  [31m^[39m
+    [90m 25|[39m }
+    [90m 26|[39m
+[90m [2m❯[22m test/rules/legacy-audit.test.ts:[2m37:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
