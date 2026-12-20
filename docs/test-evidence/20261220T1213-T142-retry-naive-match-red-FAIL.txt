@@ -1,0 +1,67 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/combo.test.ts
+timestamp: 2026-12-20T12:13:46.403Z
+commit:    b86863d
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/combo.test.ts [2m([22m[2m19 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 101[2mms[22m[39m
+   [32m✓[39m BFF: placing an accumulator [2m(9)[22m
+     [32m✓[39m reserves one bet with a selection per match and a payout from the server odds[32m 46[2mms[22m[39m
+     [32m✓[39m refuses two legs of one match and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses the same leg twice and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a match outside the catalogue and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses a first leg that is not the named match and reserves nothing[32m 2[2mms[22m[39m
+     [32m✓[39m refuses four legs and reserves nothing[32m 1[2mms[22m[39m
+     [32m✓[39m refuses the whole bet when the second leg has {"odds":"9.00"}[32m 2[2mms[22m[39m
+     [32m✓[39m refuses the whole bet when the second leg has {"startsAt":"2026-12-16T20:00:00.000Z"}[32m 4[2mms[22m[39m
+     [32m✓[39m refuses the whole bet when the second leg has {"selectionId":"gone"}[32m 2[2mms[22m[39m
+   [31m❯[39m BFF: retrying an accumulator [2m(6)[22m
+     [32m✓[39m answers the same ticket for a DEBITED bet and debits 0 time(s)[32m 5[2mms[22m[39m
+     [32m✓[39m answers the same ticket for a RESERVED bet and debits 1 time(s)[32m 3[2mms[22m[39m
+[31m     [31m×[31m refuses the same key with another second match[39m[32m 8[2mms[22m[39m
+     [32m✓[39m refuses the same key with another second market[32m 3[2mms[22m[39m
+     [32m✓[39m refuses the same key with another second selection[32m 3[2mms[22m[39m
+     [32m✓[39m refuses the same key with one leg less[32m 2[2mms[22m[39m
+   [32m✓[39m BFF: live and locked legs of an accumulator [2m(2)[22m
+     [32m✓[39m reserves a live second leg as live, and only that one[32m 2[2mms[22m[39m
+     [32m✓[39m sends a locked second leg to the API, whatever its price, and debits nothing[32m 2[2mms[22m[39m
+   [32m✓[39m BFF: settling an accumulator [2m(2)[22m
+     [32m✓[39m pays when every leg wins[32m 5[2mms[22m[39m
+     [32m✓[39m loses when one leg loses, even if another match wins the same selection[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m18 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 12:13:45
+[2m   Duration [22m 946ms[2m (transform 50%, setup 22%, import 14%, tests 13%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/combo.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797768824940 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/combo.test.ts[2m > [22mBFF: retrying an accumulator[2m > [22mrefuses the same key with another second match
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/player/combo.test.ts:[2m232:29[22m[39m
+    [90m230|[39m     [35mawait[39m [34mplacedAs[39m([32m'DEBITED'[39m)[33m;[39m
+    [90m231|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mbet[39m(other)[33m;[39m
+    [90m232|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m233|[39m     expect(await response.json()).toMatchObject({ code: 'IDEMPOTENCY_C…
+    [90m234|[39m     [34mexpect[39m([34mreserves[39m())[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

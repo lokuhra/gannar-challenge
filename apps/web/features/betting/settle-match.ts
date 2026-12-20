@@ -32,6 +32,13 @@ export function groupKeyOf(bet: OpenBet): string {
   return [...new Set(ids)].sort().join('+');
 }
 
+/** `reserveIds` names the bets whose tickets were sent. */
+export interface SettledGroup {
+  results: DemoMatchResults;
+  balance: Balance;
+  reserveIds: string[];
+}
+
 /**
  * Finishes the match, or the matches of a group key, and settles the open bets on exactly those. The server decides each result and payout from the
  * match results and the tickets; the browser only hands the tickets back. Null when nothing to settle.
@@ -39,17 +46,19 @@ export function groupKeyOf(bet: OpenBet): string {
 export async function settleOpenBets(
   groupKey: string,
   bets: readonly OpenBet[],
-): Promise<{ results: DemoMatchResults; balance: Balance } | null> {
-  const tickets = bets.filter((bet) => groupKeyOf(bet) === groupKey).map((bet) => bet.ticket);
+): Promise<SettledGroup | null> {
+  const group = bets.filter((bet) => groupKeyOf(bet) === groupKey);
+  const tickets = group.map((bet) => bet.ticket);
+  const reserveIds = group.map((bet) => bet.reserveId);
   // Every ticket of the group has a leg on each of its matches, so any of them names the request.
   const [matchId = groupKey] = groupKey.split('+');
-  let last: { results: DemoMatchResults; balance: Balance } | null = null;
+  let last: SettledGroup | null = null;
   for (let start = 0; start < tickets.length; start += MAX_TICKETS_PER_SETTLE) {
     const chunk = tickets.slice(start, start + MAX_TICKETS_PER_SETTLE);
     // Sequential on purpose (D915): chunks settle in order and stop at the first failure (money order).
     // react-doctor-disable-next-line react-doctor/async-await-in-loop
     const { results, balance } = await bettingApi.settleMatch({ matchId, tickets: chunk });
-    last = { results, balance };
+    last = { results, balance, reserveIds };
   }
   return last;
 }

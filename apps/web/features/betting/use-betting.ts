@@ -154,8 +154,9 @@ export function useFinishMatch(
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => settleOpenBets(groupKey, useOpenBetsStore.getState().bets),
-    onSuccess: async () => {
-      useOpenBetsStore.getState().removeGroup(groupKey);
+    onSuccess: async (settled) => {
+      // Only what was sent: a bet accepted on this group meanwhile is still open (T142).
+      useOpenBetsStore.getState().remove(settled?.reserveIds ?? []);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: bettingKeys.wallet }),
         queryClient.invalidateQueries({ queryKey: bettingKeys.bets }),

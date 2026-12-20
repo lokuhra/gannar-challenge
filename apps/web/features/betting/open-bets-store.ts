@@ -1,10 +1,10 @@
 import { create } from 'zustand';
-import { groupKeyOf, type OpenBet } from './settle-match';
+import type { OpenBet } from './settle-match';
 
 interface OpenBetsState {
   bets: OpenBet[];
   add: (bet: OpenBet) => void;
-  removeGroup: (groupKey: string) => void;
+  remove: (reserveIds: readonly string[]) => void;
   clear: () => void;
 }
 
@@ -14,8 +14,9 @@ export const useOpenBetsStore = create<OpenBetsState>()((set) => ({
   add: (bet) => {
     set((state) => ({ bets: [...state.bets, bet] }));
   },
-  removeGroup: (groupKey) => {
-    set((state) => ({ bets: state.bets.filter((bet) => groupKeyOf(bet) !== groupKey) }));
+  remove: (reserveIds) => {
+    const sent = new Set(reserveIds);
+    set((state) => ({ bets: state.bets.filter((bet) => !sent.has(bet.reserveId)) }));
   },
   clear: () => {
     set({ bets: [] });
