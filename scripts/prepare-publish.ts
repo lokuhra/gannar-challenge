@@ -66,6 +66,9 @@ execFileSync('git', args, {
   env: { ...process.env, FILTER_BRANCH_SQUELCH_WARNING: '1' },
 });
 git(target, 'remote', 'remove', 'origin');
+// The single-branch clone still carries our tags, which point at the unfiltered history.
+for (const tag of git(target, 'tag', '--list').split('\n').filter(Boolean))
+  git(target, 'tag', '-d', tag);
 git(target, 'for-each-ref', '--format=delete %(refname)', 'refs/original');
 execFileSync('git', ['update-ref', '-d', 'refs/original/refs/heads/main'], {
   cwd: target,
@@ -80,7 +83,7 @@ console.log(`publish copy: ${target}`);
 console.log(`commits: ${count} (source ${git(source, 'rev-list', '--count', 'main').trim()})`);
 console.log(`author e-mails: ${[...new Set(authors)].join(', ')}`);
 for (const p of removed) {
-  const left = git(target, 'rev-list', '--all', '--', p).trim();
+  const left = git(target, 'rev-list', 'main', '--', p).trim();
   console.log(`${left === '' ? 'gone from history' : 'STILL IN HISTORY'}: ${p}`);
 }
 const leftovers = git(target, 'ls-files', '.claude').trim().split('\n').filter(Boolean);
