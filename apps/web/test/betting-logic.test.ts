@@ -63,16 +63,18 @@ describe('slip store', () => {
     useSlipStore.getState().clear();
   });
 
-  it('adds up to three selections and refuses the fourth', () => {
+  it('adds up to three matches and refuses the fourth', () => {
     const { toggle } = useSlipStore.getState();
-    expect(toggle(selection('match_winner', 'home'))).toBe('added');
-    expect(toggle(selection('total_goals', 'over'))).toBe('added');
-    expect(toggle(selection('both_teams_to_score', 'yes'))).toBe('added');
-    expect(toggle(selection('double_chance', 'home_or_draw'))).toBe('full');
+    const of = (eventId: string): SlipSelection =>
+      selection('match_winner', 'home', '2.00', eventId);
+    expect(toggle(of('E-1'))).toBe('added');
+    expect(toggle(of('E-2'))).toBe('added');
+    expect(toggle(of('E-3'))).toBe('added');
+    expect(toggle(of('E-4'))).toBe('full');
     expect(useSlipStore.getState().selections).toHaveLength(MAX_SELECTIONS);
   });
 
-  it('replaces the pick of the same market and removes on a second click', () => {
+  it('replaces the pick of the same match and removes on a second click', () => {
     const { toggle } = useSlipStore.getState();
     toggle(selection('match_winner', 'home'));
     expect(toggle(selection('match_winner', 'away'))).toBe('added');
@@ -81,20 +83,22 @@ describe('slip store', () => {
     expect(useSlipStore.getState().selections).toEqual([]);
   });
 
-  it('holds picks of one match only (a bet names one match): another match starts a new slip (T48, D917)', () => {
+  it('keeps the pick of one match when another match is added (D949)', () => {
     const { toggle } = useSlipStore.getState();
     toggle(selection('match_winner', 'home'));
-    toggle(selection('total_goals', 'over'));
     expect(toggle({ ...selection('match_winner', 'away'), eventId: 'E-2' })).toBe('added');
     expect(useSlipStore.getState().selections.map((s) => `${s.eventId}:${s.selectionId}`)).toEqual([
+      'E-1:home',
       'E-2:away',
     ]);
   });
+});
 
-  it('starts a new slip on another fixture of the same id, instead of removing the old pick (T124)', () => {
+describe('slip store: one id, another fixture', () => {
+  it('replaces the pick on another fixture of the same id, instead of removing it (T124)', () => {
+    useSlipStore.getState().clear();
     const { toggle } = useSlipStore.getState();
     toggle(selection('match_winner', 'home'));
-    toggle(selection('total_goals', 'over'));
     const later = { ...selection('match_winner', 'home'), startsAt: '2026-12-19T08:00:00.000Z' };
     expect(toggle(later)).toBe('added');
     expect(useSlipStore.getState().selections).toEqual([later]);
@@ -109,17 +113,17 @@ const balance = {
   available: '100.00',
 };
 
-describe('placeBet (through the player BFF, D913)', () => {
-  const input = {
-    key: 'attempt-0000000000000001',
-    matchId: 'E-1',
-    stake: '20.00',
-    selections: [
-      selection('match_winner', 'home', '2.30'),
-      selection('total_goals', 'over', '4.00'),
-    ],
-  };
+const comboInput = {
+  key: 'attempt-0000000000000001',
+  matchId: 'E-1',
+  stake: '20.00',
+  selections: [
+    selection('match_winner', 'home', '2.30'),
+    selection('total_goals', 'over', '4.00', 'E-2'),
+  ],
+};
 
+describe('placeBet (through the player BFF, D913)', () => {
   it('sends the match, the stake and the picks with the price shown: no player or payout', async () => {
     const calls: { url: string; body: Record<string, unknown> }[] = [];
     vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
@@ -134,7 +138,7 @@ describe('placeBet (through the player BFF, D913)', () => {
         }),
       );
     });
-    const result = await placeBet(input);
+    const result = await placeBet(comboInput);
     expect(calls).toEqual([
       {
         url: '/api/wallet/bet',
@@ -148,12 +152,14 @@ describe('placeBet (through the player BFF, D913)', () => {
               selectionId: 'home',
               odds: '2.30',
               startsAt: '2026-12-18T20:00:00.000Z',
+              eventId: 'E-1',
             },
             {
               market: 'total_goals',
               selectionId: 'over',
               odds: '4.00',
               startsAt: '2026-12-18T20:00:00.000Z',
+              eventId: 'E-2',
             },
           ],
         },

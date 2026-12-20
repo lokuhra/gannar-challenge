@@ -1,0 +1,21 @@
+command:   scripts\pnpm.cmd -r lint && scripts\pnpm.cmd lint
+timestamp: 2026-12-20T11:26:47.628Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: [[33mwarn[39m] apps/web/features/betting/slip-panel.tsx
+. lint: [[33mwarn[39m] apps/web/test/backoffice/decisions.test.tsx
+. lint: [[33mwarn[39m] apps/web/test/betting-logic.test.ts
+. lint: [[33mwarn[39m] Code style issues found in 3 files. Run Prettier with --write to fix.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

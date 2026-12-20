@@ -1,0 +1,426 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run && scripts\pnpm.cmd --filter i18n test && scripts\pnpm.cmd --filter web typecheck
+timestamp: 2026-12-20T11:20:19.528Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/player/combo.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/no-literals.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2916[2mms[22m[39m
+   [32m✓[39m no literal UI strings (CA-1) [2m(3)[22m
+     [33m[2m✓[22m[39m finds no literal in apps/web sources[33m 2882[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/legs.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 164[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/slip-combo.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 643[2mms[22m[39m
+   [32m✓[39m bet slip: accumulator [2m(2)[22m
+     [33m[2m✓[22m[39m shows the legs with their match, the combined odds and the payout, and places them all[33m 450[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/panel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1543[2mms[22m[39m
+   [32m✓[39m SimulationPanel [2m(3)[22m
+     [33m[2m✓[22m[39m shows the form with the caps as input limits for the operator[33m 331[2mms[22m[39m
+     [33m[2m✓[22m[39m starts a run with the values of the form[33m 463[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/balance-menu.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1697[2mms[22m[39m
+   [32m✓[39m currency menu (T105) [2m(3)[22m
+     [33m[2m✓[22m[39m opens on the search field, with the USD demo wallet selected and nothing lost[33m 601[2mms[22m[39m
+   [32m✓[39m currency menu actions (T105) [2m(4)[22m
+     [33m[2m✓[22m[39m search filters by code or name, ignoring case and accents, and says when nothing matches[33m 321[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice-keys.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1918[2mms[22m[39m
+   [32m✓[39m back office message keys [2m(4)[22m
+     [33m[2m✓[22m[39m finds the back office sources[33m 419[2mms[22m[39m
+     [33m[2m✓[22m[39m every static key used by the back office exists in en[33m 442[2mms[22m[39m
+     [33m[2m✓[22m[39m every static key used by the back office exists in es[33m 552[2mms[22m[39m
+     [33m[2m✓[22m[39m every static key used by the back office exists in pt[33m 500[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/slip-t69.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1212[2mms[22m[39m
+   [32m✓[39m bet slip: one key per attempt [2m(3)[22m
+     [33m[2m✓[22m[39m sends the same key again after a lost answer, also once a new price is accepted[33m 847[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/client-bundle.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 10054[2mms[22m[39m
+   [32m✓[39m client bundle [2m(1)[22m
+     [33m[2m✓[22m[39m no "use client" module reaches the simulator, undici or a Node built-in[33m 10050[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/players.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3900[2mms[22m[39m
+   [32m✓[39m PlayersPage (CA-4) [2m(1)[22m
+     [33m[2m✓[22m[39m shows risk, level badge, score, top signals, requests analysed, balance and exposure[33m 508[2mms[22m[39m
+   [32m✓[39m PlayersPage filters and errors [2m(2)[22m
+     [33m[2m✓[22m[39m sends the filters to the API and drops the empty ones[33m 609[2mms[22m[39m
+   [32m✓[39m PlayerDetail (CA-4) [2m(1)[22m
+     [33m[2m✓[22m[39m shows the signal breakdown with value against threshold, effective limits, level history and decisions[33m 317[2mms[22m[39m
+   [32m✓[39m PlayerDetail override (CA-5, CA-6) [2m(3)[22m
+     [33m[2m✓[22m[39m lets the operator override the level with a required reason[33m 951[2mms[22m[39m
+     [33m[2m✓[22m[39m offers to clear an existing override[33m 730[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-shell.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 3505[2mms[22m[39m
+   [32m✓[39m player header (T41b) [2m(3)[22m
+     [33m[2m✓[22m[39m shows the available balance in the header pill and opens total, held and available[33m 373[2mms[22m[39m
+   [32m✓[39m account menu (T41b) [2m(2)[22m
+     [33m[2m✓[22m[39m account menu: demo player name, latest bets with status and result, sign out[33m 356[2mms[22m[39m
+     [33m[2m✓[22m[39m sign out calls the server, drops the local state and starts over[33m 315[2mms[22m[39m
+   [32m✓[39m demo balance and sessions in the account menu (T55a) [2m(3)[22m
+     [33m[2m✓[22m[39m says how much came back after a top-up and when to try again after a cooldown[33m 330[2mms[22m[39m
+     [33m[2m✓[22m[39m Log out everywhere ends every session of the account and starts over[33m 538[2mms[22m[39m
+   [32m✓[39m side menu drawer (T41b) [2m(2)[22m
+     [33m[2m✓[22m[39m opens from the menu button with only real destinations and closes with Escape[33m 494[2mms[22m[39m
+     [33m[2m✓[22m[39m the sports group collapses and expands[33m 342[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player-login.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 3190[2mms[22m[39m
+   [32m✓[39m player login page (T55) [2m(8)[22m
+     [33m[2m✓[22m[39m logs in and goes back to the page the player came from[33m 453[2mms[22m[39m
+   [32m✓[39m header and gate without a session (T55) [2m(4)[22m
+     [33m[2m✓[22m[39m shows Log in instead of the balance and the account menu[33m 347[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the balance and the account menu with a session, and logout is in the menu[33m 643[2mms[22m[39m
+     [33m[2m✓[22m[39m picking an odd without a session goes to login and comes back to the same page[33m 392[2mms[22m[39m
+     [33m[2m✓[22m[39m picking an odd with a session fills the slip and does not redirect[33m 389[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/decisions.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 4970[2mms[22m[39m
+   [32m✓[39m DecisionsPage (CA-4, CA-9) [2m(4)[22m
+     [33m[2m✓[22m[39m lists decisions with outcome, localized reasons and level[33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the filters to the API[33m 2278[2mms[22m[39m
+     [33m[2m✓[22m[39m loads the next page with the cursor[33m 387[2mms[22m[39m
+   [32m✓[39m Decision explanation drawer (CA-9) [2m(3)[22m
+     [33m[2m✓[22m[39m opens the explanation drawer: limit checks, signals, rule-set version and stage timings[33m 828[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the odds range as odds, never as an amount of money (T121)[33m 396[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an error inside the drawer when the explanation cannot be loaded[33m 378[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/t106-header-layout.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 909[2mms[22m[39m
+   [32m✓[39m loading screen (T106) [2m(3)[22m
+     [33m[2m✓[22m[39m covers the area under the header on the first load, with the logo and a status text[33m 402[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/overview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1159[2mms[22m[39m
+   [32m✓[39m OverviewPage (spec 004 overview) [2m(2)[22m
+     [33m[2m✓[22m[39m shows rps, accepted vs rejected, p99, players by level, reconciliation and dead letters[33m 495[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/local-datetime.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 6144[2mms[22m[39m
+   [32m✓[39m Decisions date filters in en [2m(2)[22m
+     [33m[2m✓[22m[39m accepts the typed date in the UI language and sends the ISO instant[33m 1084[2mms[22m[39m
+     [33m[2m✓[22m[39m flags text that is not a date[33m 688[2mms[22m[39m
+   [32m✓[39m Decisions date filters in es [2m(2)[22m
+     [33m[2m✓[22m[39m accepts the typed date in the UI language and sends the ISO instant[33m 1046[2mms[22m[39m
+     [33m[2m✓[22m[39m flags text that is not a date[33m 1125[2mms[22m[39m
+   [32m✓[39m Decisions date filters in pt [2m(2)[22m
+     [33m[2m✓[22m[39m accepts the typed date in the UI language and sends the ISO instant[33m 961[2mms[22m[39m
+     [33m[2m✓[22m[39m flags text that is not a date[33m 1226[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/rules.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 7311[2mms[22m[39m
+   [32m✓[39m RulesPage editor (CA-5) [2m(1)[22m
+     [33m[2m✓[22m[39m shows the active rule set in a form built from the schema[33m 880[2mms[22m[39m
+   [32m✓[39m RulesPage publishing (CA-5) [2m(2)[22m
+     [33m[2m✓[22m[39m requires a reason before it publishes anything[33m 542[2mms[22m[39m
+     [33m[2m✓[22m[39m publishes the edited rules with the base version and the reason, then shows success[33m 1191[2mms[22m[39m
+   [32m✓[39m RulesPage validation and stale versions (CA-5) [2m(3)[22m
+     [33m[2m✓[22m[39m flags an invalid field locally and does not call the API[33m 1476[2mms[22m[39m
+     [33m[2m✓[22m[39m maps API field errors (400) to the field they name[33m 1153[2mms[22m[39m
+     [33m[2m✓[22m[39m handles a stale version (409): explains, and reloads the current rules on demand[33m 1844[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-t48d.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1393[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/login.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 717[2mms[22m[39m
+   [32m✓[39m LoginForm [2m(4)[22m
+     [33m[2m✓[22m[39m enters as viewer with one click and goes to the back office[33m 301[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/live-t67.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 557[2mms[22m[39m
+   [32m✓[39m slip: odds changed, accept? [2m(1)[22m
+     [33m[2m✓[22m[39m asks to accept new odds, blocks Place bet until accepted, then shows the new price[33m 382[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale-switcher.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1018[2mms[22m[39m
+   [32m✓[39m locale switcher with flags (T41b) [2m(5)[22m
+     [33m[2m✓[22m[39m lists flag and name per language, checks the current one and switches the cookie[33m 641[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/manager.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 419[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/gannar-icons.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 631[2mms[22m[39m
+   [32m✓[39m GANNAR icons (T41e) [2m(3)[22m
+     [33m[2m✓[22m[39m both hamburger buttons render exactly design/gannar/icons/menu.svg[33m 454[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 520[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice-account.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1331[2mms[22m[39m
+   [32m✓[39m back office account menu (T41b) [2m(1)[22m
+     [33m[2m✓[22m[39m shows username and role, and signs out[33m 1326[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/handlers.test.ts [2m([22m[2m35 tests[22m[2m)[22m[33m 493[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/side-menu-icons.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 855[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 356[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/e2e-screens-dir.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/diagrams-consistency.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/guards.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/live-t100-clock.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 510[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/routes.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 288[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/live-t67-clock.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 635[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook.test.tsx [2m([22m[2m28 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 11221[2mms[22m[39m
+   [32m✓[39m match list: the GANNAR list page (T48b) [2m(3)[22m
+     [33m[2m✓[22m[39m shows the circular spinner while the matches load[33m 365[2mms[22m[39m
+     [33m[2m✓[22m[39m has the breadcrumb chips with the current page in blue[33m 436[2mms[22m[39m
+     [32m✓[39m featured carousel: a card with kickoff, league, two team lines, market label and three odds[32m 272[2mms[22m[39m
+   [32m✓[39m skip link to the bet slip (T118) [2m(3)[22m
+     [32m✓[39m comes before the matches and targets the desktop panel, which takes focus[32m 179[2mms[22m[39m
+     [32m✓[39m on a phone targets the button that opens the slip[32m 178[2mms[22m[39m
+     [33m[2m✓[22m[39m is offered again right after the picked odd, so the other cards are not tabbed through[33m 426[2mms[22m[39m
+   [32m✓[39m match list: featured carousel (T48b) [2m(2)[22m
+     [33m[2m✓[22m[39m featured carousel: the arrow buttons scroll the row[33m 896[2mms[22m[39m
+     [33m[2m✓[22m[39m featured card: the arrows cycle its market and skip markets that do not fit three buttons[33m 691[2mms[22m[39m
+   [32m✓[39m match list: tabs, columns and groups (T48b) [2m(2)[22m
+     [33m[2m✓[22m[39m time tabs with counts and the by league / by time toggle[33m 443[2mms[22m[39m
+     [33m[2m✓[22m[39m market columns bar: two Radix selects, 1x2 and total goals by default, and the rows follow them[33m 1026[2mms[22m[39m
+   [32m✓[39m match list: market select, chevrons and card width (T48c) [2m(4)[22m
+     [33m[2m✓[22m[39m market select works with the keyboard only[33m 327[2mms[22m[39m
+     [33m[2m✓[22m[39m the double chevron sits next to the market label on a card and on a row[33m 482[2mms[22m[39m
+     [32m✓[39m card width: about 255 px like the reference, the row scrolls[32m 295[2mms[22m[39m
+     [33m[2m✓[22m[39m league group header: star, flag, name and a collapse button; the star floats the league up[33m 497[2mms[22m[39m
+   [32m✓[39m match list: rows (T48b) [2m(3)[22m
+     [33m[2m✓[22m[39m a live row: red badge with the minute, the two teams with the live score, 3 + 2 odds, chevron to the match[33m 301[2mms[22m[39m
+     [33m[2m✓[22m[39m an upcoming row shows date and time instead of the badge, no score, and the league with its flag[33m 633[2mms[22m[39m
+     [32m✓[39m a live match from an older contract (no clock) still shows the badge and no score[32m 299[2mms[22m[39m
+   [32m✓[39m a finished match (T106) [2m(1)[22m
+     [33m[2m✓[22m[39m says full time without the live badge, even while the feed still marks it as live[33m 333[2mms[22m[39m
+   [32m✓[39m event page (T48) [2m(4)[22m
+     [32m✓[39m shows the teams header, the breadcrumb and one collapsible card per market[32m 203[2mms[22m[39m
+     [33m[2m✓[22m[39m lays selections in columns by count and collapses a market with the minus button[33m 375[2mms[22m[39m
+     [33m[2m✓[22m[39m marks the selected odds and puts the pick in the slip; picking it again removes it[33m 352[2mms[22m[39m
+     [32m✓[39m says so when the match does not exist[32m 58[2mms[22m[39m
+   [31m❯[39m bet slip panel: the reserve -> debit flow and settle are unchanged (T48) [2m(3)[22m
+[31m     [31m×[31m computes the potential payout and limits it to three selections[39m[32m 146[2mms[22m[39m
+     [33m[2m✓[22m[39m CA-2: places an accepted bet through the BFF and the balance drops by the stake[33m 473[2mms[22m[39m
+     [33m[2m✓[22m[39m CA-3: a rejected bet shows the localized reason, never debits, and the balance is unchanged[33m 499[2mms[22m[39m
+   [32m✓[39m bet slip panel: refusals and settle (T48) [2m(2)[22m
+     [33m[2m✓[22m[39m refuses an invalid stake before calling the API[33m 368[2mms[22m[39m
+     [33m[2m✓[22m[39m finishes the match from My bets, settles the open bets and refreshes the balance[33m 366[2mms[22m[39m
+   [32m✓[39m bet slip on mobile: a bottom sheet (T48) [2m(1)[22m
+     [32m✓[39m shows a bar with the count that opens the slip in a dialog[32m 292[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/backoffice/operations.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1049[2mms[22m[39m
+   [32m✓[39m OperationsPage (T64 live operations) [2m(3)[22m
+     [33m[2m✓[22m[39m shows latency per stage, rejections by reason and the slowest decisions[33m 910[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/market-labels.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-polish.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[32m 229[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/responsible-gaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 584[2mms[22m[39m
+   [32m✓[39m responsible gaming page (T41b) [2m(3)[22m
+     [33m[2m✓[22m[39m explains limits and every risk level in en[33m 348[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/icons.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/odds-locale.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 170[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/slip-t68.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1298[2mms[22m[39m
+   [32m✓[39m slip: a pick that is no longer offered [2m(5)[22m
+     [33m[2m✓[22m[39m says so when the match stopped offering its market, disables Place bet and lets the player remove it[33m 818[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/body-limit.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/host-route-coverage.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 478[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/host-routing.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/edge-hardening.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/player/crypto.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/pointer-cursor.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/demo-currency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/betting-logic.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/api-client.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/handlers.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 141[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/route-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/sportsbook-model.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/locale.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/authenticate.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/simulation/limits.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/bff.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/csp.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/proxy-route.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m test/real-api/real-api.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 36005[2mms[22m[39m
+   [32m✓[39m simulator over HTTP against the real API (T25 + T05 + T08) [2m(1)[22m
+     [33m[2m✓[22m[39m ends a chaos run with zero reconciliation mismatches[33m 5342[2mms[22m[39m
+   [32m✓[39m player front BFF flow against the real API (T24 + T05 + T08, T55 login) [2m(1)[22m
+     [33m[2m✓[22m[39m session -> bet -> finish match -> settle keeps the wallet reconciled[33m 391[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m63 passed[39m[22m[90m (64)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m551 passed[39m[22m[90m (552)[39m
+[2m   Start at [22m 11:19:38
+[2m   Duration [22m 40.45s[2m (tests 32%, environment 21%, transform 19%, import 18%, setup 10%)[22m
+
+[2m    Isolate [22m [33m64 workers spawned[39m[2m · ~1.55s startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~5.08s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797765578406 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | test/slip-t69.test.tsx[2m > [22m[2mbet slip: one key per attempt[2m > [22m[2msends the same key again after a lost answer, also once a new price is accepted
+[22m[39mAn update to SlipLines inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to BetSlip inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | test/slip-t69.test.tsx[2m > [22m[2mbet slip: one key per attempt[2m > [22m[2mtakes a new key when the stake changes
+[22m[39mAn update to BetSlip inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | test/backoffice/decisions.test.tsx[2m > [22m[2mDecisionsPage (CA-4, CA-9)[2m > [22m[2mloads the next page with the cursor
+[22m[39mEncountered two children with the same key, `0b0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `1c0f1e0a-1c3b-4d5e-8f70-123456789abc`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook.test.tsx[2m > [22mbet slip panel: the reserve -> debit flow and settle are unchanged (T48)[2m > [22mcomputes the potential payout and limits it to three selections
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: $92.00. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex items-center gap-1.5"[39m
+    [36m>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"dialog"[39m
+        [33maria-label[39m=[32m"$100.00. Balance details"[39m
+        [33mclass[39m=[32m"h-12 items-center justify-center gap-2 rounded-md text-[13px] font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring inline-flex min-w-24 bg-box px-3 hover:bg-secondary"[39m
+        [33mdata-state[39m=[32m"closed"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<span[39m
+          [33maria-live[39m=[32m"polite"[39m
+        [36m>[39m
+          [0m$100.00[0m
+        [36m</span>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+      [36m<button[39m
+        [33maria-label[39m=[32m"Cashier: reset demo balance"[39m
+        [33mclass[39m=[32m"h-12 items-center justify-center gap-2 rounded-md text-[13px] font-bold text-foreground outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden bg-cashier px-4 uppercase hover:brightness-110 sm:inline-flex"[39m
+        [33mtitle[39m=[32m"Reset demo balance"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mCashier[0m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_300px] min-[1101px]:pb-0"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0"[39m
+      [36m>[39m
+        [36m<a[39m
+          [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+          [33mhref[39m=[32m"#bet-slip"[39m
+        [36m>[39m
+          [0mSkip to bet slip[0m
+        [36m</a>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-3"[39m
+        [36m>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"Sports"[39m
+            [33mclass[39m=[32m"rounded-xl bg-card p-1.5"[39m
+          [36m>[39m
+            [36m<a[39m
+              [33maria-current[39m=[32m"page"[39m
+              [33mclass[39m=[32m"flex h-16 w-20 flex-col items-center justify-center gap-1 rounded-lg bg-primary text-xs font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mhref[39m=[32m"/"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-6"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mfocusable[39m=[32m"false"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"1.6"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [36m>[39m
+                [36m<circle[39m
+                  [33mcx[39m=[32m"12"[39m
+                  [33mcy[39m=[32m"12"[39m
+                  [33mr[39m=[32m"9.5"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2l3.4 2.5-1.3 4h-4.2l-1.3-4z"[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8.2V2.6M15.4 10.7l5.3-1.7M14.1 14.7l3.3 4.5M9.9 14.7l-3.3 4.5M8.6 10.7L3.3 9"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mFootball[0m
+            [36m</a>[39m
+          [36m</nav>[39m
+          [36m<nav[39m
+            [33maria-label[39m=[32m"You are here"[39m
+          [36m>[39m
+            [36m<ol[39m
+              [33mclass[39m=[32m"flex flex-wrap items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mHome[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<a[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring bg-card text-foreground hover:bg-secondary"[39m
+                  [33mhref[39m=[32m"/"[39m
+                [36m>[39m
+                  [0mFootball[0m
+                [36m</a>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring text-foreground-alt"[39m
+                [36m>[39m
+                  [0mSerie A[0m
+                [36m</span>[39m
+              [36m</li>[39m
+              [36m<li>[39m
+                [36m<span[39m
+                  [33maria-current[39m=[32m"page"[39m
+                  [33mclass[39m=[32m"inline-flex h-8 items-center rounded-md px-3 text-sm font-semibold outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring text-brand-300"[39m
+                [36m>[39m
+                  [0mLions vs Tigers[0m
+                [36m</span>[39m
+              [36m</li>[39m
+            [36m</ol>[39m
+          [36m</nav>[39m
+          [36m<h1[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mLions vs Tigers[0m
+          [36m</h1>[39m
+          [36m<head...
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/sportsbook.test.tsx:[2m602:19[22m[39m
+    [90m600|[39m     [35mawait[39m [34mclick[39m(messages[33m.[39mmarket[33m.[39mmatch_winner[33m,[39m [36m/Lions/[39m)[33m;[39m
+    [90m601|[39m     [35mawait[39m [34mclick[39m([33mTOTAL_GOALS[39m[33m,[39m [36m/Over 2\.5.*4\.00/[39m)[33m;[39m
+    [90m602|[39m     expect(screen.getByText('$92.00')).toBeInTheDocument(); // 10.00 x…
+    [90m   |[39m                   [31m^[39m
+    [90m603|[39m     await click(messages.market.match_winner, /Draw/); // same market:…
+    [90m604|[39m     [34mexpect[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

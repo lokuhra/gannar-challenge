@@ -1090,3 +1090,9 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Decision.** Migration `1766016008000`: a global default revoke (no `IN SCHEMA`) for the migrator, and a revoke of `PUBLIC` on every existing function of `public`. `gannar_app` keeps its grants by name. The test asks the catalogue about every function, so a later one is covered.
 
 **Discarded.** Revoking function by function (the next migration would reopen the hole); editing migration `1766016002000` (already applied to deployed databases).
+
+## D949 - Accumulator of up to 3 matches in the player front (2026-12-20, T136, lane B)
+**Context.** The owner asked for several selections in the slip. The player front allowed singles only (D917 started a new slip on a pick of another match).
+**Decision.** Up to 3 legs of different matches. A pick of a match already in the slip replaces that leg. The BFF refuses two legs of one match before the API, whose `SAME_EVENT_LEGS` and `DUPLICATE_SELECTION` checks stay as the second line. A ticket of an accumulator names the match of each leg; settling reads each match's results and pays only if every leg wins. No per-leg void: VOID and cancel return the whole stake (spec 003). The cap of 3 is a product rule of the front; the wallet keeps its `maxSelections` rule.
+**Discarded.** Same-match multiples with a correlation price (no model for it); refusing the second pick of a match (replacing is what a player expects from a market click); a new endpoint or contract field (the reserve already takes up to 50 selections); per-leg void (the contract settles a bet, not a leg).
+**Tests changed with the rule.** Those that held two or three markets of one match in the slip (`betting-logic`, `sportsbook`, `slip-t69`), which could never be placed, now expect the replacement.

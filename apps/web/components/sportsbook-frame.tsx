@@ -6,7 +6,7 @@ import { useState, useSyncExternalStore, type ReactElement, type ReactNode } fro
 import { Drawer, DrawerContent, DrawerTitle } from 'ui';
 import { SlipPanel } from '../features/betting/slip-panel';
 import { SLIP_ID, SlipSkipLink } from '../features/betting/slip-skip-link';
-import { useSlipStore } from '../features/betting/slip-store';
+import { MAX_SELECTIONS, useSlipStore } from '../features/betting/slip-store';
 
 const DESKTOP = '(min-width: 1101px)';
 
@@ -36,6 +36,8 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
   const t = useTranslations('slip');
   const desktop = useIsDesktop();
   const count = useSlipStore((state) => state.selections.length);
+  // A phone shows the slip only in the sheet: a refused fourth match is said on the bar itself
+  const full = useSlipStore((state) => state.full);
   const [sheetOpen, setSheetOpen] = useState(false);
   return (
     <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_300px] min-[1101px]:pb-0">
@@ -64,8 +66,11 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
             }}
           >
             <Ticket aria-hidden={true} className="size-5" />
-            {t('openSheet', { count })}
+            {full ? t('maxSelections', { max: MAX_SELECTIONS }) : t('openSheet', { count })}
           </button>
+          <span role="status" className="sr-only">
+            {full ? t('maxSelections', { max: MAX_SELECTIONS }) : ''}
+          </span>
           <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
             <DrawerContent side="bottom" closeLabel={t('closeSheet')}>
               <DrawerTitle className="pr-12 text-base font-bold">{t('title')}</DrawerTitle>

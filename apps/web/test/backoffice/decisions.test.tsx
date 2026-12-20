@@ -145,6 +145,31 @@ describe('Decision explanation drawer (CA-9)', () => {
     expect(checks.getByText('1000.00')).toBeInTheDocument();
     expect(checks.queryByText(/\$/)).not.toBeInTheDocument();
   });
+});
+
+describe('Decision explanation of an accumulator, and a failed load', () => {
+  it('lists every leg of an accumulator with the combined odds (T136)', async () => {
+    mockBackoffice({
+      ...routes(),
+      'GET /decisions/0b0f1e0a-1c3b-4d5e-8f70-123456789abc': () =>
+        ok(
+          'getDecision',
+          decisionDetail({
+            selections: [
+              { eventId: 'E-1', market: 'match_winner', odds: '2.00', isLive: false },
+              { eventId: 'E-2', market: 'match_winner', odds: '3.50', isLive: false },
+            ],
+          }),
+        ),
+    });
+    renderPage(<DecisionsPage />);
+    const row = (await screen.findByText('P-risky')).closest('tr') as HTMLElement;
+    await userEvent.click(within(row).getByRole('button', { name: t.details }));
+    const drawer = within(await screen.findByRole('dialog'));
+    expect(await drawer.findByText(/E-1 · match_winner · 2\.00/)).toBeInTheDocument();
+    expect(drawer.getByText(/E-2 · match_winner · 3\.50/)).toBeInTheDocument();
+    expect(drawer.getByText(`${messages.slip.totalOdds}: 7.00`)).toBeInTheDocument();
+  });
 
   it('shows an error inside the drawer when the explanation cannot be loaded', async () => {
     mockBackoffice({

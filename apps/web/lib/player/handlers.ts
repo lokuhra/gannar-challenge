@@ -366,10 +366,10 @@ function resolvePick(
 async function refused(
   client: ApiClient,
   playerId: string,
-  reason: 'MARKET_SUSPENDED' | 'ODDS_CHANGED',
+  reasonCodes: ('MARKET_SUSPENDED' | 'ODDS_CHANGED')[],
 ): Promise<Response> {
   const balance = await client.get(`/v1/demo/players/${playerId}/wallet`, BalanceSchema, PROVIDER);
-  const answer: PlaceBetResponse = { decision: 'REJECTED', reasonCodes: [reason], balance };
+  const answer: PlaceBetResponse = { decision: 'REJECTED', reasonCodes, balance };
   return Response.json(answer);
 }
 
@@ -389,21 +389,28 @@ interface Attempt {
   playerId: string;
   reserveId: string;
   request: PlaceBetRequest;
-  pick: PlaceBetPick;
+  /** The picks of the request, each with its match. */
+  picks: AttemptPick[];
 }
+
+type AttemptPick = PlaceBetPick & { eventId: string };
 
 /** A well formed slip and the bet it names, or why the BFF refuses it. */
 function readAttempt(secret: string, playerId: string, body: unknown): Attempt | Response {
   const parsed = PlaceBetRequestSchema.safeParse(body);
   if (!parsed.success)
     return invalid('the bet must name a key, a match, a stake and up to 3 picks');
-  const { key, matchId, picks } = parsed.data;
-  if (!isCatalogueMatch(matchId)) return invalid('matchId is not a match of the catalogue');
-  // One selection per bet: two markets of one match are correlated and cannot be multiplied (C2).
-  const [pick] = picks;
-  if (picks.length !== 1 || !pick) return invalid('a bet takes one selection of one match');
+  const { key, matchId } = parsed.data;
+  const picks = parsed.data.picks.map((pick) => ({ ...pick, eventId: pick.eventId ?? matchId }));
+  if (!picks.every((pick) => isCatalogueMatch(pick.eventId)) || picks[0]?.eventId !== matchId) {
+    return invalid('matchId is the first match of the bet, and every match is of the catalogue');
+  }
+  // One selection per match: outcomes of one match are correlated and cannot be multiplied (C2, D949).
+  if (new Set(picks.map((pick) => pick.eventId)).size !== picks.length) {
+    return invalid('a bet takes one selection of each match');
+  }
   const reserveId = reserveIdOf(secret, playerId, key);
-  return { playerId, reserveId, request: parsed.data, pick };
+  return { playerId, reserveId, request: parsed.data, picks };
 }
 
 interface BetPlan {
@@ -412,14 +419,19 @@ interface BetPlan {
 }
 
 function ticketOf(attempt: Attempt, potential: string): Ticket {
-  const { playerId, reserveId, request, pick } = attempt;
+  const { playerId, reserveId, request, picks } = attempt;
   return {
     reserveId,
     playerId,
     matchId: request.matchId,
     stake: request.stake,
     potentialPayout: potential,
-    picks: [{ market: pick.market, selectionId: pick.selectionId }],
+    // A single names its match once, above.
+    picks: picks.map(({ eventId, market, selectionId }) => ({
+      market,
+      selectionId,
+      ...(picks.length > 1 ? { eventId } : {}),
+    })),
   };
 }
 
@@ -428,17 +440,27 @@ function ticketOf(attempt: Attempt, potential: string): Ticket {
  * never sent on, so a bet is placed at the price the player saw or not at all (T68).
  */
 async function planBet(client: ApiClient, attempt: Attempt): Promise<BetPlan | Response> {
-  const { playerId, request, pick } = attempt;
-  const match = await client.get(
-    viewPath('/v1/demo/match', [['matchId', request.matchId]], playerId),
-    DemoMatchSchema,
-    PROVIDER,
+  const { playerId, request, picks } = attempt;
+  const resolved = await Promise.all(
+    picks.map(async (pick) => {
+      const match = await client.get(
+        viewPath('/v1/demo/match', [['matchId', pick.eventId]], playerId),
+        DemoMatchSchema,
+        PROVIDER,
+      );
+      return resolvePick(match, pick);
+    }),
   );
-  const selection = resolvePick(match, pick);
-  if (typeof selection === 'string') return refused(client, playerId, selection);
-  const payout = potentialPayout(request.stake, [selection.odds]);
+  // One refused leg refuses the whole bet.
+  const reasons = [...new Set(resolved.filter((item) => typeof item === 'string'))];
+  if (reasons.length > 0) return refused(client, playerId, reasons);
+  const selections = resolved.filter((item) => typeof item !== 'string');
+  const payout = potentialPayout(
+    request.stake,
+    selections.map((selection) => selection.odds),
+  );
   if (payout === null) return invalid('stake or payout out of range');
-  return { ticket: ticketOf(attempt, payout), selections: [selection] };
+  return { ticket: ticketOf(attempt, payout), selections };
 }
 
 /** The bet the attempt already made, if any. */
@@ -478,11 +500,16 @@ function accepted(ticket: Ticket, balance: Balance, secret: string): Response {
 }
 
 function isSameBet(bet: DemoBet, attempt: Attempt): boolean {
-  const [selection] = bet.selections;
   return (
-    selection?.eventId === attempt.request.matchId &&
-    selection.market === attempt.pick.market &&
-    (selection.selectionId ?? attempt.pick.selectionId) === attempt.pick.selectionId &&
+    bet.selections.length === attempt.picks.length &&
+    attempt.picks.every((pick) =>
+      bet.selections.some(
+        (selection) =>
+          selection.eventId === pick.eventId &&
+          selection.market === pick.market &&
+          (selection.selectionId ?? pick.selectionId) === pick.selectionId,
+      ),
+    ) &&
     parseMoney(bet.stake) === parseMoney(attempt.request.stake)
   );
 }
@@ -578,18 +605,51 @@ interface Scope {
   matchId: string;
 }
 
+/** The matches a ticket's picks are on: a single names it only in `matchId`. */
+const matchesOf = (ticket: Ticket): string[] => [
+  ...new Set(ticket.picks.map((pick) => pick.eventId ?? ticket.matchId)),
+];
+
+const hasMatch = (ticket: Ticket, matchId: string): boolean =>
+  ticket.picks.some((pick) => (pick.eventId ?? ticket.matchId) === matchId);
+
 /**
- * Every ticket must be ours (signature), of this session's player and of this match; else null. A bet
+ * Every ticket must be ours (signature), of this session's player and with a pick on this match; else null. A bet
  * named twice is kept once, so a request cannot multiply the calls to the API (T116 W2).
  */
 function ownTickets(signed: readonly string[], secret: string, scope: Scope): Ticket[] | null {
   const tickets = new Map<string, Ticket>();
   for (const value of signed) {
     const ticket = readTicket(value, secret);
-    if (ticket?.playerId !== scope.playerId || ticket.matchId !== scope.matchId) return null;
+    if (ticket?.playerId !== scope.playerId || !hasMatch(ticket, scope.matchId)) return null;
     tickets.set(ticket.reserveId, ticket);
   }
   return [...tickets.values()];
+}
+
+/**
+ * The API draws the outcome of each bet from the player's timeline of the instance stored with the bet
+ * (D137): the BFF names the bet, never a time, and gets back only its own selection. An accumulator asks
+ * each of its matches; all answers are in before the first settle.
+ */
+function fetchResults(
+  client: ApiClient,
+  playerId: string,
+  tickets: readonly Ticket[],
+): Promise<DemoMatchResults[][]> {
+  return Promise.all(
+    tickets.map((ticket) =>
+      Promise.all(
+        matchesOf(ticket).map((eventId) =>
+          client.post(
+            `/v1/demo/matches/${encodeURIComponent(eventId)}/results`,
+            DemoMatchResultsSchema,
+            { ...PROVIDER, body: { playerId, reserveId: ticket.reserveId } },
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /**
@@ -613,17 +673,7 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
   if (tickets === null) return errorResponse(403, 'FORBIDDEN', 'a ticket is not yours');
   const client = clientOf(deps);
   try {
-    // The API draws the outcome of each bet from the player's timeline of the instance stored with
-    // the bet (D137): the BFF names the bet, never a time, and gets back only its own selection.
-    const fetched = await Promise.all(
-      tickets.map((ticket) =>
-        client.post(
-          `/v1/demo/matches/${encodeURIComponent(matchId)}/results`,
-          DemoMatchResultsSchema,
-          { ...PROVIDER, body: { playerId, reserveId: ticket.reserveId } },
-        ),
-      ),
-    );
+    const fetched = await fetchResults(client, playerId, tickets);
     const own: DemoMatchResults['outcomes'] = [];
     const settled: SettleMatchResponse['settled'] = [];
     let balance: Balance | undefined;
@@ -633,11 +683,17 @@ export async function handleSettle(request: Request, deps: PlayerDeps): Promise<
       const outcome = betOutcome(ticket.picks, ticket.potentialPayout, results);
       // The player learns only the outcomes of what they bet on, never the rest of the match (C1).
       own.push(
-        ...results.outcomes.filter((item) =>
-          ticket.picks.some(
-            (pick) => pick.market === item.market && pick.selectionId === item.selectionId,
+        ...results
+          .filter((match) => match.matchId === matchId)
+          .flatMap((match) => match.outcomes)
+          .filter((item) =>
+            ticket.picks.some(
+              (pick) =>
+                (pick.eventId ?? ticket.matchId) === matchId &&
+                pick.market === item.market &&
+                pick.selectionId === item.selectionId,
+            ),
           ),
-        ),
       );
       // Sequential on purpose (D915): settlements keep ticket order and stop at the first failure, so a
       // retry replays the same prefix (spec 003); parallel calls would break that and the wallet order.

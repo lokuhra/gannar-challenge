@@ -814,3 +814,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a new summary above the earlier T125 text in both READMEs; self-check 81 to 80 (performance).
 - Discarded: replacing the earlier paragraphs (their failed runs stay); quoting the passing run alone; calling `hot-event` fixed.
 - Verified: figures read from the saved runs; `*-T134-links-pass.txt`, `*-T134-full-typecheck-pass.txt`, `-full-lint-pass.txt`, `-full-test-pass.txt` (`*-T134-full-FAIL.txt` ran without the dev Postgres; `*-T134-links-FAIL.txt` found an elided file name in the reviewer guide). "CPU idle during the stalls" comes from the task text: no CPU sample of these runs is saved, and the READMEs say so.
+
+## T136 - accumulator of up to 3 matches in the bet slip (lane B)
+
+- Asked: several selections of different matches in the player front (combined odds, payout, remove, clear, en/es/pt, 390 and 1280 px), never two of one match and enforced on the server, legs shown in open bets, history and decision detail; list API gaps for lane A instead of editing `apps/api`.
+- Kept: a pick of a match already held replaces that leg; the BFF refuses two legs of one match and prices every leg from the API; one refused leg refuses the bet; settling reads each match's results and pays only when every leg wins (D949).
+- Discarded: same-match multiples; per-leg void; a new contract field; the older tests that held several markets of one match in the slip (rewritten to the new rule).
+- Verified: `*-T136-slip-combo-red-FAIL.txt`, `*-T136-web-unit-pass.txt`, `*-T136-slip-e2e-pass.txt` (after `-FAIL.txt`: the spec clicked one odd twice), `*-T136-web-e2e-*.txt`, `*-T136-lint-pass.txt`, `*-T136-quality-gate-pass.txt`, `T136-screens/`. The decision-detail test was written after its change. The `apps/api` checks were read, not changed. The first whole e2e run failed on a login `429` (setup logins shared one address, as in the T45 pre-deploy run): the e2e helper now signs each account in from its own.

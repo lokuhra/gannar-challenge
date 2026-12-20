@@ -16,6 +16,7 @@ import {
   TablePanel,
   TableRow,
 } from 'ui';
+import { totalOdds } from '../betting/slip-math';
 import { useFormatters } from './format';
 import { LevelBadge } from './level-badge';
 import { Loading, QueryError } from './query-state';
@@ -171,6 +172,43 @@ function TimingsTable({ decision }: { decision: DecisionDetail }): ReactElement 
   );
 }
 
+/** The legs with a key each: a rejected bet may name one market twice, told apart by how often it came. */
+function keyed(
+  selections: DecisionDetail['selections'],
+): { key: string; selection: DecisionDetail['selections'][number] }[] {
+  const seen = new Map<string, number>();
+  return selections.map((selection) => {
+    const id = `${selection.eventId}-${selection.market}`;
+    const count = (seen.get(id) ?? 0) + 1;
+    seen.set(id, count);
+    return { key: `${id}-${String(count)}`, selection };
+  });
+}
+
+/** Every leg the decision was taken on, numbered, and the combined odds of an accumulator. */
+function Legs({ selections }: { selections: DecisionDetail['selections'] }): ReactElement {
+  const t = useTranslations();
+  return (
+    <>
+      <ol className="list-decimal space-y-1 pl-5">
+        {keyed(selections).map(({ key, selection }) => (
+          <li key={key}>
+            {selection.eventId} · {selection.market}
+            {selection.selectionId === undefined ? '' : ` · ${selection.selectionId}`} ·{' '}
+            {selection.odds}
+            {selection.isLive ? ` · ${t('common.live')}` : ''}
+          </li>
+        ))}
+      </ol>
+      {selections.length > 1 ? (
+        <p className="font-semibold">
+          {t('slip.totalOdds')}: {totalOdds(selections.map((selection) => selection.odds))}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function Explanation({ decision }: { decision: DecisionDetail }): ReactElement {
   const t = useTranslations();
   return (
@@ -186,14 +224,7 @@ function Explanation({ decision }: { decision: DecisionDetail }): ReactElement {
         <TimingsTable decision={decision} />
       </Block>
       <Block title={t('backoffice.decisions.selections')}>
-        <ul className="space-y-1">
-          {decision.selections.map((selection) => (
-            <li key={`${selection.eventId}-${selection.market}`}>
-              {selection.eventId} · {selection.market} · {selection.odds}
-              {selection.isLive ? ` · ${t('common.live')}` : ''}
-            </li>
-          ))}
-        </ul>
+        <Legs selections={decision.selections} />
       </Block>
     </div>
   );

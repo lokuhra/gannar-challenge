@@ -11,18 +11,38 @@ export interface OpenBet {
   stake: string;
   potentialPayout: string;
   ticket: string;
-  selections: { market: string; selectionId: string; label: string; odds: string }[];
+  selections: {
+    /** The match of the leg; absent in a single, which is of `matchId`. */
+    eventId?: string;
+    /** Display only. */
+    eventName?: string;
+    market: string;
+    selectionId: string;
+    label: string;
+    odds: string;
+  }[];
 }
 
 /**
- * Finishes the match and settles its open bets. The server decides each result and payout from the
+ * The matches a bet waits for, as one key: a single's is its match id. Bets of the same matches are
+ * finished together (D949).
+ */
+export function groupKeyOf(bet: OpenBet): string {
+  const ids = bet.selections.map((selection) => selection.eventId ?? bet.matchId);
+  return [...new Set(ids)].sort().join('+');
+}
+
+/**
+ * Finishes the match, or the matches of a group key, and settles the open bets on exactly those. The server decides each result and payout from the
  * match results and the tickets; the browser only hands the tickets back. Null when nothing to settle.
  */
 export async function settleOpenBets(
-  matchId: string,
+  groupKey: string,
   bets: readonly OpenBet[],
 ): Promise<{ results: DemoMatchResults; balance: Balance } | null> {
-  const tickets = bets.filter((bet) => bet.matchId === matchId).map((bet) => bet.ticket);
+  const tickets = bets.filter((bet) => groupKeyOf(bet) === groupKey).map((bet) => bet.ticket);
+  // Every ticket of the group has a leg on each of its matches, so any of them names the request.
+  const [matchId = groupKey] = groupKey.split('+');
   let last: { results: DemoMatchResults; balance: Balance } | null = null;
   for (let start = 0; start < tickets.length; start += MAX_TICKETS_PER_SETTLE) {
     const chunk = tickets.slice(start, start + MAX_TICKETS_PER_SETTLE);
