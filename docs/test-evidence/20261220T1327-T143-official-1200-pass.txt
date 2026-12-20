@@ -1,0 +1,19 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/r1200.sh
+timestamp: 2026-12-20T13:27:48.081Z
+commit:    6f26152
+exit code: 0
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== reserve-1000rps: rate 1200 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_failed  rate==0
+  PASS  dropped_iterations  count<=360
+  PASS  iterations  count>=302940
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 359860 (1194.5840599787803/s)
+reconciliation after: OK (clean: true); saved 20261220T1322-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
