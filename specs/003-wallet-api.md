@@ -8,7 +8,7 @@ Four idempotent operations that move simulated money correctly under concurrency
 ## Money model
 - Wallet: `balance` (total funds) and `held` (funds reserved for accepted-but-not-yet-charged bets). `available = balance - held`. Constraints: `balance >= 0`, `held >= 0`, `held <= balance`.
 - Amounts are integer minor units (2 decimals) in storage, decimal strings on the wire (`"20.00"`). Odds are decimal strings with at most 2 decimals. No floats anywhere.
-- Append-only `ledger` rows carry `balance_delta` and `held_delta`; invariant checked by the reconciliation query: `wallet.balance = opening + sum(balance_delta)` and `wallet.held = sum(held_delta)`.
+- Append-only `ledger` rows carry `balance_delta` and `held_delta`; invariant checked by the reconciliation query: `wallet.balance = opening + sum(balance_delta)` and `wallet.held = sum(held_delta)`. It also checks today's (UTC) daily loss counter of each player against the ledger (autonomous decision, see D173).
 
 | Operation | Effect |
 |---|---|

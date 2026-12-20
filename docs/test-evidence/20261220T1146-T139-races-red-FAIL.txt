@@ -1,0 +1,131 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/daily-loss-races.test.ts
+timestamp: 2026-12-20T11:46:33.998Z
+commit:    e8f37b6
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 2675[2mms[22m[39m
+   [31m❯[39m T139: the daily loss limit and the decision use one reading of the level [2m(2)[22m
+[31m     [31m×[31m never checks the LOW limit on a bet stored as HIGH[39m[32m 60[2mms[22m[39m
+[31m     [31m×[31m never skips the limit of a player unblocked during the reserve[39m[32m 21[2mms[22m[39m
+   [31m❯[39m T139: a replay or a conflict does not queue on the wallet lock [2m(2)[22m
+[31m     [31m×[31m answers while another operation holds the wallet row[39m[33m 2028[2mms[22m[39m
+     [32m✓[39m replays a daily loss rejection unchanged, even after the loss is freed[32m 10[2mms[22m[39m
+   [32m✓[39m T139: operations out of order keep the daily counter right [2m(2)[22m
+     [32m✓[39m counts charge and payout once when the settle comes before the debit[32m 15[2mms[22m[39m
+     [32m✓[39m counts the debit and the settle that a reserve drains from the inbox[32m 16[2mms[22m[39m
+   [31m❯[39m T139: the UTC day of a charge is the day of its ledger row [2m(1)[22m
+[31m     [31m×[31m splits rows one millisecond before and after midnight[39m[32m 9[2mms[22m[39m
+   [32m✓[39m T139: the migration backfills the counter from a ledger with rows [2m(1)[22m
+     [32m✓[39m counts today only, and no refund of an earlier charge[32m 215[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 11:46:29
+[2m   Duration [22m 3.59s[2m (tests 81%, transform 13%, import 4%, setup 3%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/daily-loss-races.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts[2m > [22mT139: the daily loss limit and the decision use one reading of the level[2m > [22mnever checks the LOW limit on a bet stored as HIGH
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'DAILY_LOSS_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "DAILY_LOSS_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/wallet/daily-loss-races.test.ts:[2m120:34[22m[39m
+    [90m118|[39m
+    [90m119|[39m     [34mexpect[39m(response[33m.[39mriskLevel)[33m.[39m[34mtoBe[39m([32m'HIGH'[39m)[33m;[39m
+    [90m120|[39m     [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'DAILY_LOSS_LIMIT'[39m])[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m121|[39m     expect(await dailyCheck(response.decisionId)).toMatchObject({ limi…
+    [90m122|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts[2m > [22mT139: the daily loss limit and the decision use one reading of the level[2m > [22mnever skips the limit of a player unblocked during the reserve
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'DAILY_LOSS_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "DAILY_LOSS_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/wallet/daily-loss-races.test.ts:[2m134:34[22m[39m
+    [90m132|[39m
+    [90m133|[39m     [34mexpect[39m(response[33m.[39mriskLevel)[33m.[39m[34mtoBe[39m([32m'LOW'[39m)[33m;[39m
+    [90m134|[39m     [34mexpect[39m(response[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([[32m'DAILY_LOSS_LIMIT'[39m])[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m135|[39m   })[33m;[39m
+    [90m136|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts[2m > [22mT139: a replay or a conflict does not queue on the wallet lock[2m > [22manswers while another operation holds the wallet row
+[31m[1mAssertionError[22m: expected 'blocked on the wallet' to match object [ { kind: 'REPLAY' }, …(1) ][39m
+
+[32m- Expected:[39m
+[
+  {
+    "kind": "REPLAY",
+  },
+  {
+    "kind": "CONFLICT",
+  },
+]
+
+[31m+ Received:[39m
+"blocked on the wallet"
+
+[36m [2m❯[22m test/wallet/daily-loss-races.test.ts:[2m157:22[22m[39m
+    [90m155|[39m       [35mawait[39m answers[33m;[39m
+    [90m156|[39m
+    [90m157|[39m       expect(winner).toMatchObject([{ kind: 'REPLAY' }, { kind: 'CONFL…
+    [90m   |[39m                      [31m^[39m
+    [90m158|[39m     } [35mfinally[39m {
+    [90m159|[39m       holder[33m.[39m[34mrelease[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts[2m > [22mT139: the UTC day of a charge is the day of its ledger row[2m > [22msplits rows one millisecond before and after midnight
+[31m[1mAssertionError[22m: expected [ { day: '2026-12-20', net: '700' } ] to deeply equal [ …(2) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "day": "2020-01-01",[39m
+[32m-     "net": "1000",[39m
+[32m-   },[39m
+[32m-   {[39m
+[32m-     "day": "2020-01-02",[39m
+[32m-     "net": "-300",[39m
+[31m+     "day": "2026-12-20",[39m
+[31m+     "net": "700",[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/wallet/daily-loss-races.test.ts:[2m229:38[22m[39m
+    [90m227|[39m     }
+    [90m228|[39m
+    [90m229|[39m     [34mexpect[39m([35mawait[39m [34mdailyNet[39m(playerId))[33m.[39m[34mtoEqual[39m([
+    [90m   |[39m                                      [31m^[39m
+    [90m230|[39m       { day[33m:[39m [32m'2020-01-01'[39m[33m,[39m net[33m:[39m [32m'1000'[39m }[33m,[39m
+    [90m231|[39m       { day[33m:[39m [32m'2020-01-02'[39m[33m,[39m net[33m:[39m [32m'-300'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

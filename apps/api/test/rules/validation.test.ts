@@ -38,6 +38,7 @@ describe('rule set validation: limits', () => {
     ['maxPayout', '-1.00'],
     ['playerExposure', '1e6'],
     ['eventLiability', '2,000,000.00'],
+    ['dailyNetLoss', '25000'],
   ] as const)('rejects %s with a non-Money value %s', (name, value) => {
     const rules = ruleSetWith((r) => {
       r.limits[name] = { base: value };

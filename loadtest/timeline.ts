@@ -8,20 +8,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { K6_IMAGE } from './k6/src/report.ts';
+import { addSample, emptyK6Seconds, quantile, type Second } from './stalls/k6-csv.ts';
 
 function flag(name: string, fallback: string): string {
   const at = process.argv.indexOf(`--${name}`);
   return at > 0 ? (process.argv[at + 1] ?? fallback) : fallback;
-}
-
-interface Second {
-  requests: number;
-  dropped: number;
-  vusMax: number;
-  vus: number;
-  latencies: number[];
-  /** Longest wait for a connection (k6 http_req_blocked), in ms. */
-  blocked: number;
 }
 
 /** Runs the scenario writing every sample to `out`/samples.csv; returns the k6 exit code. */
@@ -61,31 +52,11 @@ function runK6(out: string): number {
 }
 
 async function readSeconds(file: string): Promise<Map<number, Second>> {
-  const seconds = new Map<number, Second>();
-  let columns: string[] = [];
+  const seconds = emptyK6Seconds();
+  let isHeader = true;
   for await (const line of createInterface({ input: createReadStream(file) })) {
-    const cells = line.split(',');
-    if (columns.length === 0) {
-      columns = cells;
-      continue;
-    }
-    const metric = cells[0] ?? '';
-    const time = Number(cells[1]);
-    const value = Number(cells[2]);
-    let second = seconds.get(time);
-    if (second === undefined) {
-      second = { requests: 0, dropped: 0, vusMax: 0, vus: 0, latencies: [], blocked: 0 };
-      seconds.set(time, second);
-    }
-    if (metric === 'dropped_iterations') second.dropped += value;
-    else if (metric === 'vus_max') second.vusMax = value;
-    else if (metric === 'vus') second.vus = value;
-    else if (metric === 'http_req_blocked' && line.includes('endpoint=reserve')) {
-      second.blocked = Math.max(second.blocked, value);
-    } else if (metric === 'http_req_duration' && line.includes('endpoint=reserve')) {
-      second.requests += 1;
-      second.latencies.push(value);
-    }
+    if (!isHeader) addSample(seconds, line);
+    isHeader = false;
   }
   return seconds;
 }
@@ -100,8 +71,7 @@ function print(seconds: ReadonlyMap<number, Second>): void {
     const s = seconds.get(time);
     if (s === undefined || time < first - 1) continue;
     const sorted = s.latencies.sort((a, b) => a - b);
-    const at = (p: number): string =>
-      (sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))] ?? 0).toFixed(0);
+    const at = (p: number): string => quantile(sorted, p).toFixed(0);
     console.log(
       [
         time - first,

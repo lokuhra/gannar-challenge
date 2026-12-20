@@ -1,0 +1,51 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/daily-loss.test.ts -t concurrent
+timestamp: 2026-12-20T11:17:56.748Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m9 skipped[39m[2m)[22m[33m 542[2mms[22m[39m
+   [31m❯[39m spec 002 CA-9: daily net loss limit [2m(10)[22m
+     [2m[90m↓[39m[22m accepts up to the limit exactly and rejects one cent more, moving no money
+     [2m[90m↓[39m[22m counts a lost stake and takes a payout received today off the loss
+     [2m[90m↓[39m[22m frees the loss on cancel, expiry and void of a bet of today
+     [2m[90m↓[39m[22m starts at zero on a new UTC day, but an open hold of yesterday still counts
+     [2m[90m↓[39m[22m gives no credit today for the refund of a charge of an earlier day
+     [2m[90m↓[39m[22m counts the payout of a late settle on the day it arrives
+     [2m[90m↓[39m[22m is not reset by a demo top-up
+     [2m[90m↓[39m[22m scales the limit with the player level
+[31m     [31m×[31m never lets concurrent bets of one player pass the limit together[39m[32m 219[2mms[22m[39m
+     [2m[90m↓[39m[22m applies the default to a rule set published before the limit existed
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m9 skipped[39m[90m (10)[39m
+[2m   Start at [22m 11:17:54
+[2m   Duration [22m 1.43s[2m (tests 47%, transform 32%, import 11%, setup 9%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/daily-loss.test.ts -t concurrent
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mnever lets concurrent bets of one player pass the limit together
+[31m[1mAssertionError[22m: expected [ { balance: { …(5) }, …(9) }, …(11) ] to have a length of 3 but got 12[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 12[39m
+
+[36m [2m❯[22m test/wallet/daily-loss.test.ts:[2m187:64[22m[39m
+    [90m185|[39m     const responses = await Promise.all(Array.from({ length: 20 }, () …
+    [90m186|[39m
+    [90m187|[39m     expect(responses.filter((r) => r.decision === 'ACCEPTED')).toHaveL…
+    [90m   |[39m                                                                [31m^[39m
+    [90m188|[39m     [34mexpect[39m(([35mawait[39m [34mwalletState[39m(db[33m.[39mpool[33m,[39m playerId))[33m.[39mheld)[33m.[39m[34mtoBe[39m([34m3000n[39m)[33m;[39m
+    [90m189|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

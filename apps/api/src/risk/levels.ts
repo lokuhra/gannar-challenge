@@ -91,6 +91,7 @@ export function effectiveLimits(
     PAYOUT_ABOVE_MAX: money(limits.maxPayout),
     PLAYER_EXPOSURE_LIMIT: money(limits.playerExposure),
     EVENT_LIABILITY_LIMIT: money(limits.eventLiability),
+    DAILY_LOSS_LIMIT: money(limits.dailyNetLoss),
     VELOCITY_LIMIT: (
       (BigInt(valueOf(limits.velocityPer10s, isLive)) * multiplier) /
       MULTIPLIER_SCALE

@@ -34,6 +34,7 @@ export const REASON_CODES = [
   'ODDS_CHANGED',
   'EVENT_CLOSED',
   'SAME_EVENT_LEGS',
+  'DAILY_LOSS_LIMIT',
 ] as const;
 export const ReasonCodeSchema = z.enum(REASON_CODES);
 export type ReasonCode = z.infer<typeof ReasonCodeSchema>;

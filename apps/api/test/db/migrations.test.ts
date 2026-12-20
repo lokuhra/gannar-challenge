@@ -17,6 +17,7 @@ const EXPECTED_TABLES = [
   'login_rate_windows',
   'operations',
   'operators',
+  'player_daily_loss',
   'player_level_history',
   'player_revoked_tokens',
   'player_risk',
@@ -51,6 +52,22 @@ describe('migrations', () => {
     expect(await tables()).toEqual([]);
     await migrate(db.url, 'up');
     expect(await tables()).toEqual(EXPECTED_TABLES);
+  });
+
+  // T140: only the function in use is executable by the app, on the way down too.
+  it('leave gannar_app a reserve function after the daily loss limit is undone and redone', async () => {
+    const executable = async (): Promise<string[]> => {
+      const { rows } = await db.pool.query<{ name: string }>(
+        `SELECT proname AS name FROM pg_proc
+         WHERE proname LIKE 'decide_reserve%' AND has_function_privilege('gannar_app', oid, 'EXECUTE')
+         ORDER BY 1`,
+      );
+      return rows.map((row) => row.name);
+    };
+    await migrate(db.url, 'down', 1);
+    expect(await executable()).toEqual(['decide_reserve']);
+    await migrate(db.url, 'up');
+    expect(await executable()).toEqual(['decide_reserve']);
   });
 
   it('are a no-op when already applied', async () => {

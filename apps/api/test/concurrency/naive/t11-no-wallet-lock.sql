@@ -13,8 +13,8 @@
 -- then delete the copy.
 DO $naive$
 DECLARE
-  v_source text := pg_get_functiondef('decide_reserve(jsonb)'::regprocedure);
-  v_naive  text;
+  v_source  text := pg_get_functiondef('decide_reserve(jsonb)'::regprocedure);
+  v_naive   text;
 BEGIN
   v_naive := replace(v_source,
     'SELECT * INTO v_wallet FROM wallets WHERE player_id = v_player_id FOR UPDATE;',

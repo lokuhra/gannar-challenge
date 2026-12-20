@@ -19,6 +19,7 @@ All limits are `base value x level multiplier`; live selections use the lower `l
 | `STAKE_ABOVE_MAX` | stake > max stake | 500.00 (live 250.00) | Caps single-bet loss; live prices move faster so half |
 | `PAYOUT_ABOVE_MAX` | potentialPayout > max payout per bet | 50,000.00 | Caps single-bet liability |
 | `PLAYER_EXPOSURE_LIMIT` | open (reserved+debited, unsettled) net liability of the player + this bet > cap | 100,000.00 | Limits what one account can win at once |
+| `DAILY_LOSS_LIMIT` | the player's net loss of the UTC day + this stake > cap ("Daily net loss limit" below) | 25,000.00 | Bounds what one player loses in a day, which no per-bet or open-bet cap does (T135, D171) |
 | `EVENT_LIABILITY_LIMIT` | house net liability on any event in the bet (all its markets together, D130) + this bet > cap | 2,000,000.00 | Limits correlated loss on a single match |
 | `VELOCITY_LIMIT` | accepted+attempted bets in the last 10 s > cap | 20 | Bot / burst protection |
 | `TOO_MANY_SELECTIONS` | selections > 10 | 10 | Accumulator blow-up |
@@ -36,7 +37,25 @@ Net liability of a bet = `potentialPayout - stake`. Event liability charges **th
 
 **Event liability counters (strict, never above the cap by even 1 cent):** rule set v1 uses **K = 1**: one row per event, updated with a conditional `UPDATE ... SET used = used + x WHERE used + x <= cap` inside the reserve transaction (lock held for well under 1 ms in the PL/pgSQL function). Only if T16 measures contention on a hot event is K raised; then shard = hash(reserveId) mod K and the cap of every shard is **`floor(cap / K)`**, so the sum of shard caps can never exceed `cap` (it can reject slightly early, never late). For bets spanning several events, the rows are locked **in ascending `event_id` order** to rule out deadlocks. Release (cancel, expiry, settle) subtracts from the same shard recorded on the bet.
 
-**Justification with numbers** (worst-case loss, detection and false-positive rates on simulated traffic, what changes if each value is higher or lower): [`docs/risk-justification.md`](../docs/risk-justification.md) (T117, D165). The limits above cap one bet, one player's open bets and one event; there is no daily or cumulative loss limit per player.
+**Justification with numbers** (worst-case loss, detection and false-positive rates on simulated traffic, what changes if each value is higher or lower): [`docs/risk-justification.md`](../docs/risk-justification.md) (T117, D165).
+
+### Daily net loss limit (T135, D171)
+
+```
+net loss of today = stakes charged today + stakes on hold - payouts received today
+rejected when       net loss of today + stake of the new bet > floor(limit x level multiplier)
+```
+
+- **Today** is the UTC calendar day of the database clock, read after the wallet lock. A movement belongs to the day of its ledger row, also when its transaction started before midnight and finished after it (autonomous decision, see D172).
+- **One level per decision**: the limit uses the same reading of the player's level as every other limit and as the stored decision.
+- **Exactly at the limit is accepted.** A winning day makes the net loss negative, which leaves more room than the limit.
+- **Charged today**: every debit made today. **On hold**: every open hold, whatever day it was reserved (it can still be charged).
+- **Payouts received today**: the payout of every `WON` settle applied today, the stake inside it included, also for a bet charged on an earlier day (late settle).
+- **Cancel or expiry of a hold** frees its stake. **Cancel or `VOID` of a bet charged today** frees it. **Cancel or `VOID` of a bet charged on an earlier day** refunds the money but gives nothing back to today's limit.
+- **Top-ups** (demo) do not count: they are not a payout and do not reset the limit.
+- A rejection by this limit is recorded like any other, does not count for `LIMIT_PROBING` (a player who has lost the day's amount is not searching for a cap) and does count for `HIGH_REJECT_RATIO`.
+- The limit is `limits.dailyNetLoss` of the rule set (`live` optional, never higher), editable and versioned like the others. A rule set without it applies 25,000.00.
+- Enforced in `wallet_reserve` under the wallet lock, from `player_daily_loss`, a counter per player and day that a trigger keeps from the ledger.
 
 ## Player risk score and levels
 
@@ -88,6 +107,7 @@ Signal and level details (autonomous decision, see D111):
 - **CA-6:** Publishing a rule set changes decisions of the next request without restart, on every instance; version and reason are audited; invalid sets rejected - `apps/api/test/rules/runtime-rules.test.ts`
 - **CA-7:** A rejected reserve writes a decision with reason codes, signal values and limits compared, and no ledger row - `apps/api/test/wallet/decision-explanation.test.ts` (path changed: autonomous decision, see D103)
 - **CA-8:** Operator override level takes effect on the next bet and is audited - `apps/api/test/rules/override.test.ts`
+- **CA-9:** The net loss of the UTC day plus the new stake never exceeds the daily limit of the level, also under concurrent bets of one player; cancel, void, expiry, late settle and top-up count as above - `apps/api/test/wallet/daily-loss.test.ts`
 
 ## Threats
 See `docs/threat-model.md` (T-01 race to exceed limits, T-04 rule tampering).

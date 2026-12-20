@@ -175,6 +175,42 @@ function violation(fields: {
   };
 }
 
+describe('T140: reconciliation checks the daily loss counter of today against the ledger', () => {
+  it('a counter that drifted from the ledger is a DAILY_LOSS_MISMATCH', async () => {
+    // rc-lost was charged 10.00 today and received nothing.
+    const report = await reconcileCorrupted(async (client) => {
+      await client.query('UPDATE player_daily_loss SET net = net + 500 WHERE player_id = $1', [
+        'rc-lost',
+      ]);
+    });
+
+    expect(report.mismatches).toBe(1);
+    expect(report.violations).toEqual([
+      violation({
+        kind: 'DAILY_LOSS_MISMATCH',
+        playerId: 'rc-lost',
+        expected: '1000',
+        actual: '1500',
+      }),
+    ]);
+  });
+
+  it('a lost counter row is a DAILY_LOSS_MISMATCH', async () => {
+    const report = await reconcileCorrupted(async (client) => {
+      await client.query('DELETE FROM player_daily_loss WHERE player_id = $1', ['rc-lost']);
+    });
+
+    expect(report.violations).toEqual([
+      violation({
+        kind: 'DAILY_LOSS_MISMATCH',
+        playerId: 'rc-lost',
+        expected: '1000',
+        actual: '0',
+      }),
+    ]);
+  });
+});
+
 describe('spec 003 CA-11: reconciliation detects corrupted data: wallet amounts', () => {
   it('a balance changed without a ledger row is a BALANCE_MISMATCH of that player', async () => {
     const wallet = await walletText('rc-won');

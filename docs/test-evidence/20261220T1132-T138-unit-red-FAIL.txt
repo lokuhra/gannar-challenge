@@ -1,0 +1,33 @@
+command:   scripts\pnpm.cmd exec vitest run --project repo stalls
+timestamp: 2026-12-20T11:32:09.357Z
+commit:    62d2b6b
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+
+ [31m❯[39m [30m[43m repo [49m[39m test/stalls.test.ts [2m([22m[2m0 test[22m[2m)[22m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [2mno tests[22m
+[2m   Start at [22m 11:32:08
+[2m   Duration [22m 225ms[2m (worker 97%, environment 3%)[22m
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797766328703 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m repo [49m[39m test/stalls.test.ts[2m [ test/stalls.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../loadtest/stalls/correlate.ts' imported from /work/test/stalls.test.ts[39m
+[36m [2m❯[22m test/stalls.test.ts:[2m2:1[22m[39m
+    [90m  1|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m'vitest'[39m[33m;[39m
+    [90m  2|[39m [35mimport[39m { analyse[33m,[39m type [33mK6Row[39m } [35mfrom[39m [32m'../loadtest/stalls/correlate.ts'[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  3|[39m import { addSample, emptyK6Seconds } from '../loadtest/stalls/k6-csv.t…
+    [90m  4|[39m [35mimport[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

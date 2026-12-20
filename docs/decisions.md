@@ -1090,3 +1090,31 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Decision.** Migration `1766016008000`: a global default revoke (no `IN SCHEMA`) for the migrator, and a revoke of `PUBLIC` on every existing function of `public`. `gannar_app` keeps its grants by name. The test asks the catalogue about every function, so a later one is covered.
 
 **Discarded.** Revoking function by function (the next migration would reopen the hole); editing migration `1766016002000` (already applied to deployed databases).
+
+## D171 - Daily net loss limit per player, 25,000.00 at LOW (2026-12-20, T135, lane A)
+
+**Decision** (asked by the owner; spec 002 "Daily net loss limit", CA-9). Per UTC day: stakes charged today + stakes on hold - payouts received today + the new stake must not exceed `limits.dailyNetLoss` x level multiplier (25,000 / 12,500 / 5,000). Reason code `DAILY_LOSS_LIMIT`. Numbers behind the default: [`risk-justification.md`](risk-justification.md) section 1.1.
+
+**How.** Migration `1766016009000`. `player_daily_loss` holds charged minus received per player and day, kept by an `AFTER INSERT` trigger on the ledger (`DEBIT`, `PAYOUT`, `REFUND`), so settle, cancel, the parked-event drain and replicas still serving the old image are all covered, always under the wallet lock. The API role can only read it. `decide_reserve` keeps its body and is wrapped: the wrapper locks the wallet, adds the limit check and reason, and calls it (the reserveId lock of D169 is already held, so no new lock cycle). Today's counters are backfilled from the ledger in the migration.
+
+**Rule sets already published** have no `dailyNetLoss`: SQL and the contract apply 25,000.00. No version is added, because an old replica refuses a rule set with an unknown field. For the same reason, do not publish from the new back office until every replica runs the new image: an old one would keep the version it had.
+
+**Choices where the task left room.** Holds of earlier days count (they can still be charged). A refund of a charge of an earlier day gives nothing back today. A late `WON` settle counts its whole payout on the day it arrives, so winnings widen that day's room. A demo top-up does not count. The rejection does not feed `LIMIT_PROBING`: a player who lost the day's amount is not searching for a cap, and it would add false positives.
+
+**Cost, measured** (`*-T135-reserve-cost-*`, script next to it: `wallet_reserve` through the service with and without this migration on one database, 3 alternating rounds of 800 each, run twice, machine shared with lane B): no consistent difference. With 1 caller p50 3.10 -> 2.75 and 2.82 -> 2.32 ms; with 8 callers p50 3.21 -> 3.38 and 3.66 -> 3.74 ms, p99 6.4 -> 8.4 and 9.5 -> 9.5 ms. The run-to-run spread is larger than the effect. No load test was run for this change (lane B on the machine).
+
+**False positives of D165, reviewed again:** unchanged. No value lowers the high roller's rate without losing detection of the prober, and the casual label refuses nothing.
+
+**Contract.** Additive: one reason code and one optional rule-set property. `apps/web` (one entry in the rules editor's list) and `packages/i18n` (en, es, pt) were edited by lane A for this task.
+
+**Discarded.** Summing the ledger of the day inside the reserve (cost grows with the player's day); a column on `wallets` (a second meaning for a row every money path writes, reset at midnight); publishing a new rule-set version from the migration (breaks old replicas); checking in TypeScript (not atomic).
+
+## D172 - The daily loss check lives inside the decision function (2026-12-20, T139, lane A)
+**Context:** review of T135. The wrapper of D171 read the player's level and so did the decision function behind it, neither under a lock that the risk engine or an operator override takes: a change between the two reads checked the daily limit with another level, or skipped it for a player seen as `BLOCKED`. The wrapper also locked the wallet before the operations key, so replays and conflicts queued on it.
+**Decision:** migration `1766016009000`, fixed in place (not applied anywhere yet), replaces the wrapper with a `decide_reserve` that is the body of the reserve migration plus the check: one reading of the level for every limit and for the stored decision, the check after the velocity limit and before event liability, and no wallet lock before the operations key. The previous function stays as `decide_reserve_before_daily_loss`, unused, so the down step is a rename. The counter's day is now the day of the ledger row (`NEW.created_at`), not the clock at the moment the trigger runs: the two differ for a transaction that straddles midnight, and the refund rule and the backfill already read the ledger's day.
+**Discarded:** `FOR SHARE` on `player_risk` (does not lock a player without a row, adds a lock to every reserve and leaves two reads); passing the level from the wrapper in the request (the body would have to change anyway).
+
+## D173 - What reconciliation checks of the daily loss counter, and the old reserve function (2026-12-20, T140, lane A)
+**Context:** last notes of the T139 review. `decide_reserve_before_daily_loss` was still executable by `gannar_app`, and nothing compared `player_daily_loss` with the ledger.
+**Decision:** migration `1766016009000`, fixed in place, revokes the old function from `gannar_app` (the Down step grants `decide_reserve` back) and re-applies the back-office grants, which the new table did not have. Reconciliation gains `DAILY_LOSS_MISMATCH`, counted in `mismatches`, for the current UTC day only: the only day the limit reads, and the backfill filled no older day.
+**Discarded:** checking every day (a database migrated with history would report every earlier day as broken); a separate check only for tests (production would not see a drifted counter).

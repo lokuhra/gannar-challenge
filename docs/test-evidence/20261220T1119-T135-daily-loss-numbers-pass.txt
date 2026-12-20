@@ -1,0 +1,22 @@
+command:   scripts\pnpm.cmd --filter contracts build && scripts\pnpm.cmd --filter api exec tsx bench/risk-analysis.ts --daily-loss
+timestamp: 2026-12-20T11:19:12.382Z
+commit:    c5e6b72
+exit code: 0
+------------------------------------------------------------
+
+> contracts@0.0.0 build /work/packages/contracts
+> tsc -p tsconfig.build.json
+
+SIMULATED DATA: seeded traffic of apps/simulator, not real betting data.
+Cross-check with the database run (seed 7): rejections and MEDIUM+ players match on all six profiles.
+
+### Highest net loss of a player in one session (USD, 50 seeds, default rules, unlimited funds): median / 99th percentile / maximum
+
+| Profile | 15 min | 60 min | 180 min |
+|---|---|---|---|
+| casual | 142.65 / 341.03 / 392.81 | 359.81 / 815.37 / 900.87 | 817.89 / 1,961.91 / 2,356.30 |
+| high_roller | 1,844.88 / 4,533.71 / 5,546.98 | 3,877.65 / 8,969.07 / 12,892.84 | 7,067.82 / 14,041.40 / 14,202.52 |
+| sharp | 102.66 / 463.74 / 472.88 | 97.78 / 410.51 / 576.28 | 103.93 / 446.05 / 532.67 |
+| bot | 21.59 / 52.09 / 72.19 | 21.89 / 52.23 / 64.58 | 21.79 / 50.47 / 115.27 |
+| prober | 2,442.05 / 9,244.59 / 9,856.77 | 2,457.61 / 15,099.43 / 17,358.92 | 2,448.01 / 15,162.16 / 19,162.36 |
+| chaser | 771.34 / 5,084.20 / 6,821.49 | 2,322.29 / 11,006.63 / 13,337.02 | 4,960.88 / 19,975.80 / 28,653.32 |

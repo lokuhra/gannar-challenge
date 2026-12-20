@@ -1,0 +1,20 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/zz-t135-cost.test.ts
+timestamp: 2026-12-20T11:24:24.775Z
+commit:    c5e6b72
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+T135 concurrency=1 without n=2400 p50=3.101ms p95=6.127ms p99=9.198ms rate=285/s
+T135 concurrency=1 with n=2400 p50=2.754ms p95=6.815ms p99=9.449ms rate=278/s
+T135 concurrency=8 without n=2400 p50=3.206ms p95=4.324ms p99=6.417ms rate=2386/s
+T135 concurrency=8 with n=2400 p50=3.377ms p95=4.654ms p99=8.432ms rate=2244/s
+ [32m✓[39m [30m[46m api [49m[39m test/zz-t135-cost.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 42837[2mms[22m[39m
+   [33m[2m✓[22m[39m measures reserve with and without the daily loss check[33m 42454[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 11:23:40
+[2m   Duration [22m 43.76s[2m (tests 99%, transform 1%)[22m
+

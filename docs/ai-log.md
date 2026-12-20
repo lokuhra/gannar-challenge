@@ -814,3 +814,31 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a new summary above the earlier T125 text in both READMEs; self-check 81 to 80 (performance).
 - Discarded: replacing the earlier paragraphs (their failed runs stay); quoting the passing run alone; calling `hot-event` fixed.
 - Verified: figures read from the saved runs; `*-T134-links-pass.txt`, `*-T134-full-typecheck-pass.txt`, `-full-lint-pass.txt`, `-full-test-pass.txt` (`*-T134-full-FAIL.txt` ran without the dev Postgres; `*-T134-links-FAIL.txt` found an elided file name in the reviewer guide). "CPU idle during the stalls" comes from the task text: no CPU sample of these runs is saved, and the READMEs say so.
+
+## T135 - Daily net loss limit per player (2026-12-20, lane A)
+
+- Asked: a UTC-day net loss limit enforced inside `wallet_reserve`, editable and versioned, with its default justified, and a review of the two false positives of D165.
+- Kept: a counter per player and day kept by a ledger trigger; the decision function wrapped rather than copied; default 25,000.00 from the simulated peak losses; no change to the signals (D171).
+- Discarded: summing the day's ledger in the reserve; a column on `wallets`; publishing a rule-set version from the migration (old replicas would refuse it).
+- Verified: red first (`*-T135-daily-loss-red-FAIL.txt`), the concurrency test against a check without the wallet lock (`*-daily-loss-naive-red-FAIL.txt`: 12 accepted, 3 expected), `*-daily-loss-pass.txt`, `*-test-pass.txt`, `*-typecheck-pass.txt`, `*-lint-pass.txt`, `*-web-test-pass.txt`, `*-check-quality-pass.txt`, `*-smoke-prod-pass.txt`, `*-crash-mid-batch-pass.txt`, `*-reserve-cost-pass.txt`. The first full run failed on two naive variants that patched the renamed function, a table list and two fixtures (`*-test-FAIL.txt`); the naive variants now remove both wallet locks.
+
+## T138 - Tooling to find the cause of the latency stalls (2026-12-20, lane A)
+
+- Asked: a host script that runs a k6 scenario, samples every second on one clock what could explain a stall, and reports the slow seconds and what differs in them.
+- Kept: the clock of the Docker VM for everything; read-only samplers (psql `\watch`, one container reading `/proc` and the cgroups, `/metrics` of the replicas, the server log); parsing and correlation as pure functions with unit tests; the figures of the 2 s before each episode kept apart, so causes can be told from effects.
+- Discarded: `docker stats` (too slow for one sample a second); turning on autovacuum or lock logging in the server (a change of settings); naming a cause from a low-rate trial.
+- Verified: red first (`*-T138-unit-red-FAIL.txt`), `*-T138-unit-pass.txt` (the earlier `*-T138-unit-FAIL.txt` are lint and format), `*-T138-low-rate-trial-pass.txt` at 50 req/s (the first one with `--slow-ms 15` to exercise the comparison; it says nothing about the stalls). Not run at full rate.
+
+## T139 - Findings of the daily loss limit review (2026-12-20, lane A)
+
+- Asked: read the level once, cover the backfill, out-of-order, replay and midnight cases, move the check after the operations key if atomicity allows, and fix two nits.
+- Kept: the check inside `decide_reserve` (D172), which solves the double read and the wallet queue at once; the counter's day taken from the ledger row.
+- Discarded: `FOR SHARE` on `player_risk`; handing the level from the wrapper to the old body.
+- Verified: red first (`*-T139-races-red-FAIL.txt`: both level races accepted the bet, the replay waited for the wallet, the straddle was filed under one day); the out-of-order, replay and backfill tests passed from the start (coverage only). `*-T139-races-pass.txt`; the naive variants still fail (`*-T139-daily-loss-naive-red-FAIL.txt`, `*-T139-level-scaling-naive-red-FAIL.txt`); `*-T139-full-*`, `*-T139-lint-*`, `*-T139-smoke-prod-*`, `*-T139-crash-mid-batch-*`.
+
+## T140 - Last notes of the daily loss limit review (2026-12-20, lane A)
+
+- Asked: close the old reserve function to the app, test the limit on a live bet, reconcile the counter with the ledger, and correct the "reads only" header of the stall tooling.
+- Kept: revoke in the migration and grant back on Down; the check inside the reconciliation service, for today only (D173). The red run also showed that the back office could not read the new table.
+- Discarded: reconciling every day; a test-only check.
+- Verified: red first (`*-T140-close-red-FAIL.txt`); the live-limit test passed from the start (coverage only). `*-T140-close-pass-*`, `*-T140-full-*`, `*-T140-lint-*`, `*-T140-smoke-prod-*`.

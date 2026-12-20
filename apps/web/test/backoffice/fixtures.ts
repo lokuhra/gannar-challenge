@@ -116,6 +116,7 @@ export function ruleSetVersion(overrides: Partial<RuleSetVersion> = {}): RuleSet
         maxSelections: limit('3'),
         minOdds: limit('1.01'),
         maxOdds: limit('1000.00'),
+        dailyNetLoss: limit('1000.00'),
       },
       levelMultipliers: { LOW: 1, MEDIUM: 0.5, HIGH: 0.25 },
       levelThresholds: { MEDIUM: 30, HIGH: 60, BLOCKED: 90 },
