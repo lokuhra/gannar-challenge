@@ -807,3 +807,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: migration `1766016008000` (D170), `test/db/function-grants.test.ts`, `test/out-of-order/closing-lock-order.test.ts`.
 - Discarded: per-function revokes; a repeated concurrent reserve/settle race for F2 (a held reserveId lock proves the order without timing).
 - Verified: `*-T133-function-grants-red-FAIL.txt` then `-pass.txt`; `*-T133-closing-lock-order-inverted-red-FAIL.txt` (order swapped on purpose, migration restored); `*-T133-full-pass.txt`, `-lint-root-pass.txt`, `-check-quality-pass.txt`, `-smoke-prod-pass.txt`, `-crash-mid-batch-pass.txt`, `-k6-reserve-30pct-pass.txt`.
+
+## T134 - server and quiet-machine load results in the documents (lane A)
+
+- Asked: write up the runs of T127 and T128 (quiet developer PC, demo host) in the reviewer documents, stricter where the numbers say so, failed runs visible; docs only, no load.
+- Kept: a new summary above the earlier T125 text in both READMEs; self-check 81 to 80 (performance).
+- Discarded: replacing the earlier paragraphs (their failed runs stay); quoting the passing run alone; calling `hot-event` fixed.
+- Verified: figures read from the saved runs; `*-T134-links-pass.txt`, `*-T134-full-typecheck-pass.txt`, `-full-lint-pass.txt`, `-full-test-pass.txt` (`*-T134-full-FAIL.txt` ran without the dev Postgres; `*-T134-links-FAIL.txt` found an elided file name in the reviewer guide). "CPU idle during the stalls" comes from the task text: no CPU sample of these runs is saved, and the READMEs say so.
