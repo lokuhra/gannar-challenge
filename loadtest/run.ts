@@ -14,9 +14,12 @@ import path from 'node:path';
 import {
   K6_IMAGE,
   SCENARIOS,
+  CONTAINER_FORMAT,
+  describeTarget,
   effectiveRate,
   containerUrl,
   parseArgs,
+  parseContainers,
   reconciliationClean,
   renderMarkdown,
   runPassed,
@@ -85,6 +88,11 @@ async function runScenario(
   const prefix = `${startedAt.replace(/[-:]/g, '').slice(0, 13)}-T16-${scenario}`;
   const rate = effectiveRate(info, options);
   const duration = options.duration ?? info.defaultDuration;
+  // Read before the run: what is listening now, so the note says what the load really hit.
+  const containers = spawnSync('docker', ['ps', '--format', CONTAINER_FORMAT], {
+    encoding: 'utf8',
+  }).stdout;
+  const target = describeTarget(apiUrl, parseContainers(containers));
   const before = await fetchReconciliation(reconciliationTarget(apiUrl));
   console.log(
     `\n== ${scenario}: rate ${String(rate)} ${info.unit}, ${duration}; reconciliation before: ${before?.status ?? 'unreadable'}`,
@@ -116,6 +124,7 @@ async function runScenario(
     commit,
     startedAt,
     params: { rate, duration, apiUrl },
+    target,
     summary,
     reconciliation: await fetchReconciliation(reconciliationTarget(apiUrl)),
   };

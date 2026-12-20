@@ -1,0 +1,40 @@
+command:   scripts\pnpm.cmd --filter loadtest-k6 test
+timestamp: 2026-12-20T01:10:52.994Z
+commit:    7698627
+exit code: 1
+------------------------------------------------------------
+
+> loadtest-k6@0.0.0 test /work/loadtest/k6
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [31m❯[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m26 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 01:10:52
+[2m   Duration [22m 330ms[2m (transform 45%, import 34%, tests 15%, worker 6%)[22m
+
+/work/loadtest/k6:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  loadtest-k6@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m loadtest-k6 [49m[39m test/report.test.ts[2m [ test/report.test.ts ][22m
+[31m[1mTypeError[22m: parseContainers is not a function[39m
+[36m [2m❯[22m test/report.test.ts:[2m106:17[22m[39m
+    [90m104|[39m [34mdescribe[39m([32m'what the run really used (T130)'[39m[33m,[39m () [33m=>[39m {
+    [90m105|[39m   // `docker ps` as CONTAINER_FORMAT prints it: ports | compose projec…
+    [90m106|[39m   [35mconst[39m stack [33m=[39m [34mparseContainers[39m(
+    [90m   |[39m                 [31m^[39m
+    [90m107|[39m     [
+    [90m108|[39m       [32m'127.0.0.1:8080->8080/tcp|gannar-stack|caddy'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

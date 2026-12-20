@@ -760,3 +760,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the clean-machine suite as the current numbers, saved as failed (four of five); T58 and T60 not ticked; self-check 80 to 81.
 - Discarded: saying `hot-event` only ever fails after `reserve-1000rps` (runs alone failed earlier on the loaded machine); saying the two scenarios share liability rows (their holds are on other events); claiming the AWS design removes the contention.
 - Verified: figures read from `*-T125-k6-all-clean-machine-FAIL.txt`, `*-T16-*.md` and summaries of that run, `*-T125-*-after-docker-restart-pass.txt`; links checked in `*-T126-links-pass.txt`.
+
+## T130: k6 report text and literal prompts (lane B, 2026-12-19)
+
+- **Asked:** two findings of an outside review: the k6 note said "does not prove behaviour on the multi-replica stack" for runs that used it; `AI.md` had no literal prompts.
+- **Kept:** the runner reads `docker ps` before each run and the note says what answered at the URL (stack with N replicas, one replica directly, not identified, remote); five quoted prompts in `AI.md`. Saved evidence not edited.
+- **Discarded:** assuming the stack from the port 8080; dropping the line.
+- **Verified:** `*-T130-report-target-red-FAIL.txt`, `*-T130-report-target-pass-pass.txt`, `*-T130-lint-runner-pass.txt` (the first lint run is kept as FAIL); quotes checked to be literal. Not run: a k6 run with the new note, the full workspace check.

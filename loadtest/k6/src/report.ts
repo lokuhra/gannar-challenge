@@ -89,11 +89,84 @@ export interface ReconciliationResult {
   exposureBreaches: number;
 }
 
+export interface Container {
+  publishedPorts: number[];
+  project: string;
+  service: string;
+}
+
+/** `docker ps --format` string that `parseContainers` reads. */
+export const CONTAINER_FORMAT =
+  '{{.Ports}}|{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.service"}}';
+
+export function parseContainers(output: string): Container[] {
+  return output.split('\n').map((line) => {
+    const [ports = '', project = '', service = ''] = line.trim().split('|');
+    const publishedPorts = [...ports.matchAll(/:(\d+)->/g)].map((match) => Number(match[1]));
+    return { publishedPorts, project, service };
+  });
+}
+
+/** What answered at the target URL, as far as the runner can see from this machine. */
+export interface Target {
+  remote: boolean;
+  /** The load went through a balancer in front of more than one API replica. */
+  multiReplica: boolean;
+  description: string;
+}
+
+export function describeTarget(apiUrl: string, containers: readonly Container[]): Target {
+  const url = new URL(apiUrl);
+  if (!['127.0.0.1', 'localhost', 'host.docker.internal'].includes(url.hostname))
+    return {
+      remote: true,
+      multiReplica: false,
+      description: 'a remote URL; the runner cannot see what runs behind it.',
+    };
+  const port = Number(url.port || (url.protocol === 'https:' ? 443 : 80));
+  const hit = containers.find((c) => c.publishedPorts.includes(port));
+  const local = { remote: false, multiReplica: false };
+  if (hit === undefined || hit.project === '')
+    return {
+      ...local,
+      description: `a service on this machine, not identified (no compose container publishes port ${String(port)}).`,
+    };
+  const replicas = containers.filter(
+    (c) => c.project === hit.project && /^api-\d+$/.test(c.service),
+  ).length;
+  if (hit.service === 'caddy' && replicas > 1)
+    return {
+      remote: false,
+      multiReplica: true,
+      description: `the local multi-replica stack (compose project \`${hit.project}\`): Caddy in front of ${String(replicas)} API replicas running when the run started, load generator on the same machine.`,
+    };
+  return {
+    ...local,
+    description: `the compose service \`${hit.service}\` of project \`${hit.project}\`, directly (no load balancer in front of replicas), load generator on the same machine.`,
+  };
+}
+
+function doesNotProve(target: Target): string {
+  const gaps = [
+    ...(target.multiReplica
+      ? ['behaviour with replicas on separate hosts']
+      : [
+          target.remote
+            ? 'which topology answered (replicas, balancer)'
+            : 'behaviour on the multi-replica stack',
+        ]),
+    'behaviour under chaos (this runner stops no container)',
+    ...(target.remote ? [] : ['behaviour from a remote client over the public tunnel']),
+  ];
+  return `**Does not prove:** ${gaps.join('; ')}. A run below the full rate (see the rate above) shows the suite works, not the SLO at 1,000 req/s.`;
+}
+
 export interface RunReport {
   scenario: string;
   commit: string;
   startedAt: string;
   params: { rate: number; duration: string; apiUrl: string };
+  target: Target;
   summary: Summary;
   /** Result after the run; null when the endpoint could not be read. */
   reconciliation: ReconciliationResult | null;
@@ -152,6 +225,7 @@ export function renderMarkdown(report: RunReport): string {
     `**${verdict}** - commit \`${report.commit}\`, started ${report.startedAt}.`,
     '',
     `- Target: \`${report.params.apiUrl}\`; rate ${String(report.params.rate)}; duration ${report.params.duration}.`,
+    `- Ran against: ${report.target.description}`,
     `- Requests: ${String(requests?.['count'] ?? 0)} (${NUMBER.format(requests?.['rate'] ?? 0)}/s).`,
     `- Thresholds crossed: ${failed.length === 0 ? 'none' : failed.map((f) => `\`${f.metric}\` ${f.expression}`).join('; ')}.`,
     rec === null
@@ -164,7 +238,7 @@ export function renderMarkdown(report: RunReport): string {
     '',
     `**Proves:** ${PROOF[report.scenario] ?? 'see the scenario header.'}`,
     '',
-    '**Does not prove:** behaviour on the multi-replica stack, under chaos, or from a remote client over the public tunnel. A run below the full rate (see the rate above) shows the suite works, not the SLO at 1,000 req/s.',
+    doesNotProve(report.target),
     '',
   ];
   return lines.join('\n');
