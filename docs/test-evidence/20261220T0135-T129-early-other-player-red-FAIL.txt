@@ -1,0 +1,112 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/out-of-order/early-other-player.test.ts
+timestamp: 2026-12-20T01:35:37.556Z
+commit:    7f79a94
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m12 failed[39m[2m)[22m[33m 536[2mms[22m[39m
+   [31m❯[39m CA-7c: an operation of another player overlapping the reserve [2m(6)[22m
+[31m     [31m×[31m debit arriving while the reserve is deciding is refused, never left behind[39m[32m 59[2mms[22m[39m
+[31m     [31m×[31m settle arriving while the reserve is deciding is refused, never left behind[39m[32m 18[2mms[22m[39m
+[31m     [31m×[31m cancel arriving while the reserve is deciding is refused, never left behind[39m[32m 17[2mms[22m[39m
+[31m     [31m×[31m debit still being parked when the reserve arrives is drained and dead-lettered[39m[32m 22[2mms[22m[39m
+[31m     [31m×[31m settle still being parked when the reserve arrives is drained and dead-lettered[39m[32m 15[2mms[22m[39m
+[31m     [31m×[31m cancel still writing its tombstone when the reserve arrives rejects the reserve[39m[32m 14[2mms[22m[39m
+   [31m❯[39m CA-7c: an operation of an unknown player overlapping the reserve [2m(6)[22m
+[31m     [31m×[31m debit arriving while the reserve is deciding is refused, never left behind[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m settle arriving while the reserve is deciding is refused, never left behind[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m cancel arriving while the reserve is deciding is refused, never left behind[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m debit still being parked when the reserve arrives is drained and dead-lettered[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m settle still being parked when the reserve arrives is drained and dead-lettered[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m cancel still writing its tombstone when the reserve arrives rejects the reserve[39m[32m 11[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m12 failed[39m[22m[90m (12)[39m
+[2m   Start at [22m 01:35:35
+[2m   Duration [22m 1.47s[2m (tests 45%, transform 36%, import 11%, setup 8%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/out-of-order/early-other-player.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 12 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22mdebit arriving while the reserve is deciding is refused, never left behind
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22msettle arriving while the reserve is deciding is refused, never left behind
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22mcancel arriving while the reserve is deciding is refused, never left behind
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22mdebit arriving while the reserve is deciding is refused, never left behind
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22msettle arriving while the reserve is deciding is refused, never left behind
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22mcancel arriving while the reserve is deciding is refused, never left behind
+[31m[1mAssertionError[22m: expected { kind: 'PARKED', status: 202, …(1) } to match object { kind: 'REJECTED', status: 409, …(1) }
+(5 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "code": "INVALID_STATE",[39m
+[32m-   "kind": "REJECTED",[39m
+[32m-   "status": 409,[39m
+[31m+   "kind": "PARKED",[39m
+[31m+   "status": 202,[39m
+[2m  }[22m
+
+[36m [2m❯[22m expectRejected test/wallet/operations-helpers.ts:[2m78:18[22m[39m
+    [90m 76|[39m [90m/** Asserts a rejection with `status` and contract `code`. */[39m
+    [90m 77|[39m export function expectRejected(result: OperationResult, status: number…
+    [90m 78|[39m   [34mexpect[39m(result)[33m.[39m[34mtoMatchObject[39m({ kind[33m:[39m [32m'REJECTED'[39m[33m,[39m status[33m,[39m code })[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m 79|[39m }
+    [90m 80|[39m
+[90m [2m❯[22m test/out-of-order/early-other-player.test.ts:[2m146:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22mdebit still being parked when the reserve arrives is drained and dead-lettered
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22msettle still being parked when the reserve arrives is drained and dead-lettered
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22mdebit still being parked when the reserve arrives is drained and dead-lettered
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22msettle still being parked when the reserve arrives is drained and dead-lettered
+[31m[1mAssertionError[22m: expected { pendingEvents: 1, …(2) } to deeply equal { pendingEvents: +0, …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "deadLetters": [[39m
+[32m-     "INVALID_EVENT",[39m
+[32m-   ],[39m
+[32m-   "pendingEvents": 0,[39m
+[31m+   "deadLetters": [],[39m
+[31m+   "pendingEvents": 1,[39m
+[2m    "tombstones": 0,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/out-of-order/early-other-player.test.ts:[2m168:45[22m[39m
+    [90m166|[39m       [34mparked[39m(outcome[33m.[39mfirst)[33m;[39m
+    [90m167|[39m       [34mexpect[39m(outcome[33m.[39msecond[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'ACCEPTED'[39m)[33m;[39m
+    [90m168|[39m       [35mawait[39m [34mexpect[39m([34mleftovers[39m(owner[33m.[39mreserveId))[33m.[39mresolves[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                             [31m^[39m
+    [90m169|[39m         pendingEvents[33m:[39m [34m0[39m[33m,[39m
+    [90m170|[39m         tombstones[33m:[39m [34m0[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of another player overlapping the reserve[2m > [22mcancel still writing its tombstone when the reserve arrives rejects the reserve
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts[2m > [22mCA-7c: an operation of an unknown player overlapping the reserve[2m > [22mcancel still writing its tombstone when the reserve arrives rejects the reserve
+[31m[1mAssertionError[22m: expected 'ACCEPTED' to be 'REJECTED' // Object.is equality[39m
+
+Expected: [32m"[7mREJEC[27mTED"[39m
+Received: [31m"[7mACCEP[27mTED"[39m
+
+[36m [2m❯[22m test/out-of-order/early-other-player.test.ts:[2m186:37[22m[39m
+    [90m184|[39m
+    [90m185|[39m     [34mparked[39m(outcome[33m.[39mfirst)[33m;[39m
+    [90m186|[39m     [34mexpect[39m(outcome[33m.[39msecond[33m.[39mdecision)[33m.[39m[34mtoBe[39m([32m'REJECTED'[39m)[33m;[39m
+    [90m   |[39m                                     [31m^[39m
+    [90m187|[39m     [34mexpect[39m(outcome[33m.[39msecond[33m.[39mreasonCodes)[33m.[39m[34mtoContain[39m([32m'ALREADY_CANCELLED'[39m)[33m;[39m
+    [90m188|[39m     await expect(walletState(db.pool, owner.playerId)).resolves.toMatc…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

@@ -1054,6 +1054,16 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 
 **Next step, not tried.** Run the load generator on another machine, so k6 does not share the CPU with the stack.
 
+## D169 - Reserve, debit, settle and cancel of one reserveId are serialised (2026-12-20, T129, lane A)
+
+**Problem, reproduced.** `lock_bet` locks the wallet of the request's `playerId`, so an operation arriving before its reserve with another or an unknown `playerId` shared no lock with the reserve. With one transaction held open (`apps/api/test/out-of-order/early-other-player.test.ts`, red run `*-T129-early-other-player-red-FAIL.txt`, 12 of 12 cases): a debit or settle stayed parked for ever behind a decided reserve, and a cancel left its tombstone behind an accepted bet (the provider had a `202` and the hold stayed).
+
+**Decision.** Migration `1766016007000`: a transaction advisory lock on the `reserveId` (`lock_reserve_id`), taken by all four operations before anything else. **Lock order:** reserveId lock -> player closing lock (reserve with a demo event, settle; D137) -> operations key -> wallet row -> bet row -> `event_liability` rows ascending (D103). A transaction takes one `reserveId` lock and holds nothing while it waits for it, so it adds no cycle. The inbox drain runs inside the reserve, which holds the lock. The expiry, inbox-expiry and top-up functions take none: they create no bet and park nothing. The function bodies are unchanged; each entry point takes the lock and calls them.
+
+**Cost, measured** (`*-T129-lock-cost-pass.txt`, script next to it: `wallet_reserve` through the service with and without this migration on one database, 3 alternating rounds of 800 each): 1 caller, p50 2.39 -> 2.17 ms, p99 6.06 -> 5.87 ms; 8 callers, p50 2.80 -> 2.79 ms, p99 5.62 -> 5.37 ms. No difference above the run-to-run noise.
+
+**Discarded.** A lock only when the bet is unknown (the reserve must take it anyway, and a second path is one more thing to get wrong); locking both players' wallets (an unknown player has none); a sweeper that re-checks parked events (leaves the window open and needs its own locking).
+
 ## D168 - A reserve waits once per event counter; hold expiry is unchanged (2026-12-20, T127, lane A)
 
 **Decision.** `reserve_event_liability` inserts a counter row only when it does not exist (migration `1766016006000`). Lock order, the cap check under the row locks, the conditional update and everything about expiry stay as they were.

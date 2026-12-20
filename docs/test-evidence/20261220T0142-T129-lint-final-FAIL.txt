@@ -1,0 +1,19 @@
+command:   scripts\pnpm.cmd -r lint && scripts\pnpm.cmd lint
+timestamp: 2026-12-20T01:42:04.339Z
+commit:    1133e6c
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: [[33mwarn[39m] apps/api/test/out-of-order/early-other-player.test.ts
+. lint: [[33mwarn[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1
