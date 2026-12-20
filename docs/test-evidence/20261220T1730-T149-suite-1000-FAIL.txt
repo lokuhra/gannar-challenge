@@ -1,0 +1,61 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/all.sh
+timestamp: 2026-12-20T17:30:38.608Z
+commit:    b48e0f6
+exit code: 1
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  iterations  count>=252450
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  PASS  dropped_iterations  count<=300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 299997 (995.9803459533786/s)
+reconciliation after: OK (clean: true); saved 20261220T1721-T16-reserve-1000rps.md
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  dropped_iterations  count<=60
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  http_reqs: 59748 (977.2160917587971/s)
+reconciliation after: OK (clean: true); saved 20261220T1726-T16-hot-event.md
+
+== same-player-burst: rate 400 iterations, 10s; reconciliation before: OK
+k6 summary: same-player-burst
+  PASS  overdrafts_seen  count==0
+  PASS  bets_accepted  count<=10
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<2000
+  PASS  http_req_failed  rate==0
+  http_reqs: 402 (445.4909215815396/s)
+reconciliation after: OK (clean: true); saved 20261220T1727-T16-same-player-burst.md
+
+== retry-storm: rate 50 groups/s, 1m; reconciliation before: OK
+k6 summary: retry-storm
+  PASS  retry_consistent  rate==1
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  double_applied  count==0
+  PASS  http_req_failed  rate==0
+  http_reqs: 57024 (945.371119035916/s)
+reconciliation after: OK (clean: true); saved 20261220T1727-T16-retry-storm.md
+
+== settle-storm: rate 20000 settles/min, 1m; reconciliation before: OK
+k6 summary: settle-storm
+  PASS  prepare_rejected  count==0
+  PASS  dropped_iterations{scenario:settle}  count<=20
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_reqs{endpoint:settle}  count>=19800
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:settle}  p(99)<300
+  PASS  http_req_failed  rate==0
+  http_reqs: 56190 (501.29700425368196/s)
+reconciliation after: OK (clean: true); saved 20261220T1728-T16-settle-storm.md
+
+SOME SCENARIOS FAILED
+time="2026-12-20T17:27:30Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

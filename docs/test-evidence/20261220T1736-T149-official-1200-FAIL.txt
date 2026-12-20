@@ -1,0 +1,20 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/r1200.sh
+timestamp: 2026-12-20T17:36:11.024Z
+commit:    b48e0f6
+exit code: 1
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== reserve-1000rps: rate 1200 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  iterations  count>=302940
+  FAIL  dropped_iterations  count<=360
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  FAIL  server_errors  count==0
+  FAIL  http_req_duration{endpoint:debit}  p(99)<300
+  FAIL  http_req_failed  rate==0
+  http_reqs: 358668 (1190.4662266886635/s)
+reconciliation after: OK (clean: true); saved 20261220T1730-T16-reserve-1000rps.md
+
+SOME SCENARIOS FAILED
+time="2026-12-20T17:36:01Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:debit}, http_req_duration{endpoint:reserve}, http_req_failed, server_errors' have been crossed"
