@@ -1053,3 +1053,22 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Discarded.** Changing the expiry job (the first suspicion, a burst at second 120 when holds start to expire, did not repeat, and the old expiry code stalls too); raising the shed threshold or the virtual users (would hide the stall); quoting the best run only.
 
 **Next step, not tried.** Run the load generator on another machine, so k6 does not share the CPU with the stack.
+
+## D168 - A reserve waits once per event counter; hold expiry is unchanged (2026-12-20, T127, lane A)
+
+**Decision.** `reserve_event_liability` inserts a counter row only when it does not exist (migration `1766016006000`). Lock order, the cap check under the row locks, the conditional update and everything about expiry stay as they were.
+
+**Cause, measured** (`node loadtest/expiring.ts --first reserve-1000rps --first-duration 3m --runs-apart 0 --measure <label>`: `hot-event` right behind the run that leaves the backlog, K = 8, fresh stack each time). The time of a `hot-event` reserve goes into waiting for its event counter. `INSERT ... ON CONFLICT DO NOTHING` of an existing row that another reserve was updating waited for that transaction to end (mean 7.6 ms), then the reserve queued again on `FOR UPDATE` (15.7 ms). Expiry shares no row with `hot-event` (other events, other players); it took one backend for about half of the window (535 holds/s, 23.5 ms per batch of 25).
+
+| hot-event reserve (one run each) | p99 ms | dropped (limit 60) | `reserve_event_liability` mean ms |
+|---|---|---|---|
+| before, holds expiring | 449.5 | 324 | 23.7 |
+| before, no hold expiring (`--ttl 3600`) | 1080.6 | 1365 | 13.9 |
+| after, holds expiring | 195 | 52 | 5.3 |
+| after, no hold expiring | 319.5 | 198 | 6.0 |
+
+**What this does and does not show.** The statement times fell as expected, and after the change the run that reproduces T127 passed every threshold. But the control without expiry failed before and after, and was worse than the run with expiry both times: on this machine, in use by the owner, run-to-run variation is larger than any effect of expiry, and expiry is not shown to be the cause. No `503` was seen in these four runs. The full `all` run on a quiet machine decides.
+
+**Release bound, unchanged.** `HOLD_TTL` + 5 s + backlog / drain rate. In the runs with expiry: p50 / max 35.2 / 47.2 s after the TTL before, 20.2 / 32.1 s after (backlogs of 13,448 and 8,866 due holds when the second run started).
+
+**Discarded.** Slowing or pausing expiry under load (holds held longer, and nothing shows expiry is the cause); a set-based `wallet_expire_holds` (larger change on the money path, same reason); raising K, the pool or the shed threshold.
