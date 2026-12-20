@@ -1,0 +1,74 @@
+// One-off measurement of T129 (not committed as a test): cost of the reserveId lock on a reserve.
+// Alternates the schema without (Down of the migration) and with (Up) the lock, on one database.
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import type { Pool } from 'pg';
+import { createPlayer } from './db/fixtures';
+import { createTestPool, useTestDatabase } from './db/test-database';
+import { reserve, reserveRequest, reserveServiceFor, selection } from './wallet/reserve-helpers';
+
+const db = useTestDatabase();
+const PER_ROUND = 800;
+const ROUNDS = 6;
+let pool: Pool;
+let sequence = 0;
+
+beforeAll(() => {
+  pool = createTestPool(db.url, 8);
+});
+afterAll(async () => {
+  await pool.end();
+});
+
+async function round(concurrency: number): Promise<{ times: number[]; wallMs: number }> {
+  const service = reserveServiceFor(pool);
+  const ids: string[] = [];
+  for (let i = 0; i < PER_ROUND; i += 1) {
+    sequence += 1;
+    ids.push(`m-${String(sequence)}`);
+    await createPlayer(db.pool, `m-${String(sequence)}`, 10_000n);
+  }
+  const times: number[] = [];
+  const started = performance.now();
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: concurrency }, async () => {
+      while (next < ids.length) {
+        const playerId = ids[next] as string;
+        next += 1;
+        const request = reserveRequest({ playerId, selections: [selection(`E-${playerId}`)] });
+        const at = performance.now();
+        const response = await reserve(service, request);
+        times.push(performance.now() - at);
+        expect(response.decision).toBe('ACCEPTED');
+      }
+    }),
+  );
+  return { times, wallMs: performance.now() - started };
+}
+
+it('measures reserve with and without the reserveId lock', async () => {
+  const file = path.join(__dirname, '../db/migrations/1766016007000_reserve-id-lock.sql');
+  const [up, down] = (await readFile(file, 'utf8')).split('-- Down Migration') as [string, string];
+  for (const concurrency of [1, 8]) {
+    const all: Record<string, number[]> = { without: [], with: [] };
+    const wall: Record<string, number> = { without: 0, with: 0 };
+    await round(concurrency); // warm-up
+    for (let i = 0; i < ROUNDS; i += 1) {
+      const variant = i % 2 === 0 ? 'without' : 'with';
+      await db.pool.query(variant === 'without' ? down : up);
+      const result = await round(concurrency);
+      all[variant]?.push(...result.times);
+      wall[variant] = (wall[variant] ?? 0) + result.wallMs;
+    }
+    for (const [variant, times] of Object.entries(all)) {
+      times.sort((a, b) => a - b);
+      const at = (q: number): string => (times[Math.floor(q * (times.length - 1))] ?? 0).toFixed(3);
+      const rate = ((times.length * 1000) / (wall[variant] ?? 1)).toFixed(0);
+      process.stdout.write(
+        `T129 concurrency=${String(concurrency)} ${variant} n=${String(times.length)} p50=${at(0.5)}ms p95=${at(0.95)}ms p99=${at(0.99)}ms rate=${rate}/s\n`,
+      );
+    }
+  }
+}, 600_000);

@@ -774,3 +774,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** the runner reads `docker ps` before each run and the note says what answered at the URL (stack with N replicas, one replica directly, not identified, remote); five quoted prompts in `AI.md`. Saved evidence not edited.
 - **Discarded:** assuming the stack from the port 8080; dropping the line.
 - **Verified:** `*-T130-report-target-red-FAIL.txt`, `*-T130-report-target-pass-pass.txt`, `*-T130-lint-runner-pass.txt` (the first lint run is kept as FAIL); quotes checked to be literal. Not run: a k6 run with the new note, the full workspace check.
+
+## 2026-12-20 - T129 (lane A): an early operation with another playerId must not slip past its reserve
+
+- Asked: reproduce the race an outside review read in the code, close it with a new migration and one lock order, measure the cost on reserve.
+- Kept: a transaction advisory lock on the reserveId taken first by reserve, debit, settle and cancel (D169); the function bodies unchanged, each entry point wraps them.
+- Discarded: a first version that wrapped `decide_reserve`, which broke the text patching of two naive test variants (`*-T129-test-api-FAIL.txt`); the wrapper moved to `wallet_reserve_core`.
+- Verified: red 12 of 12 then green (`*-T129-early-other-player-*`), all API tests, the rest of the workspace, typecheck, lint, quality, crash mid-batch, smoke of the production compose, `reserve-1000rps` at 300 req/s with reconciliation, cost A/B (`*-T129-lock-cost-*`). The first red run failed because PostgreSQL was stopped and its file was overwritten by the real red run of the same minute. Not run: `loadtest/run.ts all` at full rate.

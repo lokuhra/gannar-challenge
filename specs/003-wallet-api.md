@@ -35,6 +35,7 @@ Four idempotent operations that move simulated money correctly under concurrency
 - **Settle before reserve** (bet unknown): the event is stored in `inbox_events` (durable, committed before `202 PARKED`). When `reserve` for that `reserveId` is accepted, the inbox is drained in the same transaction chain and applied exactly once.
 - **Cancel before reserve:** a tombstone is stored durably and the cancel answers `202 PARKED` (operation `CANCEL`); the late `reserve` is rejected `ALREADY_CANCELLED` and moves no money.
 - **Debit before reserve:** parked like settle.
+- **Overlap with the reserve:** `reserve`, `debit`, `settle` and `cancel` of one `reserveId` are serialised by a lock on the `reserveId`, whatever `playerId` each request carries. An operation is therefore either seen by the reserve or sees its outcome; none is left parked or tombstoned behind a decided reserve (autonomous decision, see D169).
 - **Parked events whose reserve is rejected:** if the reserve that arrives later is **REJECTED** (or the bet never becomes payable), the parked debit/settle for that `reserveId` is moved to `dead_letters` with reason `RESERVE_REJECTED`, in the same transaction as the rejection. It is **never** applied: no charge, no payout on a rejected bet.
 - Inbox events not applicable after 24 h move to `dead_letter` and show in the back office.
 - **Parked event that does not fit its bet** (debit amount different from the stake, another `playerId`, WON payout above the potential payout): when the reserve is accepted it is moved to `dead_letters` with reason `INVALID_EVENT` and never applied (autonomous decision, see D105).
@@ -86,6 +87,7 @@ Provider calls carry `X-Provider-Key`. Rotated through env/secret file. Back off
 - **CA-6:** Settle before debit charges and pays exactly once; the late debit is a no-op - `apps/api/test/out-of-order/settle-before-debit.test.ts`
 - **CA-7:** Settle/debit before reserve is parked durably and applied exactly once when the reserve arrives; cancel-before-reserve rejects the reserve - `apps/api/test/out-of-order/parked.test.ts`
 - **CA-7b:** A parked settle (WON) or debit followed by a **rejected** reserve is dead-lettered and moves no money (balance and ledger unchanged, payout never credited) - `apps/api/test/out-of-order/parked-then-rejected.test.ts`
+- **CA-7c:** A debit, settle or cancel with another or an unknown `playerId` that overlaps its reserve is never left behind it: one that arrives during the reserve is refused `409`; one still being stored when the reserve arrives is drained (`INVALID_EVENT`) or rejects it (`ALREADY_CANCELLED`) - `apps/api/test/out-of-order/early-other-player.test.ts`
 - **CA-8:** Killing the process while it applies a 20,000 result batch loses and duplicates nothing after restart (reconciliation equals expected) - `loadtest/chaos/crash-mid-batch.test.ts`
 - **CA-9:** Invalid transitions return 409 and change nothing - `apps/api/test/wallet/state-machine.test.ts`
 - **CA-10:** Expiry releases the hold once, safe with concurrent jobs - `apps/api/test/wallet/expiry.test.ts`

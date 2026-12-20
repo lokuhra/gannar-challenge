@@ -1,0 +1,20 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/zz-t129-measure.test.ts
+timestamp: 2026-12-20T01:40:56.915Z
+commit:    1133e6c
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+T129 concurrency=1 without n=2400 p50=2.390ms p95=5.700ms p99=6.055ms rate=322/s
+T129 concurrency=1 with n=2400 p50=2.172ms p95=5.105ms p99=5.873ms rate=331/s
+T129 concurrency=8 without n=2400 p50=2.799ms p95=3.838ms p99=5.623ms rate=2701/s
+T129 concurrency=8 with n=2400 p50=2.787ms p95=3.610ms p99=5.367ms rate=2698/s
+ [32m✓[39m [30m[46m api [49m[39m test/zz-t129-measure.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 37702[2mms[22m[39m
+   [33m[2m✓[22m[39m measures reserve with and without the reserveId lock[33m 37363[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 01:40:18
+[2m   Duration [22m 38.55s[2m (tests 99%, transform 1%)[22m
+
