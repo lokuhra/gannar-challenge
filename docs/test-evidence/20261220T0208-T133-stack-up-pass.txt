@@ -1,0 +1,211 @@
+command:   docker compose -f infra/dev/docker-compose.stack.yml up -d --build --wait --wait-timeout 300
+timestamp: 2026-12-20T02:08:03.990Z
+commit:    adc258b
+exit code: 0
+------------------------------------------------------------
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.02kB done
+#1 DONE 0.0s
+
+#2 [init internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.20kB done
+#2 DONE 0.0s
+
+#3 [api-3 internal] load metadata for docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#3 DONE 0.0s
+
+#4 [api-2 internal] load .dockerignore
+#4 transferring context: 187B done
+#4 DONE 0.0s
+
+#5 [api-3 build  1/10] FROM docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#5 resolve docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#5 DONE 0.0s
+
+#6 [api-3 internal] load build context
+#6 transferring context: 20.09kB 0.0s done
+#6 transferring context: 20.09kB 0.0s done
+#6 DONE 0.0s
+
+#7 [api-1 build  4/10] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+#7 CACHED
+
+#8 [api-1 prod-deps 6/7] COPY packages/contracts/package.json packages/contracts/
+#8 CACHED
+
+#9 [api-1 prod-deps 5/7] COPY apps/api/package.json apps/api/
+#9 CACHED
+
+#10 [api-1 build  5/10] COPY apps/api/package.json apps/api/
+#10 CACHED
+
+#11 [api-1 build  8/10] COPY packages/contracts packages/contracts
+#11 CACHED
+
+#12 [api-1 build  6/10] COPY packages/contracts/package.json packages/contracts/
+#12 CACHED
+
+#13 [api-1 build 10/10] RUN pnpm --filter contracts build && pnpm --filter api build
+#13 CACHED
+
+#14 [api-1 build  7/10] RUN pnpm install --frozen-lockfile --filter api...
+#14 CACHED
+
+#15 [api-1 build  2/10] RUN npm install -g pnpm@10.6.4
+#15 CACHED
+
+#16 [api-1 runtime  6/11] COPY --from=build --chown=node:node /work/apps/api/dist ./apps/api/dist
+#16 CACHED
+
+#17 [api-1 prod-deps 4/7] COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
+#17 CACHED
+
+#18 [api-1 runtime  2/11] WORKDIR /app
+#18 CACHED
+
+#19 [api-1 build  3/10] WORKDIR /work
+#19 CACHED
+
+#20 [api-1 runtime  5/11] COPY --from=prod-deps --chown=node:node /work/packages/contracts/node_modules ./packages/contracts/node_modules
+#20 CACHED
+
+#21 [api-1 build  9/10] COPY apps/api apps/api
+#21 CACHED
+
+#22 [api-1 runtime  3/11] COPY --from=prod-deps --chown=node:node /work/node_modules ./node_modules
+#22 CACHED
+
+#23 [api-1 prod-deps 7/7] RUN pnpm install --frozen-lockfile --prod --filter api...
+#23 CACHED
+
+#24 [api-1 runtime 10/11] COPY --chown=node:node apps/api/db/migrations ./apps/api/db/migrations
+#24 CACHED
+
+#25 [api-1 runtime  4/11] COPY --from=prod-deps --chown=node:node /work/apps/api/node_modules ./apps/api/node_modules
+#25 CACHED
+
+#26 [api-1 runtime  7/11] COPY --from=build --chown=node:node /work/packages/contracts/dist ./packages/contracts/dist
+#26 CACHED
+
+#27 [api-1 runtime  8/11] COPY --chown=node:node packages/contracts/package.json ./packages/contracts/
+#27 CACHED
+
+#28 [api-1 runtime  9/11] COPY --chown=node:node apps/api/package.json ./apps/api/
+#28 CACHED
+
+#29 [init runtime 11/11] WORKDIR /app/apps/api
+#29 CACHED
+
+#30 [api-3] exporting to image
+#30 exporting layers 0.0s done
+#30 exporting manifest sha256:aeed42801936665a493c6f63e700cd72e684562a54458b7e7dce085cc330f778 done
+#30 exporting config sha256:2e340ef8092be2c800ad41c6ce9e433b24dbcea0f19bafac0cb7fe2d8af6deb6
+#30 exporting config sha256:2e340ef8092be2c800ad41c6ce9e433b24dbcea0f19bafac0cb7fe2d8af6deb6 done
+#30 exporting attestation manifest sha256:3647601ca9d902a3449eb28e80f324d60fd5cbec24bdfc1ea2cf9e83c2ba4f8b 0.0s done
+#30 exporting manifest list sha256:34fec14d6c4f9df6b56ac916003079cc0c5db266e617609da7582f4dcb2717fa 0.0s done
+#30 naming to docker.io/library/gannar-api:stack
+#30 naming to docker.io/library/gannar-api:stack done
+#30 unpacking to docker.io/library/gannar-api:stack 0.0s done
+#30 DONE 0.2s
+
+#31 [api-2] exporting to image
+#31 exporting layers done
+#31 exporting manifest sha256:6a33c31ed401519f7fede83e87a2b51cfff43eeea3597a3e9ec24fbd22a818ea 0.0s done
+#31 exporting config sha256:0974b6efe63ed4dcbb57a8ace65743755c36e564370198e3de29faa4b285c0e0 0.0s done
+#31 exporting attestation manifest sha256:e7ce7a3b5c8d647b6dbbe4c8d1ff73a64168a1b4190a7a1028eb24e0d39b780c 0.0s done
+#31 exporting manifest list sha256:079bc6626f0155389a41885af2dbf76f7a46e5e871d7e514b12b486b0679b848 0.0s done
+#31 naming to docker.io/library/gannar-api:stack done
+#31 unpacking to docker.io/library/gannar-api:stack 0.0s done
+#31 DONE 0.2s
+
+#32 [init] exporting to image
+#32 exporting layers 0.0s done
+#32 exporting manifest sha256:deedaee229d36d6bd2499fc60514ddd139acf5791d2519ef49ddef426788c121 0.0s done
+#32 exporting config sha256:4fd2639b7882fbab7288327f7b3edcbeeaea5d31b47aba526cdc774d9cc12953 0.0s done
+#32 exporting attestation manifest sha256:203621314c15cd5716eb9bb4b73f09efaf3274628f645ac6816da59d7a240d48 0.0s done
+#32 exporting manifest list sha256:a9c0837c0d3279478a5c31c3bab2a6a3fac44c1796634d39694ae9337ee1d0c5 0.0s done
+#32 naming to docker.io/library/gannar-api:stack done
+#32 unpacking to docker.io/library/gannar-api:stack 0.0s done
+#32 DONE 0.2s
+
+#33 [api-1] exporting to image
+#33 exporting layers 0.0s done
+#33 exporting manifest sha256:bdefde778ea6a8d1ba416f3d036ce30aca24a3d3f2746f417d1e4d46561eedc3 0.0s done
+#33 exporting config sha256:56271b5f2f70fbace04a49cab4e11ca650107a933d77ea261e094eca42d528b9 0.0s done
+#33 exporting attestation manifest sha256:85c0185905f55ea4b8b29edf552f37a14e19d8aefcc91128f0dd7cd9fa217bef 0.0s done
+#33 exporting manifest list sha256:0c9937364bb05e1b1befa461d3294150f8ed388b785e4b47cd8e7d4eaba3f548 0.0s done
+#33 naming to docker.io/library/gannar-api:stack done
+#33 unpacking to docker.io/library/gannar-api:stack 0.0s done
+#33 DONE 0.3s
+
+#34 [api-3] resolving provenance for metadata file
+#34 DONE 0.1s
+
+#35 [api-2] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [init] resolving provenance for metadata file
+#36 DONE 0.1s
+
+#37 [api-1] resolving provenance for metadata file
+#37 DONE 0.0s
+ Image gannar-api:stack Building 
+ Image gannar-api:stack Building 
+ Image gannar-api:stack Building 
+ Image gannar-api:stack Building 
+ Image gannar-api:stack Built 
+ Image gannar-api:stack Built 
+ Image gannar-api:stack Built 
+ Image gannar-api:stack Built 
+ Network gannar-stack_stack Creating 
+ Volume gannar-stack_postgres-data Creating 
+ Volume gannar-stack_postgres-data Creating 
+ Network gannar-stack_stack Creating 
+ Volume gannar-stack_postgres-data Created 
+ Volume gannar-stack_postgres-data Created 
+ Network gannar-stack_stack Created 
+ Network gannar-stack_stack Created 
+ Container gannar-stack-postgres-1 Creating 
+ Container gannar-stack-postgres-1 Created 
+ Container gannar-stack-init-1 Creating 
+ Container gannar-stack-init-1 Created 
+ Container gannar-stack-api-2-1 Creating 
+ Container gannar-stack-api-1-1 Creating 
+ Container gannar-stack-api-3-1 Creating 
+ Container gannar-stack-api-1-1 Created 
+ Container gannar-stack-api-3-1 Created 
+ Container gannar-stack-api-2-1 Created 
+ Container gannar-stack-caddy-1 Creating 
+ Container gannar-stack-caddy-1 Created 
+ Container gannar-stack-postgres-1 Starting 
+ Container gannar-stack-postgres-1 Started 
+ Container gannar-stack-postgres-1 Waiting 
+ Container gannar-stack-postgres-1 Healthy 
+ Container gannar-stack-init-1 Starting 
+ Container gannar-stack-init-1 Started 
+ Container gannar-stack-init-1 Waiting 
+ Container gannar-stack-init-1 Waiting 
+ Container gannar-stack-init-1 Waiting 
+ Container gannar-stack-init-1 Exited 
+ Container gannar-stack-init-1 Exited 
+ Container gannar-stack-api-1-1 Starting 
+ Container gannar-stack-api-3-1 Starting 
+ Container gannar-stack-init-1 Exited 
+ Container gannar-stack-api-2-1 Starting 
+ Container gannar-stack-api-1-1 Started 
+ Container gannar-stack-api-3-1 Started 
+ Container gannar-stack-api-2-1 Started 
+ Container gannar-stack-caddy-1 Starting 
+ Container gannar-stack-caddy-1 Started 
+ Container gannar-stack-api-1-1 Waiting 
+ Container gannar-stack-api-2-1 Waiting 
+ Container gannar-stack-caddy-1 Waiting 
+ Container gannar-stack-init-1 Waiting 
+ Container gannar-stack-api-3-1 Waiting 
+ Container gannar-stack-postgres-1 Waiting 
+ Container gannar-stack-init-1 Exited 
+ Container gannar-stack-postgres-1 Healthy 
+ Container gannar-stack-caddy-1 Healthy 
+ Container gannar-stack-api-1-1 Healthy 
+ Container gannar-stack-api-3-1 Healthy 
+ Container gannar-stack-api-2-1 Healthy 

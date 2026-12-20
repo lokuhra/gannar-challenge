@@ -1,0 +1,66 @@
+command:   scripts\pnpm.cmd --filter api test test/out-of-order/closing-lock-order.test.ts
+timestamp: 2026-12-20T01:58:39.021Z
+commit:    adc258b
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/out-of-order/closing-lock-order.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/out-of-order/closing-lock-order.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 391[2mms[22m[39m
+   [31m❯[39m CA-7c: the reserveId lock is taken before the player closing lock [2m(2)[22m
+[31m     [31m×[31m by a reserve on a demo event[39m[32m 50[2mms[22m[39m
+[31m     [31m×[31m by a settle[39m[32m 23[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 01:58:37
+[2m   Duration [22m 1.31s[2m (tests 39%, transform 37%, import 13%, setup 11%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/out-of-order/closing-lock-order.test.ts`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/closing-lock-order.test.ts[2m > [22mCA-7c: the reserveId lock is taken before the player closing lock[2m > [22mby a reserve on a demo event
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/out-of-order/closing-lock-order.test.ts:[2m80:20[22m[39m
+    [90m 78|[39m     )[33m;[39m
+    [90m 79|[39m
+    [90m 80|[39m     [34mexpect[39m(isFree)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 81|[39m   })[33m;[39m
+    [90m 82|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/out-of-order/closing-lock-order.test.ts[2m > [22mCA-7c: the reserveId lock is taken before the player closing lock[2m > [22mby a settle
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m test/out-of-order/closing-lock-order.test.ts:[2m92:20[22m[39m
+    [90m 90|[39m     )[33m;[39m
+    [90m 91|[39m
+    [90m 92|[39m     [34mexpect[39m(isFree)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 93|[39m   })[33m;[39m
+    [90m 94|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

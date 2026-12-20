@@ -1,0 +1,96 @@
+command:   scripts\pnpm.cmd --filter api test test/db/function-grants.test.ts
+timestamp: 2026-12-20T01:58:12.335Z
+commit:    adc258b
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run test/db/function-grants.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/db/function-grants.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 337[2mms[22m[39m
+   [31m❯[39m who may execute the functions of the schema [2m(3)[22m
+[31m     [31m×[31m the back-office role executes only the two helpers its screens need[39m[32m 16[2mms[22m[39m
+     [32m✓[39m the player role executes everything but the migrator-only helpers[32m 2[2mms[22m[39m
+[31m     [31m×[31m a function created by a later migration is closed to the back office, open to the app[39m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 01:58:10
+[2m   Duration [22m 1.02s[2m (tests 46%, transform 36%, setup 13%, import 4%, worker 1%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run test/db/function-grants.test.ts`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/function-grants.test.ts[2m > [22mwho may execute the functions of the schema[2m > [22mthe back-office role executes only the two helpers its screens need
+[31m[1mAssertionError[22m: expected [ 'api_instances_connected', …(13) ] to deeply equal [ 'api_instances_connected', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "api_instances_connected",[22m
+[31m+   "bet_event_instance",[39m
+[31m+   "demo_match_minute",[39m
+[31m+   "demo_price_is_stale",[39m
+[31m+   "demo_topup",[39m
+[31m+   "lock_reserve_id",[39m
+[2m    "money_minor_of",[22m
+[31m+   "prefixture_event_instance",[39m
+[31m+   "prelive_event_instance",[39m
+[31m+   "wallet_cancel",[39m
+[31m+   "wallet_debit",[39m
+[31m+   "wallet_reserve",[39m
+[31m+   "wallet_reserve_core",[39m
+[31m+   "wallet_settle",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/db/function-grants.test.ts:[2m33:61[22m[39m
+    [90m 31|[39m [34mdescribe[39m([32m'who may execute the functions of the schema'[39m[33m,[39m () [33m=>[39m {
+    [90m 32|[39m   it('the back-office role executes only the two helpers its screens n…
+    [90m 33|[39m     expect(await functionsWhere('gannar_backoffice', true)).toEqual(BA…
+    [90m   |[39m                                                             [31m^[39m
+    [90m 34|[39m   })[33m;[39m
+    [90m 35|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/db/function-grants.test.ts[2m > [22mwho may execute the functions of the schema[2m > [22ma function created by a later migration is closed to the back office, open to the app
+[31m[1mAssertionError[22m: expected [ 'a_function_added_later', …(14) ] to deeply equal [ 'api_instances_connected', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   "a_function_added_later",[39m
+[2m    "api_instances_connected",[22m
+[31m+   "bet_event_instance",[39m
+[31m+   "demo_match_minute",[39m
+[31m+   "demo_price_is_stale",[39m
+[31m+   "demo_topup",[39m
+[31m+   "lock_reserve_id",[39m
+[2m    "money_minor_of",[22m
+[31m+   "prefixture_event_instance",[39m
+[31m+   "prelive_event_instance",[39m
+[31m+   "wallet_cancel",[39m
+[31m+   "wallet_debit",[39m
+[31m+   "wallet_reserve",[39m
+[31m+   "wallet_reserve_core",[39m
+[31m+   "wallet_settle",[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/db/function-grants.test.ts:[2m45:63[22m[39m
+    [90m 43|[39m     )[33m;[39m
+    [90m 44|[39m     [35mtry[39m {
+    [90m 45|[39m       expect(await functionsWhere('gannar_backoffice', true)).toEqual(…
+    [90m   |[39m                                                               [31m^[39m
+    [90m 46|[39m       expect(await functionsWhere('gannar_app', true)).toContain('a_fu…
+    [90m 47|[39m     } [35mfinally[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
