@@ -5,7 +5,7 @@ import { DateTimeSchema, PlayerIdSchema, UuidSchema } from './primitives';
 /** Daily net loss limit of a LOW player when a rule set does not name one (spec 002, D171). */
 export const DEFAULT_DAILY_NET_LOSS = '25000.00';
 
-export const LimitValueSchema =z.strictObject({
+export const LimitValueSchema = z.strictObject({
   /** Money or count as decimal string. */
   base: z.string(),
   /** Optional lower value for bets with a live selection. */

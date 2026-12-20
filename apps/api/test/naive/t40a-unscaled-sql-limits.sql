@@ -1,12 +1,14 @@
 -- Up Migration
 -- Naive T40a (item 5): decide_reserve ignores the level and the shard count for the limits only SQL
 -- applies (max payout, velocity, event liability): an unscaled max payout, an unscaled velocity cap
--- and the whole unscaled event cap on every shard. Generated from 1766016000200_wallet-reserve.sql
--- with those three lines changed; nothing else differs.
+-- and the whole unscaled event cap on every shard. Copy of decide_reserve of
+-- 1766016009000_daily-loss-limit.sql with those three lines changed; nothing else differs.
 -- Run: node scripts/evidence.ts T40a level-scaling-naive-red -- scripts\pnpm.cmd --filter api exec vitest run test/risk/hard-limits.test.ts
 CREATE OR REPLACE FUNCTION decide_reserve(p_request jsonb) RETURNS jsonb
 LANGUAGE plpgsql AS $$
 DECLARE
+  -- The default for rule sets published before the limit existed (contracts DEFAULT_DAILY_NET_LOSS).
+  c_default_daily_loss constant text := '25000.00';
   v_started     timestamptz := clock_timestamp();
   v_reserve_id  text := p_request ->> 'reserveId';
   v_player_id   text := p_request ->> 'playerId';
@@ -27,6 +29,7 @@ DECLARE
   v_level       risk_level := 'LOW';
   v_multiplier  numeric;
   v_limit       bigint;
+  v_loss        bigint;
   v_count       bigint;
   v_shards      integer;
   v_shard       smallint := 0;
@@ -71,6 +74,7 @@ BEGIN
     v_balance_before := balance_json(v_player_id, v_currency, 0, 0);
   ELSE
     v_balance_before := balance_json(v_player_id, v_wallet.currency, v_wallet.balance, v_wallet.held);
+    -- Read once: every limit below and the stored decision use this level.
     SELECT coalesce(override_level, level) INTO v_level FROM player_risk WHERE player_id = v_player_id;
     v_level := coalesce(v_level, 'LOW');
 
@@ -119,6 +123,17 @@ BEGIN
         WHERE player_id = v_player_id AND created_at > now() - interval '10 seconds';
       v_checks := v_checks || limit_check('VELOCITY_LIMIT', v_count::text, v_limit::text, v_count <= v_limit);
       IF v_count > v_limit THEN v_reasons := v_reasons || 'VELOCITY_LIMIT'::text; END IF;
+
+      -- Daily net loss (D171). The day is read after the lock, so it never goes back between two
+      -- reserves of one player.
+      v_limit := floor(money_minor_of(coalesce(rule_limit(v_rules, 'dailyNetLoss', v_is_live), c_default_daily_loss))
+                       * v_multiplier)::bigint;
+      SELECT net INTO v_loss FROM player_daily_loss
+        WHERE player_id = v_player_id AND day = (clock_timestamp() AT TIME ZONE 'UTC')::date;
+      v_loss := coalesce(v_loss, 0) + v_wallet.held + v_stake;
+      v_checks := v_checks || limit_check('DAILY_LOSS_LIMIT', money_text(greatest(v_loss, 0)), money_text(v_limit),
+        v_loss <= v_limit);
+      IF v_loss > v_limit THEN v_reasons := v_reasons || 'DAILY_LOSS_LIMIT'::text; END IF;
 
       -- Event liability last, and only when everything else passed: its counters are shared by
       -- every player, so a bet that is rejected anyway never locks or touches them.

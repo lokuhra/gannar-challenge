@@ -13,17 +13,9 @@
 -- then delete the copy.
 DO $naive$
 DECLARE
-  -- Since T135 the decision body is wrapped by the daily loss check, which locks the wallet first:
-  -- both locks go, or the wrapper would still serialise the player.
-  v_wrapper text := pg_get_functiondef('decide_reserve(jsonb)'::regprocedure);
-  v_source  text := pg_get_functiondef('decide_reserve_before_daily_loss(jsonb)'::regprocedure);
+  v_source  text := pg_get_functiondef('decide_reserve(jsonb)'::regprocedure);
   v_naive   text;
 BEGIN
-  v_naive := replace(v_wrapper, 'WHERE player_id = v_player FOR UPDATE;', 'WHERE player_id = v_player;');
-  IF v_naive = v_wrapper THEN
-    RAISE EXCEPTION 'naive variant: wallet lock statement not found in decide_reserve';
-  END IF;
-  EXECUTE v_naive;
   v_naive := replace(v_source,
     'SELECT * INTO v_wallet FROM wallets WHERE player_id = v_player_id FOR UPDATE;',
     'SELECT * INTO v_wallet FROM wallets WHERE player_id = v_player_id; PERFORM pg_sleep(0.002);');

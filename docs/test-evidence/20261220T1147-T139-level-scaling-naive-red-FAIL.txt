@@ -1,0 +1,171 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/risk/hard-limits.test.ts
+timestamp: 2026-12-20T11:47:58.192Z
+commit:    e8f37b6
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m29 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 684[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: stake and payout caps (rule set v1, level LOW) [2m(3)[22m
+     [32m✓[39m STAKE_BELOW_MIN: 0.10 passes, 0.09 rejects[32m 26[2mms[22m[39m
+     [32m✓[39m STAKE_ABOVE_MAX: 500.00 passes, 500.01 rejects; live bets cap at 250.00[32m 22[2mms[22m[39m
+     [32m✓[39m PAYOUT_ABOVE_MAX: 50,000.00 passes, 50,000.01 rejects[32m 9[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: wallet and liability caps (rule set v1, level LOW) [2m(3)[22m
+     [32m✓[39m INSUFFICIENT_FUNDS: stake equal to available passes, one cent more rejects[32m 8[2mms[22m[39m
+     [32m✓[39m PLAYER_EXPOSURE_LIMIT: open net liability exactly at 100,000.00 passes, one cent more rejects[32m 11[2mms[22m[39m
+     [32m✓[39m EVENT_LIABILITY_LIMIT: event net liability exactly at 2,000,000.00 passes, one cent more rejects[32m 10[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: velocity and selections [2m(4)[22m
+     [32m✓[39m VELOCITY_LIMIT: the 20th bet in 10 s passes, the 21st rejects[32m 56[2mms[22m[39m
+     [32m✓[39m TOO_MANY_SELECTIONS: 10 selections pass, 11 reject[32m 9[2mms[22m[39m
+     [32m✓[39m ODDS_OUT_OF_RANGE: 1.01 and 1000.00 pass, 1.00 and 1000.01 reject[32m 17[2mms[22m[39m
+     [32m✓[39m PAYOUT_MISMATCH: one cent off passes, two cents off rejects (both directions)[32m 17[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: bet structure and player state [2m(4)[22m
+     [32m✓[39m CURRENCY_MISMATCH: a currency other than the wallet one rejects[32m 8[2mms[22m[39m
+     [32m✓[39m DUPLICATE_SELECTION: same event and market twice rejects; same event, other market is SAME_EVENT_LEGS (T47a)[32m 8[2mms[22m[39m
+     [32m✓[39m PLAYER_BLOCKED: a stored BLOCKED level or a BLOCKED override rejects[32m 10[2mms[22m[39m
+     [32m✓[39m an override below the stored level wins (effective level = override)[32m 6[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: the stored level scales the money limits [2m(3)[22m
+     [32m✓[39m MEDIUM (x0.5): max stake 250.00 passes, 250.01 rejects[32m 8[2mms[22m[39m
+     [32m✓[39m HIGH (x0.2): max stake 100.00 passes, 100.01 rejects; the decision reports the level[32m 8[2mms[22m[39m
+     [32m✓[39m HIGH (x0.2): player exposure cap is 20,000.00[32m 6[2mms[22m[39m
+   [31m❯[39m spec 002 CA-1: level scaling of maxPayout and velocity inside SQL [2m(4)[22m
+[31m     [31m×[31m MEDIUM (x0.5): max payout 25,000.00 passes, 25,000.01 rejects[39m[32m 13[2mms[22m[39m
+[31m     [31m×[31m HIGH (x0.2): max payout 10,000.00 passes, 10,000.01 rejects[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m MEDIUM: velocity cap is floor(20 x multiplier) = 10 bets in 10 s[39m[32m 34[2mms[22m[39m
+[31m     [31m×[31m HIGH: velocity cap is floor(20 x multiplier) = 4 bets in 10 s[39m[32m 17[2mms[22m[39m
+   [31m❯[39m spec 002 CA-1/CA-3: event liability per shard is floor(cap x multiplier / K) [2m(3)[22m
+[31m     [31m×[31m LOW: the shard cap is 50000000n cents; one cent of room short rejects[39m[32m 9[2mms[22m[39m
+[31m     [31m×[31m MEDIUM: the shard cap is 25000000n cents; one cent of room short rejects[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m HIGH: the shard cap is 10000000n cents; one cent of room short rejects[39m[32m 8[2mms[22m[39m
+   [32m✓[39m spec 002 CA-1: a multi-event bet with only one event at its cap [2m(2)[22m
+     [32m✓[39m one cent short on one event: rejected, and the other event is not charged[32m 6[2mms[22m[39m
+     [32m✓[39m exactly at the cap on one event: accepted, and both events are charged once[32m 6[2mms[22m[39m
+   [32m✓[39m pure checks (no database) [2m(3)[22m
+     [32m✓[39m passes a well-formed bet and reports every pure check as passed[32m 0[2mms[22m[39m
+     [32m✓[39m rejects a declared payout below the stake even inside the one-cent tolerance[32m 0[2mms[22m[39m
+     [32m✓[39m reports each reason once even when several selections break it[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m22 passed[39m[22m[90m (29)[39m
+[2m   Start at [22m 11:47:56
+[2m   Duration [22m 1.53s[2m (tests 54%, transform 27%, import 10%, setup 8%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/risk/hard-limits.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: level scaling of maxPayout and velocity inside SQL[2m > [22mMEDIUM (x0.5): max payout 25,000.00 passes, 25,000.01 rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PAYOUT_ABOVE_MAX' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PAYOUT_ABOVE_MAX",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m212:7[22m[39m
+    [90m210|[39m         potentialPayout[33m:[39m [32m'25000.01'[39m[33m,[39m
+    [90m211|[39m       })[33m,[39m
+    [90m212|[39m     )[33m.[39m[34mtoEqual[39m([[32m'PAYOUT_ABOVE_MAX'[39m])[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m213|[39m   })[33m;[39m
+    [90m214|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: level scaling of maxPayout and velocity inside SQL[2m > [22mHIGH (x0.2): max payout 10,000.00 passes, 10,000.01 rejects
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'PAYOUT_ABOVE_MAX' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "PAYOUT_ABOVE_MAX",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m227:7[22m[39m
+    [90m225|[39m         potentialPayout[33m:[39m [32m'10000.01'[39m[33m,[39m
+    [90m226|[39m       })[33m,[39m
+    [90m227|[39m     )[33m.[39m[34mtoEqual[39m([[32m'PAYOUT_ABOVE_MAX'[39m])[33m;[39m
+    [90m   |[39m       [31m^[39m
+    [90m228|[39m   })[33m;[39m
+    [90m229|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: level scaling of maxPayout and velocity inside SQL[2m > [22mMEDIUM: velocity cap is floor(20 x multiplier) = 10 bets in 10 s
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1: level scaling of maxPayout and velocity inside SQL[2m > [22mHIGH: velocity cap is floor(20 x multiplier) = 4 bets in 10 s
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'VELOCITY_LIMIT' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "VELOCITY_LIMIT",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m241:61[22m[39m
+    [90m239|[39m         expect(await reasonsFor({ playerId, stake: '0.10' }), `bet ${S…
+    [90m240|[39m       }
+    [90m241|[39m       expect(await reasonsFor({ playerId, stake: '0.10' })).toEqual(['…
+    [90m   |[39m                                                             [31m^[39m
+    [90m242|[39m     }[33m,[39m
+    [90m243|[39m   )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1/CA-3: event liability per shard is floor(cap x multiplier / K)[2m > [22mLOW: the shard cap is 50000000n cents; one cent of room short rejects
+[31m[1mAssertionError[22m: expected '2000000.00' to be '500000.00' // Object.is equality[39m
+
+Expected: [32m"[7m5[27m00000.00"[39m
+Received: [31m"[7m20[27m00000.00"[39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m311:50[22m[39m
+    [90m309|[39m       [34mexpect[39m(([35mawait[39m [34mreserve[39m(service[33m,[39m fits))[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m310|[39m       [34mexpect[39m([35mawait[39m [34mliabilityOf[39m([32m`HL-K-[39m[36m${[39mlevel[36m}[39m[32m-A`[39m))[33m.[39m[34mtoBe[39m(shardCap)[33m;[39m
+    [90m311|[39m       [34mexpect[39m([35mawait[39m [34meventLimitOf[39m(fits[33m.[39mreserveId))[33m.[39m[34mtoBe[39m(shardCapText)[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m312|[39m       expect((await reserve(service, short)).reasonCodes).toEqual(['EV…
+    [90m313|[39m       expect(await liabilityOf(`HL-K-${level}-B`)).toBe(shardCap - 999…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1/CA-3: event liability per shard is floor(cap x multiplier / K)[2m > [22mMEDIUM: the shard cap is 25000000n cents; one cent of room short rejects
+[31m[1mAssertionError[22m: expected '2000000.00' to be '250000.00' // Object.is equality[39m
+
+Expected: [32m"2[7m5[27m0000.00"[39m
+Received: [31m"2[7m00[27m0000.00"[39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m311:50[22m[39m
+    [90m309|[39m       [34mexpect[39m(([35mawait[39m [34mreserve[39m(service[33m,[39m fits))[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m310|[39m       [34mexpect[39m([35mawait[39m [34mliabilityOf[39m([32m`HL-K-[39m[36m${[39mlevel[36m}[39m[32m-A`[39m))[33m.[39m[34mtoBe[39m(shardCap)[33m;[39m
+    [90m311|[39m       [34mexpect[39m([35mawait[39m [34meventLimitOf[39m(fits[33m.[39mreserveId))[33m.[39m[34mtoBe[39m(shardCapText)[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m312|[39m       expect((await reserve(service, short)).reasonCodes).toEqual(['EV…
+    [90m313|[39m       expect(await liabilityOf(`HL-K-${level}-B`)).toBe(shardCap - 999…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/risk/hard-limits.test.ts[2m > [22mspec 002 CA-1/CA-3: event liability per shard is floor(cap x multiplier / K)[2m > [22mHIGH: the shard cap is 10000000n cents; one cent of room short rejects
+[31m[1mAssertionError[22m: expected '2000000.00' to be '100000.00' // Object.is equality[39m
+
+Expected: [32m"[7m1[27m00000.00"[39m
+Received: [31m"[7m20[27m00000.00"[39m
+
+[36m [2m❯[22m test/risk/hard-limits.test.ts:[2m311:50[22m[39m
+    [90m309|[39m       [34mexpect[39m(([35mawait[39m [34mreserve[39m(service[33m,[39m fits))[33m.[39mreasonCodes)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m310|[39m       [34mexpect[39m([35mawait[39m [34mliabilityOf[39m([32m`HL-K-[39m[36m${[39mlevel[36m}[39m[32m-A`[39m))[33m.[39m[34mtoBe[39m(shardCap)[33m;[39m
+    [90m311|[39m       [34mexpect[39m([35mawait[39m [34meventLimitOf[39m(fits[33m.[39mreserveId))[33m.[39m[34mtoBe[39m(shardCapText)[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m312|[39m       expect((await reserve(service, short)).reasonCodes).toEqual(['EV…
+    [90m313|[39m       expect(await liabilityOf(`HL-K-${level}-B`)).toBe(shardCap - 999…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+

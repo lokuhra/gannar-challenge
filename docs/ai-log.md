@@ -828,3 +828,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the clock of the Docker VM for everything; read-only samplers (psql `\watch`, one container reading `/proc` and the cgroups, `/metrics` of the replicas, the server log); parsing and correlation as pure functions with unit tests; the figures of the 2 s before each episode kept apart, so causes can be told from effects.
 - Discarded: `docker stats` (too slow for one sample a second); turning on autovacuum or lock logging in the server (a change of settings); naming a cause from a low-rate trial.
 - Verified: red first (`*-T138-unit-red-FAIL.txt`), `*-T138-unit-pass.txt` (the earlier `*-T138-unit-FAIL.txt` are lint and format), `*-T138-low-rate-trial-pass.txt` at 50 req/s (the first one with `--slow-ms 15` to exercise the comparison; it says nothing about the stalls). Not run at full rate.
+
+## T139 - Findings of the daily loss limit review (2026-12-20, lane A)
+
+- Asked: read the level once, cover the backfill, out-of-order, replay and midnight cases, move the check after the operations key if atomicity allows, and fix two nits.
+- Kept: the check inside `decide_reserve` (D172), which solves the double read and the wallet queue at once; the counter's day taken from the ledger row.
+- Discarded: `FOR SHARE` on `player_risk`; handing the level from the wrapper to the old body.
+- Verified: red first (`*-T139-races-red-FAIL.txt`: both level races accepted the bet, the replay waited for the wallet, the straddle was filed under one day); the out-of-order, replay and backfill tests passed from the start (coverage only). `*-T139-races-pass.txt`; the naive variants still fail (`*-T139-daily-loss-naive-red-FAIL.txt`, `*-T139-level-scaling-naive-red-FAIL.txt`); `*-T139-full-*`, `*-T139-lint-*`, `*-T139-smoke-prod-*`, `*-T139-crash-mid-batch-*`.

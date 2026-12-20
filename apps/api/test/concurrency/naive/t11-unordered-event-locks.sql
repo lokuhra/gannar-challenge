@@ -13,7 +13,7 @@
 -- then delete the copy.
 DO $naive$
 DECLARE
-  v_source text := pg_get_functiondef('decide_reserve_before_daily_loss(jsonb)'::regprocedure);
+  v_source text := pg_get_functiondef('decide_reserve(jsonb)'::regprocedure);
   v_naive  text;
 BEGIN
   v_naive := replace(v_source, 'array_agg(DISTINCT event_id ORDER BY event_id)', 'array_agg(event_id)');

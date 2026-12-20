@@ -46,7 +46,8 @@ net loss of today = stakes charged today + stakes on hold - payouts received tod
 rejected when       net loss of today + stake of the new bet > floor(limit x level multiplier)
 ```
 
-- **Today** is the UTC calendar day of the database clock, read after the wallet lock.
+- **Today** is the UTC calendar day of the database clock, read after the wallet lock. A movement belongs to the day of its ledger row, also when its transaction started before midnight and finished after it (autonomous decision, see D172).
+- **One level per decision**: the limit uses the same reading of the player's level as every other limit and as the stored decision.
 - **Exactly at the limit is accepted.** A winning day makes the net loss negative, which leaves more room than the limit.
 - **Charged today**: every debit made today. **On hold**: every open hold, whatever day it was reserved (it can still be charged).
 - **Payouts received today**: the payout of every `WON` settle applied today, the stake inside it included, also for a bet charged on an earlier day (late settle).
