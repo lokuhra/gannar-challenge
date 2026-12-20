@@ -1,0 +1,80 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/rules/legacy-audit.test.ts
+timestamp: 2026-12-20T22:55:24.564Z
+commit:    261c3ba
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 394[2mms[22m[39m
+   [31m❯[39m the rule change history [2m(3)[22m
+[31m     [31m×[31m lists a row whose diff is a JSON Patch, as the deployed sharding script wrote it[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m lists rows whose diff entries lack before or after, or are not an array[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m is written in the contract format by the sharding script itself[39m[32m 21[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m   Start at [22m 22:55:22
+[2m   Duration [22m 1.23s[2m (tests 44%, transform 36%, setup 16%, import 3%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/rules/legacy-audit.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts[2m > [22mthe rule change history[2m > [22mlists a row whose diff is a JSON Patch, as the deployed sharding script wrote it
+[31m[1merror[22m: insert or update on table "rule_audit" violates foreign key constraint "rule_audit_to_version_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m insertDiff test/rules/legacy-audit.test.ts:[2m14:3[22m[39m
+    [90m 12|[39m
+    [90m 13|[39m async function insertDiff(diff: unknown, reason: string): Promise<void…
+    [90m 14|[39m   [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 15|[39m     `INSERT INTO rule_audit (kind, actor, reason, from_version, to_ver…
+    [90m 16|[39m      VALUES ('RULESET_PUBLISHED', 'system', $1, 1, 2, $2::jsonb)`[39m[33m,[39m
+[90m [2m❯[22m test/rules/legacy-audit.test.ts:[2m29:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts[2m > [22mthe rule change history[2m > [22mlists rows whose diff entries lack before or after, or are not an array
+[31m[1merror[22m: insert or update on table "rule_audit" violates foreign key constraint "rule_audit_to_version_fkey"[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:[2m45:11[22m[39m
+[36m [2m❯[22m insertDiff test/rules/legacy-audit.test.ts:[2m14:3[22m[39m
+    [90m 12|[39m
+    [90m 13|[39m async function insertDiff(diff: unknown, reason: string): Promise<void…
+    [90m 14|[39m   [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+    [90m   |[39m   [31m^[39m
+    [90m 15|[39m     `INSERT INTO rule_audit (kind, actor, reason, from_version, to_ver…
+    [90m 16|[39m      VALUES ('RULESET_PUBLISHED', 'system', $1, 1, 2, $2::jsonb)`[39m[33m,[39m
+[90m [2m❯[22m test/rules/legacy-audit.test.ts:[2m36:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts[2m > [22mthe rule change history[2m > [22mis written in the contract format by the sharding script itself
+[31m[1mAssertionError[22m: expected [ { op: 'replace', …(2) } ] to deeply equal [ { …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "after": 8,[39m
+[32m-     "before": 1,[39m
+[32m-     "path": "eventLiabilityShards",[39m
+[31m+     "op": "replace",[39m
+[31m+     "path": "/eventLiabilityShards",[39m
+[31m+     "value": 8,[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m test/rules/legacy-audit.test.ts:[2m46:27[22m[39m
+    [90m 44|[39m       [32m`SELECT diff FROM rule_audit WHERE reason LIKE 'T54%'`[39m[33m,[39m
+    [90m 45|[39m     )[33m;[39m
+    [90m 46|[39m     expect(rows[0]?.diff).toEqual([{ path: 'eventLiabilityShards', bef…
+    [90m   |[39m                           [31m^[39m
+    [90m 47|[39m   })[33m;[39m
+    [90m 48|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

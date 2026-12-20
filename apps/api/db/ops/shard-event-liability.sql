@@ -36,6 +36,7 @@ BEGIN
   INSERT INTO rule_audit (kind, actor, reason, from_version, to_version, diff)
   VALUES ('RULESET_PUBLISHED', 'system', 'T54: event liability sharded 1 -> 8 (hot-event experiment, D142)',
           v_from, v_from + 1,
-          jsonb_build_array(jsonb_build_object('op', 'replace', 'path', '/eventLiabilityShards', 'value', 8)));
+          jsonb_build_array(jsonb_build_object('path', 'eventLiabilityShards',
+                                               'before', v_rules -> 'eventLiabilityShards', 'after', 8)));
 END;
 $$;

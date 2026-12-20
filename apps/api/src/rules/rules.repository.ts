@@ -93,6 +93,33 @@ function toRuleSet(row: RuleSetRow): StoredRuleSet {
   };
 }
 
+/**
+ * The diff as the contract wants it ({path, before, after}). The audit table is append-only and the
+ * deployed one holds a row written by the sharding script as a JSON Patch ({op, path, value}); one
+ * row that does not fit must not turn the whole history into a 500, so every entry is read
+ * defensively: a missing side is null, a JSON Patch becomes its path with the value as "after".
+ */
+export function normaliseDiff(raw: unknown): RuleDiffEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry: unknown): RuleDiffEntry[] => {
+    if (
+      typeof entry !== 'object' ||
+      entry === null ||
+      typeof (entry as { path?: unknown }).path !== 'string'
+    ) {
+      return [];
+    }
+    const {
+      path: rawPath,
+      before,
+      after,
+      value,
+    } = entry as Record<string, unknown> & { path: string };
+    const path = rawPath.replace(/^\//, '').replace(/\//g, '.');
+    return [{ path, before: before ?? null, after: after ?? value ?? null }];
+  });
+}
+
 function toRuleChange(row: RuleChangeRow): StoredRuleChange {
   return {
     changeId: row.change_id,
@@ -103,7 +130,7 @@ function toRuleChange(row: RuleChangeRow): StoredRuleChange {
     fromVersion: row.from_version,
     toVersion: row.to_version,
     playerId: row.player_id,
-    diff: row.diff,
+    diff: normaliseDiff(row.diff),
   };
 }
 
