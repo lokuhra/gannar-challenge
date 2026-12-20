@@ -767,3 +767,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** the runner reads `docker ps` before each run and the note says what answered at the URL (stack with N replicas, one replica directly, not identified, remote); five quoted prompts in `AI.md`. Saved evidence not edited.
 - **Discarded:** assuming the stack from the port 8080; dropping the line.
 - **Verified:** `*-T130-report-target-red-FAIL.txt`, `*-T130-report-target-pass-pass.txt`, `*-T130-lint-runner-pass.txt` (the first lint run is kept as FAIL); quotes checked to be literal. Not run: a k6 run with the new note, the full workspace check.
+
+## T131: adversarial review of T127 (lane B, 2026-12-19)
+
+- **Asked:** find any money, concurrency, deadlock, stored-decision, migration or test flaw in lane A's commit 7f79a94; change no product code.
+- **Kept:** verdict GO with five low or info findings in `docs/review-t127.md`.
+- **Discarded:** running the stack or tests (lane A was using the machine).
+- **Verified:** static reading of the old and new function, its callers, the deploy script and lane A's saved evidence. Not run: any test, `EXPLAIN` of the new `INSERT`, the full workspace check.
