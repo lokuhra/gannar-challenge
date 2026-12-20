@@ -1,10 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { DemoBet } from 'contracts';
+import { instanceOf, instanceStart, type DemoBet } from 'contracts';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getMessages } from 'i18n';
 import { BetList } from '../features/account/bet-list';
 import { settleOpenBets, type OpenBet } from '../features/betting/settle-match';
+import { liveMatch } from './fixtures/live-match';
 
 // T136, CA-14: the legs of an accumulator are listed, and its matches settle together.
 const bet: DemoBet = {
@@ -34,16 +36,65 @@ const bet: DemoBet = {
   createdAt: '2026-12-18T20:00:00.000Z',
 };
 
-describe('history of an accumulator', () => {
-  it('lists every leg with its match, selection and odds', () => {
-    render(
-      <NextIntlClientProvider locale="en" messages={getMessages('en')} timeZone="UTC">
-        <BetList bets={[bet]} />
-      </NextIntlClientProvider>,
+const TEAMS: Record<string, [string, string]> = {
+  'LM-05': ['Lions', 'Tigers'],
+  'LM-06': ['Bears', 'Wolves'],
+};
+
+/** The BFF's match read, showing the fixture `cyclesAfterBet` cycles after the one the bet was made on. */
+function stubMatches(cyclesAfterBet: number): void {
+  vi.stubGlobal('fetch', (url: string) => {
+    const matchId = new URL(url, 'http://web').searchParams.get('matchId') ?? '';
+    const [first, second] = TEAMS[matchId] ?? ['', ''];
+    const isSwapped = cyclesAfterBet % 2 === 1;
+    const instance = instanceOf(matchId, new Date(bet.createdAt)) + cyclesAfterBet;
+    return Promise.resolve(
+      Response.json(
+        liveMatch({
+          matchId,
+          homeTeam: isSwapped ? second : first,
+          awayTeam: isSwapped ? first : second,
+          startsAt: instanceStart(matchId, instance).toISOString(),
+        }),
+      ),
     );
+  });
+}
+
+function renderList(): void {
+  render(
+    <NextIntlClientProvider locale="en" messages={getMessages('en')} timeZone="UTC">
+      <QueryClientProvider client={new QueryClient()}>
+        <BetList bets={[bet]} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe('history of an accumulator', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('lists every leg with its teams, selection and odds', async () => {
+    stubMatches(0);
+    renderList();
     expect(screen.getByText('Accumulator · 2 selections')).toBeInTheDocument();
-    expect(screen.getByText(/LM-05 · .*Home.*1\.80/)).toBeInTheDocument();
-    expect(screen.getByText(/LM-06 · .*Draw.*3\.60/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Lions vs Tigers · .*Home.*1\.80/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Bears vs Wolves · .*Draw.*3\.60/)).toBeInTheDocument();
+  });
+
+  it('keeps who hosted when the bet was made, after the next cycle swapped home and away', async () => {
+    stubMatches(1);
+    renderList();
+    expect(await screen.findByText(/^Lions vs Tigers · /)).toBeInTheDocument();
+    expect(await screen.findByText(/^Bears vs Wolves · /)).toBeInTheDocument();
+  });
+
+  it('shows the match id while the teams cannot be read', () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status: 500 })));
+    renderList();
+    expect(screen.getByText(/^LM-05 · .*Home.*1\.80/)).toBeInTheDocument();
   });
 });
 

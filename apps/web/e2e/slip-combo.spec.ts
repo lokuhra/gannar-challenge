@@ -44,11 +44,11 @@ for (const width of [1280, 390]) {
     await expect(app.getByText(t('player.finished'))).toBeVisible();
     await expect(app.getByText(t('player.noOpenBets'))).toBeVisible();
 
-    // The history names the accumulator and lists both legs (their match ids)
+    // The history names the accumulator and lists both legs with their teams
     await app.goto('/bets');
     const title = t('myBets.accumulator').split(' ·')[0] ?? '';
     const entry = app.locator('main li').filter({ hasText: title }).first();
     await expect(entry).toBeVisible();
-    await expect(entry.getByRole('listitem')).toHaveText([/^LM-\d+ · /, /^LM-\d+ · /]);
+    await expect(entry.getByRole('listitem')).toHaveText([/^\D+ vs .+ · /, /^\D+ vs .+ · /]);
   });
 }

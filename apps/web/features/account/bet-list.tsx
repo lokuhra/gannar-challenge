@@ -6,6 +6,7 @@ import type { DemoBet } from 'contracts';
 import { cn } from 'ui';
 import { useOddsText } from '../betting/format-odds';
 import { marketText, selectionText } from '../sportsbook/labels';
+import { useFixtureNames } from './use-fixture-names';
 import { useMoney } from './use-account';
 
 /** Result colour comes with a text label: never colour alone. */
@@ -16,9 +17,13 @@ const RESULT_CLASS = {
 };
 
 /** The legs of an accumulator (D949). A selection id is `market.label`. */
-function Legs({ selections }: { selections: DemoBet['selections'] }): ReactElement {
+function Legs({ selections, createdAt }: Pick<DemoBet, 'selections' | 'createdAt'>): ReactElement {
   const t = useTranslations();
   const oddsText = useOddsText();
+  const names = useFixtureNames(
+    selections.map(({ eventId }) => eventId),
+    createdAt,
+  );
   return (
     <ul className="my-1 space-y-0.5 text-xs text-muted-foreground">
       {selections.map(({ eventId, market, selectionId = '', odds }) => {
@@ -27,7 +32,7 @@ function Legs({ selections }: { selections: DemoBet['selections'] }): ReactEleme
           : selectionId;
         return (
           <li key={eventId}>
-            {eventId} · {marketText(t, market)}
+            {names.get(eventId) ?? eventId} · {marketText(t, market)}
             {label === '' ? '' : ` · ${selectionText(t, market, label)}`} · {oddsText(odds)}
           </li>
         );
@@ -61,7 +66,7 @@ export function BetList({
               <p className="truncate text-sm font-semibold">
                 {combo ? t('myBets.accumulator', { count: bet.selections.length }) : single}
               </p>
-              {combo ? <Legs selections={bet.selections} /> : null}
+              {combo ? <Legs selections={bet.selections} createdAt={bet.createdAt} /> : null}
               <p className="text-xs text-muted-foreground">
                 {t('myBets.stake')} {money(bet.stake, bet.currency)}
               </p>
