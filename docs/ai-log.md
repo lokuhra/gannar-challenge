@@ -753,3 +753,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: publishing the failures as they came; no service or threshold change (D167); README, self-check and evidence index updated.
 - Discarded: blaming the expiry job (first hypothesis, not repeated in the next runs); blaming the disk (stalls also with PostgreSQL in RAM); quoting only the better run of `935299a`.
 - Verified: `*-T125-k6-all-full-rate-FAIL.txt`, `*-T125-ab-reserve-*`, `*-T125-disk-vs-tmpfs-*`, `*-T125-hot-event-k8-3runs-FAIL.txt`, `*-T125-chaos-all-FAIL.txt`, `*-T125-crash-mid-batch-pass.txt`, `*-T125-lint-pass.txt`, `*-T125-full-*-pass.txt`.
+
+## 2026-12-20 - T126 (lane A): load results of the clean machine
+
+- Asked: write up the runs after the Docker restart, keep every failed run visible, state the expiry interaction as a limitation with what would address it. Docs only.
+- Kept: the clean-machine suite as the current numbers, saved as failed (four of five); T58 and T60 not ticked; self-check 80 to 81.
+- Discarded: saying `hot-event` only ever fails after `reserve-1000rps` (runs alone failed earlier on the loaded machine); saying the two scenarios share liability rows (their holds are on other events); claiming the AWS design removes the contention.
+- Verified: figures read from `*-T125-k6-all-clean-machine-FAIL.txt`, `*-T16-*.md` and summaries of that run, `*-T125-*-after-docker-restart-pass.txt`; links checked in `*-T126-links-pass.txt`.
