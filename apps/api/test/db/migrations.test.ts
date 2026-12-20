@@ -18,6 +18,7 @@ const EXPECTED_TABLES = [
   'operations',
   'operators',
   'player_daily_loss',
+  'player_decision_count',
   'player_level_history',
   'player_revoked_tokens',
   'player_risk',
@@ -64,7 +65,8 @@ describe('migrations', () => {
       );
       return rows.map((row) => row.name);
     };
-    await migrate(db.url, 'down', 1);
+    // Two steps: the decision counter (T148) sits on top of the daily loss limit.
+    await migrate(db.url, 'down', 2);
     expect(await executable()).toEqual(['decide_reserve']);
     await migrate(db.url, 'up');
     expect(await executable()).toEqual(['decide_reserve']);

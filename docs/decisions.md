@@ -1136,3 +1136,9 @@ Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes each (`doc
 ## D177: stack settings stay as they are (3 API replicas, pool 20, 512 MB shared_buffers)
 
 Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes, each setting twice, alternated with the current one (`docs/test-evidence/*-T146-*`). Slow seconds: current 7 and 9; 5 replicas 51 and 78; pool 10 117 and 117; pool 40 60 and 77; `shared_buffers` 2 GB 10 and 18. No alternative is better; none is adopted. A CPU profile of one API replica (run `prof`) shows about a third of its busy time in writing queries to the PostgreSQL socket, about 6% in writing HTTP replies; this is the next thing to reduce (fewer round trips in the risk update), not tried yet.
+
+## D179 - The request count of a decision comes from a counter (2026-12-20, T148, lane A, approved by the owner)
+
+**Context.** `decide_reserve` filled `decisions.request_count` with `count(*)` over every decision of the player, under the wallet lock, so a reserve got slower with every bet the player had made.
+**Decision.** Migration `1766016011000`: table `player_decision_count`, moved by a `BEFORE INSERT` trigger on `decisions` and backfilled in the same transaction (the trigger blocks inserts until commit). A decision inserted with `request_count` 0 takes its number from the counter; the migration replaces only the history count in `decide_reserve` with that 0. Calls still running the old function are counted too. The counter row is locked at the decision insert, after the wallet and event locks; it also gives players without a wallet distinct numbers, which the count did not under concurrency.
+**Discarded.** A column on `wallets` (unknown players have none, and a rejected bet would rewrite the wallet row); reading and incrementing inside the function (an in-flight call of the old body would leave the counter short); another full copy of `decide_reserve` for one changed statement.

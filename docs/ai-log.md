@@ -869,3 +869,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: every figure read from the saved runs; the limits stated next to the passes (`hot-event` drops, 1,500 req/s fails, demo host figures from an older commit, a 2-minute 1,200 run that crossed dropped iterations).
 - Discarded: claiming the earlier stalls are explained (they only did not reproduce); re-scoring the self-check (row 4 closed, score left as judged).
 - Verified: `*-T144-lint-*.txt`, `*-T144-test-*.txt`.
+
+## T148 - Request count without the history scan (lane A)
+
+- Asked: stop counting the player's whole decision history under the wallet lock, same values, with backfill, grants and a Down step.
+- Kept: a per-player counter moved by a trigger on `decisions` (D179); the reserve function changes by one statement.
+- Discarded: a counter on the wallet row; a migration without the backfill (kept as the second red run).
+- Verified: `*-T148-request-count-red-FAIL.txt`, `*-T148-backfill-red-FAIL.txt`, `*-T148-request-count*-pass.txt`, `*-T148-full-pass.txt`, `*-T148-lint-*.txt`, `*-T148-crash-mid-batch-pass.txt`, `*-T148-smoke-prod-pass.txt`. No load run.

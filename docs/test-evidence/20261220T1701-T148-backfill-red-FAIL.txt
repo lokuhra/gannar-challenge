@@ -1,0 +1,48 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/request-count.test.ts
+timestamp: 2026-12-20T17:01:56.422Z
+commit:    5f644e0
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/request-count.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 831[2mms[22m[39m
+   [31m❯[39m request count of a decision [2m(5)[22m
+     [32m✓[39m is taken without reading the decision history of the player[32m 68[2mms[22m[39m
+     [32m✓[39m counts rejected bets and neither replays nor conflicts[32m 24[2mms[22m[39m
+     [32m✓[39m gives concurrent reserves of one player distinct consecutive numbers[32m 142[2mms[22m[39m
+     [32m✓[39m also numbers concurrent reserves of an unknown player, which has no wallet lock[32m 61[2mms[22m[39m
+[31m     [31m×[31m continues after the backfill of the decisions that already existed[39m[32m 214[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:01:54
+[2m   Duration [22m 1.62s[2m (tests 61%, transform 23%, import 8%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/request-count.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/request-count.test.ts[2m > [22mrequest count of a decision[2m > [22mcontinues after the backfill of the decisions that already existed
+[31m[1mAssertionError[22m: expected [ 1 ] to deeply equal [ 8 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   8,[39m
+[31m+   1,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/wallet/request-count.test.ts:[2m103:48[22m[39m
+    [90m101|[39m     await reserve(service, reserveRequest({ playerId: 'rc-backfill' })…
+    [90m102|[39m     await reserve(service, reserveRequest({ playerId: 'rc-backfill-unk…
+    [90m103|[39m     [34mexpect[39m([35mawait[39m [34mrequestCounts[39m([32m'rc-backfill'[39m))[33m.[39m[34mtoEqual[39m([[34m8[39m])[33m;[39m
+    [90m   |[39m                                                [31m^[39m
+    [90m104|[39m     [34mexpect[39m([35mawait[39m [34mrequestCounts[39m([32m'rc-backfill-unknown'[39m))[33m.[39m[34mtoEqual[39m([[34m4[39m])[33m;[39m
+    [90m105|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
