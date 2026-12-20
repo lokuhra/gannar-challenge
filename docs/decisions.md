@@ -1155,3 +1155,9 @@ One applied event took 5 to 7 messages (BEGIN, claim, lock, settlement read, sav
 ## D180: T147 taken out of main
 
 At 1,200 req/s for 5 minutes, the code with T147 and T148 answered some requests 503 (shed) during short stalls in three of three runs; the code before them did so in none of three (`docs/test-evidence/*-T149-*`). Stalls show up with both. Which of the two changes causes it was not isolated; T147 is taken out first because it changes behaviour under load, T148 stays because it fixes a cost that grows with every bet. T147 gave a gain at 1,500 req/s (which still failed one threshold either way); it is kept on `perf/T147-risk-round-trips`.
+
+## D951: Silent video draft recorded by Playwright on a local stack (2026-12-20, T154, lane B)
+
+**Context.** The owner records the 5-minute video; a silent draft with the app scenes (2 to 5 of `docs/video-script.md`) helps the narrator and proves the path.
+**Decision.** `apps/web/e2e/video/record.ts` (`pnpm --filter web video`) records one 1280x720 webm per language on the local stack, with deliberate pauses, a visible pointer dot and a cue sheet; it refuses `sealwise.org` URLs (the public demo accounts must not bet from tests). Texts come from the message catalogs, so `--locale=es` needs no second list. The simulator runs 15 s (scene budget 35 s). A scene over its budget fails the run. The takes are committed (each under 20 MB); regenerate with the commands in the script.
+**Discarded.** Recording the public demo (shared accounts); one video per context for the front and the back office (two files to join); a list of Spanish strings in the script (it drifts from the catalogs).

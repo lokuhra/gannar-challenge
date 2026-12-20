@@ -889,3 +889,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: both 1,200 req/s runs side by side; 1,500 req/s labelled as not re-run on the final code (last runs before D179); self-check row 4 back to partial.
 - Discarded: keeping the earlier 1,200 pass as the headline figure.
 - Verified: figures read from `*-T150-*` and `*-T16-*.md`; `*-T151-lint-*.txt`, `*-T151-test-*.txt`.
+
+## T154: silent video draft (lane B)
+
+- **Asked:** a Playwright take of scenes 2 to 5 on a local stack, EN and ES, with pauses and cues, root lint.
+- **Kept:** one context and one page so there is one file; messages read from the catalogs; budgets enforced per scene; the retry for a match closed by an earlier take; waiting for the run to start before trusting the previous result's "Balances match".
+- **Discarded:** the first take used a 20 s simulation (scene over budget) and saved the video after closing the browser (failed); the ES take failed because the EN take had settled the same match.
+- **Verified:** `docs/test-evidence/*T154-record-en-pass.txt`, `*T154-record-es-pass.txt`, `*T154-lint-typecheck-pass.txt`; the failing runs are kept (`*T154-record-es-FAIL.txt`, `*T154-lint-typecheck-FAIL.txt`).
