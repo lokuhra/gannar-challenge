@@ -14,6 +14,8 @@ export function ruleSetV1(): RuleSet {
       maxSelections: { base: '10' },
       minOdds: { base: '1.01' },
       maxOdds: { base: '1000.00' },
+      // Not in the seeded document: the default the contract fills in (D171).
+      dailyNetLoss: { base: '25000.00' },
     },
     levelMultipliers: { LOW: 1, MEDIUM: 0.5, HIGH: 0.2 },
     levelThresholds: { MEDIUM: 25, HIGH: 50, BLOCKED: 75 },

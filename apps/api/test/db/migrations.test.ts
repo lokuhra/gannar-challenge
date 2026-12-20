@@ -17,6 +17,7 @@ const EXPECTED_TABLES = [
   'login_rate_windows',
   'operations',
   'operators',
+  'player_daily_loss',
   'player_level_history',
   'player_revoked_tokens',
   'player_risk',

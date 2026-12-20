@@ -13,6 +13,7 @@ const LIMIT_KEYS = [
   'maxSelections',
   'minOdds',
   'maxOdds',
+  'dailyNetLoss',
 ] as const satisfies readonly (keyof RuleSet['limits'])[];
 export { LIMIT_KEYS };
 

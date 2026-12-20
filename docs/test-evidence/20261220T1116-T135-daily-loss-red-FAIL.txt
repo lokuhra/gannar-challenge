@@ -1,0 +1,307 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/daily-loss.test.ts
+timestamp: 2026-12-20T11:16:51.357Z
+commit:    c5e6b72
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[33m 435[2mms[22m[39m
+   [31m❯[39m spec 002 CA-9: daily net loss limit [2m(10)[22m
+[31m     [31m×[31m accepts up to the limit exactly and rejects one cent more, moving no money[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m counts a lost stake and takes a payout received today off the loss[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m frees the loss on cancel, expiry and void of a bet of today[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m starts at zero on a new UTC day, but an open hold of yesterday still counts[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m gives no credit today for the refund of a charge of an earlier day[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m counts the payout of a late settle on the day it arrives[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m is not reset by a demo top-up[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m scales the limit with the player level[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m never lets concurrent bets of one player pass the limit together[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m applies the default to a rule set published before the limit existed[39m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m10 failed[39m[22m[90m (10)[39m
+[2m   Start at [22m 11:16:49
+[2m   Duration [22m 1.77s[2m (transform 38%, tests 31%, import 17%, setup 13%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/daily-loss.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 10 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22maccepts up to the limit exactly and rejects one cent more, moving no money
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m reasons test/wallet/daily-loss.test.ts:[2m57:11[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m83:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mcounts a lost stake and takes a payout received today off the loss
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m debited test/wallet/daily-loss.test.ts:[2m62:15[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m107:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mfrees the loss on cancel, expiry and void of a bet of today
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m119:27[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mstarts at zero on a new UTC day, but an open hold of yesterday still counts
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m debited test/wallet/daily-loss.test.ts:[2m62:15[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m137:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mgives no credit today for the refund of a charge of an earlier day
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m debited test/wallet/daily-loss.test.ts:[2m62:15[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m147:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mcounts the payout of a late settle on the day it arrives
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m debited test/wallet/daily-loss.test.ts:[2m62:15[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m158:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mis not reset by a demo top-up
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m acceptedBet test/wallet/operations-helpers.ts:[2m58:20[22m[39m
+[90m [2m❯[22m debited test/wallet/daily-loss.test.ts:[2m62:15[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m168:18[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mscales the limit with the player level
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m reasons test/wallet/daily-loss.test.ts:[2m57:11[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m178:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mnever lets concurrent bets of one player pass the limit together
+[31m[1mZodError[22m: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dailyNetLoss"
+    ],
+    "path": [
+      "limits"
+    ],
+    "message": "Unrecognized key: \"dailyNetLoss\""
+  }
+][39m
+[36m [2m❯[22m loadRuleSet test/wallet/reserve-helpers.ts:[2m73:24[22m[39m
+    [90m 71|[39m     [version][33m,[39m
+    [90m 72|[39m   )[33m;[39m
+    [90m 73|[39m   [35mreturn[39m [33mRuleSetSchema[39m[33m.[39m[34mparse[39m(rows[[34m0[39m][33m?.[39mrules)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m }
+    [90m 75|[39m
+[90m [2m❯[22m Object.current test/wallet/reserve-helpers.ts:[2m94:36[22m[39m
+[90m [2m❯[22m ReserveService.reserve src/wallet/reserve.service.ts:[2m33:32[22m[39m
+[90m [2m❯[22m reserve test/wallet/reserve-helpers.ts:[2m116:18[22m[39m
+[90m [2m❯[22m test/wallet/daily-loss.test.ts:[2m185:23[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts[2m > [22mspec 002 CA-9: daily net loss limit[2m > [22mapplies the default to a rule set published before the limit existed
+[31m[1mAssertionError[22m: expected undefined to be '25000.00' // Object.is equality[39m
+
+[32m- Expected:[39m
+"25000.00"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/wallet/daily-loss.test.ts:[2m192:36[22m[39m
+    [90m190|[39m
+    [90m191|[39m   it('applies the default to a rule set published before the limit exi…
+    [90m192|[39m     [34mexpect[39m([33mDEFAULT_DAILY_NET_LOSS[39m)[33m.[39m[34mtoBe[39m([32m'25000.00'[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m193|[39m     [35mconst[39m playerId [33m=[39m [35mawait[39m [34mfreshPlayer[39m()[33m;[39m
+    [90m194|[39m     [35mawait[39m db[33m.[39mpool[33m.[39m[34mquery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯[22m[39m
+

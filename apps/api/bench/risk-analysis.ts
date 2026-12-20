@@ -77,6 +77,9 @@ interface PlayerState {
   readonly hits: Set<SignalCode>;
   decisionTimesMs: number[];
   exposure: bigint;
+  /** Accepted stakes minus payouts so far, and its highest value (spec 002 daily net loss). */
+  netLoss: bigint;
+  peakNetLoss: bigint;
   bets: number;
   /** Refused although the same bet passes the hard limits at LOW: the cost of the level. */
   refusedByLevel: number;
@@ -149,6 +152,8 @@ function newPlayer(profile: DemoProfile): PlayerState {
     hits: new Set(),
     decisionTimesMs: [],
     exposure: 0n,
+    netLoss: 0n,
+    peakNetLoss: 0n,
     bets: 0,
     refusedByLevel: 0,
     refused: 0,
@@ -177,6 +182,8 @@ function place(book: Book, state: PlayerState, bet: PlannedBet, nowMs: number): 
     book.open.set(bet.reserveId, { net, events });
     state.exposure += net;
     addLiability(book, events, net);
+    state.netLoss += stake;
+    if (state.netLoss > state.peakNetLoss) state.peakNetLoss = state.netLoss;
   }
   state.counters = recordReserve(
     state.counters,
@@ -198,6 +205,7 @@ function settle(book: Book, state: PlayerState, bet: PlannedBet): boolean {
   book.open.delete(bet.reserveId);
   state.exposure -= held.net;
   addLiability(book, held.events, -held.net);
+  if (bet.result === 'WON') state.netLoss -= parseMoney(bet.potentialPayout);
   state.counters = recordSettlement(state.counters, {
     stakeMinor: parseMoney(bet.stake),
     payoutMinor: bet.result === 'WON' ? parseMoney(bet.potentialPayout) : 0n,
@@ -616,10 +624,45 @@ function casualReport(seeds: number): void {
   );
 }
 
+// ---------- 6. How much one player is down: the daily net loss limit ----------
+
+function dailyLossReport(seeds: number, durations: readonly number[]): void {
+  console.log(
+    `\n### Highest net loss of a player in one session (USD, ${String(seeds)} seeds, default ` +
+      'rules, unlimited funds): median / 99th percentile / maximum\n',
+  );
+  const sessions = durations.map((minutes) => {
+    const players: PlayerState[] = [];
+    for (let seed = 1; seed <= seeds; seed += 1) {
+      players.push(...play(planOf(seed, minutes), DEFAULTS));
+    }
+    return players;
+  });
+  table(
+    ['Profile', ...durations.map((minutes) => `${String(minutes)} min`)],
+    DEMO_PROFILES.map((profile) => [
+      profile,
+      ...sessions.map((players) => {
+        const peaks = players
+          .filter((p) => p.profile === profile)
+          .map((p) => p.peakNetLoss)
+          .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        const at = (share: number): string =>
+          major(required(peaks[Math.ceil(share * peaks.length) - 1], 'peak'));
+        return `${at(0.5)} / ${at(0.99)} / ${at(1)}`;
+      }),
+    ]),
+  );
+}
+
 async function main(): Promise<void> {
   await loadSimulator();
   console.log('SIMULATED DATA: seeded traffic of apps/simulator, not real betting data.');
   crossCheck();
+  if (process.argv.includes('--daily-loss')) {
+    dailyLossReport(50, [15, 60, 180]);
+    return;
+  }
   lossReport();
   ratesReport(200, 15);
   ratesReport(50, 60);

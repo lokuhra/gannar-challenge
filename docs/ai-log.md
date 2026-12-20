@@ -814,3 +814,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: a new summary above the earlier T125 text in both READMEs; self-check 81 to 80 (performance).
 - Discarded: replacing the earlier paragraphs (their failed runs stay); quoting the passing run alone; calling `hot-event` fixed.
 - Verified: figures read from the saved runs; `*-T134-links-pass.txt`, `*-T134-full-typecheck-pass.txt`, `-full-lint-pass.txt`, `-full-test-pass.txt` (`*-T134-full-FAIL.txt` ran without the dev Postgres; `*-T134-links-FAIL.txt` found an elided file name in the reviewer guide). "CPU idle during the stalls" comes from the task text: no CPU sample of these runs is saved, and the READMEs say so.
+
+## T135 - Daily net loss limit per player (2026-12-20, lane A)
+
+- Asked: a UTC-day net loss limit enforced inside `wallet_reserve`, editable and versioned, with its default justified, and a review of the two false positives of D165.
+- Kept: a counter per player and day kept by a ledger trigger; the decision function wrapped rather than copied; default 25,000.00 from the simulated peak losses; no change to the signals (D171).
+- Discarded: summing the day's ledger in the reserve; a column on `wallets`; publishing a rule-set version from the migration (old replicas would refuse it).
+- Verified: red first (`*-T135-daily-loss-red-FAIL.txt`), the concurrency test against a check without the wallet lock (`*-daily-loss-naive-red-FAIL.txt`: 12 accepted, 3 expected), `*-daily-loss-pass.txt`, `*-test-pass.txt`, `*-typecheck-pass.txt`, `*-lint-pass.txt`, `*-web-test-pass.txt`, `*-check-quality-pass.txt`, `*-smoke-prod-pass.txt`, `*-crash-mid-batch-pass.txt`, `*-reserve-cost-pass.txt`. The first full run failed on two naive variants that patched the renamed function, a table list and two fixtures (`*-test-FAIL.txt`); the naive variants now remove both wallet locks.

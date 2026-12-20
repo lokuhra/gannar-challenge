@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { RuleChangeKindSchema } from './enums';
 import { DateTimeSchema, PlayerIdSchema, UuidSchema } from './primitives';
 
-export const LimitValueSchema = z.strictObject({
+/** Daily net loss limit of a LOW player when a rule set does not name one (spec 002, D171). */
+export const DEFAULT_DAILY_NET_LOSS = '25000.00';
+
+export const LimitValueSchema =z.strictObject({
   /** Money or count as decimal string. */
   base: z.string(),
   /** Optional lower value for bets with a live selection. */
@@ -33,6 +36,8 @@ export const RuleSetSchema = z.strictObject({
     maxSelections: LimitValueSchema,
     minOdds: LimitValueSchema,
     maxOdds: LimitValueSchema,
+    /** Net loss of one player in a UTC day; absent in rule sets published before it (D171). */
+    dailyNetLoss: LimitValueSchema.default({ base: DEFAULT_DAILY_NET_LOSS }),
   }),
   levelMultipliers: z.strictObject({ LOW: multiplier, MEDIUM: multiplier, HIGH: multiplier }),
   levelThresholds: z.strictObject({

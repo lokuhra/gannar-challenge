@@ -59,6 +59,7 @@ const LIMITS: Readonly<Record<LimitName, { kind: LimitKind; sense: LimitSense }>
   maxSelections: { kind: 'count', sense: 'max' },
   minOdds: { kind: 'odds', sense: 'min' },
   maxOdds: { kind: 'odds', sense: 'max' },
+  dailyNetLoss: { kind: 'money', sense: 'max' },
 };
 
 const LIMIT_NAMES = Object.keys(LIMITS) as LimitName[];

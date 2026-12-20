@@ -29,14 +29,31 @@ Profiles treated as legitimate: `casual`, `high_roller`. Profiles the signals sh
 | One player on one event | 100,000 (LOW) | Open exposure cap; one leg per event and bet |
 | One event, all players | 2,000,000 | Event liability, strict to the cent (spec 002 CA-3) |
 | All events of a day | 2,000,000 x events settled: 20,000,000 for 10, 960,000,000 for the demo schedule's 480 | Each event has one result |
-| One player in a day | **No direct limit** | See below |
+| What one player loses in a UTC day | 25,000 (LOW), 12,500 (MEDIUM), 5,000 (HIGH) | Daily net loss limit (T135, section 1.1) |
+| What the house loses to one player in a day | **No direct limit** | See below |
 
-**There is no daily or cumulative loss limit per player.** Settling a bet frees exposure, so only velocity bounds how often a player can start again. The arithmetic ceiling (every bet at the payout cap, every one won, 24 hours without pause) is 8.6 billion at LOW, 2.2 billion at MEDIUM and 346 million at HIGH. It needs funds, odds on offer and perfect luck, but the rules do not forbid it; in practice the event caps above are what bound a day. Two related facts:
+**There is no daily limit on what one player can win.** Settling a bet frees exposure, so only velocity bounds how often a player can start again. The arithmetic ceiling (every bet at the payout cap, every one won, 24 hours without pause) is 8.6 billion at LOW, 2.2 billion at MEDIUM and 346 million at HIGH. It needs funds, odds on offer and perfect luck, but the rules do not forbid it; in practice the event caps above are what bound a day. Two related facts:
 
 - `SHARP_PROFIT` needs 20 settled bets. A player who wins the first 19 at the payout cap (50.00 stake, odds 1000) takes 949,050 before the signal can fire.
 - `SHARP_PROFIT` alone gives at most 40 points, so a consistent winner stays at MEDIUM and keeps betting at half limits. Going further needs a second signal or an operator override.
 
-A net-loss limit per player and day is the missing rule. It is not built.
+### 1.1 Daily net loss limit: why 25,000
+
+Net loss = stakes charged today and on hold, minus payouts received today (spec 002). It protects the player, and it bounds what a stolen account or a chasing streak can take in a day. Highest net loss one player reaches in a session, 50 seeds, default rules and **unlimited funds** ([`T135-daily-loss-numbers`](test-evidence/20261220T1119-T135-daily-loss-numbers-pass.txt), `bench/risk-analysis.ts --daily-loss`), median / 99th percentile / maximum:
+
+| Profile | 15 min | 60 min | 180 min |
+|---|---|---|---|
+| casual | 143 / 341 / 393 | 360 / 815 / 901 | 818 / 1,962 / 2,356 |
+| high_roller | 1,845 / 4,534 / 5,547 | 3,878 / 8,969 / 12,893 | 7,068 / 14,041 / 14,203 |
+| sharp | 103 / 464 / 473 | 98 / 411 / 576 | 104 / 446 / 533 |
+| bot | 22 / 52 / 72 | 22 / 52 / 65 | 22 / 50 / 115 |
+| prober | 2,442 / 9,245 / 9,857 | 2,458 / 15,099 / 17,359 | 2,448 / 15,162 / 19,162 |
+| chaser | 771 / 5,084 / 6,821 | 2,322 / 11,007 / 13,337 | 4,961 / 19,976 / 28,653 |
+
+- **25,000** is 1.8 times the worst high roller over three hours, 50 lost bets at the maximum stake and a quarter of the open-exposure cap. Among these sessions only the tail of the chaser passes it.
+- **Lower (10,000)** would stop some high rollers within an hour and most of their long sessions near the end. **Higher (50,000 and up)** would not be reached by any simulated player.
+- The load scripts, the reviewers' traffic script and the demo simulator do not reach it: their players hold 1,000 or less, except the k6 players, who stake at most about 750 each in a five-minute run.
+- It is a default for simulated players, not a recommendation for real ones: a house would set it per market and let each player lower their own.
 
 ## 2. Hard limits
 
@@ -119,6 +136,8 @@ Variants, casual / sharp share at MEDIUM or more (30 seeds, only these two profi
 - It costs the casual player nothing: MEDIUM allows 250 per bet and 10 bets per 10 s, and casual stakes are 2 to 20. **0.0% of casual bets are refused because of the level.**
 - No setting of this signal fixes it. A higher sample or ratio only delays it, or gives up early detection of the sharp player.
 - What remains is a label in the back office, which falls back after the cool-down once the ratio drops, and an operator can override it.
+
+**Reviewed again with the daily loss limit (T135):** no change to either false positive. The casual one is still a label that refuses nothing. For the high roller, the only values that lower their hit rate also give up detection (`LIMIT_PROBING` at 6 refusals: high roller 89% to 37%, prober 66% to 53%), and raising their room is a per-player override. No hard limit was loosened.
 
 The proper fix is a different statistic: profit measured against what the odds predict (a z-score), so that one long shot does not count like a long run of wins. It needs the odds of each settled bet in the counters and its own tests. It is not built.
 

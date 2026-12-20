@@ -1,0 +1,26 @@
+command:   scripts\pnpm.cmd -r typecheck
+timestamp: 2026-12-20T11:22:02.782Z
+commit:    c5e6b72
+exit code: 2
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+packages/contracts typecheck: Done
+. typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: test/backoffice/fixtures.ts(109,7): error TS2741: Property 'dailyNetLoss' is missing in type '{ minStake: { base: string; live?: string; }; maxStake: { base: string; live?: string; }; maxPayout: { base: string; live?: string; }; playerExposure: { base: string; live?: string; }; eventLiability: { base: string; live?: string; }; velocityPer10s: { base: string; live?: string; }; maxSelections: { base: string; l...' but required in type '{ minStake: { base: string; live?: string | undefined; }; maxStake: { base: string; live?: string | undefined; }; maxPayout: { base: string; live?: string | undefined; }; playerExposure: { base: string; live?: string | undefined; }; ... 5 more ...; dailyNetLoss: { ...; }; }'.
+apps/web typecheck: Failed
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 typecheck: `tsc --noEmit -p tsconfig.json`
+Exit status 2

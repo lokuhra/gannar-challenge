@@ -869,6 +869,7 @@ components:
         - ODDS_CHANGED
         - EVENT_CLOSED
         - SAME_EVENT_LEGS
+        - DAILY_LOSS_LIMIT
     SignalCode:
       type: string
       enum: [STAKE_SPIKE, SHARP_PROFIT, LIVE_HEAVY, BURST_CADENCE, LIMIT_PROBING, LONGSHOT_ACCA, HIGH_REJECT_RATIO]
@@ -1187,6 +1188,9 @@ components:
             maxSelections: { $ref: '#/components/schemas/LimitValue' }
             minOdds: { $ref: '#/components/schemas/LimitValue' }
             maxOdds: { $ref: '#/components/schemas/LimitValue' }
+            dailyNetLoss:
+              $ref: '#/components/schemas/LimitValue'
+              description: Net loss of one player in a UTC day; 25000.00 when a rule set does not name it.
         levelMultipliers:
           type: object
           additionalProperties: false
