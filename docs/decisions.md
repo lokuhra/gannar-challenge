@@ -1082,3 +1082,11 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Release bound, unchanged.** `HOLD_TTL` + 5 s + backlog / drain rate. In the runs with expiry: p50 / max 35.2 / 47.2 s after the TTL before, 20.2 / 32.1 s after (backlogs of 13,448 and 8,866 due holds when the second run started).
 
 **Discarded.** Slowing or pausing expiry under load (holds held longer, and nothing shows expiry is the cause); a set-based `wallet_expire_holds` (larger change on the money path, same reason); raising K, the pool or the shed threshold.
+
+## D170 - EXECUTE on database functions is deny by default (2026-12-20, T133, lane A)
+
+**Problem, confirmed on a server** (`*-T133-function-grants-red-FAIL.txt`): `gannar_backoffice` could execute 13 functions it was not given, `wallet_reserve`, `wallet_debit`, `wallet_cancel` and `demo_topup` among them. The per-schema `ALTER DEFAULT PRIVILEGES ... REVOKE` of migration `1766016002000` has no effect on the built-in grant to `PUBLIC`. No money could move: the functions are `SECURITY INVOKER` and the role has no write on money tables.
+
+**Decision.** Migration `1766016008000`: a global default revoke (no `IN SCHEMA`) for the migrator, and a revoke of `PUBLIC` on every existing function of `public`. `gannar_app` keeps its grants by name. The test asks the catalogue about every function, so a later one is covered.
+
+**Discarded.** Revoking function by function (the next migration would reopen the hole); editing migration `1766016002000` (already applied to deployed databases).

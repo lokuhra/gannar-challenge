@@ -800,3 +800,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: verdict GO; a follow-up proposed for lane A on `EXECUTE` of the new functions (F1) and on a lock-order test (F2). No product code changed.
 - Discarded: nothing.
 - Verified: static reading of the functions as finally defined and of lane A's saved evidence. Nothing was run; the grant behaviour of F1 was not checked on a server.
+
+## T133 - money functions executable by PUBLIC (lane A)
+
+- Asked: confirm F1 of `docs/review-t129.md` on a real database, red test first, fix with a migration, keep the app role working; F2 (lock-order test) if cheap.
+- Kept: migration `1766016008000` (D170), `test/db/function-grants.test.ts`, `test/out-of-order/closing-lock-order.test.ts`.
+- Discarded: per-function revokes; a repeated concurrent reserve/settle race for F2 (a held reserveId lock proves the order without timing).
+- Verified: `*-T133-function-grants-red-FAIL.txt` then `-pass.txt`; `*-T133-closing-lock-order-inverted-red-FAIL.txt` (order swapped on purpose, migration restored); `*-T133-full-pass.txt`, `-lint-root-pass.txt`, `-check-quality-pass.txt`, `-smoke-prod-pass.txt`, `-crash-mid-batch-pass.txt`, `-k6-reserve-30pct-pass.txt`.
