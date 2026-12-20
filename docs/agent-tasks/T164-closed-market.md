@@ -1,0 +1,10 @@
+# T164 (lane A): a market that is almost decided must be refused by the backend, not only hidden by the front
+
+Owner decision 2026-12-20: close the totals market when the outcome is almost certain. Edit files only with Edit and Write. Start from `git merge main` on `loop-a/phase-0` (the T157 branch is separate; do not touch it).
+
+Facts: the rule `limits.minOdds` (with a `live` value) and the reject reason `ODDS_OUT_OF_RANGE` already exist (`apps/api/src/wallet/reserve-checks.ts`, `packages/contracts/src/rules.ts`). The demo prices every market from the match timeline (`packages/contracts/src/markets.ts`, D130); in a live match a side can fall to 1.01-1.03 once the line is passed.
+
+1. Check what the active default rule set has for `minOdds.live` and `minOdds.base`. Propose in `docs/decisions.md` (new D-number in your range) a live floor that closes a near-certain side (for example 1.05) and say why that value; it is a rule edited from the back office without deploy, so changing the default must come as a new rule-set version through the same path the back office uses (migration or seed as the repo already does it), with the audit row in the contract format (see T161: `before`/`after`, not JSON Patch).
+2. Red-first tests: a direct API reserve of a live selection priced below the floor is rejected with `ODDS_OUT_OF_RANGE` and its compared values; the same selection above the floor is accepted; a pre-match selection at the same price follows the `base` limit; the balance of a rejected bet stays intact.
+3. In the demo pricing (`markets.ts` / the BFF price source) expose `closed: true` for a selection priced under the live floor, so lane B can show "closed" later. Additive contract change only; tell the supervisor which fields you added (the supervisor owns `contracts/openapi.yaml`, so describe the change in your report and in the task evidence instead of editing the YAML).
+4. Full check with evidence (`node scripts/evidence.ts T164 <name> -- <command>`, verify test counts are not zero), commit on the branch and report. This is money/risk code: the supervisor sends it to an independent review before merging. No load tests.
