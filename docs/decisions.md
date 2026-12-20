@@ -1136,3 +1136,13 @@ Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes each (`doc
 ## D177: stack settings stay as they are (3 API replicas, pool 20, 512 MB shared_buffers)
 
 Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes, each setting twice, alternated with the current one (`docs/test-evidence/*-T146-*`). Slow seconds: current 7 and 9; 5 replicas 51 and 78; pool 10 117 and 117; pool 40 60 and 77; `shared_buffers` 2 GB 10 and 18. No alternative is better; none is adopted. A CPU profile of one API replica (run `prof`) shows about a third of its busy time in writing queries to the PostgreSQL socket, about 6% in writing HTTP replies; this is the next thing to reduce (fewer round trips in the risk update), not tried yet.
+
+## D178: the risk update costs two messages to PostgreSQL (T147, experiment, not measured)
+
+One applied event took 5 to 7 messages (BEGIN, claim, lock, settlement read, save, history, COMMIT). Now it takes 2: `BEGIN; SELECT * FROM risk_open(...)` and `UPDATE player_risk ...; [INSERT history;] COMMIT`. Same transaction, row locks, order of steps and `synchronous_commit`; the score is still computed in TypeScript between the two. `risk_open` is SECURITY INVOKER: it gives `gannar_app` nothing new.
+
+**Cost.** A message with more than one statement cannot carry bound parameters, so both are built with node-postgres `escapeLiteral`, in one pass over our own SQL constants. The values are ids already restricted by the `external_id` domain, numbers, timestamps and JSON built by the service.
+
+**Discarded.** node-postgres pipeline mode (a setting of the whole client, experimental, and still one write per query); computing the score in SQL (two implementations of the rules); doing everything without an explicit transaction and an optimistic check (changes the locking).
+
+**Not decided.** Whether to merge: it depends on the supervisor's load measurement.

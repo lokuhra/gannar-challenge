@@ -869,3 +869,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: every figure read from the saved runs; the limits stated next to the passes (`hot-event` drops, 1,500 req/s fails, demo host figures from an older commit, a 2-minute 1,200 run that crossed dropped iterations).
 - Discarded: claiming the earlier stalls are explained (they only did not reproduce); re-scoring the self-check (row 4 closed, score left as judged).
 - Verified: `*-T144-lint-*.txt`, `*-T144-test-*.txt`.
+
+## T147 - Fewer round trips in the risk update, experiment (lane A)
+
+- Asked: cut the statements of one risk update to 2 or 3 without changing behaviour; red test first; no load runs; keep it on its own branch.
+- Kept: `risk_open` SQL function sent with `BEGIN`, writes sent with `COMMIT` (D178): 6/5/6/7/3 messages before (accepted, rejected, settle, with history, already applied), 2 after. A test that fails the last message and checks nothing was applied.
+- Discarded: node-postgres pipeline mode, scoring in SQL, an optimistic update without the explicit transaction.
+- Verified: `*-T147-round-trips-red-FAIL.txt`, `*-T147-risk-final-pass.txt`, `*-T147-full-api-pass.txt`, `*-T147-full-rest-pass.txt`, `*-T147-lint-pass.txt` (two earlier lint runs failed and are kept), `*-T147-quality-pass.txt`. Not verified: any performance gain.
