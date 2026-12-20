@@ -1,0 +1,5 @@
+# T134 (lane A): write up the server and quiet-machine load results (docs only)
+
+Run `git merge main` first. Docs only: run no load.
+
+New runs, same code as main: on the developer PC after all fixes (`*-T127-clean-*`, `*-T128-clean-rate-steps*`) and on a throwaway copy on the demo host (Ryzen 3 5400U, 4 cores, k6 on the same machine; `*-T128-bosgame-*`). Read them and update README.md, README.es.md, AI.md if it quotes figures, docs/self-check.md (stricter where the numbers say so), docs/test-evidence/INDEX.md, docs/reviewer-guide.md, docs/video-script.md and docs/ca-traceability.md. State plainly: results are not stable run to run, short stalls appear on both machines with idle CPU and their cause is not identified, T127 is not proven to fix hot-event, 1,100 req/s did not pass, the demo host holds about 200 to 300 req/s, and money reconciled after every run that reached reconciliation. Keep every failed run visible. Commit on your branch and report. Edit files only with Edit and Write.
