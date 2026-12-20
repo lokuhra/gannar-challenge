@@ -1,0 +1,39 @@
+command:   node loadtest/expiring.ts --first reserve-1000rps --first-duration 3m --runs-apart 0 --ttl 3600 --measure t127-control-after
+timestamp: 2026-12-20T01:29:43.860Z
+commit:    b5be0a6
+exit code: 1
+------------------------------------------------------------
+event liability shards: 8
+hold TTL: 3600 s
+
+== run 1 (creates the holds): reserve-1000rps at 2026-12-20T01:25:22.528Z
+
+== reserve-1000rps: rate 1000 req/s, 3m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  dropped_iterations  count<=180
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  iterations  count>=151470
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  http_reqs: 179934 (992.5985460868791/s)
+reconciliation after: OK (clean: true); saved 20261220T0125-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
+due holds before run 2: 0
+
+== run 2 (measured: holds expire during it): hot-event at 2026-12-20T01:28:25.772Z
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  FAIL  dropped_iterations  count<=60
+  PASS  server_errors  count==0
+  PASS  http_req_failed  rate==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 59826 (972.6411162247591/s)
+reconciliation after: OK (clean: true); saved 20261220T0128-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+due holds after run 2: 0
+saved docs\test-evidence\20261220T0128-T18-measure-t127-control-after.md
+time="2026-12-20T01:29:28Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}' have been crossed"

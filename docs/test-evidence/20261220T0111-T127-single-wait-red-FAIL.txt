@@ -1,0 +1,158 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/concurrency/liability-single-wait.test.ts
+timestamp: 2026-12-20T01:11:14.119Z
+commit:    b5be0a6
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/concurrency/liability-single-wait.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 370[2mms[22m[39m
+   [31m❯[39m spec 002 CA-3: one wait per reserve on shared event counters [2m(1)[22m
+[31m     [31m×[31m a reserve behind a writer waits at the row lock, holding its earlier events[39m[32m 48[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 01:11:12
+[2m   Duration [22m 1.05s[2m (tests 48%, transform 35%, setup 12%, import 3%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/concurrency/liability-single-wait.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/concurrency/liability-single-wait.test.ts[2m > [22mspec 002 CA-3: one wait per reserve on shared event counters[2m > [22ma reserve behind a writer waits at the row lock, holding its earlier events
+[31m[1mAssertionError[22m: promise resolved "Result{ command: 'SELECT', …(9) }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Error {[39m
+[32m-   "message": "rejected promise",[39m
+[31m+ Result {[39m
+[31m+   "RowCtor": null,[39m
+[31m+   "_parsers": [[39m
+[31m+     [Function parseInteger],[39m
+[31m+   ],[39m
+[31m+   "_prebuiltEmptyResultObject": {[39m
+[31m+     "?column?": null,[39m
+[31m+   },[39m
+[31m+   "_types": TypeOverrides {[39m
+[31m+     "_types": {[39m
+[31m+       "arrayParser": {[39m
+[31m+         "create": [Function create],[39m
+[31m+       },[39m
+[31m+       "builtins": {[39m
+[31m+         "ABSTIME": 702,[39m
+[31m+         "ACLITEM": 1033,[39m
+[31m+         "BIT": 1560,[39m
+[31m+         "BOOL": 16,[39m
+[31m+         "BPCHAR": 1042,[39m
+[31m+         "BYTEA": 17,[39m
+[31m+         "CHAR": 18,[39m
+[31m+         "CID": 29,[39m
+[31m+         "CIDR": 650,[39m
+[31m+         "CIRCLE": 718,[39m
+[31m+         "DATE": 1082,[39m
+[31m+         "FLOAT4": 700,[39m
+[31m+         "FLOAT8": 701,[39m
+[31m+         "GTSVECTOR": 3642,[39m
+[31m+         "INET": 869,[39m
+[31m+         "INT2": 21,[39m
+[31m+         "INT4": 23,[39m
+[31m+         "INT8": 20,[39m
+[31m+         "INTERVAL": 1186,[39m
+[31m+         "JSON": 114,[39m
+[31m+         "JSONB": 3802,[39m
+[31m+         "MACADDR": 829,[39m
+[31m+         "MACADDR8": 774,[39m
+[31m+         "MONEY": 790,[39m
+[31m+         "NUMERIC": 1700,[39m
+[31m+         "OID": 26,[39m
+[31m+         "PATH": 602,[39m
+[31m+         "PG_DEPENDENCIES": 3402,[39m
+[31m+         "PG_LSN": 3220,[39m
+[31m+         "PG_NDISTINCT": 3361,[39m
+[31m+         "PG_NODE_TREE": 194,[39m
+[31m+         "POLYGON": 604,[39m
+[31m+         "REFCURSOR": 1790,[39m
+[31m+         "REGCLASS": 2205,[39m
+[31m+         "REGCONFIG": 3734,[39m
+[31m+         "REGDICTIONARY": 3769,[39m
+[31m+         "REGNAMESPACE": 4089,[39m
+[31m+         "REGOPER": 2203,[39m
+[31m+         "REGOPERATOR": 2204,[39m
+[31m+         "REGPROC": 24,[39m
+[31m+         "REGPROCEDURE": 2202,[39m
+[31m+         "REGROLE": 4096,[39m
+[31m+         "REGTYPE": 2206,[39m
+[31m+         "RELTIME": 703,[39m
+[31m+         "SMGR": 210,[39m
+[31m+         "TEXT": 25,[39m
+[31m+         "TID": 27,[39m
+[31m+         "TIME": 1083,[39m
+[31m+         "TIMESTAMP": 1114,[39m
+[31m+         "TIMESTAMPTZ": 1184,[39m
+[31m+         "TIMETZ": 1266,[39m
+[31m+         "TINTERVAL": 704,[39m
+[31m+         "TSQUERY": 3615,[39m
+[31m+         "TSVECTOR": 3614,[39m
+[31m+         "TXID_SNAPSHOT": 2970,[39m
+[31m+         "UUID": 2950,[39m
+[31m+         "VARBIT": 1562,[39m
+[31m+         "VARCHAR": 1043,[39m
+[31m+         "XID": 28,[39m
+[31m+         "XML": 142,[39m
+[31m+       },[39m
+[31m+       "getTypeParser": [Function getTypeParser],[39m
+[31m+       "setTypeParser": [Function setTypeParser],[39m
+[31m+     },[39m
+[31m+     "binary": {},[39m
+[31m+     "text": {},[39m
+[31m+   },[39m
+[31m+   "command": "SELECT",[39m
+[31m+   "fields": [[39m
+[31m+     Field {[39m
+[31m+       "columnID": 0,[39m
+[31m+       "dataTypeID": 23,[39m
+[31m+       "dataTypeModifier": -1,[39m
+[31m+       "dataTypeSize": 4,[39m
+[31m+       "format": "text",[39m
+[31m+       "name": "?column?",[39m
+[31m+       "tableID": 0,[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "oid": null,[39m
+[31m+   "rowAsArray": false,[39m
+[31m+   "rowCount": 1,[39m
+[31m+   "rows": [[39m
+[31m+     {[39m
+[31m+       "?column?": 1,[39m
+[31m+     },[39m
+[31m+   ],[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/concurrency/liability-single-wait.test.ts:[2m55:23[22m[39m
+    [90m 53|[39m       // The reserve already owns LK-A: it is in the row-lock queue of…
+    [90m 54|[39m       [35mawait[39m [34mexpect[39m(
+    [90m 55|[39m         db.pool.query("SELECT 1 FROM event_liability WHERE event_id = …
+    [90m   |[39m                       [31m^[39m
+    [90m 56|[39m       )[33m.[39mrejects[33m.[39m[34mtoMatchObject[39m({ code[33m:[39m [33mLOCK_NOT_AVAILABLE[39m })[33m;[39m
+    [90m 57|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯[39m[1m[41m Unhandled Rejection [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Connection terminated[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:[2m694:17[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m104:5[22m[39m
+
+[31mThis error originated in "[1mtest/concurrency/liability-single-wait.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+

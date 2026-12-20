@@ -2,13 +2,22 @@
 // later. A second run starts exactly then and is measured while the expiry job releases the first
 // run's holds; afterwards it waits for the backlog to drain and prints how late the holds were
 // released. Usage (stack of infra/dev up and fresh): node loadtest/expiring.ts [--runs-apart 120]
-import { spawnSync } from 'node:child_process';
+// T127: `--first reserve-1000rps --first-duration 3m --runs-apart 0` puts the measured hot-event
+// right behind the run that leaves a large backlog, as `run.ts all` does; `--measure <label>` runs
+// measure.ts next to the measured run.
+import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const at = process.argv.indexOf('--runs-apart');
-const RUNS_APART_S = at > 0 ? Number(process.argv[at + 1]) : 120;
+function flag(name: string): string | undefined {
+  const at = process.argv.indexOf(`--${name}`);
+  return at > 0 ? process.argv[at + 1] : undefined;
+}
+const RUNS_APART_S = Number(flag('runs-apart') ?? 120);
+const FIRST = flag('first') ?? 'hot-event';
+const FIRST_DURATION = flag('first-duration');
+const MEASURE = flag('measure');
 const DRAIN_POLL_MS = 5_000;
 const DRAIN_LIMIT_MS = 600_000;
 
@@ -22,9 +31,9 @@ function query(sql: string): string {
   return run.stdout.trim();
 }
 
-function hotEvent(label: string): number {
-  console.log(`\n== ${label}: hot-event at ${new Date().toISOString()}`);
-  const run = spawnSync('node', [path.join(root, 'loadtest', 'run.ts'), 'hot-event'], {
+function scenario(label: string, name: string, extra: readonly string[] = []): number {
+  console.log(`\n== ${label}: ${name} at ${new Date().toISOString()}`);
+  const run = spawnSync('node', [path.join(root, 'loadtest', 'run.ts'), name, ...extra], {
     stdio: 'inherit',
     env: {
       PROVIDER_KEY: 'gannar-stack-provider-key-dev-0001',
@@ -57,15 +66,40 @@ function shardEventLiability(): void {
   if (shards !== '8') throw new Error('expected K = 8');
 }
 
+/** Control run of T127 (`--ttl 3600`): the same load with no hold expiring during it. */
+function holdTtl(seconds: number): void {
+  query(
+    `INSERT INTO rule_sets (version, rules, published_by, reason)
+     SELECT version + 1, jsonb_set(rules, '{holdTtlSeconds}', '${String(seconds)}'), 'system', 'T127 control run'
+     FROM active_rule_set`,
+  );
+  console.log(`hold TTL: ${String(seconds)} s`);
+}
+
 async function main(): Promise<void> {
   shardEventLiability();
+  const ttl = flag('ttl');
+  if (ttl !== undefined) holdTtl(Number(ttl));
   const started = Date.now();
-  hotEvent('run 1 (creates the holds)');
+  scenario(
+    'run 1 (creates the holds)',
+    FIRST,
+    FIRST_DURATION === undefined ? [] : ['--duration', FIRST_DURATION],
+  );
   await sleep(Math.max(0, started + RUNS_APART_S * 1_000 - Date.now()));
   console.log(`due holds before run 2: ${query(DUE)}`);
-  const exitCode = hotEvent('run 2 (measured: holds expire during it)');
+  if (MEASURE !== undefined) {
+    spawn('node', [path.join(root, 'loadtest', 'measure.ts'), MEASURE, '--seconds', '75'], {
+      stdio: 'inherit',
+    });
+  }
+  const exitCode = scenario('run 2 (measured: holds expire during it)', 'hot-event');
   console.log(`due holds after run 2: ${query(DUE)}`);
 
+  if (ttl !== undefined) {
+    process.exitCode = exitCode;
+    return;
+  }
   // Run 2's own holds become due up to 120 s after it ended.
   const deadline = Date.now() + DRAIN_LIMIT_MS;
   const pending = "SELECT count(*) FROM bets WHERE state = 'RESERVED'";

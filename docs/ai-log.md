@@ -760,3 +760,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: the clean-machine suite as the current numbers, saved as failed (four of five); T58 and T60 not ticked; self-check 80 to 81.
 - Discarded: saying `hot-event` only ever fails after `reserve-1000rps` (runs alone failed earlier on the loaded machine); saying the two scenarios share liability rows (their holds are on other events); claiming the AWS design removes the contention.
 - Verified: figures read from `*-T125-k6-all-clean-machine-FAIL.txt`, `*-T16-*.md` and summaries of that run, `*-T125-*-after-docker-restart-pass.txt`; links checked in `*-T126-links-pass.txt`.
+
+## 2026-12-20 - T127 (lane A): hot-event while holds expire
+
+- Asked: make `hot-event` pass while abandoned holds are expiring, measuring before changing anything.
+- Kept: one change on the hot path (a counter row is inserted only when missing, D168); two flags in `loadtest/expiring.ts` to reproduce and to run a control without expiry.
+- Discarded: changing the pace or the SQL of expiry; calling the task solved (one passing run, and the control without expiry still fails).
+- Verified: red then green (`*-T127-single-wait-red-FAIL.txt`, `*-T127-single-wait-pass.txt`), money, concurrency and database tests, `*-T127-crash-mid-batch-pass.txt`, the four `*-T127-expiring-*` runs and their `*-T18-measure-t127-*.md`, typecheck, lint, tests, quality, smoke of the production compose. Not run: `loadtest/run.ts all` and `chaos all` (waiting for a quiet machine).
