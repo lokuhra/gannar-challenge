@@ -1128,3 +1128,7 @@ Method: Playwright against the local stack (`gannar-stack`, web profile), en/es/
 **Context.** A history entry carries event ids only, so the legs of an accumulator showed `LM-05`.
 **Decision.** The web reads each leg's match through the existing public `GET /api/demo/match`, once per id. A catalogue fixture pairs the same two clubs every cycle and swaps who hosts, so when an odd number of cycles passed since `createdAt` the web swaps them back. Until the read answers, and for ids outside the catalogue, the id is shown. Display only: no money or settlement reads it.
 **Discarded.** A team-name field on the bet (contract and API change); saving names in the browser (bets placed before, or on another device, would keep their ids).
+
+## D176: T145 not merged, no measurable gain from waiting less on commits
+
+Measured on 2026-12-20, quiet developer PC, 1,500 req/s for 2 minutes each (`docs/test-evidence/*-T145-ab-*`): baseline, risk commit unflushed, that plus `commit_delay`, baseline again. All four sustained 1,477 to 1,481 req/s and failed reserve p99 < 300 ms and `dropped_iterations`. Slow seconds: 6, 5, 6, 10; dropped: 569, 415, 543, 882. The two baselines differ from each other more than either change differs from the first one. The changes do cut WAL flush waits and syncs, but not the result, so durability settings stay as they were. The code is on branch `perf/T145-commit-waits` (its D174 and D175). An earlier 1,500 req/s run the same day had 86 slow seconds on the same code: single short runs at this rate vary a lot.

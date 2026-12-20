@@ -1,0 +1,229 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/ab.sh 75e2980
+timestamp: 2026-12-20T14:30:52.055Z
+commit:    493548c
+exit code: 99
+------------------------------------------------------------
+75e2980 perf(T145): apply risk events without waiting for the WAL flush
+{"status":"ok","commit":"stack"}
+k6 summary: reserve-1000rps
+  PASS  http_req_failed  rate==0
+  FAIL  dropped_iterations  count<=180
+  PASS  iterations  count>=151470
+  PASS  server_errors  count==0
+  FAIL  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  http_reqs: 179518 (1481.0455076764383/s)
+Second 0 is unix time 1797776924. Samples received: pg 127, vm 128, api-1 126, api-2 126, api-3 126
+Slow seconds: 5 of 116 (p99 over 300 ms, dropped iterations or no requests)
+
+  second requests  dropped   p99_ms   max_ms pool_wait lockwait cpu_psi%  io_psi%
+       0     1317        0      142      176       12        0    54.25     1.52
+       1     1284        0       55      103        0        2    52.95     1.71
+       2     1273        0       39       50        0        0    32.62     2.95
+       3     1273        0       40       56        0        0    31.96     2.96
+       4     1272        0       32       55        0        0    27.58     3.12
+       5     1258        0       47       60        0        0    26.86     3.28
+       6     1293        0      179      226        0        0    35.56     2.98
+       7     1276        0       59       79        0        0    53.00     1.78
+       8     1279        0       49       71        0        0    31.95     2.99
+       9     1258        0       49       61        0        0    40.88     2.72
+      10     1095        0      233      273      187        0    32.67     2.86
+      11     1190        0      302      324      266        0    58.67     1.24
+      12     1277        0      317      354      263        0    56.65     1.07
+      13     1269        0      335      376      282        4    58.91     1.04
+      14     1211        0      352      417      358        0    57.79     1.21
+      15     1531        0      317      406       28        1    58.18     1.14
+      16     1157        0      293      349      222        0    59.52     1.81
+      17     1487        0      216      244        0        0    58.09     1.28
+      18     1279        0       44       59        0        0    54.62     1.64
+      19     1274        0       44       67        0        0    31.62     2.99
+      20     1176        0      170      199       99        0    26.35     3.13
+      21     1374        0      139      187        0        0    47.37     2.28
+      22     1277        0       51       68        0        0    39.85     2.66
+      23     1272        0       30       37        0        0    30.98     3.03
+      24     1277        0       66       84        0        0    28.69     3.10
+      25     1233        0       48       59        0        0    25.86     3.23
+      26     1297        0      179      215        0        1    29.66     3.24
+      27     1293        0       68      109        0        0    58.83     1.50
+      28     1276        0       63      111        0        0    31.77     3.06
+      29     1270        0       30       33        0        0    35.80     2.91
+      30     1234        0       81      126        0        0    26.42     3.28
+      31     1321        0       61       87        0        0    37.65     2.60
+      32     1277        0       38       55        0        0    30.44     2.95
+      33     1274        0       39       57        0        0    28.59     3.31
+      34     1275        0       40       50        0        0    24.58     3.28
+      35     1235        0       50       66        0        0    27.17     3.19
+      36     1309        0      163      188        0        0    33.27     2.88
+      37     1282        0       60       66        0        0    56.81     1.37
+      38     1272        0       44       58        0        0    31.78     3.02
+      39     1275        0       47       75        0        0    35.54     2.97
+      40     1260        0       38       47        0        0    28.13     3.22
+      41     1275        0      135      157        0        0    29.88     3.08
+      42     1285        0       41       60        0        0    44.47     2.28
+      43     1283        0       49       60        0        0    25.97     3.16
+      44     1272        0       43       54        0        0    26.86     3.21
+      45     1235        0       44       60        0        0    26.40     3.24
+      46     1310        0      148      201        0        0    30.10     3.24
+      47     1273        0       53       67        0        0    54.25     1.34
+      48     1280        0       81       99        0        0    39.58     2.66
+      49     1277        0       69       94        0        0    47.78     2.10
+      50     1261        0       88      116        0        0    37.16     2.42
+      51     1288        0      180      204        0        1    42.06     2.41
+      52     1279        0       60       78        0        0    54.27     1.49
+      53     1269        0       38       46        0        0    35.49     2.69
+      54     1282        0       45       71        0        0    26.37     3.13
+      55     1253        0       61       81        0        0    28.45     3.14
+      56     1275        0      175      192        0        0    30.00     3.02
+      57     1294        0       42       73        0        0    55.37     1.40
+      58     1276        0       84      107        0        1    31.66     3.06
+      59     1259        0       29       35        0        0    38.25     2.80
+      60     1291        0       80      140        0        0    26.49     3.24
+      61     1274        0      129      153        0        0    32.95     2.95
+      62     1268        0       46       71        0        0    44.94     2.36
+      63     1283        0       59       76        0        0    26.27     3.14
+      64     1277        0       37       48        0        0    28.85     3.04
+      65     1237        0       44       62        5        0    29.11     2.94
+      66     1306        0      169      206        0        0    31.11     3.10
+      67     1263        0       61       84        0        0    54.29     1.59
+      68     1280        0       49       77        0        0    32.86     3.02
+      69     1289        0       46       69        0        0    33.85     2.93
+      70     1262        0       52       69        0        0    30.04     3.13
+      71     1279        0       86      114        0        0    36.31     2.73
+      72     1284        0       57       92        0        1    37.84     2.76
+      73     1236        0       43       49        0        0    31.42     3.03
+      74     1305        0       55      103        0        0    26.89     3.18
+      75     1262        0       50       60        6        0    30.78     3.08
+      76     1296        0      169      240        0        2    31.26     3.02
+      77     1257        0       80      111        5        0    58.50     1.52
+      78     1290        0       80       94        0        0    35.31     2.85
+      79     1278        0       31       42        0        0    39.34     2.46
+      80     1272        0       61       91        0        0    25.79     3.41
+      81     1249        0       60       76        0        0    37.37     2.62
+      82     1309        0       75       95        0        0    37.39     2.79
+      83     1256        0       40       59        0        0    30.09     2.99
+      84     1291        0       48       65        0        0    30.65     3.10
+      85     1246        0       44       61        0        0    28.71     3.29
+      86     1255        0      184      230        5        1    27.69     3.36
+      87     1325        0      101      147        0        0    60.50     1.35
+      88     1273        0       67       89        0        0    35.46     2.72
+      89     1267        0       31       57        0        0    40.20     2.64
+      90     1284        0       69       84        0        0    29.79     3.08
+      91     1271        0       47       62        0        0    30.54     3.03
+      92     1278        0      122      187        0        0    34.36     2.93
+      93     1276        0       73      108        0        0    41.82     2.37
+      94     1276        0       30       40        0        0    36.37     2.76
+      95     1240        0       53       71       26        0    24.53     3.32
+      96     1297        0      228      271        0        1    30.98     3.23
+      97     1289        0       48       61        0        0    59.92     1.39
+      98     1268        0       49       63        0        0    28.55     3.09
+      99     1281        0       60       75        0        0    38.51     2.71
+     100     1272        0       44       52        0        0    30.66     3.06
+     101     1265        0       34       46        0        0    27.56     3.20
+     102     1287        0      106      135        0        0    35.83     3.15
+     103     1278        0       42       54        0        0    46.90     2.24
+     104     1274        0       39       51        0        0    25.41     3.32
+     105     1259        0       52       76        0        0    26.70     3.21
+     106     1289        0      158      202        0        0    31.20     3.09
+     107     1266        0       70       83        0        0    54.87     2.10
+     108     1130        0      213      267      128        0    33.09     3.36
+     109     1424        0      183      216        0        0    54.50     2.27
+     110     1279        0       94      133        0        0    43.59     2.47
+     111     1278        0       62       91        0        0    40.98     2.97
+     112     1266        0      138      170        0        0    34.69     3.20
+     113     1210        0      187      203       43        0    55.57     1.93
+     114     1339        0      126      170        0        0    39.69     3.24
+     115      319        0       63       83        0        0    46.43     2.42
+
+Server log events: 0
+
+Slow seconds
+second 11: p99 302 ms, 1190 requests, 0 dropped
+    pg.wait.LWLock.BufferContent=18 (normal 0.61); api-3.pool.waiting=88 (normal 1.71); api-1.pool.waiting=89 (normal 1.60); api-2.pool.waiting=89 (normal 1.75); api-3.in_flight=108 (normal 12.06); api-1.in_flight=109 (normal 11.34)
+second 12: p99 317 ms, 1277 requests, 0 dropped
+    api-2.http.seconds=114 (normal 12.48); api-2.pool.waiting=89 (normal 1.75); api-1.pool.waiting=88 (normal 1.60); api-3.pool.waiting=86 (normal 1.71); api-3.http.seconds=110 (normal 12.47); api-1.http.seconds=110 (normal 12.47)
+second 13: p99 335 ms, 1269 requests, 0 dropped
+    pg.wait.Lock.extend=2 (normal 0); pg.lockwait.total=4 (normal 0.09); pg.wait.LWLock.BufferMapping=1 (normal 0.01); pg.wait.LWLock.WALInsert=23 (normal 0.28); api-1.pool.waiting=97 (normal 1.60); api-1.in_flight=117 (normal 11.34)
+second 14: p99 352 ms, 1211 requests, 0 dropped
+    pg.wait.LWLock.WALWrite=46 (normal 3.20); api-1.pool.waiting=121 (normal 1.60); api-2.pool.waiting=121 (normal 1.75); api-3.pool.waiting=116 (normal 1.71); api-1.in_flight=141 (normal 11.34); api-2.in_flight=141 (normal 12.01)
+second 15: p99 317 ms, 1531 requests, 0 dropped
+    api-2.http.seconds=116 (normal 12.48); api-1.http.seconds=112 (normal 12.47); api-3.http.seconds=111 (normal 12.47); pg.wait.LWLock.WALWrite=32 (normal 3.20); ct.gannar-stack-caddy-1.mem_mb=86.14 (normal 67.11); pg.wait.Lock.transactionid=1 (normal 0.07)
+
+episode: seconds 11-15
+  blocker 13.8: 11x behind [active] SELECT wallet_reserve($1::jsonb) AS result
+
+What differs (means; "before" is the 2 s ahead of each episode; score in standard deviations).
+Moving together is not causing: a figure that already differs "before" is the better suspect.
+figure                                             normal   before     slow    score
+pg.wait.LWLock.LockManager                           0.07     6.50     0.40      5.1
+api-1.http.seconds                                  12.47    21.62      109      4.1
+api-2.http.seconds                                  12.48    21.93      109      4.1
+api-3.http.seconds                                  12.47    22.21      109      4.1
+api-1.pool.waiting                                   1.60    30.50    80.80      3.9
+api-3.pool.waiting                                   1.71       32    78.60      3.8
+api-2.pool.waiting                                   1.75       31       80      3.8
+api-1.in_flight                                     11.34    42.50      101      3.8
+vm.writeback_mb                                      0.00     0.13        0      3.8
+api-3.in_flight                                     12.06       45    98.60      3.8
+api-2.in_flight                                     12.01       43      100      3.8
+pg.conn.api.active                                  12.14    26.50    43.40      2.6
+ct.gannar-stack-postgres-1.psi.io.some               2.78     2.79     1.20      2.5
+ct.gannar-stack-caddy-1.mem_mb                      67.11    68.34    79.46      2.5
+vm.procs_running                                    24.38       28    60.40      2.5
+vm.psi.io.some                                       2.74     2.79     1.14      2.5
+vm.cpu.iowait_pct                                    1.48     1.48     0.39      2.4
+vm.psi.io.full                                       1.55     1.55     0.41      2.4
+ct.gannar-stack-postgres-1.psi.io.full               2.14     2.11     0.61      2.3
+pg.expiry.batch_ms                                   0.93     6.16     1.17      2.2
+ct.gannar-stack-caddy-1.cpu_cores                    0.86     0.83     0.81      2.2
+pg.wait.LWLock.WALInsert                             0.28        0     6.80      2.2
+pg.wait.Lock.extend                                     0        0     0.40      2.2
+pg.conn.api.idle                                    41.96    29.50    10.20      2.1
+api-1.pool.idle                                     10.26        8        0      2.0
+vm.psi.cpu.some                                     36.75    36.77    58.04      2.0
+pg.wait.LWLock.WALWrite                              3.20        8       17      1.9
+ct.gannar-stack-postgres-1.psi.cpu.some             25.30    24.24    45.69      1.9
+pg.xact.longest_ms                                  12.24    43.74    42.03      1.9
+api-3.pool.idle                                      9.65        7        0      1.9
+Output format is unaligned.
+Field separator is " | ".
+calls | total_ms | mean_ms | blks | toplevel | q
+152589 | 945845 | 6.199 | 148 | t | SELECT wallet_reserve($1::jsonb) AS result
+152589 | 113478 | 0.744 | 18 | f | INSERT INTO decisions (reserve_id, player_id, decision, reason_codes, risk_level, score, explanation, rule_set_version, request_count, timings) VALUES
+152516 | 92020 | 0.603 | 16 | f | INSERT INTO bets (reserve_id, player_id, currency, stake, potential_payout, event_ids, liability_shard, is_live, selections, rule_set_version, expires
+152516 | 84859 | 0.556 | 19 | f | INSERT INTO ledger (player_id, reserve_id, kind, balance_delta, held_delta) VALUES (v_player_id, v_reserve_id, $9, $10, v_stake)
+152516 | 69298 | 0.454 | 12 | f | SELECT * FROM reserve_event_liability(v_event_ids, v_shard, v_net, v_limit)
+26909 | 63778 | 2.370 | 80 | t | SELECT wallet_debit($1::jsonb, $2) AS result
+152589 | 61920 | 0.406 | 11 | f | INSERT INTO risk_outbox (kind, reserve_id, player_id, payload) VALUES ($4, p_request ->> $5, p_request ->> $6, jsonb_build_object( $7, p_request -> $8
+152589 | 49436 | 0.324 | 8 | f | INSERT INTO operations (operation, reserve_id, payload_hash) VALUES ($13, v_reserve_id, v_hash) ON CONFLICT DO NOTHING
+152589 | 30349 | 0.199 | 14 | t | UPDATE player_risk SET score = $2, level = $3, below_threshold_since = $4, counters = $5, signals = $6, updated_at = $7 WHERE player_id = $1
+152589 | 30164 | 0.198 | 10 | t | INSERT INTO player_risk (player_id) SELECT $1::text WHERE EXISTS (SELECT $2 FROM players WHERE player_id = $1::text) ON CONFLICT (player_id) DO UPDATE
+152589 | 28435 | 0.186 | 7 | f | UPDATE operations SET http_status = $38, response = v_response WHERE operation = $39 AND reserve_id = v_reserve_id
+26909 | 22750 | 0.845 | 36 | f | SELECT post_ledger(p_bet, $5, -p_bet.stake, -p_bet.stake)
+305108 | 21008 | 0.069 | 3 | f | SELECT $2 FROM ONLY "public"."rule_sets" x WHERE "version" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+152589 | 20317 | 0.133 | 9 | t | DELETE FROM risk_outbox WHERE id = (SELECT id FROM risk_outbox WHERE kind = $1 AND reserve_id = $2 FOR UPDATE SKIP LOCKED) RETURNING kind, reserve_id,
+152589 | 15730 | 0.103 | 4 | f | SELECT * FROM wallets WHERE player_id = v_player_id FOR UPDATE
+27525 | 14846 | 0.539 | 25 | f | INSERT INTO ledger (player_id, reserve_id, kind, balance_delta, held_delta) VALUES (p_bet.player_id, p_bet.reserve_id, p_kind, p_balance_delta, p_held
+152589 | 12425 | 0.081 | 1 | f | SELECT drain_inbox(p_request ->> $8, v_result #>> $9 = $10)
+152589 | 12190 | 0.080 | 21 | f | SELECT count(*) + $7 FROM decisions WHERE player_id = v_player_id
+152589 | 11403 | 0.075 | 2 | f | SELECT rules FROM rule_sets WHERE version = v_version
+152516 | 11334 | 0.074 | 4 | f | SELECT max(locked.used) FROM ( SELECT used FROM event_liability WHERE event_id = ANY (p_event_ids) AND shard = p_shard ORDER BY event_id FOR UPDATE ) 
+1525817 | 10661 | 0.007 | 0 | f | SELECT jsonb_build_object($5, p_code, $6, p_value, $7, p_limit, $8, p_is_passed)
+152516 | 9748 | 0.064 | 6 | f | UPDATE wallets SET held = held + v_stake, exposure = exposure + v_net, updated_at = now() WHERE player_id = v_player_id RETURNING *
+(22 rows)
+relname | n_live_tup | n_dead_tup | seq_scan | seq_tup_read | idx_scan | n_tup_upd | n_tup_hot_upd | autovacuum_count
+operations | 178118 | 1394 | 1 | 0 | 357450 | 178725 | 162532 | 2
+player_risk | 1835 | 9369 | 2 | 0 | 608002 | 301828 | 235037 | 2
+wallets | 2005 | 1582 | 24 | 21100 | 714829 | 178684 | 177194 | 2
+bets | 150999 | 1597 | 7 | 0 | 411195 | 26797 | 0 | 2
+ledger | 179459 | 0 | 9 | 0 | 3 | 0 | 0 | 2
+event_liability | 2400 | 3286 | 2 | 0 | 458098 | 151887 | 151661 | 2
+risk_outbox | 0 | 816 | 154 | 2713 | 456157 | 0 | 0 | 2
+decisions | 151075 | 0 | 4 | 0 | 303952 | 0 | 0 | 2
+player_daily_loss | 2000 | 2 | 1 | 0 | 178725 | 24781 | 24738 | 2
+players | 2005 | 0 | 2 | 0 | 309877 | 0 | 0 | 1
+pgmigrations | 29 | 0 | 2 | 0 | 0 | 0 | 0 | 0
+operators | 2 | 2 | 1 | 0 | 4 | 2 | 2 | 0
+player_level_history | 4 | 0 | 2 | 0 | 0 | 0 | 0 | 0
+rule_sets | 2 | 0 | 1 | 0 | 455865 | 0 | 0 | 0
+(14 rows)
+time="2026-12-20T14:30:39Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{endpoint:reserve}' have been crossed"
