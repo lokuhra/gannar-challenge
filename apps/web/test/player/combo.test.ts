@@ -14,6 +14,15 @@ type Body = Record<string, unknown> | undefined;
 let sent: { path: string; body: Body }[] = [];
 /** Which home picks win, by match. */
 let homeWins: Record<string, boolean> = {};
+/** What differs in the market of one match. */
+let markets: Record<
+  string,
+  { isLive?: boolean; isSuspended?: boolean; selections?: Record<string, string>[] }
+> = {};
+/** The bets the API lists for the player. */
+let stored: Record<string, unknown>[] = [];
+/** The reason the API refuses a reserve with, or none to accept it. */
+let refusal: string | null = null;
 
 const matchOf = (matchId: string): Record<string, unknown> => ({
   matchId,
@@ -29,6 +38,7 @@ const matchOf = (matchId: string): Record<string, unknown> => ({
       isLive: false,
       isSuspended: false,
       selections: [{ selectionId: 'home', label: 'home', odds: '2.00' }],
+      ...markets[matchId],
     },
   ],
 });
@@ -54,7 +64,7 @@ function answer(url: URL, body: Body): Response {
   }
   if (url.pathname.endsWith('/auth')) return Response.json({ tokenVersion: 0, isRevoked: false });
   if (url.pathname.endsWith('/wallet')) return Response.json(balance);
-  if (url.pathname.endsWith('/bets')) return Response.json([]);
+  if (url.pathname.endsWith('/bets')) return Response.json(stored);
   if (url.pathname === '/v1/demo/match') {
     return Response.json(matchOf(url.searchParams.get('matchId') ?? ''));
   }
@@ -63,8 +73,8 @@ function answer(url: URL, body: Body): Response {
     return Response.json({
       ...common,
       decisionId: '0b0f1e0a-1c3b-4d5e-8f70-123456789abc',
-      decision: 'ACCEPTED',
-      reasonCodes: [],
+      decision: refusal === null ? 'ACCEPTED' : 'REJECTED',
+      reasonCodes: refusal === null ? [] : [refusal],
       riskLevel: 'LOW',
       ruleSetVersion: 1,
       decidedAt: STARTS_AT,
@@ -123,6 +133,9 @@ const reserves = (): Body[] =>
 beforeEach(() => {
   sent = [];
   homeWins = { 'LM-01': true, 'LM-02': true, 'LM-03': true };
+  markets = {};
+  stored = [];
+  refusal = null;
 });
 
 describe('BFF: placing an accumulator', () => {
@@ -164,6 +177,91 @@ describe('BFF: placing an accumulator', () => {
       reasonCodes: [reason],
     });
     expect(reserves()).toEqual([]);
+  });
+});
+
+// T142: a retry reports the accumulator already made; live and locked legs.
+describe('BFF: retrying an accumulator', () => {
+  const picks = [pick('LM-01'), pick('LM-02')];
+
+  /** Places the accumulator, then lists it as the API would, in the given state. */
+  async function placedAs(state: string): Promise<unknown> {
+    const answered: unknown = await (await bet(picks)).json();
+    const reserve = reserves()[0] ?? {};
+    stored = [
+      {
+        reserveId: reserve['reserveId'],
+        state,
+        currency: 'USD',
+        stake: reserve['stake'],
+        potentialPayout: reserve['potentialPayout'],
+        payout: null,
+        settleResult: null,
+        selections: reserve['selections'],
+        createdAt: STARTS_AT,
+      },
+    ];
+    sent = [];
+    return answered;
+  }
+
+  const calls = (path: string): number => sent.filter((item) => item.path === path).length;
+
+  it.each([
+    ['DEBITED', 0],
+    ['RESERVED', 1],
+  ])('answers the same ticket for a %s bet and debits %i time(s)', async (state, debits) => {
+    const first = await placedAs(state);
+    // The price of the second leg moved in between: the bet is already made at its own.
+    markets = { 'LM-02': { selections: [{ selectionId: 'home', label: 'home', odds: '3.00' }] } };
+    const response = await bet(picks);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(first);
+    expect(reserves()).toEqual([]);
+    expect(calls('/v1/wallet/debit')).toBe(debits);
+  });
+
+  it.each([
+    ['another second match', [pick('LM-01'), pick('LM-03')]],
+    ['another second market', [pick('LM-01'), pick('LM-02', { market: 'total_goals' })]],
+    ['another second selection', [pick('LM-01'), pick('LM-02', { selectionId: 'away' })]],
+    ['one leg less', [pick('LM-01')]],
+  ])('refuses the same key with %s', async (_name, other) => {
+    await placedAs('DEBITED');
+    const response = await bet(other);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ code: 'IDEMPOTENCY_CONFLICT' });
+    expect(reserves()).toEqual([]);
+    expect(calls('/v1/wallet/debit')).toBe(0);
+  });
+});
+
+describe('BFF: live and locked legs of an accumulator', () => {
+  it('reserves a live second leg as live, and only that one', async () => {
+    markets = { 'LM-02': { isLive: true } };
+    const response = await bet([pick('LM-01'), pick('LM-02')]);
+    expect(await response.json()).toMatchObject({ decision: 'ACCEPTED' });
+    expect(reserves()[0]).toMatchObject({
+      selections: [
+        { eventId: 'LM-01', isLive: false },
+        { eventId: 'LM-02', isLive: true },
+      ],
+    });
+  });
+
+  it('sends a locked second leg to the API, whatever its price, and debits nothing', async () => {
+    markets = { 'LM-02': { isLive: true, isSuspended: true } };
+    refusal = 'MARKET_SUSPENDED';
+    const response = await bet([pick('LM-01'), pick('LM-02', { odds: '9.00' })]);
+    expect(await response.json()).toMatchObject({
+      decision: 'REJECTED',
+      reasonCodes: ['MARKET_SUSPENDED'],
+    });
+    expect(reserves()).toHaveLength(1);
+    expect(reserves()[0]).toMatchObject({
+      selections: [{ eventId: 'LM-01' }, { eventId: 'LM-02', odds: '2.00' }],
+    });
+    expect(sent.filter((item) => item.path === '/v1/wallet/debit')).toEqual([]);
   });
 });
 

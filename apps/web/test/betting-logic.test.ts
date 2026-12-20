@@ -246,7 +246,7 @@ describe('settleOpenBets', () => {
       bet('R-3', 'E-1'),
     ]);
     expect(bodies).toEqual([{ matchId: 'E-1', tickets: ['ticket-R-1', 'ticket-R-3'] }]);
-    expect(settled).toEqual({ results: answer.results, balance });
+    expect(settled).toEqual({ results: answer.results, balance, reserveIds: ['R-1', 'R-3'] });
     vi.unstubAllGlobals();
   });
 

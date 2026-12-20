@@ -855,3 +855,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: names read once from the public match view, home and away swapped back after an odd number of cycles (D950); the id stays while unknown.
 - Discarded: a contract field; names saved in the browser. Team names on singles in the history, which never showed them.
 - Verified: `*-T141-history-teams-red-FAIL.txt` then `-green-pass.txt` (web tests, web typecheck, root lint), `*-T141-slip-history-e2e-*.txt`, `*-T141-quality-gate-*.txt`, `*-T141-full-*.txt`.
+
+## T142 - "Finish" removes only the bets it sent (lane B)
+
+- Asked: fix the T136 review finding (a bet accepted on the same group while "Finish" is in flight left the browser without being settled); add BFF tests for a retried accumulator, a live second leg and a locked second leg.
+- Kept: `settleOpenBets` returns the `reserveIds` of the tickets it sent and the store removes only those.
+- Discarded: disabling the slip while a match is finishing.
+- Verified: `*-T142-finish-late-bet-red-FAIL.txt` (singles and accumulators). The BFF tests cover existing behaviour, so their red run is against a bet match that ignores the leg's match (`*-T142-retry-naive-match-red-FAIL.txt`, then restored); a first naive run with a wrong error-body assertion in the test was deleted and repeated. `*-T142-web-checks-*`, `*-T142-slip-e2e-*`, `*-T142-quality-gate-*` (first FAIL: react-doctor array lookup in the new `remove`, fixed with a `Set`), `*-T142-full-pass.txt`. One exact-shape assertion in `betting-logic.test.ts` gained `reserveIds`.
