@@ -1,0 +1,26 @@
+command:   scripts\pnpm.cmd exec eslint loadtest/run.ts loadtest/k6 --max-warnings 0 && scripts\pnpm.cmd --filter loadtest-k6 typecheck && scripts\pnpm.cmd --filter loadtest-k6 test
+timestamp: 2026-12-20T01:12:03.395Z
+commit:    7698627
+exit code: 0
+------------------------------------------------------------
+
+> loadtest-k6@0.0.0 typecheck /work/loadtest/k6
+> tsc --noEmit -p tsconfig.json
+
+
+> loadtest-k6@0.0.0 test /work/loadtest/k6
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+[2m   Start at [22m 01:12:02
+[2m   Duration [22m 322ms[2m (import 42%, transform 39%, tests 15%, worker 4%)[22m
+

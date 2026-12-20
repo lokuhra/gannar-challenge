@@ -79,6 +79,28 @@ Prompts were short and lived in files, not in chat.
 - **Measure before tuning:** sampler first, hypotheses rejected with data (T18, T58, T59).
 - **Convention files over memory:** a rule from the owner becomes a file in `conventions/` and a line in `CLAUDE.md`.
 
+Literal prompts that worked, quoted as written. All the per-task ones are in [`docs/agent-tasks/`](docs/agent-tasks/).
+
+> **TDD (`conventions/13-tdd.md`):** write the test of the acceptance criterion first and save its failing run (`node scripts/evidence.ts <task> <name>-red -- <command>`), then write the minimum code to pass, then refactor.
+
+From [`PROMPT.md`](PROMPT.md), every task.
+
+> Run `git merge main` first. Act as a strict GANNAR reviewer who wants to fail us.
+
+From [`T114`](docs/agent-tasks/T114-brief-audit.md), the audit of the delivery against the brief.
+
+> Production runs commit 4dac5b4. Run `git merge main` first, then review `git diff 4dac5b4..main` (product and infra code, not evidence files) as an attacker and as a strict reviewer, with fresh eyes, including your own work.
+
+From [`T122`](docs/agent-tasks/T122-predeploy-review.md), the review before a deploy.
+
+> Red test first: reproduce it deterministically against Postgres (hold one transaction open) for settle and cancel. If it cannot happen, say why and stop.
+
+From [`T129`](docs/agent-tasks/T129-reserve-id-lock.md), a race read in the code and not yet reproduced.
+
+> If `hot-event` (dropped_iterations) or replica-down fails, find the cause from measurements and fix it in your folders (red test first; never weaken money, locking, idempotency or durability), then run again. If it cannot be fixed, document why with numbers.
+
+From [`T125`](docs/agent-tasks/T125-k6-current-code.md), the load and chaos run.
+
 ## How each thing was verified
 
 - **By tests, saved:** the last full workspace run is 1,529 tests passing ([`20261219T2052-T113-full-tests-pass.txt`](docs/test-evidence/20261219T2052-T113-full-tests-pass.txt), with typecheck and lint in [`20261219T2053-T113-full-static-pass.txt`](docs/test-evidence/20261219T2053-T113-full-static-pass.txt)); the latest saved quality gates are [`20261219T2031-T110-quality-pass.txt`](docs/test-evidence/20261219T2031-T110-quality-pass.txt).
