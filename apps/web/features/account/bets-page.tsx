@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { Card, CardBody } from 'ui';
 import { PageLoader } from '../../components/page-loader';
 import { useSessionPlayer } from '../betting/use-betting';
+import { LoginLink } from '../player-auth/login-link';
 import { BetList } from './bet-list';
 import { useBets } from './use-account';
 
@@ -26,7 +27,12 @@ export function BetsPage(): ReactElement {
       </div>
       <Card>
         <CardBody>
-          {bets.isError ? (
+          {session.data === null ? (
+            <div className="flex flex-col items-start gap-3">
+              <p>{t('account.betsLogin')}</p>
+              <LoginLink />
+            </div>
+          ) : bets.isError ? (
             <p role="alert">{t('account.betsError')}</p>
           ) : bets.data === undefined ? (
             <p>{t('common.loading')}</p>
