@@ -1,0 +1,124 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/wallet/request-count.test.ts
+timestamp: 2026-12-20T17:01:43.689Z
+commit:    5f644e0
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/wallet/request-count.test.ts [2m([22m[2m5 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 814[2mms[22m[39m
+   [31m❯[39m request count of a decision [2m(5)[22m
+[31m     [31m×[31m is taken without reading the decision history of the player[39m[32m 62[2mms[22m[39m
+     [32m✓[39m counts rejected bets and neither replays nor conflicts[32m 31[2mms[22m[39m
+     [32m✓[39m gives concurrent reserves of one player distinct consecutive numbers[32m 133[2mms[22m[39m
+[31m     [31m×[31m also numbers concurrent reserves of an unknown player, which has no wallet lock[39m[32m 38[2mms[22m[39m
+     [32m✓[39m continues after the backfill of the decisions that already existed[32m 216[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:01:41
+[2m   Duration [22m 1.73s[2m (tests 57%, transform 27%, import 9%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/wallet/request-count.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/request-count.test.ts[2m > [22mrequest count of a decision[2m > [22mis taken without reading the decision history of the player
+[31m[1mAssertionError[22m: expected 500 to be less than 50[39m
+[36m [2m❯[22m test/wallet/request-count.test.ts:[2m56:20[22m[39m
+    [90m 54|[39m       [35mconst[39m read [33m=[39m ([35mawait[39m [34mtuplesRead[39m()) [33m-[39m before[33m;[39m
+    [90m 55|[39m       [35mawait[39m session[33m.[39m[34mquery[39m([32m'COMMIT'[39m)[33m;[39m
+    [90m 56|[39m       [34mexpect[39m(read)[33m.[39m[34mtoBeLessThan[39m([33mHISTORY[39m [33m/[39m [34m10[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 57|[39m     } [35mfinally[39m {
+    [90m 58|[39m       [35mawait[39m session[33m.[39m[34mend[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/wallet/request-count.test.ts[2m > [22mrequest count of a decision[2m > [22malso numbers concurrent reserves of an unknown player, which has no wallet lock
+[31m[1mAssertionError[22m: expected [ 1, 1, 1, 1, 2, 2, 4, 4, 6, 7, …(30) ] to deeply equal [ Array(40) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    1,[22m
+[31m+   1,[39m
+[31m+   1,[39m
+[31m+   1,[39m
+[31m+   2,[39m
+[2m    2,[22m
+[32m-   3,[39m
+[2m    4,[22m
+[32m-   5,[39m
+[31m+   4,[39m
+[2m    6,[22m
+[2m    7,[22m
+[32m-   8,[39m
+[31m+   7,[39m
+[31m+   7,[39m
+[31m+   7,[39m
+[2m    9,[22m
+[32m-   10,[39m
+[31m+   9,[39m
+[31m+   9,[39m
+[2m    11,[22m
+[32m-   12,[39m
+[32m-   13,[39m
+[31m+   11,[39m
+[31m+   11,[39m
+[2m    14,[22m
+[32m-   15,[39m
+[32m-   16,[39m
+[31m+   17,[39m
+[2m    17,[22m
+[32m-   18,[39m
+[32m-   19,[39m
+[2m    20,[22m
+[32m-   21,[39m
+[32m-   22,[39m
+[32m-   23,[39m
+[32m-   24,[39m
+[32m-   25,[39m
+[32m-   26,[39m
+[31m+   20,[39m
+[31m+   20,[39m
+[31m+   20,[39m
+[31m+   20,[39m
+[31m+   20,[39m
+[31m+   20,[39m
+[2m    27,[22m
+[32m-   28,[39m
+[32m-   29,[39m
+[31m+   30,[39m
+[31m+   30,[39m
+[2m    30,[22m
+[31m+   30,[39m
+[31m+   30,[39m
+[2m    31,[22m
+[32m-   32,[39m
+[31m+   31,[39m
+[31m+   33,[39m
+[2m    33,[22m
+[32m-   34,[39m
+[32m-   35,[39m
+[32m-   36,[39m
+[32m-   37,[39m
+[32m-   38,[39m
+[32m-   39,[39m
+[32m-   40,[39m
+[31m+   33,[39m
+[2m  ][22m
+
+[36m [2m❯[22m test/wallet/request-count.test.ts:[2m91:46[22m[39m
+    [90m 89|[39m       )[33m,[39m
+    [90m 90|[39m     )[33m;[39m
+    [90m 91|[39m     [34mexpect[39m([35mawait[39m [34mrequestCounts[39m([32m'rc-nobody'[39m))[33m.[39m[34mtoEqual[39m([34moneTo[39m([34m40[39m))[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 92|[39m   })[33m;[39m
+    [90m 93|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

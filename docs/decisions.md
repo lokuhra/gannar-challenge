@@ -1146,3 +1146,8 @@ One applied event took 5 to 7 messages (BEGIN, claim, lock, settlement read, sav
 **Discarded.** node-postgres pipeline mode (a setting of the whole client, experimental, and still one write per query); computing the score in SQL (two implementations of the rules); doing everything without an explicit transaction and an optimistic check (changes the locking).
 
 **Not decided.** Whether to merge: it depends on the supervisor's load measurement.
+## D179 - The request count of a decision comes from a counter (2026-12-20, T148, lane A, approved by the owner)
+
+**Context.** `decide_reserve` filled `decisions.request_count` with `count(*)` over every decision of the player, under the wallet lock, so a reserve got slower with every bet the player had made.
+**Decision.** Migration `1766016011000`: table `player_decision_count`, moved by a `BEFORE INSERT` trigger on `decisions` and backfilled in the same transaction (the trigger blocks inserts until commit). A decision inserted with `request_count` 0 takes its number from the counter; the migration replaces only the history count in `decide_reserve` with that 0. Calls still running the old function are counted too. The counter row is locked at the decision insert, after the wallet and event locks; it also gives players without a wallet distinct numbers, which the count did not under concurrency.
+**Discarded.** A column on `wallets` (unknown players have none, and a rejected bet would rewrite the wallet row); reading and incrementing inside the function (an in-flight call of the old body would leave the counter short); another full copy of `decide_reserve` for one changed statement.

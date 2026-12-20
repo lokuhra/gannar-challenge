@@ -11,6 +11,7 @@ const BACKOFFICE_ALLOWED = ['api_instances_connected', 'money_minor_of'];
 const APP_DENIED = [
   'apply_backoffice_grants',
   'convert_demo_currency',
+  'count_decision',
   // T140: the reserve function of before the daily loss limit, kept only for the Down step.
   'decide_reserve_before_daily_loss',
   'mark_legacy_demo_bets',

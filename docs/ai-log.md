@@ -876,3 +876,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: `risk_open` SQL function sent with `BEGIN`, writes sent with `COMMIT` (D178): 6/5/6/7/3 messages before (accepted, rejected, settle, with history, already applied), 2 after. A test that fails the last message and checks nothing was applied.
 - Discarded: node-postgres pipeline mode, scoring in SQL, an optimistic update without the explicit transaction.
 - Verified: `*-T147-round-trips-red-FAIL.txt`, `*-T147-risk-final-pass.txt`, `*-T147-full-api-pass.txt`, `*-T147-full-rest-pass.txt`, `*-T147-lint-pass.txt` (two earlier lint runs failed and are kept), `*-T147-quality-pass.txt`. Not verified: any performance gain.
+## T148 - Request count without the history scan (lane A)
+
+- Asked: stop counting the player's whole decision history under the wallet lock, same values, with backfill, grants and a Down step.
+- Kept: a per-player counter moved by a trigger on `decisions` (D179); the reserve function changes by one statement.
+- Discarded: a counter on the wallet row; a migration without the backfill (kept as the second red run).
+- Verified: `*-T148-request-count-red-FAIL.txt`, `*-T148-backfill-red-FAIL.txt`, `*-T148-request-count*-pass.txt`, `*-T148-full-pass.txt`, `*-T148-lint-*.txt`, `*-T148-crash-mid-batch-pass.txt`, `*-T148-smoke-prod-pass.txt`. No load run.
