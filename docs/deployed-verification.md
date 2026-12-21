@@ -13,6 +13,10 @@ Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.seal
 | 7 | UI on the public hosts in en, es, pt: pages, odds in the slip, locale switch, `lang`, console, accessibility (axe), 390 px width; back office read-only | Playwright | 9 active tests pass; bet flows are `fixme` there (no allowed account) and covered locally | `*-T167-deployed-check-run4*` |
 | 8 | HTTP to HTTPS redirect, only for the two hostnames (Cloudflare Redirect Rule, 308 keeps method and query); API traffic is not challenged (existing Skip rule, no Bot Fight Mode, no managed WAF, no rate limiting) | `curl` | 308 on both hosts, also for POST; `https` 200 without loop | this document |
 
+## Redeploy 57d6997 (2026-12-21, T171 UI fixes, T173 replica warm-up, T173b pool keepalive)
+
+Review traffic 13 of 13 (p99 59 ms, 949 wallets, 0 mismatches), verify-deployed ALL PASSED, deployed UI check 12 passed and 3 bet tests skipped, live floor by hand (live 1.04 rejected, live 1.05 and pre-match 1.04 accepted). The api log shows the warm-up: 39 dry runs, 0 failures, 503 ms. Evidence `*-T175-*-57d6997-*`. The failover run and the public load were not repeated on this commit.
+
 ## What the failover run shows
 
 - One API, one web, or the whole stack restarted: no failed request seen by the player (retries with the same ids returned the stored answer).
