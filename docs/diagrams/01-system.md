@@ -101,6 +101,8 @@ flowchart TB
     BoSim --> Proxy
 ```
 
+Not drawn above: on the play host Caddy also sends `/docs` (Swagger UI) and `/openapi.yaml` to the API pool (D189), both public and reading no player or money data. Before it listens, each API replica opens its whole player pool and runs a rolled-back reserve on every connection (D185), and keeps those connections open with TCP keepalive (D187).
+
 What lives inside one API instance and the database call it makes:
 
 ```mermaid
@@ -127,7 +129,7 @@ flowchart TB
     Sweeper["RiskOutboxJob, every replica, every 2 s<br/>picks up events older than 3 s"] --> Risk
 ```
 
-**Event liability shards** (D016, D142): the seeded rule set has `eventLiabilityShards: 1` (one counter row per event). For a hot event, the owner script `apps/api/db/ops/shard-event-liability.sql` publishes the same rules with K = 8 (each shard capped at floor(cap / 8)); `deploy.sh` runs it on every deploy (idempotent; it changes nothing if a counter already holds more than its new share), so the BOSGAME deployment has K = 8. K cannot change through the rule editor, so the hourly demo reset (D126) restores the baseline limits under the active K and keeps the active event cap where lowering it is refused (D151).
+**Event liability shards** (D016, D142): the seeded rule set has `eventLiabilityShards: 1` (one counter row per event). For a hot event, the owner script `apps/api/db/ops/shard-event-liability.sql` publishes the same rules with K = 8 (each shard capped at floor(cap / 8)); `deploy.sh` runs it on every deploy (idempotent; it changes nothing if a counter already holds more than its new share), so the BOSGAME deployment has K = 8. K cannot change through the rule editor, so the hourly demo reset (D126) restores the baseline limits under the active K and keeps the active event cap where lowering it is refused (D151). The deploy also publishes the live odds floor of 1.05 (`apps/api/db/ops/live-min-odds.sql`), and the reset keeps it (D182).
 
 **Risk counters** (D145): the money transaction writes one `risk_outbox` row, so an event exists exactly when the money committed; a crash delays the update by a few seconds, never loses it. An event that fails 5 times goes to `risk_outbox_dead`.
 
