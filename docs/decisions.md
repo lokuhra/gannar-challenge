@@ -1183,3 +1183,9 @@ At 1,200 req/s for 5 minutes, the code with T147 and T148 answered some requests
 - **Decision.** Without a live session (no cookie, forged, expired, revoked, unknown player) the BFF route answers 200 `{ "authenticated": false }` with `cache-control: no-store`. The signed-in body is unchanged (no `authenticated: true`: the client tells them apart by `username`). An unreachable API still answers 502. Cookies and tokens behave as before, and every other session route still answers 401. Replaces the "left as is" note of the T167 check.
 - **Reason.** Chrome prints every 401 as a red console error, on each page load of a visitor, and reviewers open the dev tools.
 - **Discarded.** Not asking when there is no session (the cookie is HttpOnly, so the page would need a second, readable cookie to keep in step); 204 (an empty body says less and needs its own parsing branch).
+
+## D953 - What the back office and the live list show after the T170 eye check (2026-12-20, T171, lane B)
+
+- **Decision.** Spanish uses "tú" everywhere and Portuguese says "recusada". The Live tab count leaves out finished matches, which stay listed. On a match in play, a column whose market is gone says "Closed", and a selection flagged `closed` (D182) shows "Closed" and is disabled; before kickoff a missing market keeps the dash. The decision drawer names each check neutrally, shows the two ends of the odds range as one row (failed if either failed) and writes odds with the locale separator. The demo banner is shortened in es and pt to fit one line at 390 px.
+- **Reason.** A check named after its failure read "... does not match the odds: Passed"; two "Allowed odds range" rows looked like a duplicate; the dash did not say why nothing could be bet.
+- **Discarded.** Two rows labelled minimum and maximum (more rows, same information); leaving the closed selection clickable and letting the reserve refuse it; a banner that wraps with a taller header.

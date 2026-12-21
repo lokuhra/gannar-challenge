@@ -47,10 +47,13 @@ function CountTable({
   label,
   head,
   rows,
+  empty,
 }: {
   label: string;
   head: string;
   rows: { key: string; label: string; count: number }[];
+  /** Said in place of the rows when there are none (T171). */
+  empty?: string;
 }): ReactElement {
   const t = useTranslations();
   const { number } = useFormatters();
@@ -66,6 +69,11 @@ function CountTable({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {rows.length === 0 && empty !== undefined ? (
+              <TableRow>
+                <TableCell colSpan={2}>{empty}</TableCell>
+              </TableRow>
+            ) : null}
             {rows.map((row) => (
               <TableRow key={row.key}>
                 <TableCell>{row.label}</TableCell>
@@ -123,6 +131,7 @@ function Figures({ data }: { data: Overview }): ReactElement {
         <CountTable
           label={t('backoffice.overview.rejectionsByReason')}
           head={t('common.reason')}
+          empty={t('backoffice.overview.noRejections')}
           rows={Object.entries(data.rejectionsByReason).map(([code, count]) => ({
             key: code,
             label: t.has(`reason.${code}`) ? t(`reason.${code}`) : code,

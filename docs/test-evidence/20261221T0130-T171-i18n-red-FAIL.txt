@@ -1,0 +1,130 @@
+command:   scripts\pnpm.cmd --filter i18n test
+timestamp: 2026-12-21T01:30:51.329Z
+commit:    49ecc23
+exit code: 1
+------------------------------------------------------------
+
+> i18n@0.0.0 test /work/packages/i18n
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+
+ [32m✓[39m [30m[42m i18n [49m[39m test/event-closed.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [31m❯[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 15[2mms[22m[39m
+   [31m❯[39m Spanish uses one register [2m(1)[22m
+[31m     [31m×[31m has no voseo forms[39m[32m 9[2mms[22m[39m
+   [31m❯[39m Portuguese uses one word for a rejected bet (T171) [2m(1)[22m
+[31m     [31m×[31m says "recusada", never "rejeitada"[39m[32m 1[2mms[22m[39m
+   [31m❯[39m a check name reads with "Passed" and with "Failed" (T171) [2m(3)[22m
+[31m     [31m×[31m en: every reason code has a neutral check name, not the failure sentence[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m es: every reason code has a neutral check name, not the failure sentence[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m pt: every reason code has a neutral check name, not the failure sentence[39m[32m 1[2mms[22m[39m
+   [32m✓[39m the slip does not promise what it cannot place [2m(3)[22m
+     [32m✓[39m en: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+     [32m✓[39m es: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+     [32m✓[39m pt: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m41 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 01:30:50
+[2m   Duration [22m 576ms[2m (transform 62%, import 28%, tests 9%, worker 2%)[22m
+
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  i18n@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mSpanish uses one register[2m > [22mhas no voseo forms
+[31m[1mAssertionError[22m: expected [ …(17) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Algo salió mal. Intentá de nuevo.",[39m
+[31m+   "Hacé tus apuestas",[39m
+[31m+   "Las cuotas cambiaron. Aceptá las nuevas cuotas para apostar.",[39m
+[31m+   "Este partido ahora tiene otro horario. Quitá la selección y elegí de nuevo.",[39m
+[31m+   "Escribí un motivo de al menos 5 caracteres",[39m
+[31m+   "Las reglas cambiaron mientras editabas. Recargá e intentá de nuevo.",[39m
+[31m+   "Escribí un motivo de al menos 5 caracteres",[39m
+[31m+   "La simulación falló. Verificá que la API esté disponible.",[39m
+[31m+   "Acaba de terminar una simulación. Esperá unos segundos antes de iniciar otra.",[39m
+[31m+   "Iniciá sesión para continuar",[39m
+[31m+   "No tenés permiso para hacer esto",[39m
+[31m+   "Las reglas cambiaron. Recargá e intentá de nuevo",[39m
+[31m+   "Demasiadas solicitudes. Esperá un momento",[39m
+[31m+   "El servicio está ocupado. Intentá de nuevo en unos instantes",[39m
+[31m+   "Probá de nuevo en {seconds} s.",[39m
+[31m+   "No se pudo reiniciar el saldo. Probá de nuevo.",[39m
+[31m+   "Iniciá sesión para ver tus apuestas.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/tone.test.ts:[2m18:19[22m[39m
+    [90m 16|[39m   [34mit[39m([32m'has no voseo forms'[39m[33m,[39m () [33m=>[39m {
+    [90m 17|[39m     const found = strings(getMessages('es')).filter((text) => VOSEO.te…
+    [90m 18|[39m     [34mexpect[39m(found)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 19|[39m   })[33m;[39m
+    [90m 20|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mPortuguese uses one word for a rejected bet (T171)[2m > [22msays "recusada", never "rejeitada"
+[31m[1mAssertionError[22m: expected [ 'Rejeitadas no último minuto', …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Rejeitadas no último minuto",[39m
+[31m+   "Rejeitadas",[39m
+[31m+   "Rejeitadas",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/tone.test.ts:[2m25:19[22m[39m
+    [90m 23|[39m   [34mit[39m([32m'says "recusada", never "rejeitada"'[39m[33m,[39m () [33m=>[39m {
+    [90m 24|[39m     const found = strings(getMessages('pt')).filter((text) => /rejeita…
+    [90m 25|[39m     [34mexpect[39m(found)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m 26|[39m   })[33m;[39m
+    [90m 27|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22ma check name reads with "Passed" and with "Failed" (T171)[2m > [22men: every reason code has a neutral check name, not the failure sentence
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22ma check name reads with "Passed" and with "Failed" (T171)[2m > [22mes: every reason code has a neutral check name, not the failure sentence
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22ma check name reads with "Passed" and with "Failed" (T171)[2m > [22mpt: every reason code has a neutral check name, not the failure sentence
+[31m[1mAssertionError[22m: expected [ 'PAYOUT_MISMATCH', …(7) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "PAYOUT_MISMATCH",[39m
+[31m+   "CURRENCY_MISMATCH",[39m
+[31m+   "PLAYER_BLOCKED",[39m
+[31m+   "ALREADY_CANCELLED",[39m
+[31m+   "UNKNOWN_PLAYER",[39m
+[31m+   "MARKET_SUSPENDED",[39m
+[31m+   "ODDS_CHANGED",[39m
+[31m+   "EVENT_CLOSED",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m test/tone.test.ts:[2m38:21[22m[39m
+    [90m 36|[39m         (code) => names[code] === undefined || names[code] === message…
+    [90m 37|[39m       )[33m;[39m
+    [90m 38|[39m       [34mexpect[39m(wrong)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 39|[39m     }[33m,[39m
+    [90m 40|[39m   )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+

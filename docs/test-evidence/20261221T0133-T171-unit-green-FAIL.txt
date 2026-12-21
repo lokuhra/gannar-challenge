@@ -1,0 +1,49 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd --filter i18n test && scripts\pnpm.cmd --filter web test
+timestamp: 2026-12-21T01:33:36.976Z
+commit:    49ecc23
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+packages/contracts typecheck: Done
+. typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: /work/apps/web/features/backoffice/operations-page.tsx
+. lint:   126:1  error  Function 'WorstTable' has too many lines (65). Maximum allowed is 60  max-lines-per-function
+. lint: /work/apps/web/test/t171-findings.test.tsx
+. lint:    87:48  error  Arrow function has too many lines (64). Maximum allowed is 60  max-lines-per-function
+. lint:   132:11  error  Unsafe assignment of an `any` value                            @typescript-eslint/no-unsafe-assignment
+. lint:   133:11  error  Unsafe assignment of an `any` value                            @typescript-eslint/no-unsafe-assignment
+. lint:   133:18  error  Unsafe call of an `any` typed value                            @typescript-eslint/no-unsafe-call
+. lint:   133:25  error  Unsafe member access .getAllByText on an `any` value           @typescript-eslint/no-unsafe-member-access
+. lint:   135:24  error  Unsafe call of an `any` typed value                            @typescript-eslint/no-unsafe-call
+. lint:   135:29  error  Unsafe member access [0] on an `any` value                     @typescript-eslint/no-unsafe-member-access
+. lint:   142:11  error  Unsafe assignment of an `any` value                            @typescript-eslint/no-unsafe-assignment
+. lint:   143:12  error  Unsafe call of an `any` typed value                            @typescript-eslint/no-unsafe-call
+. lint:   143:19  error  Unsafe member access .getByText on an `any` value              @typescript-eslint/no-unsafe-member-access
+. lint:   144:12  error  Unsafe call of an `any` typed value                            @typescript-eslint/no-unsafe-call
+. lint:   144:19  error  Unsafe member access .getByText on an `any` value              @typescript-eslint/no-unsafe-member-access
+. lint: ✖ 13 problems (13 errors, 0 warnings)
+. lint: Failed
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  gannar-challenge@0.0.0 lint: `eslint . --max-warnings 0 && prettier --check .`
+Exit status 1

@@ -74,6 +74,21 @@ async function expectDesktopLayout(app: Page, height: number): Promise<void> {
   });
 }
 
+// T171: on a phone the demo banner stays on one line in every language
+test('the demo banner is one line at 390px', async ({ app }) => {
+  await app.setViewportSize({ width: 390, height: 844 });
+  await open(app, '/');
+  const lines = await app
+    .getByRole('note')
+    .first()
+    .evaluate((note) => {
+      const range = document.createRange();
+      range.selectNodeContents(note);
+      return range.getClientRects().length;
+    });
+  expect(lines).toBe(1);
+});
+
 for (const viewport of SIZES) {
   const size = String(viewport.width);
 

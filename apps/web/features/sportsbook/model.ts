@@ -88,7 +88,8 @@ export function sectionOf(match: DemoMatch, now: Date): Section {
 
 export function sectionCounts(matches: readonly DemoMatch[], now: Date): Record<Section, number> {
   const counts: Record<Section, number> = { live: 0, today: 0, tomorrow: 0, upcoming: 0 };
-  for (const match of matches) counts[sectionOf(match, now)] += 1;
+  // A finished match stays listed under Live for a while, but it is not counted as live (T171)
+  for (const match of matches) if (match.phase !== 'FT') counts[sectionOf(match, now)] += 1;
   return counts;
 }
 

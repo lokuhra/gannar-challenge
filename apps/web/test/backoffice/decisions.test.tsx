@@ -141,8 +141,9 @@ describe('Decision explanation drawer (CA-9)', () => {
     await userEvent.click(within(row).getByRole('button', { name: t.details }));
     const drawer = within(await screen.findByRole('dialog'));
     const checks = within(await drawer.findByRole('table', { name: t.limitChecks }));
-    expect(checks.getAllByText('1.61')).toHaveLength(2);
-    expect(checks.getByText('1000.00')).toBeInTheDocument();
+    // Both ends are one row since T171
+    expect(checks.getByText('1.61')).toBeInTheDocument();
+    expect(checks.getByText('1.01 – 1,000.00')).toBeInTheDocument();
     expect(checks.queryByText(/\$/)).not.toBeInTheDocument();
   });
 });

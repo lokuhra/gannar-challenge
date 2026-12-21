@@ -949,3 +949,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** a strict visitor load test (every visitor page and one match in play, a tab each); screenshots wait for the loader to go; the odds step now expects the login redirect; the wrong password runs in an unwatched tab.
 - **Discarded:** the 401 exclusions; the T167 assertion that a visitor's pick fills the slip (it passed only before the redirect happened, and its screenshots showed the transition).
 - **Verified:** `docs/test-evidence/*T170-*` (`deployed-check-loaded` FAIL kept: it exposed the wrong slip step; `deployed-check-final` pass; `full5` pass). Screenshots in `docs/video/deployed/` come from the `login-gate` run.
+
+## T171 - Fix what the deployed UI check saw (2026-12-20, lane B)
+
+- **Asked:** Live count without finished matches; one register in es and one word for "rejected" in pt; empty-table texts; a decision explanation whose checks read right with "Passed"; a one-line pt banner; "Closed" instead of a dash.
+- **Kept:** see D953. The old voseo test missed words ending in an accented vowel (`\b` does not see it as a letter), so 17 phrases had slipped through; the test now uses letter lookarounds.
+- **Discarded:** two labelled odds rows; a clickable closed selection. The T121 test that expected two odds rows was updated to the merged row.
+- **Verified:** `docs/test-evidence/*T171-*` (red unit runs; failed lint and format runs kept; full check and full e2e green). Not checked against production.

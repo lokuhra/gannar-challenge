@@ -123,10 +123,21 @@ function ReasonsTable({ data }: { data: OperationsView }): ReactElement {
   );
 }
 
+/** An empty table says so instead of showing its headers alone (T171). */
+function EmptyRow({ span }: { span: number }): ReactElement {
+  const t = useTranslations('common');
+  return (
+    <TableRow>
+      <TableCell colSpan={span}>{t('empty')}</TableCell>
+    </TableRow>
+  );
+}
+
+type Item = OperationsView['worst'][number];
+
 function WorstTable({ data }: { data: OperationsView }): ReactElement {
   const t = useTranslations();
   const { number, dateTime } = useFormatters();
-  type Item = OperationsView['worst'][number];
   const columns: { key: string; label: string; cell: (item: Item) => ReactNode }[] = [
     { key: 'time', label: t('common.time'), cell: (item) => dateTime(item.createdAt) },
     { key: 'player', label: t('common.player'), cell: (item) => item.playerId },
@@ -170,6 +181,7 @@ function WorstTable({ data }: { data: OperationsView }): ReactElement {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {data.worst.length === 0 ? <EmptyRow span={columns.length} /> : null}
             {data.worst.map((item) => (
               <TableRow key={item.decisionId}>
                 {columns.map((column) => (
