@@ -7,4 +7,4 @@
 `design/gannar/fonts/montserrat-latin-variable.woff2` - Copyright The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat). Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
 
 ## Agent skills
-Third-party Claude Code skills in `.claude/skills/` (only `loop-task` is kept in the public copy) are pinned in `skills-lock.json` with their source repositories and licences.
+Third-party Claude Code skills in `.claude/skills/` (only `loop-task` is kept in the public copy) are pinned in `skills-lock.json` with their source repositories.

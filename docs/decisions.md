@@ -1250,3 +1250,6 @@ A copy of the stack (main at the time, service code as deployed `85fe4b8`) ran o
 
 ## D192 - AI.md has a Spanish twin, AI.es.md (2026-12-21, owner)
 The owner asked for the AI usage document in Spanish as well as the README. It is kept in sync with `AI.md`, like `README.es.md` (D005). Discarded: a single bilingual file.
+
+## D193 - The brief is left out of the public repository (2026-12-21, owner; replaces D019)
+The publish copy is built without the brief PDF, third-party screenshots and icons, third-party skills and the harness settings. The author of every commit in the copy is the owner's personal address, and names of the owner's unrelated projects are replaced by a neutral one, in files and commit messages. The working repository is not rewritten. Discarded: publishing the repository as it is.
