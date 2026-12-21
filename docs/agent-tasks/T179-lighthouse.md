@@ -30,7 +30,7 @@ Keep iterating by yourself without waiting for anyone, at most 20 iterations, un
 1. Take the worst performance score and find its cause in the report (LCP phases, long tasks, bundle). Do not guess.
 2. One change. Follow `conventions/13` (test first where behaviour changes).
 3. Quick check only: `scripts\pnpm.cmd --filter web typecheck`, `--filter web lint` and the unit tests related to the files touched.
-4. Rebuild, measure, keep the change only if the median improves; otherwise revert it.
+4. Rebuild and measure only the page and preset you are working on (3 runs; give `scripts/lighthouse.ts` a filter if it has none). Keep the change only if that median improves; otherwise revert it. Measure all pages and both presets only every fifth kept change and at the end.
 5. Commit on your branch and append one line to the loop log in `IMPLEMENTATION_PLAN.md`: change, before, after.
 
 ## Never
