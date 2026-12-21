@@ -2,7 +2,7 @@
 
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 import { cn, SELECT_TRIGGER_CLASS } from 'ui';
 import { useDeferredControl } from '../../components/use-deferred';
 import { useLabels } from './labels';
@@ -28,6 +28,8 @@ export interface ColumnSelectProps {
 /** A closed market dropdown; the Radix select behind it loads when the user reaches for it (T182). */
 function ColumnSelect(props: ColumnSelectProps): ReactElement {
   const labels = useLabels();
+  // Like Radix's closed trigger, it names the list it will open
+  const listId = useId();
   const { module, open, setOpen, closed } = useDeferredControl(loadSelect, [
     'ArrowDown',
     'ArrowUp',
@@ -36,19 +38,14 @@ function ColumnSelect(props: ColumnSelectProps): ReactElement {
   ]);
   if (module !== null) {
     const { ColumnSelectMenu } = module;
-    return (
-      <ColumnSelectMenu
-        {...props}
-        open={open}
-        onOpenChange={setOpen}
-        className={TRIGGER}
-      />
-    );
+    return <ColumnSelectMenu {...props} open={open} onOpenChange={setOpen} className={TRIGGER} />;
   }
   const chosen = props.options.find((option) => option.market === props.value);
   return (
     <button
       role="combobox"
+      aria-expanded={false}
+      aria-controls={listId}
       aria-label={props.label}
       aria-autocomplete="none"
       className={cn(SELECT_TRIGGER_CLASS, TRIGGER)}

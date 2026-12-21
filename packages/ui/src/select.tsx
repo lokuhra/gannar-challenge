@@ -14,10 +14,7 @@ export function SelectTrigger({
   ...props
 }: ComponentProps<typeof SelectPrimitive.Trigger>): ReactElement {
   return (
-    <SelectPrimitive.Trigger
-      className={cn(SELECT_TRIGGER_CLASS, className)}
-      {...props}
-    >
+    <SelectPrimitive.Trigger className={cn(SELECT_TRIGGER_CLASS, className)} {...props}>
       {children}
       <SelectPrimitive.Icon asChild>
         <ChevronDown aria-hidden={true} className="size-4 shrink-0" />

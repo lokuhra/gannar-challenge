@@ -17,7 +17,11 @@ describe('client polyfills (T182)', () => {
 
   it('keeps URL.canParse, which browsers Next supports may lack', async () => {
     // Shadowed, not deleted: the test environment inherits it from a parent class
-    Object.defineProperty(URL, 'canParse', { value: undefined, configurable: true, writable: true });
+    Object.defineProperty(URL, 'canParse', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
     await import('../lib/polyfills');
     expect(URL.canParse('https://example.com/a')).toBe(true);
     expect(URL.canParse('/a', 'https://example.com')).toBe(true);

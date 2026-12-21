@@ -2,7 +2,13 @@
 
 import { Check, Search, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import type { PlayerTopupResult } from 'contracts';
 import { DEFAULT_LOCALE, isLocale, type Locale } from 'i18n';
 import type { UseMutationResult } from '@tanstack/react-query';

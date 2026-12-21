@@ -15,7 +15,9 @@ const loadDropdown = (): Promise<typeof Dropdown> => import('./player-account-dr
 export function PlayerAccountMenu(): ReactElement {
   const t = useTranslations();
   const session = useSessionPlayer();
-  const { module, open, setOpen, byKeyboard, closed } = useDeferredControl(loadDropdown, ['ArrowDown']);
+  const { module, open, setOpen, byKeyboard, closed } = useDeferredControl(loadDropdown, [
+    'ArrowDown',
+  ]);
   if (session.data === null) return <LoginLink />;
   const trigger = {
     'aria-label': t('account.menuLabel'),
