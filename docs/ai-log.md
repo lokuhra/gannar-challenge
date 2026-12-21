@@ -956,3 +956,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** see D953. The old voseo test missed words ending in an accented vowel (`\b` does not see it as a letter), so 17 phrases had slipped through; the test now uses letter lookarounds.
 - **Discarded:** two labelled odds rows; a clickable closed selection. The T121 test that expected two odds rows was updated to the merged row.
 - **Verified:** `docs/test-evidence/*T171-*` (red unit runs; failed lint and format runs kept; full check and full e2e green). Not checked against production.
+
+## T158a - Delivery documents with the deployed-server evidence (2026-12-20, lane A)
+
+- **Asked:** put what is proven on the deployed server, with its limits, in the READMEs (en, es), the brief table, the self-check proof column and AI.md; documents only.
+- **Kept:** each figure linked to its run, with the commit it ran on (`e6ff429`; failover, 100 req/s and daily limit on `afd5ab5`); the stale README sentence "there is no daily loss limit per player" replaced (the limit exists since D171).
+- **Discarded:** re-scoring the self-check or rewriting its "What is missing" column (left to the supervisor).
+- **Verified:** `node scripts/check-links.ts`; no tests, builds or containers run (the supervisor was measuring).
