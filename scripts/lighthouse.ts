@@ -81,7 +81,9 @@ function measure(page: string, preset: string, run: number): Report {
 
 /** Audits of one report that are not at full score, with their display value. */
 function openAudits(report: Report): string[] {
-  const ids = new Set(Object.values(report.categories).flatMap((c) => c.auditRefs.map((a) => a.id)));
+  const ids = new Set(
+    Object.values(report.categories).flatMap((c) => c.auditRefs.map((a) => a.id)),
+  );
   return [...ids].flatMap((id) => {
     const audit = report.audits[id];
     if (!audit || audit.score === null || audit.score >= 1) return [];
@@ -110,7 +112,9 @@ function inside(): void {
         const value = median(reports.map((r) => r.audits[id]?.numericValue ?? Number.NaN));
         return `${label}=${label === 'cls' ? value.toFixed(3) : String(Math.round(value))}`;
       });
-      const performance = reports.map((r) => Math.round((r.categories.performance?.score ?? 0) * 100));
+      const performance = reports.map((r) =>
+        Math.round((r.categories.performance?.score ?? 0) * 100),
+      );
       console.log(
         `\n== ${preset} ${page}\n   ${CATEGORIES.map((id, i) => `${id}=${String(scores[i])}`).join(' ')}` +
           `\n   ${metrics.join(' ')} (ms)  performance runs: ${performance.join(', ')}`,
@@ -123,7 +127,9 @@ function inside(): void {
 }
 
 function host(): void {
-  const out = path.resolve(process.env.LIGHTHOUSE_OUT ?? path.join(os.tmpdir(), 'gannar-lighthouse'));
+  const out = path.resolve(
+    process.env.LIGHTHOUSE_OUT ?? path.join(os.tmpdir(), 'gannar-lighthouse'),
+  );
   mkdirSync(out, { recursive: true });
   const busy = spawnSync('docker', ['ps', '--format', '{{.Names}}'], { encoding: 'utf8' }).stdout;
   console.log(`containers running: ${busy.trim().split('\n').sort().join(', ')}`);
