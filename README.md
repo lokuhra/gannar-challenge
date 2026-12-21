@@ -53,6 +53,7 @@ How to read this file: every number links to the saved run that produced it (`do
 |---|---|
 | Specs and acceptance criteria | [`specs/`](specs/) ([001 requirements](specs/001-challenge-requirements.md), [002 risk](specs/002-risk-model.md), [003 wallet API](specs/003-wallet-api.md), [004 apps](specs/004-apps.md), [005 deploy and ops](specs/005-deploy-and-ops.md)) |
 | API contract (frozen) | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
+| API explorer (Swagger UI) | `/docs` on the player host, and the raw contract at `/openapi.yaml` (from the next deploy) |
 | Every decision, with alternatives discarded | [`docs/decisions.md`](docs/decisions.md) |
 | Task plan and loop log | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
 | How AI was used | [`AI.md`](AI.md) (summary), [`docs/ai-log.md`](docs/ai-log.md) (per task) |

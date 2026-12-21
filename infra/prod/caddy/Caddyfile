@@ -116,6 +116,13 @@ http://:8081 {
 		handle /ready {
 			import api_pool header_up X-Forwarded-For {client_ip}
 		}
+		@docs path /docs /docs/*
+		handle @docs {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		handle /openapi.yaml {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
 
 		# The player front is a deny-list (T41f, D916): every page, BFF route and Next metadata file of the player
 		# is served by the web pool; only the operator surface is refused here (and again by apps/web/proxy.ts).

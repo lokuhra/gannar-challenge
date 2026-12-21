@@ -53,6 +53,7 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 |---|---|
 | Specs y criterios de aceptación | [`specs/`](specs/) ([001 requisitos](specs/001-challenge-requirements.md), [002 riesgo](specs/002-risk-model.md), [003 API de la billetera](specs/003-wallet-api.md), [004 apps](specs/004-apps.md), [005 deploy y operación](specs/005-deploy-and-ops.md)) |
 | Contrato de la API (congelado) | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
+| Explorador de la API (Swagger UI) | `/docs` en el host del jugador, y el contrato en `/openapi.yaml` (desde el próximo despliegue) |
 | Cada decisión, con las alternativas descartadas | [`docs/decisions.md`](docs/decisions.md) |
 | Plan de tareas y bitácora del loop | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
 | Cómo se usó la IA | [`AI.md`](AI.md) (resumen), [`docs/ai-log.md`](docs/ai-log.md) (por tarea) |

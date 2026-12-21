@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: '#0f1329' };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common');
-  return { title: t('appName') };
+  return { title: t('appName'), description: t('appDescription') };
 }
 
 export default async function RootLayout({

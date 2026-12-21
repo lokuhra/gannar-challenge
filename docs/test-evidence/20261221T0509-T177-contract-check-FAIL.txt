@@ -1,0 +1,46 @@
+command:   scripts\pnpm.cmd --filter contracts test && scripts\pnpm.cmd --filter api exec vitest run test/http/openapi-docs.test.ts && scripts\pnpm.cmd dlx @redocly/cli lint contracts/openapi.yaml
+timestamp: 2026-12-21T05:09:34.331Z
+commit:    a4a7e15
+exit code: 1
+------------------------------------------------------------
+
+> contracts@0.0.0 test /work/packages/contracts
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+
+ [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 699[2mms[22m[39m
+   [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+     [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 519[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+[2m   Start at [22m 05:09:26
+[2m   Duration [22m 925ms[2m (import 36%, tests 33%, transform 30%, worker 1%)[22m
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/http/openapi-docs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 368[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 05:09:29
+[2m   Duration [22m 1.25s[2m (tests 38%, transform 28%, import 24%, setup 10%)[22m
+
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1
++
+Progress: resolved 1, reused 0, downloaded 1, added 1, done
+ ERR_PNPM_DLX_MULTIPLE_BINS  Could not determine executable to run. @redocly/cli has multiple binaries: redocly, openapi
+
+Try one of the following:
+pnpm --package=@redocly/cli dlx redocly
+pnpm --package=@redocly/cli dlx openapi
+

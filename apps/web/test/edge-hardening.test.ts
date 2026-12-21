@@ -24,6 +24,12 @@ describe('the edge (infra/prod/caddy/Caddyfile)', () => {
     expect(playBlock).toContain('handle /v1/* {');
   });
 
+  it('serves the frozen contract pages from the API on the player host (T177)', () => {
+    expect(playBlock).toContain('@docs path /docs /docs/*');
+    expect(playBlock).toContain('handle @docs {');
+    expect(playBlock).toContain('handle /openapi.yaml {');
+  });
+
   it('keeps the whole API, back office included, on the internal listener of the BFF (S5)', () => {
     const internal = caddy.slice(caddy.indexOf('http://:8081 {'), caddy.indexOf('(web_pool)'));
     expect(internal).not.toContain('/v1/backoffice');

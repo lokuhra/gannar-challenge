@@ -1,0 +1,15 @@
+command:   scripts\pnpm.cmd --filter api typecheck && scripts\pnpm.cmd exec eslint apps/api/src apps/api/test/http/openapi-docs.test.ts --max-warnings 0 && scripts\pnpm.cmd exec prettier --check apps/api/src/openapi apps/api/test/http/openapi-docs.test.ts apps/web/test/edge-hardening.test.ts
+timestamp: 2026-12-21T04:58:28.890Z
+commit:    a4a7e15
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 typecheck /work/apps/api
+> tsc --noEmit -p tsconfig.json
+
+
+/work/apps/api/src/openapi/openapi.module.ts
+  22:21  error  The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead  @typescript-eslint/no-unnecessary-type-assertion
+
+✖ 1 problem (1 error, 0 warnings)
+

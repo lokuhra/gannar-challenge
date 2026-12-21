@@ -1,0 +1,553 @@
+command:   scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-21T05:04:22.487Z
+commit:    a4a7e15
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+packages/contracts typecheck: Done
+. typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+loadtest/k6 test: [2m   Start at [22m 05:03:25
+loadtest/k6 test: [2m   Duration [22m 396ms[2m (transform 46%, import 33%, tests 17%, worker 4%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797829406460 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/stalls.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 113[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1191[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 303[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 874[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+packages/contracts test: [2m   Start at [22m 05:03:25
+packages/contracts test: [2m   Duration [22m 1.65s[2m (tests 37%, import 35%, transform 27%, worker 1%)[22m
+packages/contracts test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/deploy-bosgame.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 189[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 400[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 511[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 509[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 135[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 267[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+packages/ui test: [2m   Start at [22m 05:03:25
+packages/ui test: [2m   Duration [22m 2.20s[2m (environment 38%, import 27%, setup 13%, tests 11%, transform 10%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/review-traffic.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 684[2mms[22m[39m
+. test:    [32m✓[39m review traffic tool [2m(4)[22m
+. test:      [33m[2m✓[22m[39m passes every scenario against a correct API and exits 0[33m 325[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1314[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(2)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 1306[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+. test: [2m      Tests [22m [1m[32m63 passed[39m[22m[90m (63)[39m
+. test: [2m   Start at [22m 05:03:26
+. test: [2m   Duration [22m 1.75s[2m (tests 52%, transform 32%, import 14%, worker 1%)[22m
+. test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/currency.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/event-closed.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+packages/i18n test: [2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+packages/i18n test: [2m   Start at [22m 05:03:28
+packages/i18n test: [2m   Duration [22m 631ms[2m (transform 58%, import 32%, tests 9%, worker 2%)[22m
+packages/i18n test: Done
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/determinism.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/chaos-mode.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/validation-auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1637[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/body-limits.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1676[2mms[22m[39m
+apps/api test:    [32m✓[39m per-route body limits [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m POST /v1/demo/players accepts the contract maximum of 1,000 players[33m 724[2mms[22m[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/match-end.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 7500[2mms[22m[39m
+apps/simulator test:    [32m✓[39m match-end mode [2m(2)[22m
+apps/simulator test:      [33m[2m✓[22m[39m handles 20,000 results in 60 s (virtual time) and reconciles[33m 7407[2mms[22m[39m
+apps/simulator test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+apps/simulator test: [2m      Tests [22m [1m[32m18 passed[39m[22m[90m (18)[39m
+apps/simulator test: [2m   Start at [22m 05:03:28
+apps/simulator test: [2m   Duration [22m 8.15s[2m (tests 84%, transform 11%, import 5%)[22m
+apps/simulator test: Done
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/lifecycle.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 6638[2mms[22m[39m
+apps/api test:    [32m✓[39m the lifecycle of a match [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m is 1H with a clock that has seconds, then HT frozen, then 2H, then FT[33m 619[2mms[22m[39m
+apps/api test:    [32m✓[39m a finished match [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never offers a market, or lists the match, once it is finished; a bet on it is refused[33m 743[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the list holds only what is in play, just ended, or kicks off in 72 minutes; never a finished match[33m 4378[2mms[22m[39m
+apps/api test:    [32m✓[39m how many matches the list has in play at once [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m the list keeps a full upcoming list: 20 or more in the next 72 minutes, and nothing later[33m 645[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/closed-selection.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 12991[2mms[22m[39m
+apps/api test:    [32m✓[39m closed selection flag [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m is true exactly for live selections under the live floor, and never pre-match[33m 12989[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/same-player.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4944[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: 200 concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2 / spec 003 CA-2: holds exactly the affordable bets, charges each once, balance never negative[33m 895[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-2: the open exposure of one player never passes the cap[33m 437[2mms[22m[39m
+apps/api test:    [32m✓[39m naive wallet_reserve without the wallet row lock (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m the funds burst over-holds and the checks and reconciliation report it[33m 1494[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the exposure burst passes the cap and the checks and reconciliation report it[33m 773[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/warm-up.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 12543[2mms[22m[39m
+apps/api test:    [32m✓[39m startup warm-up (spec 005 CA-8) [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m keeps the warm connections open through a quiet period[33m 11001[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/multi-event-locks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4869[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: multi-event bets crossing the same events [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3b: 120 bets locking 3 of 4 events in crossing orders never deadlock[33m 630[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event locks taken in request order (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m crossing bets deadlock and the checks report the 40P01 victims[33m 1982[2mms[22m[39m
+apps/api test: [90mstdout[2m | test/risk/profile-hit-table.test.ts[2m > [22m[2msignal hits per simulator profile (seed 7, 6 players per profile, 15 simulated minutes)[2m > [22m[2mprints the table: players per profile that hit each signal and level
+apps/api test: [22m[39m
+apps/api test: | Profile | Bets | Rejected | STAKE_SPIKE | SHARP_PROFIT | LIVE_HEAVY | BURST_CADENCE | LIMIT_PROBING | LONGSHOT_ACCA | HIGH_REJECT_RATIO | MEDIUM+ | HIGH+ | BLOCKED |
+apps/api test: |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+apps/api test: | casual | 167 | 0 | 0/6 | 1/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 1/6 | 0/6 | 0/6 |
+apps/api test: | high_roller | 140 | 56 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 5/6 | 3/6 | 4/6 | 0/6 | 0/6 |
+apps/api test: | sharp | 165 | 0 | 0/6 | 6/6 | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 | 0/6 |
+apps/api test: | bot | 1018 | 0 | 0/6 | 6/6 | 6/6 | 6/6 | 0/6 | 0/6 | 0/6 | 6/6 | 6/6 | 0/6 |
+apps/api test: | prober | 166 | 92 | 0/6 | 1/6 | 0/6 | 0/6 | 6/6 | 0/6 | 3/6 | 4/6 | 1/6 | 0/6 |
+apps/api test: | chaser | 144 | 22 | 6/6 | 2/6 | 0/6 | 0/6 | 5/6 | 0/6 | 0/6 | 5/6 | 1/6 | 0/6 |
+apps/api test: Rejections by reason:
+apps/api test: - casual: none
+apps/api test: - high_roller: STAKE_ABOVE_MAX 56, PAYOUT_ABOVE_MAX 12
+apps/api test: - sharp: none
+apps/api test: - bot: none
+apps/api test: - prober: STAKE_ABOVE_MAX 91, PAYOUT_ABOVE_MAX 7, PLAYER_EXPOSURE_LIMIT 2
+apps/api test: - chaser: STAKE_ABOVE_MAX 22
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/profile-hit-table.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 19902[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/event-liability.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4447[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: concurrent bets on one event against the liability cap [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 002 CA-3, K = 1: 200 bets never take the event above the cap by even 1 cent, no deadlock[33m 640[2mms[22m[39m
+apps/api test:    [32m✓[39m naive event liability without row lock or conditional update (detection) [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m K = 1: the event ends above the cap and the checks and reconciliation report it[33m 406[2mms[22m[39m
+apps/api test: [90mstdout[2m | test/demo/player-auth-latency.test.ts[2m > [22m[2mcost of the session check (T55a L4)[2m > [22m[2mthe auth-state call is a small fraction of the reserve it guards
+apps/api test: [22m[39mauth-state check: p50 0.83 ms, p95 1.09 ms, p99 1.42 ms (n=400)
+apps/api test: reserve (bet hot path): p50 5.29 ms, p95 7.87 ms, p99 11.70 ms (n=400)
+apps/api test: check p50 / reserve p50 = 15.6 %
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth-latency.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 3522[2mms[22m[39m
+apps/api test:    [32m✓[39m cost of the session check (T55a L4) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m the auth-state call is a small fraction of the reserve it guards[33m 2866[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-single.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4390[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: a single expirer across replicas [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m while one replica expires, another does nothing; the backlog then drains[33m 345[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the expirer dies mid-run: another replica takes over on its next run[33m 438[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the expirer hangs between batches: the database drops its session and another takes over[33m 2814[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47c-live-cost.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2274[2mms[22m[39m
+apps/api test:    [32m✓[39m live pricing is shared by players in the same state [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m N players run one simulation per distinct state, not one per player[33m 707[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m a second look at the same state costs nothing[33m 706[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m the same state gives the same prices for two players[33m 775[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/ops-replay.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 2402[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/retry-storm.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4323[2mms[22m[39m
+apps/api test:    [32m✓[39m real implementation: retry storm over whole bet lives [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m spec 003 CA-2/CA-3/CA-4: every request 3x (2 at once, 1 after the answer): one effect per operation key[33m 733[2mms[22m[39m
+apps/api test:    [32m✓[39m naive check-then-insert idempotency without a unique operation key (detection) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m concurrent copies are processed as new requests and the checks report it[33m 1540[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/migrations.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1339[2mms[22m[39m
+apps/api test:    [32m✓[39m migrations [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m are reversible and re-runnable[33m 395[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-topup.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1589[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/overview.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2642[2mms[22m[39m
+apps/api test:    [32m✓[39m GET /v1/backoffice/stream (SSE) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m sends overview events every second and a decision event per new decision[33m 1014[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2064[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: concurrent expiry jobs [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m 8 jobs at once release every hold exactly once[33m 315[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-10: expiry racing with settle and cancel [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m deadlines inside the race window: every bet is closed exactly once[33m 358[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/client-ip.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1810[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/signals.test.ts [2m([22m[2m28 tests[22m[2m)[22m[33m 2334[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-4: a casual player stays LOW [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 30 bets of normal stakes on mixed markets, some live, mostly lost: LOW throughout[33m 486[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-4: each signal flags the simulator profile it targets (sharp, bot, prober) [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m sharp (wins 85% on singles) -> SHARP_PROFIT once 20 bets are settled, level MEDIUM[33m 310[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/clock-boundaries.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 28112[2mms[22m[39m
+apps/api test:    [32m✓[39m the markets of every catalogue match [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m are all on offer before kickoff, through the whole pre-match window[33m 467[2mms[22m[39m
+apps/api test:      [33m[2m✓[22m[39m are never empty in play: only decided ones leave, and a lock suspends without removing[33m 27642[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1782[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent reserves of one player [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m never hold more than the balance: exactly balance / stake are accepted[33m 405[2mms[22m[39m
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [33m1[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m2[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [33m2[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m3[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m4[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [33m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [33m   WARN[39m [38;5;3m[RuleSetCache] [39mObject(2) {
+apps/api test:   message: [32m'rule set listener lost; polling until it reconnects'[39m,
+apps/api test:   error: [32m'error: terminating connection due to administrator command'[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m5[39m,
+apps/api test:   previous: [33m4[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [33m5[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test: [32m[Nest] 1040  - [39m12/21/2026, 5:03:59 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m6[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-concurrency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1840[2mms[22m[39m
+apps/api test:    [32m✓[39m concurrent operations across bets of one wallet [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m debits and settles of many bets of one player add up exactly[33m 364[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/goals.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1732[2mms[22m[39m
+apps/api test:    [32m✓[39m the pre-match prices against the model they are drawn from [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m offer every market and no selection that pays more than it is worth[33m 1721[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/cache.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1512[2mms[22m[39m
+apps/api test:    [32m✓[39m rule set cache (spec 002: in-memory, LISTEN/NOTIFY plus 5 s poll fallback) [2m(5)[22m
+apps/api test:      [33m[2m✓[22m[39m does not refresh without NOTIFY before the poll interval[33m 304[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/player-auth.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1465[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/event-closing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1005[2mms[22m[39m
+apps/api test:    [32m✓[39m the closing is serialised with the settle (N3) [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m a reserve that races an uncommitted settle of the same player waits and is then rejected[33m 423[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/state-machine.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1407[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations-http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 930[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/fixtures.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1495[2mms[22m[39m
+apps/api test:    [32m✓[39m the fixture schedule [2m(4)[22m
+apps/api test:      [33m[2m✓[22m[39m the matches the API serves carry their league and clubs, at any clock[33m 1359[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/login-rate-limit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1329[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/t54-races.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1386[2mms[22m[39m
+apps/api test:    [32m✓[39m (1) a cancel that arrives before its reserve [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m a cancel that arrives while the reserve is uncommitted waits and then releases the hold[33m 322[2mms[22m[39m
+apps/api test:    [32m✓[39m (2) a settle that arrives while the reserve transaction has not committed [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m is never lost: the bet ends settled exactly once, paid once[33m 319[2mms[22m[39m
+apps/api test:    [32m✓[39m (3) a reserve key reused with any other field changed [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m is IDEMPOTENCY_CONFLICT for the payout, the odds, the currency, the live flag and the event[33m 329[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/prod-upgrade.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1548[2mms[22m[39m
+apps/api test:    [32m✓[39m upgrading the database of production [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m applies the rest on top of everything up to 1766016003100[33m 424[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo.http.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1313[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/auth.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1286[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/request-count.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1217[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/live-schedule-upgrade.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1138[2mms[22m[39m
+apps/api test:  [31m❯[39m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 33541[2mms[22m[39m
+apps/api test:    [2m[90m↓[39m[22m spec 005 CA-6: graceful shutdown [2m(1)[22m
+apps/api test:      [2m[90m↓[39m[22m answers the request in flight, stops taking new ones, then exits 0
+apps/api test: [33m[Nest] 1191  - [39m12/21/2026, 5:04:05 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1191  - [39m12/21/2026, 5:04:05 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1191  - [39m12/21/2026, 5:04:05 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 1191  - [39m12/21/2026, 5:04:05 AM [33m   WARN[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event failed'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test: [31m[Nest] 1191  - [39m12/21/2026, 5:04:05 AM [31m  ERROR[39m [38;5;3m[RiskService] [39mObject(4) {
+apps/api test:   message: [32m'risk event parked in the dead letters'[39m,
+apps/api test:   kind: [32m'RESERVE'[39m,
+apps/api test:   reserveId: [32m'poison-1'[39m,
+apps/api test:   error: [32m'[\n  {\n    "expected": "string",\n    "code": "invalid_type",\n    "path": [\n      "stakeMinor"\n    ],\n    "message": "Invalid input: expected string, received undefined"\n  },\n  {\n    "expected": "boolean",\n    "code": "invalid_type",\n    "path": [\n      "isLive"\n    ],\n    "message": "Invalid input: expected boolean, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "odds"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  },\n  {\n    "expected": "array",\n    "code": "invalid_type",\n    "path": [\n      "reasonCodes"\n    ],\n    "message": "Invalid input: expected array, received undefined"\n  }\n]'[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47b-generator.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1439[2mms[22m[39m
+apps/api test:    [32m✓[39m per-player timelines [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m a live match shows the score of the viewing player, stable for that player[33m 1414[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/risk-outbox.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1601[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 1508[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/decisions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1410[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/reserve-replay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1534[2mms[22m[39m
+apps/api test:    [32m✓[39m CA-3: 100 concurrent identical reserves [2m(2)[22m
+apps/api test:      [33m[2m✓[22m[39m accepted: one hold, one decision, one bet; 99 replays of the stored response[33m 473[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/idempotency/conflict.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1316[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/function-grants.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 870[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/concurrency/liability-single-wait.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 890[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/wallets.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 884[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked-then-rejected.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1113[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/operations.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 841[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/match-generator.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1294[2mms[22m[39m
+apps/api test:    [32m✓[39m T08 seeded match generator [2m(6)[22m
+apps/api test:      [33m[2m✓[22m[39m marks live matches with live markets and upcoming ones without[33m 418[2mms[22m[39m
+apps/api test: [32m[Nest] 1344  - [39m12/21/2026, 5:04:08 AM [32m    LOG[39m [38;5;3m[RuleSetCache] [39mObject(3) {
+apps/api test:   message: [32m'rule set loaded'[39m,
+apps/api test:   version: [33m1[39m,
+apps/api test:   previous: [1mnull[22m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/dead-lettered-retry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1152[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/publish.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1079[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/levels.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1499[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 002 CA-5: escalation and cool-down through reserve events [2m(3)[22m
+apps/api test:      [33m[2m✓[22m[39m a new burst during the cool-down cancels it: the 15 min count again from scratch[33m 317[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/hard-limits.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 1280[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/explain.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1012[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/backoffice-role.test.ts [2m([22m[2m26 tests[22m[2m)[22m[33m 1989[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/prod-upgrade-data.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1589[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/legacy-upgrade.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 971[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/settle-before-debit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1401[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/daily-loss.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1345[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/login-burst.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1052[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operators.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 743[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/operations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1121[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/early-other-player.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1596[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/daily-loss-races.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1236[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/runtime-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1019[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/decision-explanation.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 469[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/players.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1015[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/event-liability-markets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1284[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/unstorable-text.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1368[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/operations.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1244[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/prefixture-upgrade.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1368[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/parked.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1244[2mms[22m[39m
+apps/api test:    [32m✓[39m spec 003 CA-7: reserve and settle racing [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m 15 races: the settle is applied exactly once whichever arrives first[33m 301[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/app-role.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 1026[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/ledger.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1261[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/closing-lock-order.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1159[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/load-shedding.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 971[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reserve-accept.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1164[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/currency-conversion.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1167[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/access.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 937[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/rules.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1103[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/t47a-review.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 822[2mms[22m[39m
+apps/api test:    [32m✓[39m M2/M3: tail selections are never priced for free [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m never offers a selection that cannot happen, and keeps the margin on rare ones[33m 513[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/demo-accounts-migration.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1271[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/override.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1160[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/rules.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 1007[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/reconciliation.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1017[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/shard-event-liability.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 792[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/bets-liability.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1070[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/price-staleness.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1199[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/instance-boundary.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1040[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/demo-price-guard.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 901[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/metrics.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1026[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/same-event-legs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 451[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/inbox.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1061[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/legacy-audit.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1039[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/out-of-order/refused-results.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 778[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/decisions-risk.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 1048[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/rejected-keeps-balance.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 709[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/markets-model.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 569[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/password.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 289[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/list-yields.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 340[2mms[22m[39m
+apps/api test:    [32m✓[39m the list the API serves [2m(1)[22m
+apps/api test:      [33m[2m✓[22m[39m is the catalogue, and gives the event loop a turn between matches[33m 338[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/closed-market.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 533[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/demo-result-secret.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/db/audit-trail-immutable.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/openapi-docs.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 475[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/db-down.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 319[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/health.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/validation.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/http-log-shape.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 33[2mms[22m[39m
+apps/api test: [32m[Nest] 1980  - [39m12/21/2026, 5:04:26 AM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(3) {
+apps/api test:   expiredHolds: [33m2000[39m,
+apps/api test:   expiredInboxEvents: [33m0[39m,
+apps/api test:   backlogLeft: [33mtrue[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1980  - [39m12/21/2026, 5:04:26 AM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(3) {
+apps/api test:   expiredHolds: [33m2000[39m,
+apps/api test:   expiredInboxEvents: [33m0[39m,
+apps/api test:   backlogLeft: [33mtrue[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1980  - [39m12/21/2026, 5:04:26 AM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(3) {
+apps/api test:   expiredHolds: [33m2000[39m,
+apps/api test:   expiredInboxEvents: [33m0[39m,
+apps/api test:   backlogLeft: [33mtrue[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1980  - [39m12/21/2026, 5:04:26 AM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(3) {
+apps/api test:   expiredHolds: [33m7[39m,
+apps/api test:   expiredInboxEvents: [33m0[39m,
+apps/api test:   backlogLeft: [33mfalse[39m
+apps/api test: }
+apps/api test: [32m[Nest] 1980  - [39m12/21/2026, 5:04:26 AM [32m    LOG[39m [38;5;3m[ExpiryJob] [39mObject(3) {
+apps/api test:   expiredHolds: [33m25[39m,
+apps/api test:   expiredInboxEvents: [33m0[39m,
+apps/api test:   backlogLeft: [33mtrue[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/wallet/expiry-batches.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+apps/api test: [33m[Nest] 2015  - [39m12/21/2026, 5:04:21 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 2015  - [39m12/21/2026, 5:04:21 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'reserve'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 2015  - [39m12/21/2026, 5:04:21 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m1[39m,
+apps/api test:   error: [32m'Error: transient failure 1'[39m
+apps/api test: }
+apps/api test: [33m[Nest] 2015  - [39m12/21/2026, 5:04:21 AM [33m   WARN[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed, retrying'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m2[39m,
+apps/api test:   error: [32m'Error: transient failure 2'[39m
+apps/api test: }
+apps/api test: [31m[Nest] 2015  - [39m12/21/2026, 5:04:21 AM [31m  ERROR[39m [38;5;3m[RiskEvents] [39mObject(4) {
+apps/api test:   message: [32m'risk update failed'[39m,
+apps/api test:   event: [32m'settle'[39m,
+apps/api test:   attempt: [33m3[39m,
+apps/api test:   error: [32m'Error: transient failure 3'[39m
+apps/api test: }
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/risk/risk-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/rules/diff.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/observability/load-shed-default.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/dockerignore.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/service-layer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/database/pool-options.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+apps/api test:  [32m✓[39m [30m[46m api [49m[39m test/backoffice/stream-per-session.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+apps/api test: [31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+apps/api test: [41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/graceful-shutdown.test.ts[2m [ test/http/graceful-shutdown.test.ts ][22m
+apps/api test: [31m[1mError[22m: timed out waiting for the API to be ready
+apps/api test: /work/apps/api/src/openapi/openapi.module.ts:22
+apps/api test:     const fastify = this.adapterHost.httpAdapter.getInstance<FastifyInstance>();
+apps/api test:                                      ^
+apps/api test: TypeError: Cannot read properties of undefined (reading 'httpAdapter')
+apps/api test:     at OpenApiModule.onModuleInit (/work/apps/api/src/openapi/openapi.module.ts:22:38)
+apps/api test:     at callModuleInitHook (/work/node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/hooks/on-module-init.hook.js:51:35)
+apps/api test:     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+apps/api test:     at async NestApplication.callInitHook (/work/node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/nest-application-context.js:245:13)
+apps/api test:     at async NestApplication.init (/work/node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/nest-application.js:111:9)
+apps/api test:     at async startApp (/work/apps/api/src/start-app.ts:13:3)
+apps/api test:     at async bootstrap (/work/apps/api/src/main.ts:10:3)
+apps/api test: Node.js v24.23.0
+apps/api test: [39m
+apps/api test: [36m [2m❯[22m OpenApiModule.onModuleInit src/openapi/openapi.module.ts:[2m22:38[22m[39m
+apps/api test:     [90m 20|[39m   [34monModuleInit[39m()[33m:[39m [35mvoid[39m {
+apps/api test:     [90m 21|[39m     // Nest types its instance with its own generics; the plugins expe…
+apps/api test:     [90m 22|[39m     const fastify = this.adapterHost.httpAdapter.getInstance<FastifyIn…
+apps/api test:     [90m   |[39m                                      [31m^[39m
+apps/api test:     [90m 23|[39m     [35mconst[39m file [33m=[39m [34mcontractPath[39m()[33m;[39m
+apps/api test:     [90m 24|[39m     // Queued, not awaited: awaiting here boots Fastify before Nest ha…
+apps/api test: [90m [2m❯[22m callModuleInitHook ../../node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/hooks/on-module-init.hook.js:[2m51:35[22m[39m
+apps/api test: [90m [2m❯[22m NestApplication.callInitHook ../../node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/nest-application-context.js:[2m245:13[22m[39m
+apps/api test: [90m [2m❯[22m NestApplication.init ../../node_modules/.pnpm/@nestjs+core@11.2.14_@nestjs+common@11.2.14_reflect-metadata@0.2.2_rxjs@7.8.2__reflect-metadata@0.2.2_rxjs@7.8.2/node_modules/@nestjs/core/nest-application.js:[2m111:9[22m[39m
+apps/api test: [90m [2m❯[22m startApp src/start-app.ts:[2m13:3[22m[39m
+apps/api test: [90m [2m❯[22m bootstrap src/main.ts:[2m10:3[22m[39m
+apps/api test: [90m [2m❯[22m waitUntil test/http/graceful-shutdown.test.ts:[2m36:38[22m[39m
+apps/api test: [90m [2m❯[22m test/http/graceful-shutdown.test.ts:[2m73:3[22m[39m
+apps/api test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+apps/api test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m118 passed[39m[22m[90m (119)[39m
+apps/api test: [2m      Tests [22m [1m[32m888 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (889)[39m
+apps/api test: [2m   Start at [22m 05:03:28
+apps/api test: [2m   Duration [22m 53.34s[2m (tests 84%, import 8%, setup 4%, transform 4%)[22m
+apps/api test: Failed
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run`
+Exit status 1

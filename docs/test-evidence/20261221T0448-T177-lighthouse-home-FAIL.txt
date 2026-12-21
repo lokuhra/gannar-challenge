@@ -1,0 +1,40 @@
+command:   scripts\pnpm.cmd dlx lighthouse@12.8.2 https://gannar.sealwise.org/ --quiet --chrome-flags=--headless --no-sandbox --disable-gpu --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=docs/test-evidence/lighthouse-home.json
+timestamp: 2026-12-21T04:48:49.642Z
+commit:    a4a7e15
+exit code: 1
+------------------------------------------------------------
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 27, reused 2, downloaded 19, added 0
+Progress: resolved 48, reused 8, downloaded 35, added 0
+Progress: resolved 72, reused 13, downloaded 50, added 0
+Progress: resolved 92, reused 16, downloaded 64, added 0
+Progress: resolved 124, reused 25, downloaded 91, added 0
+Progress: resolved 169, reused 31, downloaded 131, added 0
+Progress: resolved 195, reused 34, downloaded 159, added 0
+ WARN  1 deprecated subdependencies found: @opentelemetry/sdk-trace-base@1.30.1
+Packages: +199
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 199, reused 36, downloaded 163, added 128
+Progress: resolved 199, reused 36, downloaded 163, added 199, done
+ WARN  Issues with peer dependencies found
+.
+├─┬ @opentelemetry/core 1.30.1
+│ └── ✕ unmet peer @opentelemetry/api@">=1.0.0 <1.10.0": found 1.10.0
+├─┬ @opentelemetry/sdk-trace-base 1.30.1
+│ ├── ✕ unmet peer @opentelemetry/api@">=1.0.0 <1.10.0": found 1.10.0
+│ └─┬ @opentelemetry/resources 1.30.1
+│   └── ✕ unmet peer @opentelemetry/api@">=1.0.0 <1.10.0": found 1.10.0
+└─┬ @opentelemetry/context-async-hooks 1.30.1
+  └── ✕ unmet peer @opentelemetry/api@">=1.0.0 <1.10.0": found 1.10.0
+Runtime error encountered: The CHROME_PATH environment variable must be set to a Chrome/Chromium executable no older than Chrome stable.
+Error
+    at new LauncherError (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/utils.js:28:22)
+    at new ChromePathNotSetError (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/utils.js:34:9)
+    at Module.linux (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/chrome-finder.js:124:15)
+    at Launcher.getFirstInstallation (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/chrome-launcher.js:151:43)
+    at Launcher.launch (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/chrome-launcher.js:224:43)
+    at Module.launch (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/chrome-launcher@1.2.3/node_modules/chrome-launcher/dist/chrome-launcher.js:49:20)
+    at getDebuggableChrome (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/lighthouse@12.8.2_bare-buffer@3.7.4/node_modules/lighthouse/cli/run.js:85:25)
+    at runLighthouse (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/lighthouse@12.8.2_bare-buffer@3.7.4/node_modules/lighthouse/cli/run.js:204:30)
+    at begin (file:///root/.cache/pnpm/dlx/bbbc396137309c0aaafbfe3a42ae3f7162f3e497d6b6b24acafaba1ad3ff91fd/1a296ee2051-9/node_modules/.pnpm/lighthouse@12.8.2_bare-buffer@3.7.4/node_modules/lighthouse/cli/bin.js:129:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

@@ -46,3 +46,5 @@ Optional, low value:
 - T156: CPU limits of the production compose (throwaway copy on BOSGAME).
 - Hot-table fillfactor and autovacuum (migration: red first, independent review).
 - Back office player detail: the "effective limits" table labels limits with rejection sentences.
+
+- Lighthouse loop: `docs/agent-tasks/T179-lighthouse.md` (lane B). T177 (`/docs` Swagger UI, `/openapi.yaml`, meta description) is in `main`, waiting for the owner's OK to deploy.

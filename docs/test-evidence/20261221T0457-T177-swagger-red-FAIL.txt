@@ -1,0 +1,89 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/http/openapi-docs.test.ts && scripts\pnpm.cmd --filter web exec vitest run test/edge-hardening.test.ts
+timestamp: 2026-12-21T04:57:07.827Z
+commit:    a4a7e15
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/http/openapi-docs.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 111[2mms[22m[39m
+   [32m✓[39m GET /openapi.yaml [2m(1)[22m
+     [32m✓[39m serves the frozen provider contract without a key (CA-13)[32m 81[2mms[22m[39m
+   [31m❯[39m Swagger UI at /docs [2m(2)[22m
+[31m     [31m×[31m serves the interactive UI without a key (CA-13)[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m feeds the UI the frozen contract, with requests sent to the host that serves it[39m[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 04:57:06
+[2m   Duration [22m 1.39s[2m (transform 41%, import 31%, setup 15%, tests 12%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/http/openapi-docs.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/openapi-docs.test.ts[2m > [22mSwagger UI at /docs[2m > [22mserves the interactive UI without a key (CA-13)
+[31m[1mAssertionError[22m: expected '<!DOCTYPE html>\n<html lang="en">\n  …' to contain 'swagger-ui'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- swagger-ui[39m
+[31m+ <!DOCTYPE html>[39m
+[31m+ <html lang="en">[39m
+[31m+   <head>[39m
+[31m+     <meta charset="utf-8" />[39m
+[31m+     <meta name="viewport" content="width=device-width, initial-scale=1" />[39m
+[31m+     <title>Betting risk wallet API</title>[39m
+[31m+     <style>[39m
+[31m+       body { font-family: sans-serif; margin: 2rem; background: #0f1329; color: #f4f5fb; }[39m
+[31m+       a { color: #7ee0a8; }[39m
+[31m+       code { color: #ffd27a; }[39m
+[31m+       li { margin: 0.4rem 0; }[39m
+[31m+     </style>[39m
+[31m+   </head>[39m
+[31m+   <body>[39m
+[31m+     <h1>Betting risk wallet API</h1>[39m
+[31m+     <p>Frozen contract: <a href="/openapi.yaml"><code>/openapi.yaml</code></a>. Provider calls need the provider key.</p>[39m
+[31m+     <h2>Provider operations</h2>[39m
+[31m+     <ul>[39m
+[31m+       <li><code>POST /v1/wallet/reserve</code> — decide whether to accept a bet and hold the stake</li>[39m
+[31m+       <li><code>POST /v1/wallet/debit</code> — confirm the charge of an accepted bet</li>[39m
+[31m+       <li><code>POST /v1/wallet/settle</code> — apply the result; a win includes the payout</li>[39m
+[31m+       <li><code>POST /v1/wallet/cancel</code> — void the bet and refund</li>[39m
+[31m+     </ul>[39m
+[31m+   </body>[39m
+[31m+ </html>[39m
+[31m+[39m
+
+[36m [2m❯[22m test/http/openapi-docs.test.ts:[2m37:27[22m[39m
+    [90m 35|[39m     [34mexpect[39m(response[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(response[33m.[39mheaders[[32m'content-type'[39m])[33m.[39m[34mtoMatch[39m([36m/html/[39m)[33m;[39m
+    [90m 37|[39m     [34mexpect[39m(response[33m.[39mbody)[33m.[39m[34mtoContain[39m([32m'swagger-ui'[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/openapi-docs.test.ts[2m > [22mSwagger UI at /docs[2m > [22mfeeds the UI the frozen contract, with requests sent to the host that serves it
+[31m[1mAssertionError[22m: expected 404 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 404[39m
+
+[36m [2m❯[22m test/http/openapi-docs.test.ts:[2m42:33[22m[39m
+    [90m 40|[39m   it('feeds the UI the frozen contract, with requests sent to the host…
+    [90m 41|[39m     const response = await app.inject({ method: 'GET', url: '/docs/jso…
+    [90m 42|[39m     [34mexpect[39m(response[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m 43|[39m     const spec = response.json<{ servers: { url: string }[]; paths: Re…
+    [90m 44|[39m     [34mexpect[39m(spec[33m.[39mservers)[33m.[39m[34mtoEqual[39m([{ url[33m:[39m [32m'/'[39m }])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

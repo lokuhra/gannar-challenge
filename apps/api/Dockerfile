@@ -35,6 +35,7 @@ COPY --from=build --chown=node:node /work/packages/contracts/dist ./packages/con
 COPY --chown=node:node packages/contracts/package.json ./packages/contracts/
 COPY --chown=node:node apps/api/package.json ./apps/api/
 COPY --chown=node:node apps/api/db/migrations ./apps/api/db/migrations
+COPY --chown=node:node contracts/openapi.yaml ./contracts/openapi.yaml
 WORKDIR /app/apps/api
 USER node
 EXPOSE 3000
