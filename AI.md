@@ -1,5 +1,7 @@
 # AI usage
 
+> Spanish version: [AI.es.md](AI.es.md)
+
 Required deliverable (CA-15), written for the reviewers. It says how AI was used, what was delegated and what the owner decided, where the AI was wrong and what caught it, and what the AI work does not prove. Facts and links only. The entry written after each task (asked, kept, discarded, verified, with its evidence files) is in [`docs/ai-log.md`](docs/ai-log.md); every decision, with the alternatives discarded, is in [`docs/decisions.md`](docs/decisions.md).
 
 ## Tools

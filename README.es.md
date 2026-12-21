@@ -58,7 +58,7 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 | Explorador de la API (Swagger UI) | `/docs` en el host del jugador, y el contrato en `/openapi.yaml` |
 | Cada decisión, con las alternativas descartadas | [`docs/decisions.md`](docs/decisions.md) |
 | Plan de tareas y bitácora del loop | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
-| Cómo se usó la IA | [`AI.md`](AI.md) (resumen), [`docs/ai-log.md`](docs/ai-log.md) (por tarea) |
+| Cómo se usó la IA | [`AI.es.md`](AI.es.md) (resumen), [`docs/ai-log.md`](docs/ai-log.md) (por tarea) |
 | Señales por perfil del simulador (medido, con los puntos débiles) | [`docs/risk-signal-hits.md`](docs/risk-signal-hits.md) (en inglés) |
 | Modelo de amenazas y revisión de seguridad | [`docs/threat-model.md`](docs/threat-model.md), [`docs/security-review.md`](docs/security-review.md) |
 | Costo mensual en AWS | [`docs/aws-cost.md`](docs/aws-cost.md) |
