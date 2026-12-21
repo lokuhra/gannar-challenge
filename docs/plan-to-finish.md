@@ -28,7 +28,7 @@ Order: T153 and T154 first (they do not need the PC and carry the two open deliv
 
 ## Pending (2026-12-21, supervisor)
 
-The only current list; the tasks above are history. State: the server runs `e446582`, score estimate 84 (`docs/self-check.md`), measurements up to D188. Both agents are idle. No push has been made.
+The only current list; the tasks above are history. State: the server runs `7f56b0c`, score estimate 84 (`docs/self-check.md`), measurements up to D188. Both agents are idle. No push has been made.
 
 Owner only (without these there is no delivery):
 1. Check the 3-day deadline against their own clock (the brief is dated 2026-12-17).
@@ -47,4 +47,4 @@ Optional, low value:
 - Hot-table fillfactor and autovacuum (migration: red first, independent review).
 - Back office player detail: the "effective limits" table labels limits with rejection sentences.
 
-- Lighthouse loop: `docs/agent-tasks/T179-lighthouse.md` (lane B). T177 (`/docs` Swagger UI, `/openapi.yaml`, meta description) is deployed (T180).
+- Lighthouse loop: `docs/agent-tasks/T179-lighthouse.md` (lane B): done, merged and deployed (T181). T177 (`/docs` Swagger UI, `/openapi.yaml`, meta description) is deployed (T180).

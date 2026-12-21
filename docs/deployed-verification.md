@@ -21,6 +21,10 @@ Review traffic 13 of 13 (p99 59 ms, 949 wallets, 0 mismatches), verify-deployed 
 
 Review traffic 13 of 13 (400 bets, p99 48 ms, no 5xx, 1000 wallets with 0 mismatches) and verify-deployed ALL PASSED (`--skip-daily`). `/docs`, `/docs/json`, `/openapi.yaml` and the Swagger assets answer 200 on the player host. Evidence `*-T180-*-e446582-*`. The deployed UI check, the failover run and the public load were not repeated on this commit.
 
+## Redeploy 7f56b0c (2026-12-21, T179 Lighthouse work)
+
+Review traffic 13 of 13 (400 bets, p99 38 ms), verify-deployed ALL PASSED (`--skip-daily`), deployed UI check 12 passed and 3 bet tests skipped. Lighthouse 12.8.2 on the public URLs, median of 3 runs: performance desktop 100 on `/`, `/live`, `/login` and the back office login; mobile 89, 90, 90 and 97; accessibility, best practices and SEO 100 everywhere. Evidence `*-T181-*-7f56b0c-*`. The failover run and the public load were not repeated on this commit.
+
 ## What the failover run shows
 
 - One API, one web, or the whole stack restarted: no failed request seen by the player (retries with the same ids returned the stored answer).
