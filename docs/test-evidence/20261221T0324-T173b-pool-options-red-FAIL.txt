@@ -1,0 +1,48 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/database/pool-options.test.ts
+timestamp: 2026-12-21T03:24:40.262Z
+commit:    5b9e940
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/database/pool-options.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 5[2mms[22m[39m
+   [31m❯[39m pool options the app builds (D187) [2m(2)[22m
+[31m     [31m×[31m keeps the player pool open when idle and probes it with TCP keepalive[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m probes the back-office pool too[39m[32m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 03:24:39
+[2m   Duration [22m 811ms[2m (transform 54%, import 26%, setup 19%, tests 1%, worker 1%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/database/pool-options.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/database/pool-options.test.ts[2m > [22mpool options the app builds (D187)[2m > [22mkeeps the player pool open when idle and probes it with TCP keepalive
+[31m[1mTypeError[22m: playerPoolOptions is not a function[39m
+[36m [2m❯[22m test/database/pool-options.test.ts:[2m14:21[22m[39m
+    [90m 12|[39m [34mdescribe[39m([32m'pool options the app builds (D187)'[39m[33m,[39m () [33m=>[39m {
+    [90m 13|[39m   it('keeps the player pool open when idle and probes it with TCP keep…
+    [90m 14|[39m     [35mconst[39m options [33m=[39m [34mplayerPoolOptions[39m(config)[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 15|[39m     [34mexpect[39m(options)[33m.[39m[34mtoMatchObject[39m({
+    [90m 16|[39m       max[33m:[39m [34m8[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/database/pool-options.test.ts[2m > [22mpool options the app builds (D187)[2m > [22mprobes the back-office pool too
+[31m[1mTypeError[22m: backofficePoolOptions is not a function[39m
+[36m [2m❯[22m test/database/pool-options.test.ts:[2m24:12[22m[39m
+    [90m 22|[39m
+    [90m 23|[39m   [34mit[39m([32m'probes the back-office pool too'[39m[33m,[39m () [33m=>[39m {
+    [90m 24|[39m     [34mexpect[39m([34mbackofficePoolOptions[39m(config))[33m.[39m[34mtoMatchObject[39m({
+    [90m   |[39m            [31m^[39m
+    [90m 25|[39m       keepAlive[33m:[39m [35mtrue[39m[33m,[39m
+    [90m 26|[39m       keepAliveInitialDelayMillis[33m:[39m [34m10_000[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

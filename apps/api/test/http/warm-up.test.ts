@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../src/app.module';
 import { APP_CONFIG, loadAppConfig, type AppConfig } from '../../src/config/app-config';
@@ -108,6 +108,48 @@ describe('startup warm-up (spec 005 CA-8)', () => {
     try {
       const report = await warmUp(built.app);
       expect(report).toMatchObject({ dryRuns: 0, failures: POOL_MAX - 1 });
+    } finally {
+      await db.pool.query(`GRANT EXECUTE ON FUNCTION wallet_reserve(jsonb) TO gannar_app`);
+      await built.app.close();
+    }
+  });
+
+  it('destroys a client that fails between BEGIN and ROLLBACK and still starts', async () => {
+    const built = await buildApp();
+    await built.app.init();
+    const builtPool = built.app.get(DatabaseService).pool;
+    const connect = builtPool.connect.bind(builtPool) as (...args: unknown[]) => Promise<PoolClient>;
+    const queries: string[][] = [];
+    const releases: unknown[] = [];
+    // Records, per client, its statements and how it was released.
+    (builtPool as { connect: unknown }).connect = async (...args: unknown[]) => {
+      const client = await connect(...args);
+      const log: string[] = [];
+      queries.push(log);
+      const query = client.query.bind(client) as (...a: unknown[]) => Promise<unknown>;
+      (client as { query: unknown }).query = (...a: unknown[]) => {
+        const first = a[0];
+        log.push(typeof first === 'string' ? first : 'other');
+        return query(...a);
+      };
+      const release = client.release.bind(client);
+      (client as { release: unknown }).release = (destroy?: boolean | Error) => {
+        releases.push(destroy);
+        release(destroy);
+      };
+      return client;
+    };
+    await db.pool.query(`REVOKE EXECUTE ON FUNCTION wallet_reserve(jsonb) FROM gannar_app`);
+    try {
+      const report = await warmUp(built.app);
+      expect(report).toMatchObject({ dryRuns: 0, failures: POOL_MAX - 1 });
+      const failed = queries.filter((log) => log.includes('BEGIN'));
+      expect(failed).toHaveLength(POOL_MAX - 1);
+      for (const log of failed) expect(log).not.toContain('ROLLBACK');
+      // Every failed client is destroyed, none goes back to the pool inside its transaction.
+      expect(releases).toHaveLength(POOL_MAX - 1);
+      expect(releases.every((destroy) => destroy === true)).toBe(true);
+      expect(builtPool.idleCount).toBe(0);
     } finally {
       await db.pool.query(`GRANT EXECUTE ON FUNCTION wallet_reserve(jsonb) TO gannar_app`);
       await built.app.close();
