@@ -38,7 +38,14 @@ async function go(page: Page, url: string): Promise<void> {
   await page.waitForLoadState('networkidle');
 }
 
+/** A screenshot once nothing on the page is still loading; a loader that never ends is a finding. */
 async function shot(page: Page, locale: Locale, name: string): Promise<void> {
+  await expect
+    .soft(
+      page.getByRole('status', { name: message(locale, 'common.loading') }),
+      `${name}: still loading`,
+    )
+    .toHaveCount(0);
   mkdirSync(SCREENS, { recursive: true });
   await page.screenshot({
     path: path.join(SCREENS, `${name}-${locale}.jpg`),
@@ -65,33 +72,99 @@ async function expectNoSideScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+async function expectBackofficeFitsPhone(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const p of ['', '/players', '/decisions', '/rules']) {
+    await go(page, `${BACKOFFICE}/backoffice${p}`);
+    await expectNoSideScroll(page);
+  }
+}
+
 /**
- * Console errors and failed responses of a page, collected from the start. One 401 is by design and ignored
- * (with the browser's generic console line for it): the wrong password this spec sends on purpose. Anything else
- * is a finding, the visitor's `/api/player/me` included (T168).
+ * Console errors and failed responses of a page, collected from the start, with no exception (T170): the only
+ * deliberate failure, the wrong password, runs in its own unwatched page.
  */
-const EXPECTED_401 = /\/api\/backoffice\/auth\/login$/;
 function watchConsole(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'error' && !/status of 401/.test(msg.text())) errors.push(msg.text());
+    if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (response) => {
-    const bad = response.status() >= 400;
-    if (
-      bad &&
-      !(response.status() === 401 && EXPECTED_401.test(new URL(response.url()).pathname))
-    ) {
-      errors.push(`${String(response.status())} ${response.url()}`);
-    }
+    if (response.status() >= 400) errors.push(`${String(response.status())} ${response.url()}`);
   });
   return errors;
 }
 
+const VISITOR_PAGES = ['/', '/live', '/upcoming', '/login', '/responsible-gaming', '/bets'];
+
+/**
+ * Loads one visitor page in a new tab and returns what went wrong while it loaded, requests that never got an
+ * answer included. A tab per page: leaving a page aborts its requests, which is not a failure of the load.
+ */
+async function loadAsVisitor(
+  page: Page,
+  url: string,
+  seen: (tab: Page) => Promise<void>,
+): Promise<string[]> {
+  const tab = await page.context().newPage();
+  const errors = watchConsole(tab);
+  tab.on('requestfailed', (request) => {
+    errors.push(`failed ${request.url()} ${request.failure()?.errorText ?? ''}`);
+  });
+  await go(tab, url);
+  const found = errors.map((error) => `${new URL(url).pathname}: ${error}`);
+  await seen(tab);
+  await tab.close();
+  return found;
+}
+
+/** Picking odds asks a visitor to log in (use-login-gate), and comes back to the same page. */
+async function pickOddsAsVisitor(page: Page, locale: Locale): Promise<void> {
+  const odds = page
+    .locator('button[aria-pressed]:enabled')
+    .filter({ hasText: /\d[.,]\d\d$/ })
+    .first();
+  await expect(odds).toBeVisible();
+  await odds.click();
+  await page.waitForURL('**/login?next=%2Fupcoming');
+  await expect(page.locator('main').getByRole('heading', { level: 1 })).toBeInViewport();
+  await shot(page, locale, 'odds-login');
+}
+
+/** Every visitor page and one match in play, each loaded as a visitor: what went wrong on any of them. */
+async function loadEveryVisitorPage(page: Page, locale: Locale): Promise<string[]> {
+  const found: string[] = [];
+  let matchPath = '';
+  for (const p of VISITOR_PAGES) {
+    found.push(
+      ...(await loadAsVisitor(page, `${PLAY}${p}`, async (tab) => {
+        if (p === '/live' || p === '/bets') await shot(tab, locale, p.slice(1));
+        if (p !== '/live') return;
+        // a match in play: its row is not finished
+        const link = tab
+          .locator('main article')
+          .filter({ hasNotText: message(locale, 'sportsbook.matchFinished') })
+          .locator('a[href^="/match/"]')
+          .first();
+        if ((await link.count()) > 0) matchPath = (await link.getAttribute('href')) ?? '';
+      })),
+    );
+  }
+  expect(matchPath, 'a live match to open').not.toBe('');
+  found.push(
+    ...(await loadAsVisitor(page, `${PLAY}${matchPath}`, async (tab) => {
+      await shot(tab, locale, 'match-live');
+    })),
+  );
+  return found;
+}
+
 /** A wrong password shows an error and opens no session: the players page still sends to the login. */
-async function refuseWrongPassword(page: Page, locale: Locale): Promise<void> {
+async function refuseWrongPassword(watched: Page, locale: Locale): Promise<void> {
   const t = (key: string): string => message(locale, key);
+  // its 401 is on purpose: an unwatched tab, so the watched one needs no exception
+  const page = await watched.context().newPage();
   await go(page, `${BACKOFFICE}/backoffice/login`);
   await shot(page, locale, 'bo-login');
   await expectNoSeriousViolations(page);
@@ -104,13 +177,14 @@ async function refuseWrongPassword(page: Page, locale: Locale): Promise<void> {
   expect(new URL(page.url()).pathname).toBe('/backoffice/login');
   await page.goto(`${BACKOFFICE}/backoffice/players`);
   await page.waitForURL('**/backoffice/login**');
+  await page.close();
 }
 
 for (const locale of LOCALES) {
   test.describe(`deployed play front (${locale})`, () => {
     const t = (key: string): string => message(locale, key);
 
-    test('home lists matches, odds fill the slip, locale switch keeps the page, no console errors', async ({
+    test('home lists matches, odds ask to log in, locale switch keeps the page, no console errors', async ({
       page,
     }) => {
       const errors = watchConsole(page);
@@ -128,15 +202,7 @@ for (const locale of LOCALES) {
       await expect(page.getByRole('tab').first()).toBeVisible();
       await shot(page, locale, 'upcoming');
 
-      // odds and slip
-      const odds = page
-        .locator('button[aria-pressed]:enabled')
-        .filter({ hasText: /\d[.,]\d\d$/ })
-        .first();
-      await expect(odds).toBeVisible();
-      await odds.click();
-      await expect(page.getByLabel(t('slip.stakeLabel'), { exact: true })).toBeVisible();
-      await shot(page, locale, 'slip');
+      await pickOddsAsVisitor(page, locale);
 
       // match page
       await go(page, `${PLAY}/upcoming`);
@@ -163,6 +229,11 @@ for (const locale of LOCALES) {
       expect(errors).toEqual([]);
     });
 
+    test('a visitor page load has no console error and no failed request', async ({ page }) => {
+      await setLocale(page, PLAY, locale);
+      expect(await loadEveryVisitorPage(page, locale)).toEqual([]);
+    });
+
     test('mobile width 390 px has no horizontal scroll', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await setLocale(page, PLAY, locale);
@@ -170,6 +241,7 @@ for (const locale of LOCALES) {
         await go(page, `${PLAY}${p}`);
         await expectNoSideScroll(page);
       }
+      await go(page, PLAY);
       await shot(page, locale, 'mobile-home');
     });
 
@@ -233,11 +305,7 @@ for (const locale of LOCALES) {
       await shot(page, locale, 'bo-rules');
       await expectNoSeriousViolations(page);
 
-      await page.setViewportSize({ width: 390, height: 844 });
-      for (const p of ['', '/players', '/decisions', '/rules']) {
-        await go(page, `${BACKOFFICE}/backoffice${p}`);
-        await expectNoSideScroll(page);
-      }
+      await expectBackofficeFitsPhone(page);
       expect(errors).toEqual([]);
     });
   });
