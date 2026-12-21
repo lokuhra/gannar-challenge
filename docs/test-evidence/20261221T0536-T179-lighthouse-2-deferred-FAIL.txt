@@ -1,0 +1,33 @@
+command:   node scripts/lighthouse.ts --pages C:/Program Files/Git/,/live --presets mobile
+timestamp: 2026-12-21T05:36:29.569Z
+commit:    1bea0ef
+exit code: 1
+------------------------------------------------------------
+containers running: gannar-dev-postgres-1, gannar-stack-api-1-1, gannar-stack-api-2-1, gannar-stack-api-3-1, gannar-stack-caddy-1, gannar-stack-postgres-1, gannar-stack-web-1-1, gannar-stack-web-2-1
+lighthouse@12.8.2 http://localhost:8080 runs=3 (medians)
+reports: C:\Users\leand\AppData\Local\Temp\claude\s\325752537176\scratchpad\lh-2
+file:///scripts/lighthouse.ts:76
+  if (result.status !== 0) throw new Error(`lighthouse failed on ${page}: ${result.stderr}`);
+                                 ^
+
+Error: lighthouse failed on C:/Program: Runtime error encountered: The URL you have provided appears to be invalid.
+LighthouseError: INVALID_URL
+    at UrlUtils.normalizeUrl (file:///lh/node_modules/lighthouse/core/lib/url-utils.js:274:13)
+    at gatherFn (file:///lh/node_modules/lighthouse/core/gather/navigation-runner.js:272:67)
+    at Runner.gather (file:///lh/node_modules/lighthouse/core/runner.js:211:31)
+    at navigationGather (file:///lh/node_modules/lighthouse/core/gather/navigation-runner.js:306:34)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async navigation (file:///lh/node_modules/lighthouse/core/index.js:58:24)
+    at async runLighthouse (file:///lh/node_modules/lighthouse/cli/run.js:210:26)
+    at async file:///lh/node_modules/lighthouse/cli/index.js:10:1
+
+    at measure (file:///scripts/lighthouse.ts:76:34)
+    at file:///scripts/lighthouse.ts:104:64
+    at Array.from (<anonymous>)
+    at inside (file:///scripts/lighthouse.ts:104:29)
+    at file:///scripts/lighthouse.ts:146:40
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.1

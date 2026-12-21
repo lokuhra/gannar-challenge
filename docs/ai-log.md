@@ -970,3 +970,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** see D185 and `docs/perf-analysis-T173.md`.
 - **Discarded:** migrations (fillfactor, indexes) left as proposals; log rotation left to the owner; no third-party skill installed.
 - **Verified:** `docs/test-evidence/*T173-*` (red run first, then green; full check; quality gate; both Caddyfiles validated with the pinned Caddy image, run not saved). No performance measurement.
+
+## T179 - Lighthouse, performance first (2026-12-21, lane B)
+
+- **Asked:** Lighthouse on the local production build, mobile and desktop, one change per iteration, keep only what improves the median, never weaken the CSP or remove behaviour.
+- **Kept:** `zod` without JIT on the client, the match list rendered in slices, one tree-shaken `zod`, catalogues out of the client bundle, inlined stylesheet (D954).
+- **Discarded:** Suspense split, `sideEffects` on `ui`, polyfill stub (no gain). Performance 100 on mobile was not reached (`docs/lighthouse.md`).
+- **Verified:** `docs/test-evidence/*T179-*` (Lighthouse runs, red and green runs, full check, react-doctor, e2e). Local measurements only, not the deployed server.

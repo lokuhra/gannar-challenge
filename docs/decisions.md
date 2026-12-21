@@ -1219,3 +1219,9 @@ Until now k6 ran on the same PC as the service. Here the stack ran on the develo
 ## D189 - Swagger UI over the frozen contract, served by the API (2026-12-21, T177, supervisor)
 `/docs` is Swagger UI (`@fastify/swagger` and `@fastify/swagger-ui`, both official Fastify plugins) in static mode over `contracts/openapi.yaml`; `/openapi.yaml` serves the same file. Assets come from the package, no CDN. The served document names `/` as its server so "Try it out" calls the host that shows it; provider calls still need the key. Both routes are public, on the player host only, read no money or player data, and the file is read once at start. The plugins are registered without `await`: awaiting boots Fastify before Nest sets its body parsers and limits, which broke three tests. Checked in the production image and in a browser (one inline style is blocked by the CSP, cosmetic).
 **Discarded:** generating the document from decorators (a second source that can drift from the frozen contract); a hand-written HTML list; Swagger UI from a CDN.
+
+## D954 - What stays from the Lighthouse loop in the web build (2026-12-21, T179, lane B)
+
+- **Decision.** The web build resolves `contracts` to its TypeScript source (turbopack alias), the i18n catalogues live in their own module of a side-effect free package, and the stylesheet is inlined (`experimental.inlineCss`). `scripts/lighthouse.ts` measures the local stack.
+- **Reason.** The compiled `contracts` (CommonJS, D104) put a second copy of `zod`, with every locale, in the browser; client helpers dragged the three catalogues; the stylesheet was the one render-blocking request. D104 still holds for the API and for Node at runtime.
+- **Discarded.** Suspense boundaries to split hydration, `sideEffects` on `ui` and a stub for Next's polyfills: no gain in the median (`docs/lighthouse.md`). Server-rendering the match list: not tried, it moves live data and time formatting to the server.

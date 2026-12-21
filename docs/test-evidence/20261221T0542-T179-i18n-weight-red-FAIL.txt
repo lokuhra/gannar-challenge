@@ -1,0 +1,181 @@
+command:   scripts\pnpm.cmd --filter i18n test
+timestamp: 2026-12-21T05:42:03.559Z
+commit:    3298961
+exit code: 1
+------------------------------------------------------------
+
+> i18n@0.0.0 test /work/packages/i18n
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+
+ [31m❯[39m [30m[42m i18n [49m[39m test/client-weight.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 18[2mms[22m[39m
+   [31m❯[39m client weight of the i18n entry [2m(2)[22m
+[31m     [31m×[31m keeps the catalogues out of the module with the helpers[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m declares no side effects, so unused catalogues are dropped[39m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/event-closed.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m46 passed[39m[22m[90m (48)[39m
+[2m   Start at [22m 05:42:02
+[2m   Duration [22m 591ms[2m (transform 65%, import 26%, tests 7%, worker 1%)[22m
+
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  i18n@0.0.0 test: `vitest run`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/client-weight.test.ts[2m > [22mclient weight of the i18n entry[2m > [22mkeeps the catalogues out of the module with the helpers
+[31m[1mAssertionError[22m: expected 'import en from \'../messages/en.json\…' not to contain '.json'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- .json[39m
+[31m+ import en from '../messages/en.json' with { type: 'json' };[39m
+[31m+ import es from '../messages/es.json' with { type: 'json' };[39m
+[31m+ import pt from '../messages/pt.json' with { type: 'json' };[39m
+[31m+[39m
+[31m+ export const LOCALES = ['en', 'es', 'pt'] as const;[39m
+[31m+ export type Locale = (typeof LOCALES)[number];[39m
+[31m+ export const DEFAULT_LOCALE: Locale = 'en';[39m
+[31m+ /** Cookie that persists the locale choice in the player front and the back office. */[39m
+[31m+ export const LOCALE_COOKIE = 'gannar-locale';[39m
+[31m+[39m
+[31m+ /** Stable market family keys the demo API sends in `DemoMatch.markets[].group` (D902, T47). */[39m
+[31m+ export const MARKET_KEYS = [[39m
+[31m+   'match_winner',[39m
+[31m+   'double_chance',[39m
+[31m+   'both_teams_to_score',[39m
+[31m+   'total_goals',[39m
+[31m+   'home_total_goals',[39m
+[31m+   'away_total_goals',[39m
+[31m+   'exact_goals',[39m
+[31m+   'correct_score',[39m
+[31m+   'winning_margin',[39m
+[31m+   'handicap_3way',[39m
+[31m+   'first_half_winner',[39m
+[31m+   'second_half_winner',[39m
+[31m+   'half_time_full_time',[39m
+[31m+   'first_half_total_goals',[39m
+[31m+   'second_half_total_goals',[39m
+[31m+   'both_halves_over_0_5',[39m
+[31m+   'interval_result',[39m
+[31m+   'result_at_minute',[39m
+[31m+   'first_goal',[39m
+[31m+   'last_goal',[39m
+[31m+   'corners_1x2',[39m
+[31m+   'corners_handicap_3way',[39m
+[31m+   'first_corner',[39m
+[31m+   'last_corner',[39m
+[31m+   'cards_1x2',[39m
+[31m+   'first_card',[39m
+[31m+ ] as const;[39m
+[31m+[39m
+[31m+ /** Stable selection keys the demo API sends in `DemoMatch.markets[].selections[].label` (D902, T47). Numeric and score labels are shown as they are. */[39m
+[31m+ export const SELECTION_KEYS = [[39m
+[31m+   'home',[39m
+[31m+   'draw',[39m
+[31m+   'away',[39m
+[31m+   'home_or_draw',[39m
+[31m+   'home_or_away',[39m
+[31m+   'draw_or_away',[39m
+[31m+   'over',[39m
+[31m+   'under',[39m
+[31m+   'yes',[39m
+[31m+   'no',[39m
+[31m+   'no_goal',[39m
+[31m+   'no_corner',[39m
+[31m+   'no_card',[39m
+[31m+   'other',[39m
+[31m+   '6_plus',[39m
+[31m+ ] as const;[39m
+[31m+[39m
+[31m+ export type Messages = typeof en;[39m
+[31m+[39m
+[31m+ const MESSAGES: Record<Locale, Messages> = { en, es, pt };[39m
+[31m+[39m
+[31m+ export function getMessages(locale: Locale): Messages {[39m
+[31m+   return MESSAGES[locale];[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export function isLocale(value: string): value is Locale {[39m
+[31m+   return (LOCALES as readonly string[]).includes(value);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Decimal-string amount formatted with `Intl`. The string goes to Intl as is: no float path. */[39m
+[31m+ export function formatMoneyForLocale(amount: string, currency: string, locale: Locale): string {[39m
+[31m+   return new Intl.NumberFormat(locale, { style: 'currency', currency }).format([39m
+[31m+     amount as `${number}`,[39m
+[31m+   );[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Decimal odds ("2.3" -> "2.30", "2,30" in es/pt). */[39m
+[31m+ export function formatOddsForLocale(odds: string, locale: Locale): string {[39m
+[31m+   return new Intl.NumberFormat(locale, {[39m
+[31m+     minimumFractionDigits: 2,[39m
+[31m+     maximumFractionDigits: 2,[39m
+[31m+   }).format(odds as `${number}`);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** ISO instant formatted per locale. Pass a time zone for deterministic output. */[39m
+[31m+ export function formatDateTime(iso: string, locale: Locale, timeZone?: string): string {[39m
+[31m+   return new Intl.DateTimeFormat(locale, {[39m
+[31m+     dateStyle: 'medium',[39m
+[31m+     timeStyle: 'short',[39m
+[31m+     ...(timeZone ? { timeZone } : {}),[39m
+[31m+   }).format(new Date(iso));[39m
+[31m+ }[39m
+[31m+[39m
+
+[36m [2m❯[22m test/client-weight.test.ts:[2m11:41[22m[39m
+    [90m  9|[39m [34mdescribe[39m([32m'client weight of the i18n entry'[39m[33m,[39m () [33m=>[39m {
+    [90m 10|[39m   [34mit[39m([32m'keeps the catalogues out of the module with the helpers'[39m[33m,[39m () [33m=>[39m {
+    [90m 11|[39m     [34mexpect[39m([34mread[39m([32m'../src/index.ts'[39m))[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'.json'[39m)[33m;[39m
+    [90m   |[39m                                         [31m^[39m
+    [90m 12|[39m   })[33m;[39m
+    [90m 13|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/client-weight.test.ts[2m > [22mclient weight of the i18n entry[2m > [22mdeclares no side effects, so unused catalogues are dropped
+[31m[1mAssertionError[22m: expected { name: 'i18n', private: true, …(6) } to match object { sideEffects: false }
+(13 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "sideEffects": false,[39m
+[31m+   "dependencies": {[39m
+[31m+     "contracts": "workspace:*",[39m
+[31m+     "next-intl": "^4.3.0",[39m
+[31m+   },[39m
+[31m+   "description": "next-intl message files (en, es, pt) and Intl formatting helpers for money, odds and dates.",[39m
+[31m+   "main": "src/index.ts",[39m
+[31m+   "name": "i18n",[39m
+[31m+   "private": true,[39m
+[31m+   "scripts": {[39m
+[31m+     "lint": "eslint . --max-warnings 0",[39m
+[31m+     "test": "vitest run",[39m
+[31m+     "typecheck": "tsc --noEmit -p tsconfig.json",[39m
+[31m+   },[39m
+[31m+   "types": "src/index.ts",[39m
+[31m+   "version": "0.0.0",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/client-weight.test.ts:[2m15:49[22m[39m
+    [90m 13|[39m
+    [90m 14|[39m   it('declares no side effects, so unused catalogues are dropped', () …
+    [90m 15|[39m     expect(JSON.parse(read('../package.json'))).toMatchObject({ sideEf…
+    [90m   |[39m                                                 [31m^[39m
+    [90m 16|[39m   })[33m;[39m
+    [90m 17|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

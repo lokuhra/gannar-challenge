@@ -1,0 +1,50 @@
+command:   scripts\pnpm.cmd --filter web test instrumentation-client
+timestamp: 2026-12-21T05:28:25.507Z
+commit:    289424a
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 test /work/apps/web
+> vitest run instrumentation-client
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/instrumentation-client.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 17[2mms[22m[39m
+   [31m❯[39m client instrumentation (T179) [2m(1)[22m
+[31m     [31m×[31m turns zod JIT off, so no eval probe runs under the CSP[39m[32m 15[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 05:28:23
+[2m   Duration [22m 1.24s[2m (environment 62%, setup 23%, transform 7%, import 6%, tests 2%, worker 1%)[22m
+
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 test: `vitest run instrumentation-client`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797830903723 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/instrumentation-client.test.ts[2m > [22mclient instrumentation (T179)[2m > [22mturns zod JIT off, so no eval probe runs under the CSP
+[31m[1mAssertionError[22m: expected undefined to be true // Object.is equality[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/instrumentation-client.test.ts:[2m6:30[22m[39m
+    [90m  4|[39m   it('turns zod JIT off, so no eval probe runs under the CSP', async (…
+    [90m  5|[39m     [35mawait[39m [35mimport[39m([32m'../instrumentation-client'[39m)[33m;[39m
+    [90m  6|[39m     [34mexpect[39m([34mconfig[39m()[33m.[39mjitless)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                              [31m^[39m
+    [90m  7|[39m   })[33m;[39m
+    [90m  8|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
