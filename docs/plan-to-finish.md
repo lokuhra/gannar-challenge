@@ -40,3 +40,5 @@ Next, in order:
 5. Re-judge `docs/self-check.md` only with new evidence.
 
 Owner only: the 3-day deadline against their own clock, publish-check P1 to P8 (including the author e-mail) and the OK to create the public repository and push, the video (`docs/video-script.md`, draft in `docs/video/`), sending the provider key to the reviewers.
+
+BOSGAME: `flaresolverr` (media-services, not ours) was stopped on 2026-12-21 at the owner's request to free memory for the measurement. Start it again afterwards: `docker start flaresolverr`.
