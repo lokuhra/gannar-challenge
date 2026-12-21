@@ -1,0 +1,5 @@
+# Ops scripts that infra/prod/bosgame/deploy.sh runs on EVERY deploy, after the migrations and before the api replicas
+# serve (T166). One file name per line, in order. Only scripts that are safe to repeat belong here: a second run must change
+# nothing, write no second audit row and never lower a value an operator raised. One-time scripts (for example
+# shard-event-liability.sql, which deploy.sh runs on its own) stay out of this list.
+live-min-odds.sql

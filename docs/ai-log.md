@@ -895,3 +895,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: rule value `limits.minOdds.live = 1.05` (D182) published by an ops script like D142; `closed: true` flag on demo selections.
 - Discarded: a migration that publishes a rule-set version (clashes with version numbers of other databases and tests); a front-only check.
 - Verified: red then green runs `*-T164-closed-market-*`, `*-T164-closed-selection-*`; full check `*-T164-full-*`.
+
+## T166: deploy applies the idempotent ops scripts (2026-12-20)
+- Asked: a deploy must never forget `live-min-odds.sql` (T164), which only the runbook mentioned.
+- Kept: one explicit list (`apps/api/db/ops/idempotent.list`) and `infra/prod/bosgame/run-ops.sh`, called by deploy.sh between `migrate` and `up` so a failure stops the deploy before any replica serves; SQL goes in through stdin (no secrets in args or logs); `scripts/verify-deploy-ops.ts` runs the real step twice on a throwaway dev database.
+- Discarded: running every file of `db/ops/` (shard-event-liability is one-time); running it after `up` (replicas would serve first).
+- Verified: red `*-T166-deploy-ops-red-FAIL.txt` (script missing), green `*-T166-deploy-ops-pass.txt` (10 checks: 1 version + 1 audit row after run 1, unchanged after run 2, operator 1.20 kept, failure and path refused); full check `*-T166-full-*`.
