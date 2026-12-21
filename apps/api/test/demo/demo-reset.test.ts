@@ -238,7 +238,9 @@ describe('demo reset job keeps the live odds floor', () => {
     await job.runOnce();
     expect((await rules.active()).rules.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
   });
+});
 
+describe('demo reset job over an unparseable live floor', () => {
   // T164d: a stored value the odds pattern rejects (written past the rule editor) must not abort
   // the run before the overrides are cleared and the sessions purged.
   it('still resets when the active live floor is unparseable', async () => {
