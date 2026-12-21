@@ -1,0 +1,111 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test
+timestamp: 2026-12-21T01:00:01.314Z
+commit:    3211f2c
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.6s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+packages/contracts typecheck: Done
+. typecheck: Done
+packages/ui typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/contracts lint$ eslint . --max-warnings 0
+packages/ui lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+loadtest/k6 test: [2m   Start at [22m 00:59:59
+loadtest/k6 test: [2m   Duration [22m 393ms[2m (import 39%, transform 36%, tests 19%, worker 5%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+packages/contracts test:  [31m❯[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 29[2mms[22m[39m
+packages/contracts test:    [31m❯[39m enum parity with contracts/openapi.yaml [2m(3)[22m
+packages/contracts test:      [32m✓[39m every named enum component equals its zod counterpart exactly[32m 9[2mms[22m[39m
+packages/contracts test: [31m     [31m×[31m every enum anywhere in the document (inline ones too) is matched by a registered enum[39m[32m 13[2mms[22m[39m
+packages/contracts test:      [32m✓[39m every registered enum is used by the document (no extras)[32m 3[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797814800132 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/deploy-bosgame.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 180[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/stalls.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1450[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 389[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 1045[2mms[22m[39m
+packages/contracts test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+packages/contracts test: [41m[1m FAIL [22m[49m [30m[46m contracts [49m[39m test/enum-parity.test.ts[2m > [22menum parity with contracts/openapi.yaml[2m > [22mevery enum anywhere in the document (inline ones too) is matched by a registered enum
+packages/contracts test: [31m[1mAssertionError[22m: no registered enum for components.schemas.DemoMatch.properties.markets.items.properties.selections.items.properties.closed: expected [ 'BLOCKED|HIGH|LOW|MEDIUM', …(20) ] to include 'true'[39m
+packages/contracts test: [36m [2m❯[22m test/enum-parity.test.ts:[2m35:76[22m[39m
+packages/contracts test:     [90m 33|[39m       if (values !== undefined && path[path.length - 1] !== 'propertie…
+packages/contracts test:     [90m 34|[39m         found[33m.[39m[34mpush[39m([32m`[39m[36m${[39mpath[33m.[39m[34mjoin[39m([32m'.'[39m)[36m}[39m[32m = [39m[36m${[39m[34msorted[39m(values)[33m.[39m[34mjoin[39m([32m'|'[39m)[36m}[39m[32m`[39m)[33m;[39m
+packages/contracts test:     [90m 35|[39m         expect(registeredSets, `no registered enum for ${path.join('.'…
+packages/contracts test:     [90m   |[39m                                                                            [31m^[39m
+packages/contracts test:     [90m 36|[39m           [34msorted[39m(values)[33m.[39m[34mjoin[39m([32m'|'[39m)[33m,[39m
+packages/contracts test:     [90m 37|[39m         )[33m;[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m47:3[22m[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+packages/contracts test: [90m [2m❯[22m walk test/openapi-document.ts:[2m53:54[22m[39m
+packages/contracts test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+packages/contracts test: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m43 passed[39m[22m[90m (44)[39m
+packages/contracts test: [2m   Start at [22m 00:59:59
+packages/contracts test: [2m   Duration [22m 1.85s[2m (tests 39%, import 35%, transform 24%, worker 1%)[22m
+packages/contracts test: Failed
+/work/packages/contracts:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  contracts@0.0.0 test: `vitest run`
+Exit status 1

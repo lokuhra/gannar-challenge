@@ -1404,7 +1404,7 @@ components:
                     selectionId: { type: string }
                     label: { type: string, description: 'Stable key (home, draw, away, over, under...)' }
                     odds: { $ref: '#/components/schemas/Odds' }
-                    closed: { type: boolean, enum: [true], description: 'Present (true) only on a live selection priced under the live odds floor (rule limits.minOdds.live, 1.05 by default, D182). A front hint: a reserve on it is refused with ODDS_OUT_OF_RANGE whatever the front shows' }
+                    closed: { type: boolean, description: 'Absent, or true; present only on a live selection priced under the live odds floor (rule limits.minOdds.live, 1.05 by default, D182). A front hint: a reserve on it is refused with ODDS_OUT_OF_RANGE whatever the front shows' }
 
     DemoBet:
       type: object
