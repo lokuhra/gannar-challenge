@@ -77,6 +77,11 @@ function SignalsTable({ player }: { player: PlayerRiskDetail }): ReactElement {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {player.signals.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4}>{t('backoffice.players.noSignals')}</TableCell>
+            </TableRow>
+          ) : null}
           {player.signals.map((signal) => (
             <TableRow key={signal.code}>
               <TableCell>{t(`signal.${signal.code}`)}</TableCell>
@@ -128,6 +133,11 @@ function LevelHistoryTable({ player }: { player: PlayerRiskDetail }): ReactEleme
           </TableRow>
         </TableHeader>
         <TableBody>
+          {player.levelHistory.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={3}>{t('common.empty')}</TableCell>
+            </TableRow>
+          ) : null}
           {player.levelHistory.map((entry) => (
             <TableRow key={entry.changedAt}>
               <TableCell>{dateTime(entry.changedAt)}</TableCell>

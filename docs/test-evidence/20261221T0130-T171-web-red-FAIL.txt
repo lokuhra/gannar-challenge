@@ -1,0 +1,3103 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/t171-findings.test.tsx
+timestamp: 2026-12-21T01:30:59.365Z
+commit:    49ecc23
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/t171-findings.test.tsx [2m([22m[2m11 tests[22m[2m | [22m[31m10 failed[39m[2m)[22m[33m 3534[2mms[22m[39m
+   [31m❯[39m the Live tab count (T171) [2m(1)[22m
+[31m     [31m×[31m leaves out a finished match, which stays listed under Live[39m[32m 7[2mms[22m[39m
+   [31m❯[39m a closed market or selection says so on the live list (T171) [2m(4)[22m
+[31m     [31m×[31m en: "Closed" with an explanation, not a dash[39m[32m 55[2mms[22m[39m
+[31m     [31m×[31m es: "Cerrado" with an explanation, not a dash[39m[32m 12[2mms[22m[39m
+[31m     [31m×[31m pt: "Fechado" with an explanation, not a dash[39m[32m 9[2mms[22m[39m
+     [32m✓[39m keeps the dash for a market a match before kickoff does not offer[32m 8[2mms[22m[39m
+   [31m❯[39m the decision explanation (T171) [2m(3)[22m
+[31m     [31m×[31m shows one odds range row, failed when either end failed[39m[32m 236[2mms[22m[39m
+[31m     [31m×[31m writes odds with the decimal comma in Spanish[39m[32m 95[2mms[22m[39m
+[31m     [31m×[31m says there are no signals instead of an empty table[39m[32m 89[2mms[22m[39m
+   [31m❯[39m empty back office tables (T171) [2m(3)[22m
+[31m     [31m×[31m en: rejections by reason says "No rejections in the last minute"[39m[33m 1007[2mms[22m[39m
+[31m     [31m×[31m es: rejections by reason says "Sin rechazos en el último minuto"[39m[33m 1006[2mms[22m[39m
+[31m     [31m×[31m pt: rejections by reason says "Nenhuma recusa no último minuto"[39m[33m 1007[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m10 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 01:30:53
+[2m   Duration [22m 5.74s[2m (tests 63%, transform 18%, import 9%, environment 8%, setup 3%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/t171-findings.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797816653090 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 10 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mthe Live tab count (T171)[2m > [22mleaves out a finished match, which stays listed under Live
+[31m[1mAssertionError[22m: expected 2 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m51:46[22m[39m
+    [90m 49|[39m   it('leaves out a finished match, which stays listed under Live', () …
+    [90m 50|[39m     const matches = [match(), match({ matchId: 'E-2', isLive: false, p…
+    [90m 51|[39m     [34mexpect[39m([34msectionCounts[39m(matches[33m,[39m [33mNOW[39m)[33m.[39mlive)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                              [31m^[39m
+    [90m 52|[39m   })[33m;[39m
+    [90m 53|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22ma closed market or selection says so on the live list (T171)[2m > [22men: "Closed" with an explanation, not a dash
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Closed. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Lions vs Tigers"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorite Lions vs Tigers"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mLive[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mLions[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mTigers[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Match winner"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mLions[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3.00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mTigers[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m1.01[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNot offered for this match[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Expand markets: Lions vs Tigers"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/E-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m109:15[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m71:27[22m[39m
+    [90m 69|[39m   ] as const)('%s: "%s" with an explanation, not a dash', (locale, lab…
+    [90m 70|[39m     [34mrenderRow[39m([34mmatch[39m()[33m,[39m locale)[33m;[39m
+    [90m 71|[39m     [35mconst[39m labels [33m=[39m screen[33m.[39m[34mgetAllByText[39m(label)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 72|[39m     // the market that is gone, and the selection the server flags as …
+    [90m 73|[39m     [34mexpect[39m(labels)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22ma closed market or selection says so on the live list (T171)[2m > [22mes: "Cerrado" with an explanation, not a dash
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Cerrado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Lions vs Tigers"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Lions vs Tigers"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mEn vivo[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mLions[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mTigers[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Ganador del partido"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mLions[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mTigers[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m1,01[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNo disponible en este partido[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Lions vs Tigers"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/E-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m109:15[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m71:27[22m[39m
+    [90m 69|[39m   ] as const)('%s: "%s" with an explanation, not a dash', (locale, lab…
+    [90m 70|[39m     [34mrenderRow[39m([34mmatch[39m()[33m,[39m locale)[33m;[39m
+    [90m 71|[39m     [35mconst[39m labels [33m=[39m screen[33m.[39m[34mgetAllByText[39m(label)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 72|[39m     // the market that is gone, and the selection the server flags as …
+    [90m 73|[39m     [34mexpect[39m(labels)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22ma closed market or selection says so on the live list (T171)[2m > [22mpt: "Fechado" with an explanation, not a dash
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Fechado. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Lions vs Tigers"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Lions vs Tigers"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mAo vivo[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mLions[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mTigers[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Vencedor da partida"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mLions[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mTigers[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m1,01[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mIndisponível neste jogo[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Lions vs Tigers"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/E-1"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m109:15[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m71:27[22m[39m
+    [90m 69|[39m   ] as const)('%s: "%s" with an explanation, not a dash', (locale, lab…
+    [90m 70|[39m     [34mrenderRow[39m([34mmatch[39m()[33m,[39m locale)[33m;[39m
+    [90m 71|[39m     [35mconst[39m labels [33m=[39m screen[33m.[39m[34mgetAllByText[39m(label)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m 72|[39m     // the market that is gone, and the selection the server flags as …
+    [90m 73|[39m     [34mexpect[39m(labels)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mthe decision explanation (T171)[2m > [22mshows one odds range row, failed when either end failed
+[31m[1mAssertionError[22m: expected [ <td data-label="Check"></td>, …(1) ] to have a length of 1 but got 2[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m134:18[22m[39m
+    [90m132|[39m     [35mconst[39m checks [33m=[39m [35mawait[39m [34mopenChecks[39m([32m'en'[39m)[33m;[39m
+    [90m133|[39m     [35mconst[39m rows [33m=[39m checks[33m.[39m[34mgetAllByText[39m(en[33m.[39mlimitCheck[33m.[39m[33mODDS_OUT_OF_RANGE[39m)[33m;[39m
+    [90m134|[39m     [34mexpect[39m(rows)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m135|[39m     [35mconst[39m row [33m=[39m [34mwithin[39m(rows[[34m0[39m][33m?.[39m[34mclosest[39m([32m'tr'[39m) [35mas[39m [33mHTMLElement[39m)[33m;[39m
+    [90m136|[39m     [34mexpect[39m(row[33m.[39m[34mgetByText[39m([32m'1.04 – 1001.50'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mthe decision explanation (T171)[2m > [22mwrites odds with the decimal comma in Spanish
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: 1,04 – 1001,50. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<table[31m
+  [33maria-label[31m=[32m"Chequeos de límites"[31m
+  [33mclass[31m=[32m"gnr-table ui-stacked ui-wrap"[31m
+[36m>[31m
+  [36m<thead>[31m
+    [36m<tr>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mControl[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mValor[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mLímite[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mEstado[0m
+      [36m</th>[31m
+    [36m</tr>[31m
+  [36m</thead>[31m
+  [36m<tbody>[31m
+    [36m<tr>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Control"[31m
+      [36m>[31m
+        [0mRango de cuotas permitido[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Valor"[31m
+      [36m>[31m
+        [0m1.04[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Límite"[31m
+      [36m>[31m
+        [0m1.01[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Estado"[31m
+      [36m>[31m
+        [0mCumple[0m
+      [36m</td>[31m
+    [36m</tr>[31m
+    [36m<tr>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Control"[31m
+      [36m>[31m
+        [0mRango de cuotas permitido[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Valor"[31m
+      [36m>[31m
+        [0m1001.50[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Límite"[31m
+      [36m>[31m
+        [0m1000.00[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Estado"[31m
+      [36m>[31m
+        [0mNo cumple[0m
+      [36m</td>[31m
+    [36m</tr>[31m
+    [36m<tr>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Control"[31m
+      [36m>[31m
+        [0mEl pago declarado no coincide con las cuotas[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Valor"[31m
+      [36m>[31m
+        [0m1,04 US$[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Límite"[31m
+      [36m>[31m
+        [0m1,04 US$[0m
+      [36m</td>[31m
+      [36m<td[31m
+        [33mdata-label[31m=[32m"Estado"[31m
+      [36m>[31m
+        [0mCumple[0m
+      [36m</td>[31m
+    [36m</tr>[31m
+  [36m</tbody>[31m
+[36m</table>[31m[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m143:19[22m[39m
+    [90m141|[39m   [34mit[39m([32m'writes odds with the decimal comma in Spanish'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m142|[39m     [35mconst[39m checks [33m=[39m [35mawait[39m [34mopenChecks[39m([32m'es'[39m)[33m;[39m
+    [90m143|[39m     [34mexpect[39m(checks[33m.[39m[34mgetByText[39m([32m'1,04 – 1001,50'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m144|[39m     [34mexpect[39m(checks[33m.[39m[34mgetByText[39m([32m'1,01 – 1000,00'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m145|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mthe decision explanation (T171)[2m > [22msays there are no signals instead of an empty table
+[31m[1mTestingLibraryElementError[22m: Unable to find an element with the text: No signals. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<table[31m
+  [33maria-label[31m=[32m"Signals"[31m
+  [33mclass[31m=[32m"gnr-table ui-stacked ui-wrap"[31m
+[36m>[31m
+  [36m<thead>[31m
+    [36m<tr>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mSignal[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mValue[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mThreshold[0m
+      [36m</th>[31m
+      [36m<th[31m
+        [33mclass[31m=[32m"text-left"[31m
+      [36m>[31m
+        [0mScore[0m
+      [36m</th>[31m
+    [36m</tr>[31m
+  [36m</thead>[31m
+  [36m<tbody />[31m
+[36m</table>[31m[39m
+[90m [2m❯[22m Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m152:20[22m[39m
+    [90m150|[39m       screen.getByRole('table', { name: getMessages('en').backoffice.d…
+    [90m151|[39m     )[33m;[39m
+    [90m152|[39m     expect(signals.getByText(getMessages('en').backoffice.players.noSi…
+    [90m   |[39m                    [31m^[39m
+    [90m153|[39m   })[33m;[39m
+    [90m154|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mempty back office tables (T171)[2m > [22men: rejections by reason says "No rejections in the last minute"
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: No rejections in the last minute. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Live updates"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mLive updates[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRequests per second[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812.4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAccepted in the last minute[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40,100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRejected in the last minute[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8,200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mp99 latency[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41.2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mReconciliation[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mBalanced[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mDead letters[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mActive rule set[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAPI instances reporting[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mPlayers by level[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Players by level"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mLevel[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCount[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mLow[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMedium[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mHigh[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBlocked[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRejections by reason[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rejections by reason"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mReason[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCount[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mLive decisions[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mNo decisions yet[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mOverview[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Live updates"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mLive updates[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRequests per second[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812.4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAccepted in the last minute[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40,100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRejected in the last minute[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8,200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mp99 latency[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41.2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mReconciliation[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mBalanced[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mDead letters[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mActive rule set[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAPI instances reporting[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mPlayers by level[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Players by level"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mLevel[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCount[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mLow[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMedium[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mHigh[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBlocked[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRejections by reason[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rejections by reason"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mReason[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCount[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mLive decisions[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mNo decisions yet[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m180:25[22m[39m
+    [90m178|[39m     })[33m;[39m
+    [90m179|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m[33m,[39m locale)[33m;[39m
+    [90m180|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m(text))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m181|[39m   })[33m;[39m
+    [90m182|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mempty back office tables (T171)[2m > [22mes: rejections by reason says "Sin rechazos en el último minuto"
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Sin rechazos en el último minuto. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mResumen[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Actualización en vivo"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mActualización en vivo[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mSolicitudes por segundo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812,4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAceptadas en el último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40.100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRechazadas en el último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mLatencia p99[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41,2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConciliación[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mConciliado[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMensajes fallidos[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConjunto de reglas activo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mInstancias de la API que reportan[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mJugadores por nivel[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Jugadores por nivel"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mNivel[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCantidad[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBajo[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMedio[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mAlto[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBloqueado[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRechazos por motivo[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rechazos por motivo"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mMotivo[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCantidad[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mDecisiones en vivo[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mTodavía no hay decisiones[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mResumen[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Actualización en vivo"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mActualización en vivo[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mSolicitudes por segundo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812,4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAceptadas en el último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40.100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRechazadas en el último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mLatencia p99[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41,2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConciliación[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mConciliado[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMensajes fallidos[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConjunto de reglas activo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mInstancias de la API que reportan[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mJugadores por nivel[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Jugadores por nivel"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mNivel[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCantidad[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBajo[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMedio[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mAlto[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBloqueado[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRechazos por motivo[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rechazos por motivo"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mMotivo[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mCantidad[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mDecisiones en vivo[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mTodavía no hay decisiones[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m180:25[22m[39m
+    [90m178|[39m     })[33m;[39m
+    [90m179|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m[33m,[39m locale)[33m;[39m
+    [90m180|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m(text))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m181|[39m   })[33m;[39m
+    [90m182|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/t171-findings.test.tsx[2m > [22mempty back office tables (T171)[2m > [22mpt: rejections by reason says "Nenhuma recusa no último minuto"
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Nenhuma recusa no último minuto. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mVisão geral[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Atualização ao vivo"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mAtualização ao vivo[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRequisições por segundo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812,4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAceitas no último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40.100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRejeitadas no último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8.200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mLatência p99[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41,2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConciliação[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mConciliado[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMensagens com falha[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConjunto de regras ativo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mInstâncias da API que reportam[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mJogadores por nível[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Jogadores por nível"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mNível[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mQuantidade[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBaixo[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMédio[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mAlto[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBloqueado[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRejeições por motivo[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rejeições por motivo"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mMotivo[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mQuantidade[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mDecisões ao vivo[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mAinda não há decisões[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body[39m
+  [33mstyle[39m=[32m""[39m
+[36m>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex items-center gap-3"[39m
+      [36m>[39m
+        [36m<h1[39m
+          [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+        [36m>[39m
+          [0mVisão geral[0m
+        [36m</h1>[39m
+        [36m<span[39m
+          [33mclass[39m=[32m"inline-flex items-center gap-1 text-sm text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-label[39m=[32m"Atualização ao vivo"[39m
+            [33mclass[39m=[32m"relative inline-flex size-2.5"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none"[39m
+            [36m/>[39m
+            [36m<span[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"relative inline-flex size-2.5 rounded-full bg-success"[39m
+            [36m/>[39m
+          [36m</span>[39m
+          [0mAtualização ao vivo[0m
+        [36m</span>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-2 gap-3 lg:grid-cols-4"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRequisições por segundo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m812,4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mAceitas no último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m40.100[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mRejeitadas no último minuto[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m8.200[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mLatência p99[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m41,2 ms[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConciliação[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [36m<span[39m
+                      [33mclass[39m=[32m"inline-flex items-center gap-2 text-lg text-risk-low"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-circle-check lucide-check-circle-2 size-5"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"24"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"24"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<circle[39m
+                          [33mcx[39m=[32m"12"[39m
+                          [33mcy[39m=[32m"12"[39m
+                          [33mr[39m=[32m"10"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m16 9-5.5 5.5L8 12"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                      [0mConciliado[0m
+                    [36m</span>[39m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mMensagens com falha[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mConjunto de regras ativo[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m4[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"gnr-card"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-card-body"[39m
+            [36m>[39m
+              [36m<dl>[39m
+                [36m<div>[39m
+                  [36m<dt[39m
+                    [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                  [36m>[39m
+                    [0mInstâncias da API que reportam[0m
+                  [36m</dt>[39m
+                  [36m<dd[39m
+                    [33mclass[39m=[32m"text-2xl font-extrabold"[39m
+                  [36m>[39m
+                    [0m2[0m
+                  [36m</dd>[39m
+                [36m</div>[39m
+              [36m</dl>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid grid-cols-1 gap-6 lg:grid-cols-2"[39m
+        [36m>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mJogadores por nível[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Jogadores por nível"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mNível[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mQuantidade[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBaixo[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m900[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mMédio[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m80[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mAlto[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m15[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                  [36m<tr>[39m
+                    [36m<td>[39m
+                      [0mBloqueado[0m
+                    [36m</td>[39m
+                    [36m<td>[39m
+                      [0m5[0m
+                    [36m</td>[39m
+                  [36m</tr>[39m
+                [36m</tbody>[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+          [36m<section[39m
+            [33mclass[39m=[32m"space-y-2"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mclass[39m=[32m"text-lg font-bold"[39m
+            [36m>[39m
+              [0mRejeições por motivo[0m
+            [36m</h2>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"gnr-table-panel relative overflow-x-auto outline-none focus-visible:outline-1 focus-visible:outline-ring"[39m
+              [33mtabindex[39m=[32m"0"[39m
+            [36m>[39m
+              [36m<table[39m
+                [33maria-label[39m=[32m"Rejeições por motivo"[39m
+                [33mclass[39m=[32m"gnr-table"[39m
+              [36m>[39m
+                [36m<thead>[39m
+                  [36m<tr>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mMotivo[0m
+                    [36m</th>[39m
+                    [36m<th[39m
+                      [33mclass[39m=[32m"text-left"[39m
+                    [36m>[39m
+                      [0mQuantidade[0m
+                    [36m</th>[39m
+                  [36m</tr>[39m
+                [36m</thead>[39m
+                [36m<tbody />[39m
+              [36m</table>[39m
+            [36m</div>[39m
+          [36m</section>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<section[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mclass[39m=[32m"text-lg font-bold"[39m
+        [36m>[39m
+          [0mDecisões ao vivo[0m
+        [36m</h2>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-muted-foreground"[39m
+        [36m>[39m
+          [0mAinda não há decisões[0m
+        [36m</p>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/t171-findings.test.tsx:[2m180:25[22m[39m
+    [90m178|[39m     })[33m;[39m
+    [90m179|[39m     [34mrenderPage[39m([33m<[39m[33mOverviewPage[39m [33m/[39m[33m>[39m[33m,[39m locale)[33m;[39m
+    [90m180|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByText[39m(text))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m181|[39m   })[33m;[39m
+    [90m182|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯[22m[39m
+

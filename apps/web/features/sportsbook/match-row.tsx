@@ -119,6 +119,18 @@ function OddsColumn({ match, id }: { match: DemoMatch; id: string }): ReactEleme
   const labels = useLabels();
   const market = marketOf(match, id);
   if (market === undefined) {
+    // In play, a market that is gone was closed by the result so far (T171); before kickoff it is not offered
+    if (match.isLive) {
+      return (
+        <div
+          title={t('closedHint')}
+          className="grid h-12 place-items-center rounded-md bg-secondary/40 text-sm text-muted-foreground"
+        >
+          <span>{t('closed')}</span>
+          <span className="sr-only">{t('closedHint')}</span>
+        </div>
+      );
+    }
     return (
       <div className="grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground">
         <span aria-hidden={true}>{t('dash')}</span>

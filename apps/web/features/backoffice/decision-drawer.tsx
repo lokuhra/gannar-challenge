@@ -16,6 +16,7 @@ import {
   TablePanel,
   TableRow,
 } from 'ui';
+import { useOddsText } from '../betting/format-odds';
 import { totalOdds } from '../betting/slip-math';
 import { useFormatters } from './format';
 import { LevelBadge } from './level-badge';
@@ -89,13 +90,42 @@ function DataTable({
   );
 }
 
+type LimitCheck = DecisionDetail['limitChecks'][number];
+
+/**
+ * The checks as shown: the odds range is checked twice under one code (lowest odds against the minimum,
+ * then highest against the maximum), so both become one row, failed when either end failed (T171).
+ */
+function checkRows(
+  checks: readonly LimitCheck[],
+  text: (code: string, value: string) => string,
+): LimitCheck[] {
+  const range = (values: string[]): string => [...new Set(values)].join(' – ');
+  const odds = checks.filter((check) => check.code === 'ODDS_OUT_OF_RANGE');
+  const merged = {
+    code: 'ODDS_OUT_OF_RANGE' as const,
+    value: range(odds.map((check) => text(check.code, check.value))),
+    limit: range(odds.map((check) => text(check.code, check.limit))),
+    isPassed: odds.every((check) => check.isPassed),
+  };
+  return checks.flatMap((check) => {
+    if (check.code === 'ODDS_OUT_OF_RANGE') return check === odds[0] ? [merged] : [];
+    return [
+      { ...check, value: text(check.code, check.value), limit: text(check.code, check.limit) },
+    ];
+  });
+}
+
 function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElement {
   const t = useTranslations();
   const { money } = useFormatters();
+  const oddsText = useOddsText();
   const { currency } = decision.balanceBefore;
   // Odds look like money ("1.61"), so the code of the check decides, not the shape of the value alone
-  const amount = (code: string, value: string): string =>
-    code !== 'ODDS_OUT_OF_RANGE' && MONEY_PATTERN.test(value) ? money(value, currency) : value;
+  const amount = (code: string, value: string): string => {
+    if (code === 'ODDS_OUT_OF_RANGE') return oddsText(value);
+    return MONEY_PATTERN.test(value) ? money(value, currency) : value;
+  };
   const heads = [
     t('backoffice.decisions.check'),
     t('backoffice.decisions.value'),
@@ -104,16 +134,15 @@ function LimitChecksTable({ decision }: { decision: DecisionDetail }): ReactElem
   ] as const;
   return (
     <DataTable label={t('backoffice.decisions.limitChecks')} heads={heads}>
-      {decision.limitChecks.map((check) => (
-        // The odds range is checked twice (minimum and maximum) under one code, so the limit is part of the key
+      {checkRows(decision.limitChecks, amount).map((check) => (
         <TableRow key={`${check.code}-${check.limit}`}>
           <TableCell label={heads[0]}>
             {t.has(`limitCheck.${check.code}`)
               ? t(`limitCheck.${check.code}`)
               : t(`reason.${check.code}`)}
           </TableCell>
-          <TableCell label={heads[1]}>{amount(check.code, check.value)}</TableCell>
-          <TableCell label={heads[2]}>{amount(check.code, check.limit)}</TableCell>
+          <TableCell label={heads[1]}>{check.value}</TableCell>
+          <TableCell label={heads[2]}>{check.limit}</TableCell>
           <TableCell label={heads[3]}>
             {check.isPassed ? t('backoffice.decisions.passed') : t('backoffice.decisions.failed')}
           </TableCell>
@@ -133,16 +162,22 @@ function SignalsTable({ decision }: { decision: DecisionDetail }): ReactElement 
   ] as const;
   return (
     <DataTable label={t('backoffice.decisions.signals')} heads={heads}>
-      {decision.signals.map((signal) => (
-        <TableRow key={signal.code}>
-          <TableCell label={heads[0]}>{t(`signal.${signal.code}`)}</TableCell>
-          <TableCell label={heads[1]}>{signal.value}</TableCell>
-          <TableCell label={heads[2]}>{signal.threshold}</TableCell>
-          <TableCell label={heads[3]}>
-            {t('backoffice.players.signalPoints', { points: signal.points })}
-          </TableCell>
+      {decision.signals.length === 0 ? (
+        <TableRow>
+          <TableCell colSpan={heads.length}>{t('backoffice.players.noSignals')}</TableCell>
         </TableRow>
-      ))}
+      ) : (
+        decision.signals.map((signal) => (
+          <TableRow key={signal.code}>
+            <TableCell label={heads[0]}>{t(`signal.${signal.code}`)}</TableCell>
+            <TableCell label={heads[1]}>{signal.value}</TableCell>
+            <TableCell label={heads[2]}>{signal.threshold}</TableCell>
+            <TableCell label={heads[3]}>
+              {t('backoffice.players.signalPoints', { points: signal.points })}
+            </TableCell>
+          </TableRow>
+        ))
+      )}
     </DataTable>
   );
 }
@@ -188,6 +223,7 @@ function keyed(
 /** Every leg the decision was taken on, numbered, and the combined odds of an accumulator. */
 function Legs({ selections }: { selections: DecisionDetail['selections'] }): ReactElement {
   const t = useTranslations();
+  const oddsText = useOddsText();
   return (
     <>
       <ol className="list-decimal space-y-1 pl-5">
@@ -195,14 +231,15 @@ function Legs({ selections }: { selections: DecisionDetail['selections'] }): Rea
           <li key={key}>
             {selection.eventId} · {selection.market}
             {selection.selectionId === undefined ? '' : ` · ${selection.selectionId}`} ·{' '}
-            {selection.odds}
+            {oddsText(selection.odds)}
             {selection.isLive ? ` · ${t('common.live')}` : ''}
           </li>
         ))}
       </ol>
       {selections.length > 1 ? (
         <p className="font-semibold">
-          {t('slip.totalOdds')}: {totalOdds(selections.map((selection) => selection.odds))}
+          {t('slip.totalOdds')}:{' '}
+          {oddsText(totalOdds(selections.map((selection) => selection.odds)))}
         </p>
       ) : null}
     </>

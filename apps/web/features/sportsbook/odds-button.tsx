@@ -21,16 +21,18 @@ function Face({
   active,
   text,
   odds,
+  muted,
 }: {
   variant: 'card' | 'wide';
   active: boolean;
   text: string;
   odds: string;
+  muted: boolean;
 }): ReactElement {
   const price = cn(
     'font-bold',
-    variant === 'card' && 'text-base',
-    active ? 'text-foreground' : 'text-success',
+    variant === 'card' && !muted && 'text-base',
+    muted ? 'text-muted-foreground' : active ? 'text-foreground' : 'text-success',
   );
   return variant === 'card' ? (
     <>
@@ -108,11 +110,14 @@ export function OddsButton({
   const text = labels.selection(match, market.market, selection.label);
   const flash = useOddsFlash(selection.odds);
   const locked = useLocked(match, market);
+  // Under the live floor the reserve refuses the bet (D182): say "Closed" instead of a price (T171)
+  const closed = selection.closed === true;
   const button = (
     <button
       type="button"
       aria-pressed={active}
-      disabled={locked}
+      disabled={locked || closed}
+      title={closed ? t('sportsbook.closedHint') : undefined}
       data-flash={flash ?? undefined}
       onClick={pick}
       className={cn(
@@ -126,7 +131,13 @@ export function OddsButton({
           : 'flex h-10 items-center justify-between gap-3 px-3 text-left text-sm',
       )}
     >
-      <Face variant={variant} active={active} text={text} odds={oddsText(selection.odds)} />
+      <Face
+        variant={variant}
+        active={active}
+        text={text}
+        odds={closed ? t('sportsbook.closed') : oddsText(selection.odds)}
+        muted={closed}
+      />
       {locked ? (
         <>
           <Lock aria-hidden={true} className="size-3.5 shrink-0" />

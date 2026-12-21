@@ -1,0 +1,160 @@
+command:   scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test && node scripts/check-quality.ts
+timestamp: 2026-12-21T01:38:26.808Z
+commit:    49ecc23
+exit code: 1
+------------------------------------------------------------
+Scope: all 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 1.6s using pnpm v10.6.4
+Scope: all 8 workspace projects
+. typecheck$ tsc --noEmit -p tsconfig.json
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/ui typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck$ tsc --noEmit -p tsconfig.json
+loadtest/k6 typecheck: Done
+packages/contracts typecheck: Done
+packages/ui typecheck: Done
+. typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck$ tsc --noEmit -p tsconfig.json
+packages/i18n typecheck$ tsc --noEmit -p tsconfig.json
+apps/simulator typecheck: Done
+packages/i18n typecheck: Done
+apps/api typecheck: Done
+apps/web typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck: Done
+Scope: all 8 workspace projects
+. lint$ eslint . --max-warnings 0 && prettier --check .
+packages/ui lint$ eslint . --max-warnings 0
+packages/contracts lint$ eslint . --max-warnings 0
+loadtest/k6 lint$ eslint . --max-warnings 0
+loadtest/k6 lint: Done
+packages/contracts lint: Done
+packages/ui lint: Done
+. lint: Checking formatting...
+. lint: All matched files use Prettier code style!
+. lint: Done
+packages/i18n lint$ eslint . --max-warnings 0
+apps/simulator lint$ eslint . --max-warnings 0
+packages/i18n lint: Done
+apps/simulator lint: Done
+apps/web lint$ eslint . --max-warnings 0
+apps/web lint: Done
+Scope: all 8 workspace projects
+. test$ vitest run --project repo
+packages/contracts test$ vitest run
+packages/ui test$ vitest run
+loadtest/k6 test$ vitest run
+packages/contracts test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/contracts[39m
+loadtest/k6 test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/loadtest/k6[39m
+packages/ui test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/ui[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/settle-plan.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/reconciliation.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/report.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+loadtest/k6 test:  [32m✓[39m [30m[46m loadtest-k6 [49m[39m test/public-plan.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+loadtest/k6 test: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+loadtest/k6 test: [2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+loadtest/k6 test: [2m   Start at [22m 01:38:22
+loadtest/k6 test: [2m   Duration [22m 414ms[2m (transform 42%, import 40%, tests 13%, worker 5%)[22m
+loadtest/k6 test: Done
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-clock.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/demo-events.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/money.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/enum-parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/schemas.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+. test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work[39m
+. test: (node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797817103798 is not specified and it doesn't parse as CommonJS.
+. test: Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+. test: To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+. test: (Use `node --trace-warnings ...` to show where the warning was created)
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-probe.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/timeline.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/latency-report.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/replica-sampler.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/deploy-bosgame.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 148[2mms[22m[39m
+packages/contracts test:  [32m✓[39m [30m[46m contracts [49m[39m test/markets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 1155[2mms[22m[39m
+packages/contracts test:    [32m✓[39m T47 markets: every outcome has winners, never void or push [2m(4)[22m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection for every score 0..10 x 0..10 (two for double chance)[33m 321[2mms[22m[39m
+packages/contracts test:      [33m[2m✓[22m[39m settles exactly one selection on random timelines (goals, corners, cards)[33m 820[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m loadtest/chaos/crash-mid-batch.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+packages/contracts test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/contracts test: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+packages/contracts test: [2m   Start at [22m 01:38:22
+packages/contracts test: [2m   Duration [22m 1.56s[2m (import 36%, tests 35%, transform 28%, worker 1%)[22m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/stalls.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+packages/contracts test: Done
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/tokens.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 367[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/no-javascript-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 490[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(1)[22m
+. test:      [33m[2m✓[22m[39m contains no plain JavaScript source files (T01 criterion)[33m 489[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/risk-level-badge.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/spinner.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/layout.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/components.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 183[2mms[22m[39m
+packages/ui test:  [32m✓[39m [30m[45m ui [49m[39m test/overlays-and-data.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 279[2mms[22m[39m
+packages/ui test: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+packages/ui test: [2m      Tests [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+packages/ui test: [2m   Start at [22m 01:38:22
+packages/ui test: [2m   Duration [22m 2.22s[2m (environment 39%, import 27%, setup 13%, tests 11%, transform 9%, worker 1%)[22m
+packages/ui test: Done
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/review-traffic.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 718[2mms[22m[39m
+. test:    [32m✓[39m review traffic tool [2m(4)[22m
+. test:      [33m[2m✓[22m[39m passes every scenario against a correct API and exits 0[33m 335[2mms[22m[39m
+. test:  [32m✓[39m [30m[43m repo [49m[39m test/utf8-text-files.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1244[2mms[22m[39m
+. test:    [32m✓[39m repository hygiene [2m(2)[22m
+. test:      [33m[2m✓[22m[39m has only valid UTF-8 text files[33m 1235[2mms[22m[39m
+. test: [2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+. test: [2m      Tests [22m [1m[32m63 passed[39m[22m[90m (63)[39m
+. test: [2m   Start at [22m 01:38:23
+. test: [2m   Duration [22m 1.72s[2m (tests 55%, transform 29%, import 14%, worker 2%)[22m
+. test: Done
+apps/api test$ vitest run
+apps/simulator test$ vitest run
+packages/i18n test$ vitest run
+packages/i18n test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/packages/i18n[39m
+apps/simulator test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/simulator[39m
+apps/api test: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+apps/simulator test:  [32m✓[39m [30m[43m simulator [49m[39m test/currency.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/event-closed.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/format.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+packages/i18n test:  [31m❯[39m [30m[42m i18n [49m[39m test/tone.test.ts [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 18[2mms[22m[39m
+packages/i18n test:    [31m❯[39m Spanish uses one register [2m(1)[22m
+packages/i18n test: [31m     [31m×[31m has no voseo forms[39m[32m 13[2mms[22m[39m
+packages/i18n test:    [32m✓[39m Portuguese uses one word for a rejected bet (T171) [2m(1)[22m
+packages/i18n test:      [32m✓[39m says "recusada", never "rejeitada"[32m 1[2mms[22m[39m
+packages/i18n test:    [32m✓[39m a check name reads with "Passed" and with "Failed" (T171) [2m(3)[22m
+packages/i18n test:      [32m✓[39m en: every reason code has a neutral check name, not the failure sentence[32m 0[2mms[22m[39m
+packages/i18n test:      [32m✓[39m es: every reason code has a neutral check name, not the failure sentence[32m 0[2mms[22m[39m
+packages/i18n test:      [32m✓[39m pt: every reason code has a neutral check name, not the failure sentence[32m 0[2mms[22m[39m
+packages/i18n test:    [32m✓[39m the slip does not promise what it cannot place [2m(3)[22m
+packages/i18n test:      [32m✓[39m en: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+packages/i18n test:      [32m✓[39m es: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+packages/i18n test:      [32m✓[39m pt: the empty slip does not say "3 selections"[32m 0[2mms[22m[39m
+packages/i18n test:  [32m✓[39m [30m[42m i18n [49m[39m test/keys.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+packages/i18n test: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+packages/i18n test: [41m[1m FAIL [22m[49m [30m[42m i18n [49m[39m test/tone.test.ts[2m > [22mSpanish uses one register[2m > [22mhas no voseo forms
+packages/i18n test: [31m[1mAssertionError[22m: expected [ 'No tenés permiso para hacer esto' ] to deeply equal [][39m
+packages/i18n test: [32m- Expected[39m
+packages/i18n test: [31m+ Received[39m
+packages/i18n test: [32m- [][39m
+packages/i18n test: [31m+ [[39m
+packages/i18n test: [31m+   "No tenés permiso para hacer esto",[39m
+packages/i18n test: [31m+ ][39m
+packages/i18n test: [36m [2m❯[22m test/tone.test.ts:[2m18:19[22m[39m
+packages/i18n test:     [90m 16|[39m   [34mit[39m([32m'has no voseo forms'[39m[33m,[39m () [33m=>[39m {
+packages/i18n test:     [90m 17|[39m     const found = strings(getMessages('es')).filter((text) => VOSEO.te…
+packages/i18n test:     [90m 18|[39m     [34mexpect[39m(found)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+packages/i18n test:     [90m   |[39m                   [31m^[39m
+packages/i18n test:     [90m 19|[39m   })[33m;[39m
+packages/i18n test:     [90m 20|[39m })[33m;[39m
+packages/i18n test: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+packages/i18n test: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+packages/i18n test: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m45 passed[39m[22m[90m (46)[39m
+packages/i18n test: [2m   Start at [22m 01:38:25
+packages/i18n test: [2m   Duration [22m 605ms[2m (transform 57%, import 32%, tests 9%, worker 2%)[22m
+packages/i18n test: Failed
+/work/packages/i18n:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  i18n@0.0.0 test: `vitest run`
+Exit status 1
