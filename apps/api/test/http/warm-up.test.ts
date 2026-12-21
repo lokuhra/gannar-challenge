@@ -113,12 +113,16 @@ describe('startup warm-up (spec 005 CA-8)', () => {
       await built.app.close();
     }
   });
+});
 
+describe('startup warm-up error path (D187)', () => {
   it('destroys a client that fails between BEGIN and ROLLBACK and still starts', async () => {
     const built = await buildApp();
     await built.app.init();
     const builtPool = built.app.get(DatabaseService).pool;
-    const connect = builtPool.connect.bind(builtPool) as (...args: unknown[]) => Promise<PoolClient>;
+    const connect = builtPool.connect.bind(builtPool) as (
+      ...args: unknown[]
+    ) => Promise<PoolClient>;
     const queries: string[][] = [];
     const releases: unknown[] = [];
     // Records, per client, its statements and how it was released.
