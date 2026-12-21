@@ -24,12 +24,12 @@ Medido el 2026-12-20 sobre el código de servicio final, en una PC de desarrollo
 
 ### En el servidor desplegado
 
-Contra las URLs públicas, desde la PC de desarrollo por Internet, con jugadores creados para cada corrida. Resumen y todos los límites: [`docs/deployed-verification.md`](docs/deployed-verification.md) (en inglés). El commit desplegado es `7f56b0c`; cada fila nombra el commit de su ejecución, y las corridas de failover, de 100 req/s y del límite diario se hicieron sobre `afd5ab5`.
+Contra las URLs públicas, desde la PC de desarrollo por Internet, con jugadores creados para cada corrida. Resumen y todos los límites: [`docs/deployed-verification.md`](docs/deployed-verification.md) (en inglés). El commit desplegado es `85fe4b8`; cada fila nombra el commit de su ejecución, y las corridas de failover, de 100 req/s y del límite diario se hicieron sobre `afd5ab5`.
 
 | Control | Resultado | Evidencia |
 |---|---|---|
-| Tráfico de provider con controles de dinero (`7f56b0c`) | pasan 13 de 13 | [ejecución](docs/test-evidence/20261221T1014-T181-review-traffic-7f56b0c-pass.txt) |
-| El enunciado punto por punto (`7f56b0c`) | pasa todo | [ejecución](docs/test-evidence/20261221T1017-T181-verify-deployed-7f56b0c-pass.txt) |
+| Tráfico de provider con controles de dinero (`85fe4b8`) | pasan 13 de 13 | [ejecución](docs/test-evidence/20261221T1110-T183-review-traffic-85fe4b8-pass.txt) |
+| El enunciado punto por punto (`85fe4b8`) | pasa todo | [ejecución](docs/test-evidence/20261221T1113-T183-verify-deployed-85fe4b8-pass.txt) |
 | Piso de cuota en vivo 1,05 (`e6ff429`) | una selección en vivo a 1,04 se rechaza, a 1,05 se acepta; pre-partido a 1,04 se acepta | [ejecución](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt) |
 | Failover con tráfico: una API, una web, un conector del túnel, todas las réplicas de la API, PostgreSQL (SIGKILL), reinicio de todos los contenedores | 4.092 ciclos de apuesta, 0 perdidos, 40 de 40 billeteras exactas; **hay corte mientras están caídas todas las réplicas de la API o PostgreSQL**; hubo que volver a arrancar los contenedores matados | [ejecución](docs/test-evidence/20261221T0037-T159-failover-deployed-run4-pass.txt), [prueba SQL del lado del servidor de la corrida anterior](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt) |
 | 100 req/s durante 120 s por la URL pública | 13.000 requests, p99 47 ms, sin 429 ni 503, 836 billeteras con 0 diferencias | [ejecución](docs/test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt) |
@@ -92,7 +92,7 @@ node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --durati
 PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org BACKOFFICE_URL=https://gannar-backoffice.sealwise.org OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
 ```
 
-El último comando **no se ha corrido contra la URL pública**. El host del jugador no sirve la API del operador, así que el runner inicia sesión y lee la reconciliación por el host del back office (`BACKOFFICE_URL`). El primer comando se corrió contra el `7f56b0c` desplegado y pasó 13 de 13 ([ejecución](docs/test-evidence/20261221T1014-T181-review-traffic-7f56b0c-pass.txt)).
+El último comando **no se ha corrido contra la URL pública**. El host del jugador no sirve la API del operador, así que el runner inicia sesión y lee la reconciliación por el host del back office (`BACKOFFICE_URL`). El primer comando se corrió contra el `85fe4b8` desplegado y pasó 13 de 13 ([ejecución](docs/test-evidence/20261221T1110-T183-review-traffic-85fe4b8-pass.txt)).
 
 **Límites por IP, y por qué.** La demo es un sitio compartido en un solo host casero, con contraseñas públicas, así que un visitante no debe poder quitárselo a los demás ni adivinar contraseñas. La app web permite 300 solicitudes y 20 logins por minuto por dirección en cada una de sus 2 réplicas (`429` con `Retry-After`); cinco contraseñas erróneas de una cuenta desde una dirección la bloquean un minuto; el simulador del navegador tiene un tope de 200 solicitudes por segundo, 120 segundos y 200 jugadores, una corrida a la vez. Estos límites no son la capacidad del servicio: esa se mide con k6 en el stack local ([Rendimiento medido](#rendimiento-medido-15-puntos)).
 

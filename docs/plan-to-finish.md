@@ -28,7 +28,7 @@ Order: T153 and T154 first (they do not need the PC and carry the two open deliv
 
 ## Pending (2026-12-21, supervisor)
 
-The only current list; the tasks above are history. State: the server runs `7f56b0c`, score estimate 84 (`docs/self-check.md`), measurements up to D188. Both agents are idle. No push has been made.
+The only current list; the tasks above are history. State: the server runs `85fe4b8`, score estimate 84 (`docs/self-check.md`), measurements up to D188. Both agents are idle. No push has been made.
 
 Owner only (without these there is no delivery):
 1. Check the 3-day deadline against their own clock (the brief is dated 2026-12-17).
