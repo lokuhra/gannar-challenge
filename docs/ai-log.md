@@ -963,3 +963,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** each figure linked to its run, with the commit it ran on (`e6ff429`; failover, 100 req/s and daily limit on `afd5ab5`); the stale README sentence "there is no daily loss limit per player" replaced (the limit exists since D171).
 - **Discarded:** re-scoring the self-check or rewriting its "What is missing" column (left to the supervisor).
 - **Verified:** `node scripts/check-links.ts`; no tests, builds or containers run (the supervisor was measuring).
+
+## T173 - Make 1,000 req/s pass every time, cold start first (2026-12-20, lane A)
+
+- **Asked:** ranked analysis of the causes, implement the safe ones test first, no money SQL, no load tests.
+- **Kept:** see D185 and `docs/perf-analysis-T173.md`.
+- **Discarded:** migrations (fillfactor, indexes) left as proposals; log rotation left to the owner; no third-party skill installed.
+- **Verified:** `docs/test-evidence/*T173-*` (red run first, then green; full check; quality gate; both Caddyfiles validated with the pinned Caddy image, run not saved). No performance measurement.

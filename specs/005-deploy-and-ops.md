@@ -45,3 +45,4 @@ Every run saved under `docs/test-evidence/` with the reconciliation result.
 - **CA-5:** `/metrics` exposes the stage histograms and the pool gauges - `apps/api/test/observability/metrics.test.ts`
 - **CA-6:** SIGTERM finishes in-flight requests before exit - `apps/api/test/http/graceful-shutdown.test.ts`
 - **CA-7:** The deployed URL answers over HTTPS for front, back office and API from outside the LAN (supervisor checks with the owner's OK)
+- **CA-8** (autonomous decision, see D185): an API replica listens, so answers `/ready`, only after it opened its whole connection pool and ran a rolled-back reserve on each connection; the warm-up writes nothing and idle connections stay open - `apps/api/test/http/warm-up.test.ts`

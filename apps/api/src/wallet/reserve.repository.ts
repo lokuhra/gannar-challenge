@@ -27,7 +27,8 @@ export type ReserveResult =
 
 /** SQL access for reserve: one round trip to the function that owns the atomic part (D007). */
 export class ReserveRepository {
-  constructor(private readonly pool: Pool) {}
+  /** A pool, or one client of it when the caller owns the transaction (warm-up). */
+  constructor(private readonly pool: Pick<Pool, 'query'>) {}
 
   async reserve(command: ReserveCommand): Promise<ReserveResult> {
     const { rows } = await this.pool.query<{ result: ReserveResult }>(
