@@ -1,0 +1,22 @@
+command:   bash /c/Users/leand/AppData/Local/Temp/claude/s/602311488391/scratchpad/remote-gen.sh 1050 5m
+timestamp: 2026-12-21T11:29:58.102Z
+commit:    1b6cd02
+exit code: 0
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+{"status":"ok","commit":"stack"}
+ 08:24:50 up 9 days,  8:50,  2 users,  load average: 0.35, 0.27, 0.31
+k6 summary: reserve-1000rps
+  PASS  dropped_iterations  count<=315
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  iterations  count>=265221
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  http_reqs: 314962 (1044.4375444892034/s)
+exit=0
+ 08:29:52 up 9 days,  8:55,  2 users,  load average: 0.59, 0.61, 0.46
+http_reqs 314962 1044.4/s dropped 295
+reconciliation: {"status":"OK","checkedAt":"2026-12-21T11:29:52.622Z","walletsChecked":2005,"mismatches":0,"negativeBalances":0,"exposureBreaches":0}
+
+RESULT=PASS

@@ -20,6 +20,7 @@ Medido el 2026-12-20 y el 2026-12-21 con el stack en una PC de desarrollo de 16 
 | Réplicas matadas a 880 req/s | 100% de requests exitosos | [caos](docs/test-evidence/20261220T1946-T150-chaos-pass.txt) |
 | Reinicio de PostgreSQL y del stack completo | los clientes ven errores mientras está caído (27,6% de los requests de k6); nada perdido ni duplicado | [misma ejecución](docs/test-evidence/20261220T1946-T17-restart-stack-pass.md) |
 | `hot-event` (todas las apuestas sobre un evento) | latencia y errores pasan; **falla** `dropped_iterations` (123, límite 60) | [ejecución](docs/test-evidence/20261220T1935-T16-hot-event.md) |
+| 1.050 req/s durante 5 min, k6 en una segunda máquina | **pasan 3 de 3**: unas 1.045 req/s, p99 de reserve entre 80 y 134 ms, el dinero concilió | D190, [ejecución 1](docs/test-evidence/20261221T1129-T186-remote-1050-1-pass.txt), [ejecución 2](docs/test-evidence/20261221T1135-T186-remote-1050-2-pass.txt), [ejecución 3](docs/test-evidence/20261221T1141-T186-remote-1050-3-pass.txt) |
 | 1.500 req/s | **falla** (no se volvió a correr desde entonces; las últimas corridas son anteriores al contador de decisiones de D179) | [ejecuciones](docs/test-evidence/20261220T1651-T147-ab-base-1-FAIL.txt) |
 | Servidor de la demo (BOSGAME, 4 núcleos) | mucho más lento que la PC: unas 200 a 300 req/s, medido sobre un commit anterior | [ejecuciones](docs/test-evidence/20261220T0311-T128-bosgame-rate-idle-pass.txt) |
 

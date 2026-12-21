@@ -1239,3 +1239,7 @@ Until now k6 ran on the same PC as the service. Here the stack ran on the develo
 - **Reason.** The owner wants less unused JavaScript at load.
 - **Consequences.** The first press replaces the button node; a keyboard press still focuses the first menu item, and Escape returns the focus to the button. On a slow network the first press opens when the chunk arrives. A failed fetch leaves the button as it was and the next press retries.
 - **Discarded.** `next/dynamic`: it cannot tell hover (fetch only) from press (render), and renders a fallback in place of the control while it loads. Swapping the button on hover or focus: the press that follows lands on a removed node. Rewriting the contract schemas (out of scope).
+
+## D190 - 1,050 req/s passes 3 of 3 with the generator on a second machine (2026-12-21, T186, supervisor)
+Same setup as D188 (stack on the developer PC, fresh before every run; k6 on the demo host over an SSH tunnel; 5 minutes). All three runs pass every threshold: 1,044.4, 1,045.9 and 1,045.8 req/s achieved, reserve p99 134.3, 91.3 and 80.0 ms, debit p99 75.3, 56.0 and 55.6 ms, 295, 4 and 0 dropped iterations (limit 315). Money reconciled after each (0 mismatches, 0 negative balances). Evidence `docs/test-evidence/*T186-remote-1050-*`.
+**Shows:** "more than 1,000 requests per second" (brief) holds on this machine. **Does not show:** anything about the demo host as a server, and 1,200 req/s still failed 3 of 3 (D188).

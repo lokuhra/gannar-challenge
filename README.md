@@ -20,6 +20,7 @@ Measured on 2026-12-20 and 2026-12-21 with the stack on a quiet 16-core develope
 | Replica kills at 880 req/s | 100% of requests succeed | [chaos](docs/test-evidence/20261220T1946-T150-chaos-pass.txt) |
 | PostgreSQL and full-stack restart | clients see errors while it is down (27.6% of k6 requests); nothing lost or duplicated | [same run](docs/test-evidence/20261220T1946-T17-restart-stack-pass.md) |
 | `hot-event` (every bet on one event) | latency and errors pass; **fails** `dropped_iterations` (123, limit 60) | [run](docs/test-evidence/20261220T1935-T16-hot-event.md) |
+| 1,050 req/s for 5 min, k6 on a second machine | **3 of 3 pass**: about 1,045 req/s, reserve p99 80 to 134 ms, money reconciled | D190, [run 1](docs/test-evidence/20261221T1129-T186-remote-1050-1-pass.txt), [run 2](docs/test-evidence/20261221T1135-T186-remote-1050-2-pass.txt), [run 3](docs/test-evidence/20261221T1141-T186-remote-1050-3-pass.txt) |
 | 1,500 req/s | **fails** (not re-run since; last runs before the decision counter of D179) | [runs](docs/test-evidence/20261220T1651-T147-ab-base-1-FAIL.txt) |
 | Demo server (BOSGAME, 4 cores) | much slower than the PC: about 200 to 300 req/s, measured on an older commit | [runs](docs/test-evidence/20261220T0311-T128-bosgame-rate-idle-pass.txt) |
 
