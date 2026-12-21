@@ -39,7 +39,7 @@ Owner only (without these there is no delivery):
 
 Supervisor, when the owner says so:
 1. Rebuild the clean publish copy with current `main` (`node scripts/prepare-publish.ts`) and check links and build. Local only.
-2. Measure 1,050 req/s (not now): same setup as T176 (service on the developer PC, k6 on BOSGAME), 5 minutes, 3 runs, money reconciliation after each. Needs a quiet PC; ask before starting and before stopping anything on BOSGAME.
+2. Done (D190): 1,050 req/s passes 3 of 3. BOSGAME: every non-gannar container is stopped for the measurements; list in `~/gannar-paused-for-test.txt` on the host; start them with `docker start $(cat ~/gannar-paused-for-test.txt)` and delete the file.
 3. Measure what the demo host sustains on the current commit, k6 on the developer PC. The saved figure (200 to 300 req/s) is from an older commit and reviewers send traffic to that host.
 
 Optional, low value:
