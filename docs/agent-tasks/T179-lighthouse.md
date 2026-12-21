@@ -23,7 +23,7 @@ Observed on mobile: TBT 440 to 860 ms, mostly React hydrating about 1,300 elemen
 
 1. Take the worst performance score and find its cause in the report (LCP phases, long tasks, bundle). Do not guess.
 2. One change. Follow `conventions/13` (test first where behaviour changes).
-3. `scripts\pnpm.cmd -r typecheck`, `-r lint`, `-r test`, react-doctor with no findings (`--no-telemetry`), and the e2e suite for the screens touched.
+3. Quick check only: `scripts\pnpm.cmd --filter web typecheck`, `--filter web lint` and the unit tests related to the files touched.
 4. Rebuild, measure, keep the change only if the median improves; otherwise revert it.
 5. Commit on your branch and append one line to the loop log in `IMPLEMENTATION_PLAN.md`: change, before, after.
 
@@ -33,6 +33,10 @@ Observed on mobile: TBT 440 to 860 ms, mostly React hydrating about 1,300 elemen
 - Detect Lighthouse, a bot or a user agent, or serve it different content.
 - Loosen the CSP or any security header, or weaken a test.
 - Touch `apps/api`, migrations or `contracts/`.
+
+## At the end, once
+
+Before reporting: `scripts\pnpm.cmd -r typecheck`, `-r lint`, `-r test`, react-doctor with no findings (`--no-telemetry`) and the whole e2e suite, saved as evidence. If something fails, find the change that caused it (one commit per change), fix or revert it, measure again and re-run. The supervisor does not merge a branch without this.
 
 ## Done
 
