@@ -1,0 +1,59 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/polyfills.test.ts
+timestamp: 2026-12-21T10:28:55.088Z
+commit:    d9cbc76
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/polyfills.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 12[2mms[22m[39m
+   [31m❯[39m client polyfills (T182) [2m(2)[22m
+[31m     [31m×[31m replaces Next's polyfill module with the app's own[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m keeps URL.canParse, which browsers Next supports may lack[39m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 10:28:53
+[2m   Duration [22m 901ms[2m (environment 61%, setup 23%, transform 11%, import 2%, tests 2%, worker 1%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/polyfills.test.ts
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797848933677 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/polyfills.test.ts[2m > [22mclient polyfills (T182)[2m > [22mreplaces Next's polyfill module with the app's own
+[31m[1mAssertionError[22m: expected undefined to be './lib/polyfills.ts' // Object.is equality[39m
+
+[32m- Expected:[39m
+"./lib/polyfills.ts"
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/polyfills.test.ts:[2m13:88[22m[39m
+    [90m 11|[39m [34mdescribe[39m([32m'client polyfills (T182)'[39m[33m,[39m () [33m=>[39m {
+    [90m 12|[39m   [34mit[39m([32m"replaces Next's polyfill module with the app's own"[39m[33m,[39m () [33m=>[39m {
+    [90m 13|[39m     expect(nextConfig.turbopack?.resolveAlias?.['../build/polyfills/po…
+    [90m   |[39m                                                                                        [31m^[39m
+    [90m 14|[39m       [32m'./lib/polyfills.ts'[39m[33m,[39m
+    [90m 15|[39m     )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/polyfills.test.ts[2m > [22mclient polyfills (T182)[2m > [22mkeeps URL.canParse, which browsers Next supports may lack
+[31m[1mTypeError[22m: URL.canParse is not a function[39m
+[36m [2m❯[22m test/polyfills.test.ts:[2m22:16[22m[39m
+    [90m 20|[39m     Object.defineProperty(URL, 'canParse', { value: undefined, configu…
+    [90m 21|[39m     [35mawait[39m [35mimport[39m([32m'../lib/polyfills'[39m)[33m;[39m
+    [90m 22|[39m     [34mexpect[39m([33mURL[39m[33m.[39m[34mcanParse[39m([32m'https://example.com/a'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                [31m^[39m
+    [90m 23|[39m     [34mexpect[39m([33mURL[39m[33m.[39m[34mcanParse[39m([32m'/a'[39m[33m,[39m [32m'https://example.com'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 24|[39m     [34mexpect[39m([33mURL[39m[33m.[39m[34mcanParse[39m([32m'not a url'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

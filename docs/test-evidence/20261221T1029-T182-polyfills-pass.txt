@@ -1,0 +1,27 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/polyfills.test.ts && scripts\pnpm.cmd --filter web typecheck && scripts\pnpm.cmd --filter web lint
+timestamp: 2026-12-21T10:29:36.119Z
+commit:    d9cbc76
+exit code: 0
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [32m✓[39m [30m[46m web [49m[39m test/polyfills.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 10:29:02
+[2m   Duration [22m 820ms[2m (environment 62%, setup 20%, transform 12%, import 3%, tests 2%, worker 1%)[22m
+
+
+> web@0.0.0 typecheck /work/apps/web
+> tsc --noEmit -p tsconfig.json
+
+
+> web@0.0.0 lint /work/apps/web
+> eslint . --max-warnings 0
+
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797848942317 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
