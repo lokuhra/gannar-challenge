@@ -1,0 +1,19 @@
+command:   cd C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/m173 && bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/r1000run.sh
+timestamp: 2026-12-21T03:12:13.873Z
+commit:    6ddc43e
+exit code: 0
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== reserve-1000rps: rate 1000 req/s, 5m; reconciliation before: OK
+k6 summary: reserve-1000rps
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=300
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  iterations  count>=252450
+  PASS  http_req_failed  rate==0
+  http_reqs: 299937 (995.7531724639014/s)
+reconciliation after: OK (clean: true); saved 20261221T0307-T16-reserve-1000rps.md
+
+ALL SCENARIOS PASSED
