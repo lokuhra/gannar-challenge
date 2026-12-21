@@ -102,6 +102,16 @@ try {
     `${raised}|1.20|1`,
   );
 
+  // T164d: no live value and a base above the policy floor: live = base, never looser than base.
+  psql(
+    `INSERT INTO rule_sets (version, rules, published_by, reason) SELECT version + 1, jsonb_set(rules #- '{limits,minOdds,live}', '{limits,minOdds,base}', '"1.20"'), 'operator', 'base raised, no live' FROM active_rule_set`,
+  );
+  expect('run over a base above the floor exits 0', step(OPS_DIR).status, 0);
+  const fromBase = `${String(Number(v0) + 4)}|1.20|2`;
+  expect('with no live value, live is written as the higher base', state(), fromBase);
+  expect('run again exits 0', step(OPS_DIR).status, 0);
+  expect('and it changes nothing', state(), fromBase);
+
   // A failing script must fail the step with a clear message (deploy.sh then stops before traffic is served).
   writeFileSync(path.join(scratch, 'idempotent.list'), '# broken on purpose\nbroken.sql\n');
   writeFileSync(path.join(scratch, 'broken.sql'), 'SELECT * FROM table_that_does_not_exist;\n');

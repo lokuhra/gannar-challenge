@@ -1,0 +1,183 @@
+command:   scripts\pnpm.cmd --filter api test demo/baseline-rules demo/demo-reset
+timestamp: 2026-12-21T00:45:32.596Z
+commit:    3beb36f
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run demo/baseline-rules demo/demo-reset
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 34[2mms[22m[39m
+   [32m✓[39m baselineKeepingActive [2m(5)[22m
+     [32m✓[39m at K = 1 is the baseline itself, even with a lower active event cap[32m 11[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps K and restores every other limit[32m 2[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps a raised event cap, because lowering it is refused[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps only the part of the cap that is higher than the baseline[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 with the baseline cap already in place changes nothing else[32m 1[2mms[22m[39m
+   [31m❯[39m baselineKeepingActive live odds floor [2m(15)[22m
+     [32m✓[39m at K = 1 keeps a live floor above the baseline one[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps a live floor above the baseline one[32m 1[2mms[22m[39m
+     [32m✓[39m caps a live floor of 500.00 at the policy floor 1.05[32m 0[2mms[22m[39m
+     [32m✓[39m caps a live floor of 1.20 at the policy floor 1.05[32m 0[2mms[22m[39m
+     [32m✓[39m caps a live floor of 1.06 at the policy floor 1.05[32m 0[2mms[22m[39m
+     [32m✓[39m caps a live floor of 1.5 at the policy floor 1.05[32m 0[2mms[22m[39m
+     [32m✓[39m caps a live floor of 2 at the policy floor 1.05[32m 0[2mms[22m[39m
+     [32m✓[39m caps a huge base that stands for the live floor when there is no live value[32m 0[2mms[22m[39m
+     [32m✓[39m keeps a one-decimal floor under the policy one[32m 0[2mms[22m[39m
+     [32m✓[39m keeps a baseline live floor that is above the policy one[32m 0[2mms[22m[39m
+     [32m✓[39m does not keep a live floor that is not above the baseline one, and restores base[32m 0[2mms[22m[39m
+[31m     [31m×[31m falls back to the baseline value on an unparseable active live floor "abc"[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m falls back to the baseline value on an unparseable active live floor "0.50"[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m falls back to the baseline value on an unparseable active live floor "1.051"[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m falls back to the baseline value on an unparseable active live floor ""[39m[32m 0[2mms[22m[39m
+   [32m✓[39m live-min-odds.sql [2m(1)[22m
+     [32m✓[39m writes and compares only the policy floor LIVE_ODDS_POLICY_FLOOR[32m 4[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m16 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 847[2mms[22m[39m
+   [32m✓[39m demo reset job [2m(2)[22m
+     [32m✓[39m does nothing when the rules are the baseline and nothing is overridden[32m 30[2mms[22m[39m
+     [32m✓[39m restores the baseline rules and clears every override, with audit rows[32m 38[2mms[22m[39m
+   [32m✓[39m demo reset job, repeated and concurrent [2m(2)[22m
+     [32m✓[39m a second run right after changes nothing[32m 6[2mms[22m[39m
+     [32m✓[39m two replicas running at once restore once (the other skips)[32m 73[2mms[22m[39m
+   [32m✓[39m demo reset job on a deployment with K = 8 [2m(2)[22m
+     [32m✓[39m restores the baseline limits, keeps K = 8 and the raised event cap, and audits it[32m 17[2mms[22m[39m
+     [32m✓[39m a second run right after changes nothing[32m 5[2mms[22m[39m
+   [31m❯[39m demo reset job keeps the live odds floor [2m(4)[22m
+     [32m✓[39m restores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused[32m 30[2mms[22m[39m
+     [32m✓[39m brings a live floor of 500.00 back to 1.05[32m 8[2mms[22m[39m
+     [32m✓[39m brings a live floor of 1.20 back to 1.05[32m 8[2mms[22m[39m
+[31m     [31m×[31m still resets when the active live floor is unparseable[39m[32m 14[2mms[22m[39m
+   [32m✓[39m DEMO_RESET_INTERVAL configuration [2m(3)[22m
+     [32m✓[39m is off by default[32m 0[2mms[22m[39m
+     [32m✓[39m is read in seconds[32m 0[2mms[22m[39m
+     [32m✓[39m refuses an interval under one minute or a non-number[32m 2[2mms[22m[39m
+   [31m❯[39m demo reset job purges expired sessions [2m(3)[22m
+[31m     [31m×[31m deletes only the sessions that expired more than a day ago[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m keeps a revoked player token until it expires plus the grace day[39m[32m 6[2mms[22m[39m
+     [32m✓[39m never purges from the request path: createSession leaves old rows alone[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m30 passed[39m[22m[90m (37)[39m
+[2m   Start at [22m 00:45:28
+[2m   Duration [22m 3.74s[2m (transform 58%, tests 22%, import 12%, setup 8%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run demo/baseline-rules demo/demo-reset`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive live odds floor[2m > [22mfalls back to the baseline value on an unparseable active live floor "abc"
+[31m[1mRangeError[22m: invalid odds string: "abc"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m test/demo/baseline-rules.test.ts:[2m126:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive live odds floor[2m > [22mfalls back to the baseline value on an unparseable active live floor "0.50"
+[31m[1mRangeError[22m: invalid odds string: "0.50"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m test/demo/baseline-rules.test.ts:[2m126:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive live odds floor[2m > [22mfalls back to the baseline value on an unparseable active live floor "1.051"
+[31m[1mRangeError[22m: invalid odds string: "1.051"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m test/demo/baseline-rules.test.ts:[2m126:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive live odds floor[2m > [22mfalls back to the baseline value on an unparseable active live floor ""
+[31m[1mRangeError[22m: invalid odds string: ""[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m test/demo/baseline-rules.test.ts:[2m126:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job keeps the live odds floor[2m > [22mstill resets when the active live floor is unparseable
+[31m[1mRangeError[22m: invalid odds string: "abc"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m DemoResetJob.restoreBaselineRules src/demo/demo-reset.job.ts:[2m107:14[22m[39m
+[90m [2m❯[22m DemoResetJob.runOnce src/demo/demo-reset.job.ts:[2m85:35[22m[39m
+[90m [2m❯[22m test/demo/demo-reset.test.ts:[2m267:17[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job purges expired sessions[2m > [22mdeletes only the sessions that expired more than a day ago
+[31m[1mRangeError[22m: invalid odds string: "abc"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m DemoResetJob.restoreBaselineRules src/demo/demo-reset.job.ts:[2m107:14[22m[39m
+[90m [2m❯[22m DemoResetJob.runOnce src/demo/demo-reset.job.ts:[2m85:35[22m[39m
+[90m [2m❯[22m test/demo/demo-reset.test.ts:[2m326:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job purges expired sessions[2m > [22mkeeps a revoked player token until it expires plus the grace day
+[31m[1mRangeError[22m: invalid odds string: "abc"[39m
+[36m [2m❯[22m parseOdds ../../packages/contracts/src/money.ts:[2m39:40[22m[39m
+    [90m 37|[39m /** `"2.3"` -> `230n`. Throws a `RangeError` when the string is not a …
+    [90m 38|[39m [35mexport[39m [35mfunction[39m [34mparseOdds[39m(value[33m:[39m string)[33m:[39m bigint {
+    [90m 39|[39m   if (!ODDS_PATTERN.test(value)) throw new RangeError(`invalid odds st…
+    [90m   |[39m                                        [31m^[39m
+    [90m 40|[39m   [35mconst[39m [whole [33m=[39m [32m''[39m[33m,[39m fraction [33m=[39m [32m''[39m] [33m=[39m value[33m.[39m[34msplit[39m([32m'.'[39m)[33m;[39m
+    [90m 41|[39m   [35mreturn[39m [33mBigInt[39m([32m`[39m[36m${[39mwhole[36m}[39m[32m[39m[36m${[39mfraction[33m.[39m[34mpadEnd[39m([34m2[39m[33m,[39m [32m'0'[39m)[36m}[39m[32m`[39m)[33m;[39m
+[90m [2m❯[22m keepPolicyLiveFloor src/demo/baseline-rules.ts:[2m31:5[22m[39m
+[90m [2m❯[22m baselineKeepingActive src/demo/baseline-rules.ts:[2m46:19[22m[39m
+[90m [2m❯[22m DemoResetJob.restoreBaselineRules src/demo/demo-reset.job.ts:[2m107:14[22m[39m
+[90m [2m❯[22m DemoResetJob.runOnce src/demo/demo-reset.job.ts:[2m85:35[22m[39m
+[90m [2m❯[22m test/demo/demo-reset.test.ts:[2m344:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+

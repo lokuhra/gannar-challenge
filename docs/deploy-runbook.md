@@ -32,7 +32,7 @@ hand, it may lack step 0. Inside `deploy.sh`, in order:
    owner role through the postgres container the migration uses, **after the migration and before `up` starts the api
    replicas** (between steps 6 and 7). Each script is a no-op once applied and never lowers a value an operator raised.
    `live-min-odds.sql` re-raises a live odds floor that an operator set below 1.05 to 1.05 on every deploy (intended: it is
-   the policy floor, D182); a value above 1.05 is left alone by the script, but the hourly demo reset caps it at 1.05. If one
+   the policy floor, D182); with no live value and a `base` above 1.05 it writes live = base; a value above 1.05 is left alone by the script, but the hourly demo reset caps it at 1.05. If one
    fails, the ERR trap of step 6 leaves the replicas stopped and the deploy ends with `ops script <name> failed`; fix and deploy
    again. One-time scripts (`shard-event-liability.sql`, step 8) stay out of the list. Check it without touching a server:
    `node scripts/verify-deploy-ops.ts` (dev Postgres, throwaway database).

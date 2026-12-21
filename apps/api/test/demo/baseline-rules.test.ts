@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { RuleSet } from 'contracts';
 import { describe, expect, it } from 'vitest';
 import { baselineKeepingActive } from '../../src/demo/baseline-rules';
+import { LIVE_ODDS_POLICY_FLOOR } from '../../src/demo/live-floor';
 import { validateRuleSet } from '../../src/rules/rule-set-validation';
 import { ruleSetV1 } from '../rules/rule-set-fixtures';
 
@@ -114,5 +117,30 @@ describe('baselineKeepingActive live odds floor', () => {
     expect(baselineKeepingActive(ruleSetV1(), lower).limits.minOdds).toEqual(
       ruleSetV1().limits.minOdds,
     );
+  });
+
+  // T164d: parseOdds throws on such a value, which aborted the whole hourly reset.
+  it.each(['abc', '0.50', '1.051', ''])(
+    'falls back to the baseline value on an unparseable active live floor %j',
+    (live) => {
+      const tampered = active(1, { minOdds: { base: '1.01', live } });
+      expect(baselineKeepingActive(ruleSetV1(), tampered).limits.minOdds).toEqual(
+        ruleSetV1().limits.minOdds,
+      );
+    },
+  );
+});
+
+// T164d: the ops script writes the floor literally; it must not drift from the constant.
+describe('live-min-odds.sql', () => {
+  it('writes and compares only the policy floor LIVE_ODDS_POLICY_FLOOR', () => {
+    const script = readFileSync(path.join(__dirname, '../../db/ops/live-min-odds.sql'), 'utf8');
+    const code = script
+      .replace(/--.*$/gm, '')
+      // The audit reason is prose.
+      .replace(/'T164:[^']*'/, '');
+    const literals = code.match(/\d+\.\d+/g) ?? [];
+    expect(literals.length).toBeGreaterThan(0);
+    expect(new Set(literals)).toEqual(new Set([LIVE_ODDS_POLICY_FLOOR]));
   });
 });
