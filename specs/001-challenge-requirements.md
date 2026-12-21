@@ -1,6 +1,6 @@
 # 001 - Challenge requirements (from the brief)
 
-**Status:** Approved (it is the brief) · **Date:** 2026-12-17 · **Source:** `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf`
+**Status:** Approved (it is the brief) · **Date:** 2026-12-17 · **Source:** `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (not part of the public copy; this file and `docs/brief-compliance.md` carry its content)
 
 ## Goal
 A service that decides in real time whether to accept a bet, caps how much the house can lose before committing funds, and keeps simulated balances consistent under load and failures. Deadline: 3 calendar days. Pass mark 70/100.

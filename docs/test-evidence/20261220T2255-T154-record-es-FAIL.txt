@@ -1,0 +1,25 @@
+command:   scripts\pnpm.cmd --filter web video http://gannar.localhost:8080 --map-host=gannar.localhost=host.docker.internal --locale=es
+timestamp: 2026-12-20T22:55:49.997Z
+commit:    261c3ba
+exit code: 1
+------------------------------------------------------------
+
+> web@0.0.0 video /work/apps/web
+> node e2e/video/record.ts http\://gannar.localhost\:8080 --map-host\=gannar.localhost\=host.docker.internal --locale\=es
+
+Recording http://gannar.localhost:8080, player player1, es, 1280x720
+
+FAIL  2-bet-from-the-front                 41.7 s of 40 s  locator.waitFor: Timeout 30000ms exceeded.
+ ok   3-rejection-balance-intact           15.0 s of 25 s
+ ok   4-simulator-activity                 12.4 s of 35 s
+ ok   5-risky-player-and-rule-change       66.2 s of 75 s
+
+Video /work/docs/video/draft-es.webm, 136 s in total (the full script limit is 300 s).
+3/4 scenes ok.
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  web@0.0.0 video: `node e2e/video/record.ts http\://gannar.localhost\:8080 --map-host\=gannar.localhost\=host.docker.internal --locale\=es`
+Exit status 1
+(node:22) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/e2e/video/record.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

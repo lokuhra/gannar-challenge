@@ -1,6 +1,6 @@
 # Gannar challenge: sports-betting risk wallet
 
-Senior fullstack technical challenge (brief: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf`). We build, test and deploy a service that decides in real time whether to accept a bet and keeps simulated balances consistent under load and failures. Stack: NestJS (Fastify adapter) + TypeScript, PostgreSQL, Next.js + Tailwind v4 + shadcn/Radix + lucide-react + TanStack Query + Zustand (`conventions/11-stack.md`). Pass mark 70/100; a duplicated charge, a negative balance or a broken risk rule found in review traffic is an automatic fail.
+Senior fullstack technical challenge (brief: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf`, not part of the public copy; its line-by-line check is `docs/brief-compliance.md`). We build, test and deploy a service that decides in real time whether to accept a bet and keeps simulated balances consistent under load and failures. Stack: NestJS (Fastify adapter) + TypeScript, PostgreSQL, Next.js + Tailwind v4 + shadcn/Radix + lucide-react + TanStack Query + Zustand (`conventions/11-stack.md`). Pass mark 70/100; a duplicated charge, a negative balance or a broken risk rule found in review traffic is an automatic fail.
 
 Rubric (where the points are): money consistency under load and crashes 25, risk detection/rules/levels and their justification 20, infrastructure and diagrams 15, measured performance 15, front + simulator + back office in GANNAR style 10, judgement/decisions/alternatives/AI use 10, code quality and tests 5.
 

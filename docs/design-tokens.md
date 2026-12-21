@@ -10,7 +10,7 @@ Implementation assets live in `design/gannar/`:
 | `wordmark.svg` | Horizontal white wordmark from the header (viewBox 470x151) |
 | `logo-mark.svg` | "G" mark, white on rounded `#202648` square (site favicon) |
 | `fonts/montserrat-latin-variable.woff2` | Montserrat variable 100-900 (SIL OFL 1.1) |
-| `reference/tokens-preview.png` | Rendered preview of the tokens (reference only) |
+| `reference/tokens-preview.png` | Rendered preview of the tokens (reference only; not part of the public copy) |
 
 `packages/ui` imports `design/gannar/tokens.css` and maps it to the shadcn variables; components never hard-code colors (conventions/07).
 

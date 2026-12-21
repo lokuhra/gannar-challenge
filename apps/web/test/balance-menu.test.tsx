@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMessages, type Locale } from 'i18n';
 import { BalancePill } from '../features/account/balance-pill';
 
-// T105: the header balance menu looks like gannar.com's currency menu (design/gannar/reference-currency-menu.png).
+// T105: the header balance menu looks like gannar.com's currency menu (design/gannar/reference-currency-menu.png, not part of the public copy).
 
 const en = getMessages('en');
 const wallet = {

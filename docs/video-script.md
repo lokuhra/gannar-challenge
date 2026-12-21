@@ -85,8 +85,9 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 **Show:**
 1. `20261218T1115-T15-crash-mid-batch.md`, the verdict; then `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`.
 2. `20261220T1930-T16-reserve-1000rps.md` and `20261220T1935-T16-hot-event.md`.
+3. `20261220T1946-T150-chaos-pass.txt`: replicas killed at 880 req/s, every request succeeded.
 
-**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,000 requests per second for five minutes passed every threshold, with reserve p99 91 milliseconds. At 1,200 one run passed and another failed, 1,500 fails, the single hot event drops iterations, and the demo host, on an older commit, holds only 200 to 300. The README says so."
+**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,000 requests per second for five minutes passed every threshold, with reserve p99 91 milliseconds. At 1,200 one run passed and another failed, 1,500 fails, the single hot event drops iterations, and the demo host, on an older commit, holds only 200 to 300. Killing replicas under load loses no request, and when PostgreSQL itself goes down clients see errors, 27.6 percent of the requests, but no money is lost or duplicated. The README says so."
 
 **Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En una PC de desarrollo, 1.000 pedidos por segundo pasaron cinco minutos con p99 de reserva de 91 milisegundos. Con 1.200 una ejecución pasó y otra falló, con 1.500 falla, el evento caliente descarta iteraciones y el servidor de la demo aguanta solo entre 200 y 300. El README lo dice."
 
@@ -105,6 +106,46 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 **Say:** "AI wrote almost all the code, under specs, with failing tests first and saved runs. It also made mistakes, and this table says what caught each one. Thank you."
 
 **Record (ES):** "El código lo escribió la IA con especificaciones y tests que primero fallaban; acá está en qué se equivocó y cómo se detectó. Gracias."
+
+## Silent draft of the app scenes (T154)
+
+`apps/web/e2e/video/record.ts` records scenes 2 to 5 (the ones on screen in the apps) as one 1280x720 webm with pauses for the narrator, on a LOCAL stack, never on the public demo (its accounts must not place or settle bets from tests). Scenes 1, 6, 7 and 8 are documents and diagrams: record them over the same take, or in editing.
+
+| File | What |
+|---|---|
+| `docs/video/draft-en.webm`, `draft-es.webm` | The take with the UI in English and in Spanish (about 2:20 to 2:30 each, 12 to 15 MB) |
+| `docs/video/draft-en.cues.md`, `draft-es.cues.md` | Second at which each step starts, to line the voice up |
+
+Regenerate (stack up with `docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build --wait`):
+
+```
+node scripts\evidence.ts T154 record-en -- "scripts\pnpm.cmd --filter web video http://gannar.localhost:8080 --map-host=gannar.localhost=host.docker.internal"
+node scripts\evidence.ts T154 record-es -- "scripts\pnpm.cmd --filter web video http://gannar.localhost:8080 --map-host=gannar.localhost=host.docker.internal --locale=es"
+```
+
+Differences from the script: the simulator runs 15 s (scene 4 has a 35 s budget; the script's 30 s is cut in editing), the login happens before the first scene, and the pointer is a yellow dot because a screen recording has no cursor. Each scene fails the run if it goes over its budget (40, 25, 35 and 75 s).
+
+### What the narrator says at each cue
+
+The speech of each scene is the **Say** block above; the cues say where in the take to start each sentence.
+
+| Cue (draft-en.cues.md) | Say |
+|---|---|
+| Scene 2: the list of matches | "This is the player front. Live matches run on an accelerated clock and prices move." |
+| Scene 2: stake 20, place the bet | "I place 20. The server prices and accepts it: reserve, then debit." |
+| Scene 2: bet accepted | "The balance drops by exactly the stake." |
+| Scene 2: finish the match | "I finish the match and the bet is settled once." |
+| Scene 3: stake 900 | "Now 900, above the cap." |
+| Scene 3: rejected | "Rejected, with a readable reason, and the balance is untouched. The whole decision is stored." |
+| Scene 4: rate, players, chaos | "The simulator creates six kinds of players. Chaos mode duplicates, retries and settles before the debit." |
+| Scene 4: requests sent | "Live decisions: accepted against rejected." |
+| Scene 4: balances match | "When it ends, it checks its own money: balances match." |
+| Scene 5: only risky players, signal breakdown | "Each signal shows its value against its threshold and its points. The score gives a level, and the level scales the limits." |
+| Scene 5: a rejected decision | "Every decision keeps the limits checked, the signals, the rule version and the time of each stage." |
+| Scene 5: lower the maximum stake | "Rules are data: I lower the maximum stake, with a reason." |
+| Scene 5: front, stake 100 | "The next bet is judged by it, without a restart." |
+| Scene 5: rules history | "The history keeps who, when and why. I restore the values." |
+| Scene 5: operations | "Operations shows where the time goes." |
 
 ## If the take runs over
 
