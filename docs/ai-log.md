@@ -915,3 +915,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `scripts/check-links.ts` (686 relative links in 34 files, 0 broken, also 0 on the unmodified copy). The publish copy is built from `main`, which did not yet hold T163, so the first clone failed 5 icon tests (`*T165-web-test-FAIL.txt`, `*T165-web-test2-FAIL.txt`); I then checked out this branch inside a throwaway clone, deleted the removed paths (icons, references, brief PDF, settings, skills except loop-task) and re-ran: 65 files passed, 1 skipped; 563 tests passed, 5 skipped (the icon tests of T163), none failed; lint, typecheck and build green.
 - **Discarded:** changing code (nothing needed fixing once T163 is merged to `main`).
 - **Verified:** `docs/test-evidence/*T165-*` (the `3` runs are the final ones; `links` is the link check).
+
+## T164b: the demo reset keeps the live odds floor
+
+- **Asked:** fix the NO-GO of the T164 review: the hourly reset erased `limits.minOdds.live`; test the mixed accumulator; fix a comment.
+- **Kept:** `baselineKeepingActive` keeps the active live floor when it is above the baseline's, at any K; v1 unchanged, no migration.
+- **Discarded:** the floor in the baseline or in a migration.
+- **Verified:** `*-T164b-red-FAIL.txt`, `*-T164b-green-pass.txt`, `*-T164b-full-pass.txt`. The first green and full runs failed (a test that assumed K = 1, lint, Prettier) and are kept. `scripts/check-links.ts`, from main, needed a lint and format fix.

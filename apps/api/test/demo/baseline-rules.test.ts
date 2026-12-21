@@ -55,4 +55,29 @@ describe('baselineKeepingActive', () => {
     const target = baselineKeepingActive(ruleSetV1(), tampered);
     expect(target).toEqual({ ...ruleSetV1(), eventLiabilityShards: 8 });
   });
+
+  // T164b (D182): the live odds floor is published by an ops script, not by the baseline, so the
+  // hourly reset keeps it where it is higher than the baseline's, at any K.
+  it.each([1, 8])('at K = %i keeps a live floor above the baseline one', (shards) => {
+    const tampered = active(shards, { minOdds: { base: '1.01', live: '1.05' } });
+    const target = baselineKeepingActive(ruleSetV1(), tampered);
+    expect(target.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
+    expect(target.limits.maxStake).toEqual(ruleSetV1().limits.maxStake);
+    expect(validateRuleSet(target, tampered).isValid).toBe(true);
+  });
+
+  it('keeps an operator live floor higher than 1.05', () => {
+    const tampered = active(1, { minOdds: { base: '1.01', live: '1.20' } });
+    expect(baselineKeepingActive(ruleSetV1(), tampered).limits.minOdds).toEqual({
+      base: '1.01',
+      live: '1.20',
+    });
+  });
+
+  it('does not keep a live floor that is not above the baseline one, and restores base', () => {
+    const lower = active(1, { minOdds: { base: '1.03', live: '1.01' } });
+    expect(baselineKeepingActive(ruleSetV1(), lower).limits.minOdds).toEqual(
+      ruleSetV1().limits.minOdds,
+    );
+  });
 });

@@ -92,3 +92,33 @@ describe('T164 live floor of the active rule set', () => {
     });
   });
 });
+
+describe('T164b mixed accumulator under the live floor', () => {
+  it('a mixed accumulator is refused for its pre-match leg too: the live floor applies to the whole bet', async () => {
+    // Stricter by design (D182): the rule has one minimum per bet, taken from `live` as soon as one leg is live.
+    sequence += 1;
+    const playerId = `cm-${String(sequence)}`;
+    await createPlayer(db.pool, playerId, BALANCE);
+    const request = reserveRequest({
+      playerId,
+      stake: '10.00',
+      selections: [
+        selection(`CM-${String(sequence)}-A`, '1.03', { isLive: false }),
+        selection(`CM-${String(sequence)}-B`, '1.50', { isLive: true }),
+      ],
+    });
+    const response = await reserve(reserveServiceFor(db.pool, await activeVersion()), request);
+    expect(response.decision).toBe('REJECTED');
+    expect(response.reasonCodes).toEqual(['ODDS_OUT_OF_RANGE']);
+    const { rows } = await db.pool.query<{ explanation: { limitChecks: unknown[] } }>(
+      'SELECT explanation FROM decisions WHERE reserve_id = $1',
+      [request.reserveId],
+    );
+    expect(rows[0]?.explanation.limitChecks).toContainEqual({
+      code: 'ODDS_OUT_OF_RANGE',
+      value: '1.03',
+      limit: '1.05',
+      isPassed: false,
+    });
+  });
+});

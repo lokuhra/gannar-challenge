@@ -29,6 +29,8 @@ for (const file of files) {
     if (!existsSync(path.resolve(root, path.dirname(file), target))) broken.push(`${file}: ${raw}`);
   }
 }
-console.log(`files: ${files.length}, relative links checked: ${checked}, broken: ${broken.length}`);
+console.log(
+  `files: ${String(files.length)}, relative links checked: ${String(checked)}, broken: ${String(broken.length)}`,
+);
 for (const b of broken) console.log(`BROKEN ${b}`);
 process.exit(broken.length > 0 ? 1 : 0);

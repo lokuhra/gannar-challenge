@@ -87,7 +87,7 @@ export const DemoMatchSchema = z.object({
           odds: OddsSchema,
           /**
            * Present and true on a live selection priced under the live floor of the rule set
-           * (`DEMO_LIVE_FLOOR`, D182): the outcome is almost decided and a bet on it is refused
+           * (`LIVE_FLOOR_SCALED`, D182): the outcome is almost decided and a bet on it is refused
            * with ODDS_OUT_OF_RANGE. Absent otherwise.
            */
           closed: z.literal(true).optional(),

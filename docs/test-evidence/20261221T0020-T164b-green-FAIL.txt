@@ -1,0 +1,83 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/baseline-rules.test.ts test/demo/demo-reset.test.ts test/risk/closed-market.test.ts
+timestamp: 2026-12-21T00:20:23.098Z
+commit:    af77b09
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/closed-market.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 453[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 656[2mms[22m[39m
+   [32m✓[39m demo reset job [2m(2)[22m
+     [32m✓[39m does nothing when the rules are the baseline and nothing is overridden[32m 23[2mms[22m[39m
+     [32m✓[39m restores the baseline rules and clears every override, with audit rows[32m 30[2mms[22m[39m
+   [32m✓[39m demo reset job, repeated and concurrent [2m(2)[22m
+     [32m✓[39m a second run right after changes nothing[32m 5[2mms[22m[39m
+     [32m✓[39m two replicas running at once restore once (the other skips)[32m 53[2mms[22m[39m
+   [32m✓[39m demo reset job on a deployment with K = 8 [2m(2)[22m
+     [32m✓[39m restores the baseline limits, keeps K = 8 and the raised event cap, and audits it[32m 14[2mms[22m[39m
+     [32m✓[39m a second run right after changes nothing[32m 5[2mms[22m[39m
+   [31m❯[39m demo reset job keeps the live odds floor [2m(2)[22m
+[31m     [31m×[31m restores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused[39m[32m 19[2mms[22m[39m
+     [32m✓[39m keeps an operator value higher than 1.05[32m 8[2mms[22m[39m
+   [32m✓[39m DEMO_RESET_INTERVAL configuration [2m(3)[22m
+     [32m✓[39m is off by default[32m 0[2mms[22m[39m
+     [32m✓[39m is read in seconds[32m 0[2mms[22m[39m
+     [32m✓[39m refuses an interval under one minute or a non-number[32m 2[2mms[22m[39m
+   [32m✓[39m demo reset job purges expired sessions [2m(3)[22m
+     [32m✓[39m deletes only the sessions that expired more than a day ago[32m 11[2mms[22m[39m
+     [32m✓[39m keeps a revoked player token until it expires plus the grace day[32m 7[2mms[22m[39m
+     [32m✓[39m never purges from the request path: createSession leaves old rows alone[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m27 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 00:20:19
+[2m   Duration [22m 3.04s[2m (transform 60%, tests 22%, import 11%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/baseline-rules.test.ts test/demo/demo-reset.test.ts test/risk/closed-market.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job keeps the live odds floor[2m > [22mrestores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused
+[31m[1mAssertionError[22m: expected { limits: { …(10) }, …(6) } to deeply equal { limits: { …(10) }, …(6) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,8 +1,8 @@[39m
+[2m  {[22m
+[2m    "deEscalationCooldownSeconds": 900,[22m
+[32m-   "eventLiabilityShards": 1,[39m
+[31m+   "eventLiabilityShards": 8,[39m
+[2m    "holdTtlSeconds": 120,[22m
+[2m    "levelMultipliers": {[22m
+[2m      "HIGH": 0.2,[22m
+[2m      "LOW": 1,[22m
+[2m      "MEDIUM": 0.5,[22m
+[33m@@ -15,11 +15,11 @@[39m
+[2m    "limits": {[22m
+[2m      "dailyNetLoss": {[22m
+[2m        "base": "25000.00",[22m
+[2m      },[22m
+[2m      "eventLiability": {[22m
+[32m-       "base": "2000000.00",[39m
+[31m+       "base": "9000000.00",[39m
+[2m      },[22m
+[2m      "maxOdds": {[22m
+[2m        "base": "1000.00",[22m
+[2m      },[22m
+[2m      "maxPayout": {[22m
+
+[36m [2m❯[22m test/demo/demo-reset.test.ts:[2m223:28[22m[39m
+    [90m221|[39m     [35mconst[39m restored [33m=[39m [35mawait[39m rules[33m.[39m[34mactive[39m()[33m;[39m
+    [90m222|[39m     expect(restored.rules.limits.minOdds).toEqual({ base: '1.01', live…
+    [90m223|[39m     [34mexpect[39m(restored[33m.[39mrules)[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                            [31m^[39m
+    [90m224|[39m       [33m...[39mbaseline[33m,[39m
+    [90m225|[39m       limits: { ...baseline.limits, minOdds: { base: '1.01', live: '1.…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

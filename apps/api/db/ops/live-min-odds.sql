@@ -3,6 +3,8 @@
 --   psql "$OWNER_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/db/ops/live-min-odds.sql
 -- It publishes the active rules with limits.minOdds.live = 1.05 as a new audited version (the same
 -- insert + audit pair the back office writes, diff in the contract format {path, before, after}).
+-- The hourly demo reset keeps this floor (T164b): it never lowers it. A floor lower than 1.05 is
+-- raised only by this script; a higher one set from the back office survives the script and the reset.
 -- It does nothing when the live floor is already 1.05 or higher, so a rule edited from the back
 -- office is never lowered. It is a script and not a migration for the reason of D142: a migration
 -- that publishes a version would take the next number from every environment and test database.

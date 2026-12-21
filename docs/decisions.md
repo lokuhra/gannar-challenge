@@ -1168,6 +1168,8 @@ At 1,200 req/s for 5 minutes, the code with T147 and T148 answered some requests
 
 **Tests.** `test/risk/closed-market.test.ts` (script, reject with compared values and intact balance, accept at and above the floor, pre-match follows `base`), `test/demo/closed-selection.test.ts` (the flag is exactly "live and under 1.05").
 
+**Reset and mixed bets (T164b).** The hourly demo reset keeps the active `limits.minOdds.live` when it is higher than the baseline's (`baselineKeepingActive`, as it keeps the shards), so the floor survives; v1 stays immutable and holds no floor. A higher operator value survives too; a lower value is raised only by the ops script. A mixed accumulator (pre-match leg at 1.03 plus a live leg) is refused with value 1.03 and limit 1.05: the rule has one minimum per bet and takes `live` as soon as one leg is live, stricter by design.
+
 ## D951: Silent video draft recorded by Playwright on a local stack (2026-12-20, T154, lane B)
 
 **Context.** The owner records the 5-minute video; a silent draft with the app scenes (2 to 5 of `docs/video-script.md`) helps the narrator and proves the path.
