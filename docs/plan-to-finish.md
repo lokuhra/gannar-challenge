@@ -26,21 +26,23 @@ Order: T153 and T154 first (they do not need the PC and carry the two open deliv
 3. Record the video, after the last deploy.
 4. Send the provider key to the reviewers with the delivery.
 
-## Handoff 2026-12-21 (supervisor), to resume in a new session
+## Pending (2026-12-21, supervisor)
 
-State: `main` has T171 (UI fixes), T173 (replica warm-up, pool keeps idle connections, lighter request log, Caddy keepalive) merged; the server runs `e6ff429` (not yet T171/T173). Measurements: D183 (T157 not adopted), D184, D186 (T173: 3 of 3 against main 1 of 3). Score in `docs/self-check.md`: 83, estimate 84 with T173 once deployed and re-measured.
+The only current list; the tasks above are history. State: the server runs `57d6997`, score estimate 84 (`docs/self-check.md`), measurements up to D188. Both agents are idle. No push has been made.
 
-In flight: agente 1 does **T173b** (pool TCP keepalive + warm-up error-path test; task file `docs/agent-tasks/T173b-pool-keepalive.md`). Agente 2 is idle.
+Owner only (without these there is no delivery):
+1. Check the 3-day deadline against their own clock (the brief is dated 2026-12-17).
+2. Publish-check P1 to P8 (includes the author e-mail in the commits) and the OK to create the public repository and push.
+3. Record the video (`docs/video-script.md`, draft in `docs/video/`).
+4. Send the provider key to the reviewers.
+5. Keep the demo host on until the review.
 
-Next, in order:
-1. When agente 1 reports T173b: merge `loop-a/phase-0` (conflicts in `docs/decisions.md` and `docs/ai-log.md`: keep both sides, `sed -i -E '/^(<<<<<<< .*|=======|>>>>>>> .*)$/d'`, check no marker is left BEFORE `git add`), run the full check (`node scripts/evidence.ts T173b main-merge-check -- "scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test"`).
-2. Ask the owner for the OK and redeploy `main` (`node scripts/evidence.ts T175 redeploy-bosgame-<sha> -- "node scripts/deploy-bosgame.ts --server sauron@192.168.1.51 --ref <sha> --public-url https://gannar.sealwise.org"`), then review-traffic, verify-deployed (`--skip-daily` optional), the deployed UI check and the live floor by hand.
-3. Quiet-PC measurement with the generator on BOSGAME: scratchpad script `remote-gen.sh <rate> <duration>` (stack on the PC, k6 on BOSGAME through a reverse ssh tunnel, k6 limited to 3 CPUs). The owner allowed pausing other services on BOSGAME (`docker pause`, never the gannar-challenge project, resume and verify afterwards) only if they show real CPU use. Compare 1,000 and 1,200 req/s against the local runs.
-4. Optional: T156 (CPU limits of the prod compose, throwaway copy on BOSGAME, project gannar-stack, port 18080) and the hot-table fillfactor/autovacuum proposal of T173 (migration: red-first, independent review).
-5. Re-judge `docs/self-check.md` only with new evidence.
+Supervisor, when the owner says so:
+1. Rebuild the clean publish copy with current `main` (`node scripts/prepare-publish.ts`) and check links and build. Local only.
+2. Measure 1,050 req/s (not now): same setup as T176 (service on the developer PC, k6 on BOSGAME), 5 minutes, 3 runs, money reconciliation after each. Needs a quiet PC; ask before starting and before stopping anything on BOSGAME.
+3. Measure what the demo host sustains on the current commit, k6 on the developer PC. The saved figure (200 to 300 req/s) is from an older commit and reviewers send traffic to that host.
 
-Owner only: the 3-day deadline against their own clock, publish-check P1 to P8 (including the author e-mail) and the OK to create the public repository and push, the video (`docs/video-script.md`, draft in `docs/video/`), sending the provider key to the reviewers.
-
-T176 done (D188). The containers stopped on BOSGAME for the measurement (otherproject, caddy, media-services with flaresolverr and jellyfin) were started again on 2026-12-21 and checked running; the temporary list on the host was deleted.
-
-Pending, not now (owner, 2026-12-21): measure 1,050 req/s instead of 1,200, same setup as T176 (service on the developer PC, k6 on BOSGAME), 5 minutes, 3 runs, money reconciliation after each. It needs a quiet PC and the owner's go: ask before starting, and before stopping anything on BOSGAME.
+Optional, low value:
+- T156: CPU limits of the production compose (throwaway copy on BOSGAME).
+- Hot-table fillfactor and autovacuum (migration: red first, independent review).
+- Back office player detail: the "effective limits" table labels limits with rejection sentences.
