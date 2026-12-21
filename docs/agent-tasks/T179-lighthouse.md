@@ -14,6 +14,8 @@ Observed on mobile: TBT 440 to 860 ms, mostly React hydrating about 1,300 elemen
 
 Correction, measured on `e446582` (`*T180-lighthouse*`): SEO is 100 and the Cloudflare beacon is gone. Best practices is still 96 on the player pages because of a CSP eval violation: `zod` 4 probes `Function("")` at load. Fix it first with `z.config({ jitless: true })` on the client, before any client schema runs; never by allowing `unsafe-eval`.
 
+Also reported by the owner's newer Lighthouse (DevTools, 2026-12-21): network dependency tree, render-blocking requests, legacy JavaScript (14 KiB), unused JavaScript (148 KiB), back/forward cache blocked (5 reasons), 4 long tasks. Check these too; do not drop `no-store` or weaken the CSP for the cache one.
+
 ## How to measure (locally, never against production in the loop)
 
 - Stack: `docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build --wait`.
