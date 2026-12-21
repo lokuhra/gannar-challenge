@@ -12,6 +12,8 @@ Lighthouse on the production build of `apps/web`, mobile and desktop presets, pa
 
 Observed on mobile: TBT 440 to 860 ms, mostly React hydrating about 1,300 elements; about 125 KiB of JavaScript unused at load; 24 KiB of legacy JavaScript; the LCP element is static text with 2 to 2.7 s of render delay (cause not identified).
 
+Correction, measured on `e446582` (`*T180-lighthouse*`): SEO is 100 and the Cloudflare beacon is gone. Best practices is still 96 on the player pages because of a CSP eval violation: `zod` 4 probes `Function("")` at load. Fix it first with `z.config({ jitless: true })` on the client, before any client schema runs; never by allowing `unsafe-eval`.
+
 ## How to measure (locally, never against production in the loop)
 
 - Stack: `docker compose -f infra/dev/docker-compose.stack.yml --profile web up -d --build --wait`.
