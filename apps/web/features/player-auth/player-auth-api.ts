@@ -10,6 +10,9 @@ import { ApiFailure } from '../betting/betting-api';
 /** `GET /api/player/me` and `POST /api/player/login` answer this (T55). */
 const PlayerMeSchema = z.object({ username: z.string(), balance: BalanceSchema });
 
+/** `GET /api/player/me` answers a visitor with this (D952). */
+const MeSchema = z.union([z.object({ authenticated: z.literal(false) }), PlayerMeSchema]);
+
 /** The signed-in player as the front uses it. */
 export interface PlayerSession {
   displayName: string;
@@ -27,12 +30,12 @@ const asSession = (me: z.infer<typeof PlayerMeSchema>): PlayerSession => ({
 });
 
 export const playerAuthApi = {
-  /** The signed-in player, or `null` when there is no session (401). */
+  /** The signed-in player, or `null` when there is no session. */
   me: async (): Promise<PlayerSession | null> => {
     const response = await fetch('/api/player/me', { cache: 'no-store' });
-    if (response.status === 401) return null;
     if (!response.ok) throw await failure(response);
-    return asSession(PlayerMeSchema.parse(await response.json()));
+    const me = MeSchema.parse(await response.json());
+    return 'username' in me ? asSession(me) : null;
   },
   /** Throws `ApiFailure` with the status (401 wrong user or password, 429 too many attempts). */
   login: async (credentials: { username: string; password: string }): Promise<PlayerSession> => {

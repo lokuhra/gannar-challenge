@@ -903,3 +903,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `scripts/check-links.ts` (686 relative links in 34 files, 0 broken, also 0 on the unmodified copy). The publish copy is built from `main`, which did not yet hold T163, so the first clone failed 5 icon tests (`*T165-web-test-FAIL.txt`, `*T165-web-test2-FAIL.txt`); I then checked out this branch inside a throwaway clone, deleted the removed paths (icons, references, brief PDF, settings, skills except loop-task) and re-ran: 65 files passed, 1 skipped; 563 tests passed, 5 skipped (the icon tests of T163), none failed; lint, typecheck and build green.
 - **Discarded:** changing code (nothing needed fixing once T163 is merged to `main`).
 - **Verified:** `docs/test-evidence/*T165-*` (the `3` runs are the final ones; `links` is the link check).
+
+## T168 - No console error for a visitor (2026-12-20, lane B)
+
+- **Asked:** `GET /api/player/me` answers 200 for a visitor, red first, plus a test that home, match and back office login load with no failed request and no console error in en, es and pt.
+- **Kept:** 200 `{ "authenticated": false }`, signed-in body unchanged (D952); `e2e/console-clean.spec.ts`. The back office login was already clean.
+- **Discarded:** `authenticated: true` on the signed-in body (the client does not need it); a second readable cookie to skip the request.
+- **Verified:** `docs/test-evidence/*T168-*` (red unit and e2e runs; full check, build, full e2e and quality gate green). Not checked against production.

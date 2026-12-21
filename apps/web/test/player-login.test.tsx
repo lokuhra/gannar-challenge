@@ -60,7 +60,7 @@ function fakeFetch(url: string, init?: RequestInit): Promise<Response> {
     return Promise.resolve(
       signedIn
         ? Response.json({ username: 'player1', balance })
-        : Response.json({ code: 'UNAUTHORIZED', message: 'x', requestId: 'r' }, { status: 401 }),
+        : Response.json({ authenticated: false }),
     );
   }
   if (url === '/api/player/login') {

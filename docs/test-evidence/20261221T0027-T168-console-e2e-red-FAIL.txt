@@ -1,0 +1,222 @@
+command:   scripts\pnpm.cmd --filter web exec playwright test console-clean.spec.ts
+timestamp: 2026-12-21T00:27:50.602Z
+commit:    9d1c92c
+exit code: 1
+------------------------------------------------------------
+
+Running 9 tests using 1 worker
+
+  ✘  1 [en] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error (2.2s)
+  ✘  2 [en] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error (2.8s)
+  ✓  3 [en] › e2e/console-clean.spec.ts:51:1 › a visitor loads the back office login with no failed request and no console error (681ms)
+  ✘  4 [es] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error (1.4s)
+  ✘  5 [es] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error (2.7s)
+  ✓  6 [es] › e2e/console-clean.spec.ts:51:1 › a visitor loads the back office login with no failed request and no console error (630ms)
+  ✘  7 [pt] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error (1.4s)
+  ✘  8 [pt] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error (3.0s)
+  ✓  9 [pt] › e2e/console-clean.spec.ts:51:1 › a visitor loads the back office login with no failed request and no console error (665ms)
+
+
+  1) [en] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      33 |   const problems = watch(app);
+      34 |   await load(app, '/');
+    > 35 |   expect(problems).toEqual([]);
+         |                    ^
+      36 | });
+      37 |
+      38 | test('a visitor loads a match page with no failed request and no console error', async ({ app }) => {
+        at /work/apps/web/e2e/console-clean.spec.ts:35:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [en] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      46 |   const problems = watch(app);
+      47 |   await load(app, href ?? '');
+    > 48 |   expect(problems).toEqual([]);
+         |                    ^
+      49 | });
+      50 |
+      51 | test('a visitor loads the back office login with no failed request and no console error', async ({
+        at /work/apps/web/e2e/console-clean.spec.ts:48:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-en/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-en/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-en/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [es] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      33 |   const problems = watch(app);
+      34 |   await load(app, '/');
+    > 35 |   expect(problems).toEqual([]);
+         |                    ^
+      36 | });
+      37 |
+      38 | test('a visitor loads a match page with no failed request and no console error', async ({ app }) => {
+        at /work/apps/web/e2e/console-clean.spec.ts:35:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [es] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      46 |   const problems = watch(app);
+      47 |   await load(app, href ?? '');
+    > 48 |   expect(problems).toEqual([]);
+         |                    ^
+      49 | });
+      50 |
+      51 | test('a visitor loads the back office login with no failed request and no console error', async ({
+        at /work/apps/web/e2e/console-clean.spec.ts:48:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-es/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-es/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-es/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [pt] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      33 |   const problems = watch(app);
+      34 |   await load(app, '/');
+    > 35 |   expect(problems).toEqual([]);
+         |                    ^
+      36 | });
+      37 |
+      38 | test('a visitor loads a match page with no failed request and no console error', async ({ app }) => {
+        at /work/apps/web/e2e/console-clean.spec.ts:35:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-32c89-equest-and-no-console-error-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [pt] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401: http://127.0.0.1:3100/api/player/me",
+    +   "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    + ]
+
+      46 |   const problems = watch(app);
+      47 |   await load(app, href ?? '');
+    > 48 |   expect(problems).toEqual([]);
+         |                    ^
+      49 | });
+      50 |
+      51 | test('a visitor loads the back office login with no failed request and no console error', async ({
+        at /work/apps/web/e2e/console-clean.spec.ts:48:20
+
+    Error Context: e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-pt/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-pt/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/console-clean-a-visitor-lo-08115-equest-and-no-console-error-pt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    [en] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+    [en] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+    [es] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+    [es] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+    [pt] › e2e/console-clean.spec.ts:30:1 › a visitor loads the home page with no failed request and no console error 
+    [pt] › e2e/console-clean.spec.ts:38:1 › a visitor loads a match page with no failed request and no console error 
+  3 passed (1.6m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: playwright test console-clean.spec.ts

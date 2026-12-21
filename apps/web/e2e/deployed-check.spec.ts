@@ -50,10 +50,12 @@ async function shot(page: Page, locale: Locale, name: string): Promise<void> {
 
 async function expectNoSeriousViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual(
-    [],
+  const serious = results.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
   );
+  expect(
+    serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`),
+  ).toEqual([]);
 }
 
 async function expectNoSideScroll(page: Page): Promise<void> {
@@ -64,11 +66,11 @@ async function expectNoSideScroll(page: Page): Promise<void> {
 }
 
 /**
- * Console errors and failed responses of a page, collected from the start. Two 401s are by design and ignored
- * (with the browser's generic console line for them): the visitor's "who am I" probe `/api/player/me`, and
- * the wrong password this spec sends on purpose. Anything else is a finding.
+ * Console errors and failed responses of a page, collected from the start. One 401 is by design and ignored
+ * (with the browser's generic console line for it): the wrong password this spec sends on purpose. Anything else
+ * is a finding, the visitor's `/api/player/me` included (T168).
  */
-const EXPECTED_401 = /\/api\/(player\/me|backoffice\/auth\/login)$/;
+const EXPECTED_401 = /\/api\/backoffice\/auth\/login$/;
 function watchConsole(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (msg) => {
@@ -77,11 +79,31 @@ function watchConsole(page: Page): string[] {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (response) => {
     const bad = response.status() >= 400;
-    if (bad && !(response.status() === 401 && EXPECTED_401.test(new URL(response.url()).pathname))) {
+    if (
+      bad &&
+      !(response.status() === 401 && EXPECTED_401.test(new URL(response.url()).pathname))
+    ) {
       errors.push(`${String(response.status())} ${response.url()}`);
     }
   });
   return errors;
+}
+
+/** A wrong password shows an error and opens no session: the players page still sends to the login. */
+async function refuseWrongPassword(page: Page, locale: Locale): Promise<void> {
+  const t = (key: string): string => message(locale, key);
+  await go(page, `${BACKOFFICE}/backoffice/login`);
+  await shot(page, locale, 'bo-login');
+  await expectNoSeriousViolations(page);
+  await page.getByLabel(t('backoffice.login.username'), { exact: true }).fill('operator');
+  await page.getByLabel(t('backoffice.login.password'), { exact: true }).fill('not-the-password');
+  await page.getByRole('button', { name: t('backoffice.login.submit'), exact: true }).click();
+  await expect(
+    page.getByRole('alert').filter({ hasText: t('backoffice.login.invalid') }),
+  ).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/backoffice/login');
+  await page.goto(`${BACKOFFICE}/backoffice/players`);
+  await page.waitForURL('**/backoffice/login**');
 }
 
 for (const locale of LOCALES) {
@@ -99,7 +121,9 @@ for (const locale of LOCALES) {
       await expectNoSeriousViolations(page);
 
       // live and upcoming sections
-      await expect(page.getByRole('link', { name: t('menu.live'), exact: false }).first()).toBeVisible();
+      await expect(
+        page.getByRole('link', { name: t('menu.live'), exact: false }).first(),
+      ).toBeVisible();
       await go(page, `${PLAY}/upcoming`);
       await expect(page.getByRole('tab').first()).toBeVisible();
       await shot(page, locale, 'upcoming');
@@ -128,7 +152,10 @@ for (const locale of LOCALES) {
       // locale switch keeps the page
       const here = new URL(page.url()).pathname;
       const other: Locale = locale === 'en' ? 'es' : 'en';
-      await page.getByRole('button', { name: new RegExp(`${t('menu.language')}|${t('locale.label')}`) }).first().click();
+      await page
+        .getByRole('button', { name: new RegExp(`${t('menu.language')}|${t('locale.label')}`) })
+        .first()
+        .click();
       await page.getByRole('menuitemradio', { name: message(other, `locale.${other}`) }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', other);
       expect(new URL(page.url()).pathname).toBe(here);
@@ -160,17 +187,7 @@ for (const locale of LOCALES) {
       const errors = watchConsole(page);
       await setLocale(page, BACKOFFICE, locale);
 
-      // wrong password: error, no session
-      await go(page, `${BACKOFFICE}/backoffice/login`);
-      await shot(page, locale, 'bo-login');
-      await expectNoSeriousViolations(page);
-      await page.getByLabel(t('backoffice.login.username'), { exact: true }).fill('operator');
-      await page.getByLabel(t('backoffice.login.password'), { exact: true }).fill('not-the-password');
-      await page.getByRole('button', { name: t('backoffice.login.submit'), exact: true }).click();
-      await expect(page.getByRole('alert').filter({ hasText: t('backoffice.login.invalid') })).toBeVisible();
-      expect(new URL(page.url()).pathname).toBe('/backoffice/login');
-      await page.goto(`${BACKOFFICE}/backoffice/players`);
-      await page.waitForURL('**/backoffice/login**');
+      await refuseWrongPassword(page, locale);
 
       // real login
       await go(page, `${BACKOFFICE}/backoffice/login`);
@@ -191,7 +208,9 @@ for (const locale of LOCALES) {
 
       // decisions: explanation, rule set version, stage timings
       await go(page, `${BACKOFFICE}/backoffice/decisions`);
-      const explain = page.getByRole('button', { name: t('backoffice.decisions.explanation') }).first();
+      const explain = page
+        .getByRole('button', { name: t('backoffice.decisions.explanation') })
+        .first();
       await expect(explain).toBeVisible();
       await shot(page, locale, 'bo-decisions');
       await expectNoSeriousViolations(page);
@@ -204,8 +223,12 @@ for (const locale of LOCALES) {
 
       // rules and history
       await go(page, `${BACKOFFICE}/backoffice/rules`);
-      await expect(page.getByRole('heading', { name: t('backoffice.rules.title') }).first()).toBeVisible();
-      await expect(page.getByRole('heading', { name: t('backoffice.rules.history') })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: t('backoffice.rules.title') }).first(),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: t('backoffice.rules.history') }),
+      ).toBeVisible();
       await expect(page.getByRole('table').last().getByRole('row').nth(1)).toBeVisible();
       await shot(page, locale, 'bo-rules');
       await expectNoSeriousViolations(page);

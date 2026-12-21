@@ -1,0 +1,1762 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/player/auth.test.ts test/player-login.test.tsx test/sportsbook-t55.test.tsx
+timestamp: 2026-12-21T00:26:14.453Z
+commit:    9d1c92c
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/player/auth.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 129[2mms[22m[39m
+   [32m✓[39m the session token [2m(5)[22m
+     [32m✓[39m carries sub, jti, ver, issuer, audience and 8 h of life, signed HS256[32m 21[2mms[22m[39m
+     [32m✓[39m gives each token its own jti[32m 2[2mms[22m[39m
+     [32m✓[39m accepts the reference token the refusals below are variations of[32m 2[2mms[22m[39m
+     [32m✓[39m refuses another key, another algorithm, another issuer or audience, and an expired token[32m 6[2mms[22m[39m
+     [32m✓[39m refuses alg none, garbage, a token without exp, and a missing or non-integer version[32m 6[2mms[22m[39m
+   [32m✓[39m the session cookie and its key [2m(2)[22m
+     [32m✓[39m travels in a __Host- HttpOnly Secure SameSite=Lax cookie that lasts 8 h[32m 1[2mms[22m[39m
+     [32m✓[39m needs its own secret: required in production, 32+ characters[32m 2[2mms[22m[39m
+   [32m✓[39m POST /api/player/login [2m(3)[22m
+     [32m✓[39m sets the session cookie with the version the API answered and returns the username and balance[32m 38[2mms[22m[39m
+     [32m✓[39m answers 401 without a cookie for a wrong password and relays the rate limit with Retry-After[32m 5[2mms[22m[39m
+     [32m✓[39m refuses a malformed body and fields it does not know, before calling the API[32m 4[2mms[22m[39m
+   [31m❯[39m GET /api/player/me [2m(3)[22m
+     [32m✓[39m answers the username and balance of a session at the current version[32m 4[2mms[22m[39m
+[31m     [31m×[31m answers 200 anonymous with no cookie, a forged one, and a token whose version logout has passed (T168)[39m[32m 11[2mms[22m[39m
+[31m     [31m×[31m answers 200 anonymous for a token of a player the API no longer knows (T168)[39m[32m 2[2mms[22m[39m
+   [31m❯[39m POST /api/player/logout [2m(2)[22m
+[31m     [31m×[31m revokes only the presented token: the other session of the account keeps working (T55a)[39m[32m 4[2mms[22m[39m
+     [32m✓[39m without a session, or with an already revoked token, only clears the cookie and revokes nobody[32m 2[2mms[22m[39m
+   [31m❯[39m POST /api/player/logout-all [2m(2)[22m
+[31m     [31m×[31m raises the token version, so every session of the account ends[39m[32m 3[2mms[22m[39m
+     [32m✓[39m without a valid session revokes nobody[32m 1[2mms[22m[39m
+   [32m✓[39m POST /api/player/topup [2m(2)[22m
+     [32m✓[39m needs a session[32m 1[2mms[22m[39m
+     [32m✓[39m asks the API for the session player with a fresh key per click and relays the result[32m 8[2mms[22m[39m
+   [32m✓[39m the viewer of a public page (T55a L1) [2m(2)[22m
+     [32m✓[39m is the token player while the session is live[32m 2[2mms[22m[39m
+     [32m✓[39m is anonymous once that session was logged out, and for a forged token[32m 2[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/player-login.test.tsx [2m([22m[2m20 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 2154[2mms[22m[39m
+   [32m✓[39m safeNext (T55) [2m(8)[22m
+     [32m✓[39m /match/E-1 -> /match/E-1[32m 3[2mms[22m[39m
+     [32m✓[39m / -> /[32m 1[2mms[22m[39m
+     [32m✓[39m //evil.example -> /[32m 0[2mms[22m[39m
+     [32m✓[39m https://evil.example -> /[32m 0[2mms[22m[39m
+     [32m✓[39m /\evil.example -> /[32m 0[2mms[22m[39m
+     [32m✓[39m /login -> /[32m 1[2mms[22m[39m
+     [32m✓[39m null -> /[32m 0[2mms[22m[39m
+     [32m✓[39m  -> /[32m 0[2mms[22m[39m
+   [32m✓[39m player login page (T55) [2m(8)[22m
+     [32m✓[39m has a form, a Demo accounts box with player1..player5 and the password, and no sign-up link[32m 103[2mms[22m[39m
+     [32m✓[39m logs in and goes back to the page the player came from[32m 189[2mms[22m[39m
+     [32m✓[39m never redirects to another site[32m 109[2mms[22m[39m
+     [32m✓[39m a wrong password shows one message, keeps the page and does not redirect[32m 93[2mms[22m[39m
+     [32m✓[39m too many attempts say so (429)[32m 81[2mms[22m[39m
+     [32m✓[39m the page is written in en[32m 10[2mms[22m[39m
+     [32m✓[39m the page is written in es[32m 8[2mms[22m[39m
+     [32m✓[39m the page is written in pt[32m 9[2mms[22m[39m
+   [31m❯[39m header and gate without a session (T55) [2m(4)[22m
+[31m     [31m×[31m shows Log in instead of the balance and the account menu[39m[33m 1071[2mms[22m[39m
+     [32m✓[39m shows the balance and the account menu with a session, and logout is in the menu[32m 252[2mms[22m[39m
+[31m     [31m×[31m picking an odd without a session goes to login and comes back to the same page[39m[32m 127[2mms[22m[39m
+     [32m✓[39m picking an odd with a session fills the slip and does not redirect[32m 90[2mms[22m[39m
+ [31m❯[39m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx [2m([22m[2m8 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 3179[2mms[22m[39m
+   [31m❯[39m the live score of a visitor is a preview (T55) [2m(4)[22m
+[31m     [31m×[31m a live row without a session says Preview in en[39m[33m 1087[2mms[22m[39m
+[31m     [31m×[31m a live row without a session says Preview in es[39m[33m 1014[2mms[22m[39m
+[31m     [31m×[31m a live row without a session says Preview in pt[39m[33m 1020[2mms[22m[39m
+     [32m✓[39m a signed-in player sees no preview tag, and a match that is not live never has one[32m 32[2mms[22m[39m
+   [32m✓[39m a live match with no markets (T55) [2m(4)[22m
+     [32m✓[39m says the markets are temporarily unavailable in en[32m 7[2mms[22m[39m
+     [32m✓[39m says the markets are temporarily unavailable in es[32m 5[2mms[22m[39m
+     [32m✓[39m says the markets are temporarily unavailable in pt[32m 5[2mms[22m[39m
+     [32m✓[39m keeps the dashes for an upcoming match that simply does not offer a market[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (49)[39m
+[2m   Start at [22m 00:26:06
+[2m   Duration [22m 6.91s[2m (tests 40%, transform 28%, import 14%, environment 11%, setup 7%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/player/auth.test.ts test/player-login.test.tsx test/sportsbook-t55.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797812766762 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-login.test.tsx[2m > [22mheader and gate without a session (T55)[2m > [22mshows Log in instead of the balance and the account menu
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find role="link" and name "Log in"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"player-top"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex h-6 items-center justify-center bg-demo-banner px-3 text-center text-[11px] font-semibold leading-3 text-demo-banner-text sm:text-xs sm:leading-4"[39m
+          [33mrole[39m=[32m"note"[39m
+        [36m>[39m
+          [0mDemo environment: simulated money, no real funds[0m
+        [36m</p>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"gnr-header flex items-center"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex h-full shrink-0 items-center gap-2 pl-1 min-[1101px]:w-[230px] min-[1101px]:border-r min-[1101px]:border-sidebar-border min-[1101px]:pr-3"[39m
+            [33mdata-header-left[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-haspopup[39m=[32m"dialog"[39m
+              [33maria-label[39m=[32m"Open menu"[39m
+              [33mclass[39m=[32m"size-10 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 text-white"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mviewBox[39m=[32m"0 0 17 12"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"0"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"5.05"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"8.44"[39m
+                  [33my[39m=[32m"10.09"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"side-rail"[39m
+              [33maria-expanded[39m=[32m"true"[39m
+              [33maria-label[39m=[32m"Show or hide the side menu"[39m
+              [33mclass[39m=[32m"size-10 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 text-white"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mviewBox[39m=[32m"0 0 17 12"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"0"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"5.05"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"8.44"[39m
+                  [33my[39m=[32m"10.09"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"hidden h-12 w-36 rounded-md border border-border bg-box p-1 lg:flex min-[1101px]:w-auto min-[1101px]:flex-1"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"flex flex-1 items-center justify-center gap-1.5 rounded bg-sports text-[13px] font-bold text-foundation-900 outline-none hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M4 22h16"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5...
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"flex min-h-screen flex-col"[39m
+    [36m>[39m
+      [36m<a[39m
+        [33mclass[39m=[32m"sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-foreground"[39m
+        [33mhref[39m=[32m"#main"[39m
+      [36m>[39m
+        [0mSkip to matches[0m
+      [36m</a>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"player-top"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"flex h-6 items-center justify-center bg-demo-banner px-3 text-center text-[11px] font-semibold leading-3 text-demo-banner-text sm:text-xs sm:leading-4"[39m
+          [33mrole[39m=[32m"note"[39m
+        [36m>[39m
+          [0mDemo environment: simulated money, no real funds[0m
+        [36m</p>[39m
+        [36m<header[39m
+          [33mclass[39m=[32m"gnr-header flex items-center"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex h-full shrink-0 items-center gap-2 pl-1 min-[1101px]:w-[230px] min-[1101px]:border-r min-[1101px]:border-sidebar-border min-[1101px]:pr-3"[39m
+            [33mdata-header-left[39m=[32m"true"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-haspopup[39m=[32m"dialog"[39m
+              [33maria-label[39m=[32m"Open menu"[39m
+              [33mclass[39m=[32m"size-10 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring grid min-[1101px]:hidden"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 text-white"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mviewBox[39m=[32m"0 0 17 12"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"0"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"5.05"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"8.44"[39m
+                  [33my[39m=[32m"10.09"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-controls[39m=[32m"side-rail"[39m
+              [33maria-expanded[39m=[32m"true"[39m
+              [33maria-label[39m=[32m"Show or hide the side menu"[39m
+              [33mclass[39m=[32m"size-10 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring hidden min-[1101px]:grid"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"size-5 text-white"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mviewBox[39m=[32m"0 0 17 12"[39m
+              [36m>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"0"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"16.89"[39m
+                  [33my[39m=[32m"5.05"[39m
+                [36m/>[39m
+                [36m<rect[39m
+                  [33mfill[39m=[32m"currentColor"[39m
+                  [33mheight[39m=[32m"1.88"[39m
+                  [33mrx[39m=[32m".94"[39m
+                  [33mwidth[39m=[32m"8.44"[39m
+                  [33my[39m=[32m"10.09"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"hidden h-12 w-36 rounded-md border border-border bg-box p-1 lg:flex min-[1101px]:w-auto min-[1101px]:flex-1"[39m
+            [36m>[39m
+              [36m<a[39m
+                [33mclass[39m=[32m"flex flex-1 items-center justify-center gap-1.5 rounded bg-sports text-[13px] font-bold text-foundation-900 outline-none hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"[39m
+                [33mhref[39m=[32m"/"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-trophy size-4"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M4 22h16"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5...
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/player-login.test.tsx:[2m200:31[22m[39m
+    [90m198|[39m       [33m<[39m[33m/[39m[33mPlayerShell[39m[33m>[39m[33m,[39m
+    [90m199|[39m     )[33m;[39m
+    [90m200|[39m     const link = await screen.findByRole('link', { name: en.playerLogi…
+    [90m   |[39m                               [31m^[39m
+    [90m201|[39m     [34mexpect[39m(link)[33m.[39m[34mtoHaveAttribute[39m([32m'href'[39m[33m,[39m [32m'/login?next=%2F'[39m)[33m;[39m
+    [90m202|[39m     expect(screen.queryByRole('button', { name: en.account.menuLabel }…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player-login.test.tsx[2m > [22mheader and gate without a session (T55)[2m > [22mpicking an odd without a session goes to login and comes back to the same page
+[31m[1mAssertionError[22m: expected "vi.fn()" to be called with arguments: [ '/login?next=%2Flive' ][90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[36m [2m❯[22m test/player-login.test.tsx:[2m230:18[22m[39m
+    [90m228|[39m     const odds = await screen.findAllByRole('button', { name: /2\.30/ …
+    [90m229|[39m     [35mawait[39m userEvent[33m.[39m[34mclick[39m(odds[[34m0[39m] [35mas[39m [33mHTMLElement[39m)[33m;[39m
+    [90m230|[39m     [34mexpect[39m(push)[33m.[39m[34mtoHaveBeenCalledWith[39m([32m'/login?next=%2Flive'[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m231|[39m     [34mexpect[39m(useSlipStore[33m.[39m[34mgetState[39m()[33m.[39mselections)[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+    [90m232|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx[2m > [22mthe live score of a visitor is a preview (T55)[2m > [22ma live row without a session says Preview in en
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Preview. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorite Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mLive[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1H | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Match winner"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2.00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3.00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNot offered for this match[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Expand markets: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorite Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mLive[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1H | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Match winner"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2.00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3.00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNot offered for this match[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Expand markets: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/sportsbook-t55.test.tsx:[2m85:20[22m[39m
+    [90m 83|[39m     [34mrenderIn[39m(locale[33m,[39m [33m<[39m[33mMatchRow[39m [33mmatch[39m[33m=[39m[33m{[39mbase[33m}[39m [33mcolumns[39m[33m=[39m[33m{[39m[33mCOLUMNS[39m[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 84|[39m     [34mexpect[39m(
+    [90m 85|[39m       await screen.findByText(getMessages(locale).sportsbook.scorePrev…
+    [90m   |[39m                    [31m^[39m
+    [90m 86|[39m     )[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 87|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx[2m > [22mthe live score of a visitor is a preview (T55)[2m > [22ma live row without a session says Preview in es
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Vista previa. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mEn vivo[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1T | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Ganador del partido"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNo disponible en este partido[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mEn vivo[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1T | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Ganador del partido"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mNo disponible en este partido[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/sportsbook-t55.test.tsx:[2m85:20[22m[39m
+    [90m 83|[39m     [34mrenderIn[39m(locale[33m,[39m [33m<[39m[33mMatchRow[39m [33mmatch[39m[33m=[39m[33m{[39mbase[33m}[39m [33mcolumns[39m[33m=[39m[33m{[39m[33mCOLUMNS[39m[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 84|[39m     [34mexpect[39m(
+    [90m 85|[39m       await screen.findByText(getMessages(locale).sportsbook.scorePrev…
+    [90m   |[39m                    [31m^[39m
+    [90m 86|[39m     )[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 87|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/sportsbook-t55.test.tsx[2m > [22mthe live score of a visitor is a preview (T55)[2m > [22ma live row without a session says Preview in pt
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find an element with the text: Prévia. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mAo vivo[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1T | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Vencedor da partida"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mIndisponível neste jogo[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<article[39m
+      [33maria-label[39m=[32m"Brentford vs Newcastle"[39m
+      [33mclass[39m=[32m"grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-card px-3 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"min-w-0 space-y-2 md:col-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33maria-label[39m=[32m"Favorito Brentford vs Newcastle"[39m
+            [33maria-pressed[39m=[32m"false"[39m
+            [33mclass[39m=[32m"grid size-7 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-star size-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</button>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"flex min-w-0 flex-wrap items-center gap-1.5"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"rounded bg-destructive px-1.5 py-0.5 text-[11px] font-bold uppercase leading-none text-foreground"[39m
+            [36m>[39m
+              [0mAo vivo[0m
+            [36m</span>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"whitespace-nowrap text-xs font-semibold tabular-nums text-foreground-alt"[39m
+            [36m>[39m
+              [0m1T | 38:03[0m
+            [36m</span>[39m
+          [36m</span>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex items-center gap-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"min-w-0 flex-1 space-y-0.5 text-sm font-semibold"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mBrentford[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0mNewcastle[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Brentford 1, Newcastle 0"[39m
+            [33mclass[39m=[32m"space-y-0.5 text-right text-sm font-bold tabular-nums"[39m
+            [33mrole[39m=[32m"img"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m1[0m
+            [36m</p>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"ui-odds rounded px-1"[39m
+            [36m>[39m
+              [0m0[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-2 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"space-y-1"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"flex items-center gap-1 text-xs font-bold text-muted-foreground md:hidden"[39m
+          [36m>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"truncate"[39m
+            [36m>[39m
+              [0m1X2[0m
+            [36m</span>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-chevrons-right size-3.5 shrink-0"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 17 5-5-5-5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m13 17 5-5-5-5"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</p>[39m
+          [36m<div[39m
+            [33maria-label[39m=[32m"Vencedor da partida"[39m
+            [33mclass[39m=[32m"grid gap-1.5 grid-cols-2"[39m
+            [33mrole[39m=[32m"group"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mBrentford[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m2,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-pressed[39m=[32m"false"[39m
+              [33mclass[39m=[32m"ui-odds min-w-0 rounded-md border border-transparent outline-none focus-visible:outline-1 focus-visible:outline-ring bg-secondary text-foreground-alt enabled:hover:bg-secondary-hover flex flex-1 flex-col-reverse items-center justify-center px-1 py-1.5 text-center"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"w-full truncate text-xs"[39m
+              [36m>[39m
+                [0mNewcastle[0m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"font-bold text-base text-success"[39m
+              [36m>[39m
+                [0m3,00[0m
+              [36m</span>[39m
+            [36m</button>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"col-span-2 md:col-span-1 md:col-start-3 md:row-start-1"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"grid h-12 place-items-center rounded-md bg-secondary/40 text-muted-foreground"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m>[39m
+            [0m–[0m
+          [36m</span>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"sr-only"[39m
+          [36m>[39m
+            [0mIndisponível neste jogo[0m
+          [36m</span>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<a[39m
+        [33maria-label[39m=[32m"Ver mercados: Brentford vs Newcastle"[39m
+        [33mclass[39m=[32m"col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-md bg-secondary text-foreground outline-none hover:bg-secondary-hover focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring md:col-start-4"[39m
+        [33mhref[39m=[32m"/match/LM-01"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-5"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m6 9 6 6 6-6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</a>[39m
+    [36m</article>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/sportsbook-t55.test.tsx:[2m85:20[22m[39m
+    [90m 83|[39m     [34mrenderIn[39m(locale[33m,[39m [33m<[39m[33mMatchRow[39m [33mmatch[39m[33m=[39m[33m{[39mbase[33m}[39m [33mcolumns[39m[33m=[39m[33m{[39m[33mCOLUMNS[39m[33m}[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 84|[39m     [34mexpect[39m(
+    [90m 85|[39m       await screen.findByText(getMessages(locale).sportsbook.scorePrev…
+    [90m   |[39m                    [31m^[39m
+    [90m 86|[39m     )[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m 87|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mGET /api/player/me[2m > [22manswers 200 anonymous with no cookie, a forged one, and a token whose version logout has passed (T168)
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectAnonymous test/player/auth.test.ts:[2m305:27[22m[39m
+    [90m303|[39m async function expectAnonymous(cookie: string | undefined): Promise<vo…
+    [90m304|[39m   const response = await handleMe(req('GET', '/api/player/me', cookie)…
+    [90m305|[39m   [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m306|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m307|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+[90m [2m❯[22m test/player/auth.test.ts:[2m293:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mGET /api/player/me[2m > [22manswers 200 anonymous for a token of a player the API no longer knows (T168)
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectAnonymous test/player/auth.test.ts:[2m305:27[22m[39m
+    [90m303|[39m async function expectAnonymous(cookie: string | undefined): Promise<vo…
+    [90m304|[39m   const response = await handleMe(req('GET', '/api/player/me', cookie)…
+    [90m305|[39m   [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m306|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m307|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+[90m [2m❯[22m test/player/auth.test.ts:[2m298:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout[2m > [22mrevokes only the presented token: the other session of the account keeps working (T55a)
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectAnonymous test/player/auth.test.ts:[2m305:27[22m[39m
+    [90m303|[39m async function expectAnonymous(cookie: string | undefined): Promise<vo…
+    [90m304|[39m   const response = await handleMe(req('GET', '/api/player/me', cookie)…
+    [90m305|[39m   [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m306|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m307|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+[90m [2m❯[22m test/player/auth.test.ts:[2m326:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/player/auth.test.ts[2m > [22mPOST /api/player/logout-all[2m > [22mraises the token version, so every session of the account ends
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m expectAnonymous test/player/auth.test.ts:[2m305:27[22m[39m
+    [90m303|[39m async function expectAnonymous(cookie: string | undefined): Promise<vo…
+    [90m304|[39m   const response = await handleMe(req('GET', '/api/player/me', cookie)…
+    [90m305|[39m   [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m306|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'cache-control'[39m))[33m.[39m[34mtoBe[39m([32m'no-store'[39m)[33m;[39m
+    [90m307|[39m   [34mexpect[39m(response[33m.[39mheaders[33m.[39m[35mget[39m([32m'set-cookie'[39m))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+[90m [2m❯[22m test/player/auth.test.ts:[2m354:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯[22m[39m
+

@@ -91,7 +91,12 @@ check('GET /metrics is not public', metrics.status !== 200, String(metrics.statu
 
 // Anonymous visitors cannot bet (T55); the fixed demo account logs in and the cookie jar keeps the session.
 const anonymous = await call('GET', '/api/player/me');
-check('no session without login', anonymous.status === 401, String(anonymous.status));
+check(
+  'no session without login',
+  anonymous.status === 200 &&
+    (anonymous.json as { authenticated?: boolean }).authenticated === false,
+  String(anonymous.status),
+);
 const session = await call('POST', '/api/player/login', {
   username: 'player1',
   password: 'player-demo',

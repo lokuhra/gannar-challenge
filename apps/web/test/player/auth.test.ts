@@ -286,21 +286,27 @@ describe('GET /api/player/me', () => {
     expect(await response.json()).toEqual({ username: 'player1', balance });
   });
 
-  it('is 401 with no cookie, a forged one, and a token whose version logout has passed', async () => {
-    expect((await handleMe(req('GET', '/api/player/me'), deps)).status).toBe(401);
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf('forged')), deps)).status).toBe(
-      401,
-    );
+  it('answers 200 anonymous with no cookie, a forged one, and a token whose version logout has passed (T168)', async () => {
     const old = await issueSessionToken('player1', 0, JWT_SECRET);
     tokenVersion = 1;
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf(old)), deps)).status).toBe(401);
+    for (const cookie of [undefined, cookieOf('forged'), cookieOf(old)]) {
+      await expectAnonymous(cookie);
+    }
   });
 
-  it('is 401 for a token of a player the API no longer knows', async () => {
-    const token = await issueSessionToken('ghost', 0, JWT_SECRET);
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf(token)), deps)).status).toBe(401);
+  it('answers 200 anonymous for a token of a player the API no longer knows (T168)', async () => {
+    await expectAnonymous(cookieOf(await issueSessionToken('ghost', 0, JWT_SECRET)));
   });
 });
+
+/** The visitor's answer of `me` (T168): not an error, never cached, and the cookie is left alone. */
+async function expectAnonymous(cookie: string | undefined): Promise<void> {
+  const response = await handleMe(req('GET', '/api/player/me', cookie), deps);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(response.headers.get('set-cookie')).toBeNull();
+  expect(await response.json()).toEqual({ authenticated: false });
+}
 
 describe('POST /api/player/logout', () => {
   it('revokes only the presented token: the other session of the account keeps working (T55a)', async () => {
@@ -317,7 +323,7 @@ describe('POST /api/player/logout', () => {
     expect(typeof put?.body?.['expiresAt']).toBe('string');
     expect(sent.some((call) => call.method === 'DELETE')).toBe(false);
     expect(tokenVersion).toBe(0);
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf(mine)), deps)).status).toBe(401);
+    await expectAnonymous(cookieOf(mine));
     expect((await handleMe(req('GET', '/api/player/me', cookieOf(other)), deps)).status).toBe(200);
   });
 
@@ -345,7 +351,7 @@ describe('POST /api/player/logout-all', () => {
     expect(response.status).toBe(204);
     expect(response.headers.get('set-cookie')).toBe(clearedPlayerSessionCookie());
     expect(tokenVersion).toBe(1);
-    expect((await handleMe(req('GET', '/api/player/me', cookieOf(second)), deps)).status).toBe(401);
+    await expectAnonymous(cookieOf(second));
   });
 
   it('without a valid session revokes nobody', async () => {

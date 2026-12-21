@@ -452,9 +452,13 @@ describe('player login and logout against the real API (T55, D924)', () => {
     const out = await bff('/api/player/logout', asBrowser(cookie, { method: 'POST', body: '{}' }));
     expect(out.status).toBe(204);
     // The token has not expired, but its version is behind the stored one: every session route says 401.
-    for (const path of ['/api/demo/wallet', '/api/demo/bets', '/api/player/me']) {
+    for (const path of ['/api/demo/wallet', '/api/demo/bets']) {
       expect((await bff(path, asBrowser(cookie))).status).toBe(401);
     }
+    // `me` is the one route that answers a visitor: 200 and nothing about the account (T168).
+    const me = await bff('/api/player/me', asBrowser(cookie));
+    expect(me.status).toBe(200);
+    expect(await me.json()).toEqual({ authenticated: false });
     const bet = await bff(
       '/api/wallet/bet',
       asBrowser(cookie, {
