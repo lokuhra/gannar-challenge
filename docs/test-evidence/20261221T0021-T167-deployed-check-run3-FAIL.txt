@@ -1,0 +1,321 @@
+command:   scripts\pnpm.cmd --filter web exec env DEPLOYED_URL=https://gannar.sealwise.org DEPLOYED_BACKOFFICE_URL=https://gannar-backoffice.sealwise.org playwright test -c playwright.deployed.config.ts
+timestamp: 2026-12-21T00:21:03.195Z
+commit:    a9fb083
+exit code: 1
+------------------------------------------------------------
+
+Running 12 tests using 1 worker
+
+  ✘   1 e2e/deployed-check.spec.ts:83:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (17.2s)
+  ✘   2 e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › mobile width 390 px has no horizontal scroll (21.2s)
+  -   3 e2e/deployed-check.spec.ts:143:10 › deployed play front (en) › one bet from a fresh demo player, My bets, rejected bet
+  ✘   4 e2e/deployed-check.spec.ts:149:5 › deployed back office (en) › read-only walk: login, players, decision, rules, history, bad password (18.2s)
+  ✘   5 e2e/deployed-check.spec.ts:83:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (18.0s)
+  ✘   6 e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › mobile width 390 px has no horizontal scroll (21.5s)
+  -   7 e2e/deployed-check.spec.ts:143:10 › deployed play front (es) › one bet from a fresh demo player, My bets, rejected bet
+  ✘   8 e2e/deployed-check.spec.ts:149:5 › deployed back office (es) › read-only walk: login, players, decision, rules, history, bad password (17.6s)
+  ✘   9 e2e/deployed-check.spec.ts:83:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (10.5s)
+  ✘  10 e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › mobile width 390 px has no horizontal scroll (21.3s)
+  -  11 e2e/deployed-check.spec.ts:143:10 › deployed play front (pt) › one bet from a fresh demo player, My bets, rejected bet
+  ✘  12 e2e/deployed-check.spec.ts:149:5 › deployed back office (pt) › read-only walk: login, players, decision, rules, history, bad password (18.3s)
+
+
+  1) e2e/deployed-check.spec.ts:83:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      126 |       expect(new URL(page.url()).pathname).toBe(here);
+      127 |
+    > 128 |       expect(errors).toEqual([]);
+          |                      ^
+      129 |     });
+      130 |
+      131 |     test('mobile width 390 px has no horizontal scroll', async ({ page }) => {
+        at /work/apps/web/e2e/deployed-check.spec.ts:128:22
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › mobile width 390 px has no horizontal scroll 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at https://gannar.sealwise.org/
+    Call log:
+      - navigating to "https://gannar.sealwise.org/", waiting until "load"
+
+
+      34 |
+      35 | async function go(page: Page, url: string): Promise<void> {
+    > 36 |   await page.goto(url);
+         |              ^
+      37 |   await page.locator('html[data-hydrated="true"]').waitFor({ state: 'attached' });
+      38 |   await page.waitForLoadState('networkidle');
+      39 | }
+        at go (/work/apps/web/e2e/deployed-check.spec.ts:36:14)
+        at /work/apps/web/e2e/deployed-check.spec.ts:135:15
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-1a09c-px-has-no-horizontal-scroll/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-1a09c-px-has-no-horizontal-scroll/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-1a09c-px-has-no-horizontal-scroll/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e/deployed-check.spec.ts:149:5 › deployed back office (en) › read-only walk: login, players, decision, rules, history, bad password 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401 https://gannar-backoffice.sealwise.org/api/backoffice/auth/login",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      208 |         await expectNoSideScroll(page);
+      209 |       }
+    > 210 |       expect(errors).toEqual([]);
+          |                      ^
+      211 |     });
+      212 |   });
+      213 | }
+        at /work/apps/web/e2e/deployed-check.spec.ts:210:22
+
+    Error Context: e2e/.results/deployed-check-deployed-ba-dc371--rules-history-bad-password/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-ba-dc371--rules-history-bad-password/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-ba-dc371--rules-history-bad-password/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e/deployed-check.spec.ts:83:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      126 |       expect(new URL(page.url()).pathname).toBe(here);
+      127 |
+    > 128 |       expect(errors).toEqual([]);
+          |                      ^
+      129 |     });
+      130 |
+      131 |     test('mobile width 390 px has no horizontal scroll', async ({ page }) => {
+        at /work/apps/web/e2e/deployed-check.spec.ts:128:22
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › mobile width 390 px has no horizontal scroll 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at https://gannar.sealwise.org/
+    Call log:
+      - navigating to "https://gannar.sealwise.org/", waiting until "load"
+
+
+      34 |
+      35 | async function go(page: Page, url: string): Promise<void> {
+    > 36 |   await page.goto(url);
+         |              ^
+      37 |   await page.locator('html[data-hydrated="true"]').waitFor({ state: 'attached' });
+      38 |   await page.waitForLoadState('networkidle');
+      39 | }
+        at go (/work/apps/web/e2e/deployed-check.spec.ts:36:14)
+        at /work/apps/web/e2e/deployed-check.spec.ts:135:15
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-3afab-px-has-no-horizontal-scroll/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-3afab-px-has-no-horizontal-scroll/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-3afab-px-has-no-horizontal-scroll/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e/deployed-check.spec.ts:149:5 › deployed back office (es) › read-only walk: login, players, decision, rules, history, bad password 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401 https://gannar-backoffice.sealwise.org/api/backoffice/auth/login",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      208 |         await expectNoSideScroll(page);
+      209 |       }
+    > 210 |       expect(errors).toEqual([]);
+          |                      ^
+      211 |     });
+      212 |   });
+      213 | }
+        at /work/apps/web/e2e/deployed-check.spec.ts:210:22
+
+    Error Context: e2e/.results/deployed-check-deployed-ba-0059c--rules-history-bad-password/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-ba-0059c--rules-history-bad-password/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-ba-0059c--rules-history-bad-password/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) e2e/deployed-check.spec.ts:83:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    +   "401 https://gannar.sealwise.org/api/player/me",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      126 |       expect(new URL(page.url()).pathname).toBe(here);
+      127 |
+    > 128 |       expect(errors).toEqual([]);
+          |                      ^
+      129 |     });
+      130 |
+      131 |     test('mobile width 390 px has no horizontal scroll', async ({ page }) => {
+        at /work/apps/web/e2e/deployed-check.spec.ts:128:22
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › mobile width 390 px has no horizontal scroll 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at https://gannar.sealwise.org/
+    Call log:
+      - navigating to "https://gannar.sealwise.org/", waiting until "load"
+
+
+      34 |
+      35 | async function go(page: Page, url: string): Promise<void> {
+    > 36 |   await page.goto(url);
+         |              ^
+      37 |   await page.locator('html[data-hydrated="true"]').waitFor({ state: 'attached' });
+      38 |   await page.waitForLoadState('networkidle');
+      39 | }
+        at go (/work/apps/web/e2e/deployed-check.spec.ts:36:14)
+        at /work/apps/web/e2e/deployed-check.spec.ts:135:15
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-0ca19-px-has-no-horizontal-scroll/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-0ca19-px-has-no-horizontal-scroll/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-0ca19-px-has-no-horizontal-scroll/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) e2e/deployed-check.spec.ts:149:5 › deployed back office (pt) › read-only walk: login, players, decision, rules, history, bad password 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "401 https://gannar-backoffice.sealwise.org/api/backoffice/auth/login",
+    +   "Failed to load resource: the server responded with a status of 401 ()",
+    + ]
+
+      208 |         await expectNoSideScroll(page);
+      209 |       }
+    > 210 |       expect(errors).toEqual([]);
+          |                      ^
+      211 |     });
+      212 |   });
+      213 | }
+        at /work/apps/web/e2e/deployed-check.spec.ts:210:22
+
+    Error Context: e2e/.results/deployed-check-deployed-ba-e286c--rules-history-bad-password/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-ba-e286c--rules-history-bad-password/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-ba-e286c--rules-history-bad-password/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9 failed
+    e2e/deployed-check.spec.ts:83:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › mobile width 390 px has no horizontal scroll 
+    e2e/deployed-check.spec.ts:149:5 › deployed back office (en) › read-only walk: login, players, decision, rules, history, bad password 
+    e2e/deployed-check.spec.ts:83:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › mobile width 390 px has no horizontal scroll 
+    e2e/deployed-check.spec.ts:149:5 › deployed back office (es) › read-only walk: login, players, decision, rules, history, bad password 
+    e2e/deployed-check.spec.ts:83:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › mobile width 390 px has no horizontal scroll 
+    e2e/deployed-check.spec.ts:149:5 › deployed back office (pt) › read-only walk: login, players, decision, rules, history, bad password 
+  3 skipped
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: env DEPLOYED_URL=https://gannar.sealwise.org DEPLOYED_BACKOFFICE_URL=https://gannar-backoffice.sealwise.org playwright test -c playwright.deployed.config.ts
