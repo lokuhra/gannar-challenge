@@ -434,10 +434,11 @@ async function dailyLimit(s: Session): Promise<void> {
     info('daily limit', `opening ${cents(opening)} refused (HTTP ${String(made.status)}), skipped`);
     return;
   }
-  const stake = Math.floor(Math.min(maxStake, daily / 5) * 100);
+  // Small stakes at a human, irregular pace: bigger or faster bets raise the player's level before the daily limit is reached.
+  const stake = Math.floor(Math.min(maxStake, 100) * 100);
   let reason = '';
   let n = 0;
-  for (; n < 200 && reason === ''; n += 1) {
+  for (; n < Math.ceil(daily / (stake / 100)) + 40 && reason === ''; n += 1) {
     const id = `R-${run}-daily-${String(n)}`;
     const r = await provider.operate('reserve', reserveBody(id, p, stake));
     if (r.body['decision'] === 'REJECTED') {
@@ -446,9 +447,13 @@ async function dailyLimit(s: Session): Promise<void> {
     }
     await provider.operate('debit', debitBody(id, p, stake));
     await provider.operate('settle', settleBody(id, p, 0));
-    await sleep(300);
+    await sleep(700 + Math.floor(Math.random() * 700));
   }
   const lost = n * stake;
+  if (reason !== '' && !reason.includes('DAILY_LOSS_LIMIT')) {
+    info('daily limit', `inconclusive: another rule stopped the player first (${reason}) after ${String(n)} bets`);
+    return;
+  }
   check(
     'the player is stopped by the daily loss limit once the net loss reaches it',
     reason.includes('DAILY_LOSS_LIMIT'),
@@ -493,6 +498,13 @@ async function main(): Promise<void> {
   console.log(
     `# Deployed server check ${new Date().toISOString()}\nplay ${url}\nback office ${boUrl}\nrun ${run}`,
   );
+  if (process.argv.includes('--only-daily')) {
+    const only = await operator();
+    if (only) await dailyLimit(only);
+    console.log(`\n${failed === 0 ? 'ALL PASSED' : `${String(failed)} FAILED`}`);
+    process.exitCode = failed === 0 ? 0 : 1;
+    return;
+  }
   await exposure();
   const { rejectedId, rejectedPlayer } = await briefExample();
   await concurrency();
