@@ -14,6 +14,7 @@ Medido el 2026-12-20 sobre el código de servicio final, en una PC de desarrollo
 |---|---|---|
 | 1.000 req/s durante 5 min | **pasan todos los umbrales**: 995,7 req/s, p99 de reserve 90,8 ms | [ejecución](docs/test-evidence/20261220T1930-T16-reserve-1000rps.md) |
 | 1.200 req/s durante 5 min | **no es un pase seguro**, dos ejecuciones: una pasa todos los umbrales (p99 de reserve 89,9 ms), la otra falla el p99 de reserve (307,1 ms) y `dropped_iterations`, sin errores del servidor | [pasa](docs/test-evidence/20261220T1930-T150-official-1200-b-pass.txt), [falla](docs/test-evidence/20261220T1924-T150-official-1200-a-FAIL.txt) |
+| Igual, con k6 en una segunda máquina (2026-12-21) | **1.000 req/s: pasan 3 de 3**; **1.200 req/s: 0 de 3** (iteraciones descartadas; una ejecución además p99 de reserve y errores). El dinero concilió después de las seis | D188 en [decisiones](docs/decisions.md), `docs/test-evidence/*T176-remote-*` |
 | Dinero después de la carga | conciliación limpia después de cada escenario de k6 y de caos | [suite](docs/test-evidence/20261220T1939-T150-suite-1000-FAIL.txt) |
 | Réplicas matadas a 880 req/s | 100% de requests exitosos | [caos](docs/test-evidence/20261220T1946-T150-chaos-pass.txt) |
 | Reinicio de PostgreSQL y del stack completo | los clientes ven errores mientras está caído (27,6% de los requests de k6); nada perdido ni duplicado | [misma ejecución](docs/test-evidence/20261220T1946-T17-restart-stack-pass.md) |

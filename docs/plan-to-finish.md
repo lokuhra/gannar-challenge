@@ -41,6 +41,4 @@ Next, in order:
 
 Owner only: the 3-day deadline against their own clock, publish-check P1 to P8 (including the author e-mail) and the OK to create the public repository and push, the video (`docs/video-script.md`, draft in `docs/video/`), sending the provider key to the reviewers.
 
-BOSGAME: `flaresolverr` (media-services, not ours) was stopped on 2026-12-21 at the owner's request to free memory for the measurement. Start it again afterwards: `docker start flaresolverr`.
-
-BOSGAME (owner, 2026-12-21): every container that is not gannar-challenge was stopped for the measurement (otherproject, caddy, jellyfin, media-services). The list is on the host in `~/gannar-paused-for-test.txt`. Start them again afterwards: `docker start $(cat ~/gannar-paused-for-test.txt)`, check they are healthy, then delete the file.
+T176 done (D188). The containers stopped on BOSGAME for the measurement (otherproject, caddy, media-services with flaresolverr and jellyfin) were started again on 2026-12-21 and checked running; the temporary list on the host was deleted.

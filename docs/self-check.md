@@ -7,7 +7,7 @@ Written as a strict reviewer who wants to fail us. It reads the brief requiremen
 ## Verdict
 
 - **Today the delivery cannot be reviewed:** there is no public repository (`git remote -v` is empty) and no video. Both are required deliverables and owner actions.
-- Once published and recorded, the estimate is **83/100** (pass mark 70; re-judged on 2026-12-21 after the deployed-server verification, see the end of this file). It is the author's side grading itself, so treat it as optimistic.
+- Once published and recorded, the estimate is **84/100** (pass mark 70; re-judged on 2026-12-21 after the second-machine load runs, see the end of this file). It is the author's side grading itself, so treat it as optimistic.
 - No path to a duplicated charge, a negative balance or a broken hard limit was found in the saved runs.
 
 ## Requirement by requirement
@@ -54,7 +54,7 @@ Written as a strict reviewer who wants to fail us. It reads the brief requiremen
 |---:|---|---|---|
 | 1 | No public repository and no video (rows 24, 30). Before publishing, the owner decides on [publish check](publish-check.md) P1 and P3-P8 (third-party screenshots and skills without licence text, personal and infrastructure names); no real secret was found. P2, the brief, is decided (D019) | the whole delivery | owner |
 | 2 | Deployed commit `e6ff429` is behind main only by the T171 UI fixes and documents (row 19). Redeploy once more, check, then record the video after it | front (10), all claims | supervisor, with the owner's OK |
-| 3 | The full-rate suite has never passed in one go (`hot-event` drops iterations); 1,200 req/s passed once and failed once; 1,500 req/s fails; the demo host holds about 200 to 300 req/s (older commit); the cause of the stalls is not identified (T143, T150, rows 4, 18). Not tried: load generator on another machine, an expirer that backs off under load | performance (15) | owner (second machine) |
+| 3 | The full-rate suite has never passed in one go (`hot-event` drops iterations); 1,200 req/s passed once and failed once; 1,500 req/s fails; the demo host holds about 200 to 300 req/s (older commit); the cause of the stalls is not identified (T143, T150, rows 4, 18). With k6 on a second machine 1,000 req/s passes 3 of 3 and 1,200 fails 3 of 3 (D188). Not tried: an expirer that backs off under load | performance (15) | supervisor |
 | 4 | T58: one replica down not reliable; single database (row 20) | performance (15), infrastructure (15), consistency under crashes (25) | accepted unless more hardware |
 | 5 | T61: no load from outside the home network, no saturation point, no restart of the public deploy under traffic (row 22) | performance (15), consistency (25) | owner + supervisor |
 | 6 | No GitHub Actions run until the repository exists (CI workflow present) | code quality (5) | owner |
@@ -80,11 +80,13 @@ Scores assume the repository is public and the video is delivered. The web scree
 | Money consistency (25) | 23 |
 | Risk detection, rules, levels (20) | 18 |
 | Infrastructure and diagrams (15) | 12 |
-| Measured performance (15) | 10 |
+| Measured performance (15) | 11 |
 | Front, simulator, back office (10) | 8 |
 | Judgement, decisions, AI use (10) | 8 |
 | Code quality and tests (5) | 4 |
-| **Total** | **83** |
+| **Total** | **84** |
+
+**2026-12-21 second re-judge: 83 became 84.** Performance +1: with k6 on a second machine 1,000 req/s for 5 minutes passes three times out of three ([1](test-evidence/20261221T0351-T176-remote-1000-1-pass.txt), [2](test-evidence/20261221T0403-T176-remote-1000-3-pass.txt), [3](test-evidence/20261221T0414-T176-remote-1000-5-pass.txt); D188). No more than one: 1,200 req/s fails all three of those runs ([1](test-evidence/20261221T0357-T176-remote-1200-2-FAIL.txt), [2](test-evidence/20261221T0408-T176-remote-1200-4-FAIL.txt), [3](test-evidence/20261221T0419-T176-remote-1200-6-FAIL.txt)), `hot-event` is unchanged and the demo host was not measured as a server.
 
 **2026-12-21 re-judge: 80 became 83.** Money +1: failover on the deployed server with the SQL proof (40 of 40 wallets exact, no bet with two debits, expired holds released) and the daily limit exact at 25,000.00 on the server. Risk +1: the daily net loss limit and the live odds floor (D171, D182) are implemented, reviewed and proven deployed. Front +1: the UI checked on the deployed hosts in en, es, pt with no console error and the findings fixed (T170, T171). Performance stays at 10 (T172: three more 1,000 req/s runs, 2 of 3 pass, D184): `hot-event` still fails `dropped_iterations` in about half of the runs (T157 measured, not adopted, D183) and 1,200 req/s is a coin flip. Infrastructure stays at 12: one host is one failure domain and a killed container does not restart by itself. Still owner-only: public repository and video.
 

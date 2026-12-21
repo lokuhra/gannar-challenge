@@ -1,0 +1,23 @@
+command:   bash C:/Users/leand/AppData/Local/Temp/claude/s/602311488391/scratchpad/remote-gen.sh 1200 5m
+timestamp: 2026-12-21T04:08:35.196Z
+commit:    78cc9f1
+exit code: 1
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+{"status":"ok","commit":"stack"}
+ 01:03:26 up 9 days,  1:29,  2 users,  load average: 0.69, 0.69, 0.73
+k6 summary: reserve-1000rps
+  FAIL  dropped_iterations  count<=360
+  PASS  iterations  count>=302940
+  PASS  server_errors  count==0
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  PASS  http_req_failed  rate==0
+  http_reqs: 358869 (1190.0227341855398/s)
+time="2026-12-21T04:08:28Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"
+exit=99
+ 01:08:28 up 9 days,  1:34,  2 users,  load average: 1.47, 1.01, 0.84
+http_reqs 358869 1190.0/s dropped 976
+reconciliation: {"status":"OK","checkedAt":"2026-12-21T04:08:29.348Z","walletsChecked":2005,"mismatches":0,"negativeBalances":0,"exposureBreaches":0}
+
+RESULT=FAIL

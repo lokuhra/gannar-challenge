@@ -14,6 +14,7 @@ Measured on 2026-12-20 on the final service code, on a quiet 16-core developer P
 |---|---|---|
 | 1,000 req/s for 5 min | **all thresholds pass**: 995.7 req/s, reserve p99 90.8 ms | [run](docs/test-evidence/20261220T1930-T16-reserve-1000rps.md) |
 | 1,200 req/s for 5 min | **not a sure pass**, two runs: one passes every threshold (reserve p99 89.9 ms), the other fails reserve p99 (307.1 ms) and `dropped_iterations`, with no server error | [pass](docs/test-evidence/20261220T1930-T150-official-1200-b-pass.txt), [fail](docs/test-evidence/20261220T1924-T150-official-1200-a-FAIL.txt) |
+| Same, k6 on a second machine (2026-12-21) | **1,000 req/s: 3 of 3 pass**; **1,200 req/s: 0 of 3** (dropped iterations; one run also reserve p99 and errors). Money reconciled after all six | D188 in [decisions](docs/decisions.md), `docs/test-evidence/*T176-remote-*` |
 | Money after load | reconciled clean after every k6 scenario and chaos run | [suite](docs/test-evidence/20261220T1939-T150-suite-1000-FAIL.txt) |
 | Replica kills at 880 req/s | 100% of requests succeed | [chaos](docs/test-evidence/20261220T1946-T150-chaos-pass.txt) |
 | PostgreSQL and full-stack restart | clients see errors while it is down (27.6% of k6 requests); nothing lost or duplicated | [same run](docs/test-evidence/20261220T1946-T17-restart-stack-pass.md) |
