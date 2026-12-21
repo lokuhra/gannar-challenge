@@ -451,7 +451,10 @@ async function dailyLimit(s: Session): Promise<void> {
   }
   const lost = n * stake;
   if (reason !== '' && !reason.includes('DAILY_LOSS_LIMIT')) {
-    info('daily limit', `inconclusive: another rule stopped the player first (${reason}) after ${String(n)} bets`);
+    info(
+      'daily limit',
+      `inconclusive: another rule stopped the player first (${reason}) after ${String(n)} bets`,
+    );
     return;
   }
   check(
