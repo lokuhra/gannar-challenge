@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useId, useState, type ReactElement } from 'react';
+import { useDeferredValue, useId, useState, type ReactElement } from 'react';
 import type { DemoMatch } from 'contracts';
 import { cn } from 'ui';
 import { CountryFlag } from '../../components/country-flag';
@@ -260,6 +260,9 @@ function ListBody({ scope, matches }: { scope: Scope; matches: DemoMatch[] }): R
 export function MatchListPage({ scope }: { scope: Scope }): ReactElement {
   const t = useTranslations();
   const matches = useMatches();
+  // A query result is a synchronous update; deferred, React renders the long list in slices and the
+  // main thread stays responsive (T179)
+  const list = useDeferredValue(matches.data);
   let body: ReactElement;
   if (matches.isError) {
     const code = matches.error instanceof ApiFailure ? matches.error.code : null;
@@ -268,10 +271,10 @@ export function MatchListPage({ scope }: { scope: Scope }): ReactElement {
         {code === null ? t('player.loadError') : t(`error.${code}` as 'error.INTERNAL')}
       </p>
     );
-  } else if (!matches.data) {
+  } else if (!list) {
     body = <PageLoader first={matches.errorUpdateCount === 0} />;
   } else {
-    body = <ListBody scope={scope} matches={matches.data} />;
+    body = <ListBody scope={scope} matches={list} />;
   }
   return (
     <div className="space-y-3">
