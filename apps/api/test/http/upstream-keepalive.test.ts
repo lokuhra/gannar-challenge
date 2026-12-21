@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createFastifyAdapter } from '../../src/create-app';
 
@@ -8,7 +8,7 @@ import { createFastifyAdapter } from '../../src/create-app';
 const CADDYFILES = ['dev/Caddyfile.stack', 'prod/caddy/Caddyfile'];
 
 const read = (file: string): string =>
-  readFileSync(fileURLToPath(new URL(`../../../../infra/${file}`, import.meta.url)), 'utf8');
+  readFileSync(resolve(__dirname, '../../../../infra', file), 'utf8');
 
 describe.each(CADDYFILES)('%s', (file) => {
   it('keeps idle API connections for less time than the API does', () => {
