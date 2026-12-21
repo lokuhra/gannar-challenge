@@ -47,7 +47,7 @@ Performance 100 is **not** reached on mobile. The loop stopped on its other cond
 
 ## After the owner's run on the deployed build (T182)
 
-JavaScript that the HTML of `/` asks for at start, production build, `nomodule` scripts left out. No Lighthouse run: the owner measures after the deploy.
+JavaScript that the HTML of `/` asks for at start, production build, `nomodule` scripts left out. Two local runs of `/` were saved around the polyfill change ([before](test-evidence/20261221T1028-T182-lighthouse-before-pass.txt), [with it](test-evidence/20261221T1031-T182-lighthouse-polyfills-pass.txt): mobile 89 and desktop 99 in both). No agent run after the on-demand change.
 
 | Build | Scripts | Bytes | Bytes, gzip | Chunks with Next's polyfills |
 |---|---|---|---|---|
@@ -56,3 +56,27 @@ JavaScript that the HTML of `/` asks for at start, production build, `nomodule` 
 | Closed controls on demand (`2e2111a`, D956) | 17 | 825,890 | 254,247 | 0 |
 
 In all, 138,006 bytes less (41,210 gzip). The figures replace the "Legacy JavaScript" and `ui` rows of the table above.
+
+## On the public URLs
+
+Performance / accessibility / best practices / SEO.
+
+### Owner's runs on `85fe4b8` (2026-12-21)
+
+Chrome DevTools, **mobile**, **one run each** (not a median). **No saved report file exists for them:** the figures are the owner's reading.
+
+| Page | Mobile |
+|---|---|
+| `/` | 99 / 100 / 100 / 100 |
+| `/live` | 100 / 100 / 100 / 100 |
+| `/login` | 97 / 100 / 100 / 100 |
+| Back office login | 99 / 100 / 100 / 100 |
+
+### Earlier agent runs (Lighthouse 12.8.2 in a container)
+
+Not comparable with the table above: another tool setup and machine.
+
+| Commit | Runs | Performance, desktop (`/`, `/live`, `/login`, back office login) | Performance, mobile (same order) | Other categories | Evidence |
+|---|---|---|---|---|---|
+| `e446582`, before the T179 work | 1 | 99, 100, 100, 100 | 75, 77, 79, 98 | accessibility and SEO 100; best practices 96 on the player pages, 100 on the back office | [run](test-evidence/20261221T0518-T180-lighthouse-e446582-pass.txt) |
+| `7f56b0c` | median of 3 | 100, 100, 100, 100 | 89, 90, 90, 97 | 100 everywhere | [run](test-evidence/20261221T1024-T181-lighthouse-7f56b0c-pass.txt) |

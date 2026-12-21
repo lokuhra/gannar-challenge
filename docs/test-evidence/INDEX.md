@@ -1,6 +1,6 @@
 # Test evidence index
 
-`docs/test-evidence/` holds more than 1,400 saved files, written by `scripts/evidence.ts`. Failed and red runs are kept next to the green ones on purpose (`-FAIL` in the name is a non-zero exit). This page picks the few files that matter for each part of the rubric. Each line says what the run proves and whether it passed. Failures that were not fixed, or that taught something, are marked **FAIL**.
+`docs/test-evidence/` holds more than 2,500 saved files, written by `scripts/evidence.ts`. Failed and red runs are kept next to the green ones on purpose (`-FAIL` in the name is a non-zero exit). This page picks the few files that matter for each part of the rubric. Each line says what the run proves and whether it passed. Failures that were not fixed, or that taught something, are marked **FAIL**.
 
 How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is the test written first and failing against the naive code, on purpose (conventions/13).
 
@@ -40,9 +40,13 @@ How to read a name: `<UTC stamp>-<task>-<name>-<pass|FAIL>.txt`. A `red` run is 
 
 | Run | What it proves | Result |
 |---|---|---|
-| [`T150-suite-1000-FAIL`](20261220T1939-T150-suite-1000-FAIL.txt) | Final code, quiet PC: `reserve-1000rps` passes (p99 90.8 ms) and three more; `hot-event` fails only on dropped iterations (123, limit 60); money clean | **FAIL** |
-| [`T150-official-1200-a`](20261220T1924-T150-official-1200-a-FAIL.txt), [`b`](20261220T1930-T150-official-1200-b-pass.txt) | Final code, 1,200 req/s for 5 min, twice: one fails reserve p99 (307.1 ms) and dropped iterations with no server error, one passes (p99 89.9 ms); money clean | 1 of 2 pass |
-| [`T150-chaos-pass`](20261220T1946-T150-chaos-pass.txt), [`crash`](20261220T1949-T150-crash-pass.txt), [`smoke-prod`](20261220T1947-T150-smoke-prod-pass.txt) | Final code: `kill-replica`, `replica-down`, `restart-stack` and the 20,000-result crash run lose and duplicate nothing; production compose smoke | pass (T58 stays open) |
+| [`T176-remote-1000-1`](20261221T0351-T176-remote-1000-1-pass.txt), [`3`](20261221T0403-T176-remote-1000-3-pass.txt), [`5`](20261221T0414-T176-remote-1000-5-pass.txt) | k6 on a second machine, 1,000 req/s for 5 min, three times (D188) | pass (3 of 3) |
+| [`T176-remote-1200-2`](20261221T0357-T176-remote-1200-2-FAIL.txt), [`4`](20261221T0408-T176-remote-1200-4-FAIL.txt), [`6`](20261221T0419-T176-remote-1200-6-FAIL.txt) | Same, 1,200 req/s: dropped iterations; the last one also reserve p99 and errors; money clean | **FAIL** (all three) |
+| [`T173-ab1000-main-1`](20261221T0255-T173-ab1000-main-1-FAIL.txt), [`cand-2`](20261221T0301-T173-ab1000-cand-2-pass.txt) | Interleaved pairs at 1,000 req/s: previous code 1 of 3, with warm-up 3 of 3 (D186; files `*-T173-ab1000-*`) | mixed |
+| [`T172-official-1000-5m-1`](20261221T0227-T172-official-1000-5m-1-FAIL.txt), [`2`](20261221T0233-T172-official-1000-5m-2-pass.txt), [`3`](20261221T0238-T172-official-1000-5m-3-pass.txt) | Before the warm-up change: 2 of 3 pass at 1,000 req/s (D184) | 2 of 3 pass |
+| [`T150-suite-1000-FAIL`](20261220T1939-T150-suite-1000-FAIL.txt) | Latest full suite (2026-12-20), quiet PC: `reserve-1000rps` passes (p99 90.8 ms) and three more; `hot-event` fails only on dropped iterations (123, limit 60); money clean | **FAIL** |
+| [`T150-official-1200-a`](20261220T1924-T150-official-1200-a-FAIL.txt), [`b`](20261220T1930-T150-official-1200-b-pass.txt) | Code of 2026-12-20, 1,200 req/s for 5 min, twice: one fails reserve p99 (307.1 ms) and dropped iterations with no server error, one passes (p99 89.9 ms); money clean | 1 of 2 pass |
+| [`T150-chaos-pass`](20261220T1946-T150-chaos-pass.txt), [`crash`](20261220T1949-T150-crash-pass.txt), [`smoke-prod`](20261220T1947-T150-smoke-prod-pass.txt) | Code of 2026-12-20: `kill-replica`, `replica-down`, `restart-stack` and the 20,000-result crash run lose and duplicate nothing; production compose smoke | pass (T58 stays open) |
 | [`T147-ab-base-1`](20261220T1651-T147-ab-base-1-FAIL.txt), [`t147-2`](20261220T1654-T147-ab-t147-2-FAIL.txt), [`base-3`](20261220T1657-T147-ab-base-3-FAIL.txt), [`t147-4`](20261220T1700-T147-ab-t147-4-FAIL.txt) | 1,500 req/s, 2 min, current risk update against the T147 experiment (not in main, D180); before the decision counter (D179). See also D176, D177 | **FAIL** (all four) |
 | [`T143-quiet-suite-FAIL`](20261220T1322-T143-quiet-suite-FAIL.txt) | Earlier commit, quiet PC: `reserve-1000rps` passes (p99 46.6 ms) and three more; `hot-event` fails only on dropped iterations (142, limit 60); money clean | **FAIL** |
 | [`T143-official-1200-pass`](20261220T1327-T143-official-1200-pass.txt) | Earlier commit: 1,200 req/s for 5 min, all thresholds pass (p99 92.8 ms), money clean | pass |

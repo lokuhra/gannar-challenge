@@ -984,3 +984,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** polyfill stub with `URL.canParse` (D955); menus, popover, selects and drawers on demand, `sideEffects` on `ui` (D956).
 - **Discarded:** `next/dynamic`; swapping the closed button on hover or focus (the press landed on a removed node); contract schema rewrite.
 - **Verified:** `docs/test-evidence/*T182-*` (red and green runs, full check, react-doctor, e2e). Byte figures in `docs/lighthouse.md`.
+
+## T185 - Delivery documents brought up to date (2026-12-21, lane B)
+
+- **Asked:** fix every stale statement in the delivery documents against the repository and the saved evidence; record the owner's Lighthouse runs; no code, load test or deploy.
+- **Kept:** load results up to D188, deployed commit `85fe4b8`, latest saved test and gate runs; every failed result and limitation; self-check scores unchanged.
+- **Discarded:** redrawing the two diagrams (prose notes say what they do not show, so the saved exports stay valid).
+- **Verified:** `docs/test-evidence/*T185-check-links-pass.txt`, `*T185-repo-checks-pass.txt` (root lint, prettier and repo tests; the app suites were not run, no code changed).

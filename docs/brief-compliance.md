@@ -21,7 +21,7 @@ Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (no
 | Concurrency: over 1,000 req/s, same player in the same millisecond | **Met up to 1,000; partly above** | 1,000 req/s 5 min all thresholds pass (p99 reserve 90.8 ms), and 3 of 3 with k6 on a second machine (D188). 1,200: 1 of 2 with k6 on the same PC, 0 of 3 with k6 on the second machine. 1,050 not measured yet. `same-player-burst` passes |
 | Retries after 2 s, after a reply, after a restart | **Met** | `retry-storm` passes; `crash-mid-batch`; chaos "re-sent answered calls get the stored response"; on the deployed server 442 repeated requests during the failover run, 40 of 40 wallets exact (`T159-failover`) |
 | Out-of-order results, up to 20,000 in a minute, settle before debit | **Met** | `settle-storm` passes (500 req/s, 20,000/min); `review-traffic` "settle-before-debit", "parked" pass |
-| Player front: a match and its odds, bet, same flow reserve/debit/settle | **Met** | Front with 10 live matches, slip with up to 3 matches (accumulator), `e2e` 135/135 |
+| Player front: a match and its odds, bet, same flow reserve/debit/settle | **Met** | Front with 10 live matches, slip with up to 3 matches (accumulator), `e2e` 147 passed, 15 skipped (`20261221T1102-T182-e2e-pass.txt`) |
 | Activity simulator: players, bets, amounts, frequency, results | **Met** | `apps/simulator`, started from the back office Overview |
 | Back office: risk per player, level, signals, requests analysed, decision per bet, adjust rules, history | **Met** | `apps/web` back office |
 | Simulated balances and activity | **Met** | |
@@ -46,7 +46,7 @@ Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (no
 | Deploy on any platform; keeps answering if an instance falls | **Met** | 3 API replicas behind Caddy; local replica kills: 100% success. On the deployed server, one API, one web or one tunnel connector killed under traffic: no cycle lost (`T159-failover`). Limits: all API replicas down is an outage; containers killed with `docker kill` stayed down until started (a self-crash restart is not proven); one physical host, so a host failure is an outage |
 | Log enough to explain a rejection and where response time goes | **Met** | Decision explanation (every limit checked) and stage timings stored per decision, `/metrics`; read back from the deployed server, with compared values and `timings` (`T169-verify`, section D) |
 | They generate traffic and restart the service while it runs | **Partly** | On the deployed server: restart of every container and PostgreSQL SIGKILL under 20 cycles/s, 4,092 accepted, 0 lost (`T159-failover`); requests fail and must be repeated with the same ids while PostgreSQL or every API replica is down. Locally a whole-stack restart failed 27.6% of k6 requests. Public load: 100 req/s for 120 s, p99 47 ms, no 429/503 (`20261221T0038-T159-public-load-100rps-120s-pass.txt`). Above the demo host's capacity the API answers 503 `Retry-After`, never a money error |
-| Public HTTPS URL, front and back office | **Met** | https://gannar.sealwise.org and https://gannar-backoffice.sealwise.org; `T169-traffic` 13/13 on `e6ff429`, `T169-verify` all pass (plain HTTP answers 308), UI walk in en/es/pt `20261221T0128-T170-deployed-check-final-pass.txt` |
+| Public HTTPS URL, front and back office | **Met** | https://gannar.sealwise.org and https://gannar-backoffice.sealwise.org; on `85fe4b8` review traffic 13/13 and verify-deployed all pass (`*-T183-*`), UI walk in en/es/pt `20261221T1114-T183-deployed-ui-85fe4b8-pass.txt`; plain HTTP answers 308 (`T169-verify`, on `e6ff429`) |
 | Public repository with commit history | **Open** | No remote exists. The history is ready. Decisions in `docs/publish-check.md` P1 to P8 (third-party screenshots, the PDF, skills without licence, personal names, work e-mail) |
 | Two diagrams (components, whole journey, failures; AWS production with justification) | **Met** | `docs/diagrams/01-system.md`, `02-aws-production.md` (draw.io, PNG, SVG). AWS deployment is optional and not done |
 | README: how to run, risk rules and levels, decisions and alternatives, assumptions, monthly AWS cost | **Met** | `README.md` and `README.es.md`; $1,742.50/month us-east-1, $2,728.94 sa-east-1 (`docs/aws-cost.md`) |
@@ -64,8 +64,8 @@ Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (no
 | Infrastructure and diagrams | 15 | AWS not deployed (optional) |
 | Measured performance | 15 | 1,000 met; above 1,000 not shown to be stable; demo host far below the PC |
 | Front, simulator, back office in GANNAR style | 10 | Met |
-| Judgement, decisions, alternatives, AI | 10 | Met (decisions D001 to D188) |
-| Code quality and tests | 5 | Met (api 844 tests, web 568, e2e 135, doctors green) |
+| Judgement, decisions, alternatives, AI | 10 | Met (decisions D001 to D189, lane B D900 to D956) |
+| Code quality and tests | 5 | Met (api 889 tests, web 593, `20261221T1105-T182-main-merge-check-pass.txt`; e2e 147; doctors green, `20261221T1106-T182-quality-doctors-pass.txt`) |
 
 Approval conditions: a duplicated charge, a negative balance or a broken risk rule in review traffic blocks approval. None in any run so far (0 duplicated, 0 negative, 0 breaches); the daily loss limit, the accumulator and the decision counter were each reviewed by an independent reader before merging. On the deployed server the daily limit stops a player at exactly 25,000.00 (`20261221T0043-T159-verify-deployed-daily-limit-pass.txt`).
 
