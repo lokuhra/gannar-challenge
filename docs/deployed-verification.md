@@ -1,6 +1,6 @@
 # Verification against the deployed server (2026-12-20/21)
 
-Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.sealwise.org` (back office), commit `afd5ab5` on BOSGAME. Everything ran from the developer PC over the public Internet with the provider key, using players created for each run (never the public demo accounts). Evidence files are in `docs/test-evidence/` (grep, do not cat).
+Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.sealwise.org` (back office). Checks 1 to 6 ran on commit `afd5ab5`; the server was then redeployed with `e6ff429` (live odds floor, deploy runs the ops list, visitor page load without 401) and checks 7 and the floor were run on it (review traffic 13 of 13 and verify-deployed pass again: `*-T169-*-e6ff429-*`, `*-T169-live-floor-on-deployed-pass`, `*-T170-deployed-check-final-pass`). Everything ran from the developer PC over the public Internet with the provider key, using players created for each run (never the public demo accounts). Evidence files are in `docs/test-evidence/` (grep, do not cat).
 
 | # | What was checked | Tool | Result | Evidence |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.seal
 
 1. `docker kill` counts as a manual stop for the restart policy `unless-stopped`: killed containers stay down until started (the test script started them, as an operator would). A real crash (process exit, out of memory) is restarted by Docker; this run does not prove that path.
 2. With every API replica down there is no service; the single host is one failure domain (the AWS diagram shows the production design).
-3. Visitors' page loads call `GET /api/player/me` and get 401 three times (by design of T55); the console shows them as errors. T168 changes it to 200 with `authenticated:false`.
+3. (Closed) Visitor page loads used to answer 401 on `/api/player/me` three times; T168 changed it to 200 and the deployed check on `e6ff429` shows no console error and no failed request (T170).
 4. The bet flow from the front on the public site was not repeated here (no allowed account); the API path of the same flow is check 3, and the front flow is covered by local e2e.
 
 ## Cloudflare change (done by the owner's Cloudflare agent, verified here)
@@ -34,4 +34,4 @@ Redirect Rule `Redirect HTTP to HTTPS for GANNAR hosts` (rule id `057899442ea541
 
 ## The 217 dead letters on the back office overview
 
-All 217 are `SETTLE` commands with reason `REFUSED_RESULT` created at 00:28 UTC on 2026-12-21, for reserves named `R-fo-mxwj62a1-*`: they come from run 3 of the failover test (T159). That run left the API and PostgreSQL down longer than the 120 s hold TTL, so 144+ holds expired, and its script (before it was fixed) still sent the settle of those bets. The server refused each settle and parked it with its payload, as spec 003 says for a result that will never be applied; no money moved. The table is append-only, so the rows stay as the visible proof that the refusal path works.
+All 217 are `SETTLE` commands with reason `REFUSED_RESULT` on 2026-12-21, and every one is for a bet in state `EXPIRED`. They come from two runs of the failover test (T159): 144 for reserves `R-fo-mxwj62a1-*` (run 3, exactly its 144 expired holds) and 73 for `R-fo-mxwi6378-*` (the earlier run that hung while the API replicas were down). That run left the API and PostgreSQL down longer than the 120 s hold TTL, so 144+ holds expired, and its script (before it was fixed) still sent the settle of those bets. The server refused each settle and parked it with its payload, as spec 003 says for a result that will never be applied; no money moved. The table is append-only, so the rows stay as the visible proof that the refusal path works.
