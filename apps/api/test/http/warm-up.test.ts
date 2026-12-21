@@ -31,7 +31,9 @@ async function rowCounts(): Promise<Record<string, number>> {
   );
   const counts: Record<string, number> = {};
   for (const { name } of rows) {
-    const result = await db.pool.query<{ total: string }>(`SELECT count(*) AS total FROM "${name}"`);
+    const result = await db.pool.query<{ total: string }>(
+      `SELECT count(*) AS total FROM "${name}"`,
+    );
     counts[name] = Number(result.rows[0]?.total);
   }
   return counts;
