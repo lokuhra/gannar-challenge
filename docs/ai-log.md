@@ -896,3 +896,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** one context and one page so there is one file; messages read from the catalogs; budgets enforced per scene; the retry for a match closed by an earlier take; waiting for the run to start before trusting the previous result's "Balances match".
 - **Discarded:** the first take used a 20 s simulation (scene over budget) and saved the video after closing the browser (failed); the ES take failed because the EN take had settled the same match.
 - **Verified:** `docs/test-evidence/*T154-record-en-pass.txt`, `*T154-record-es-pass.txt`, `*T154-lint-typecheck-pass.txt`; the failing runs are kept (`*T154-record-es-FAIL.txt`, `*T154-lint-typecheck-FAIL.txt`).
+
+## T165: the public copy builds and tests without the removed files
+
+- **Asked:** install, lint, typecheck, web tests and build on a clone of the publish copy, plus a check of every relative link in README*, AI.md, docs/*.md and specs/*.md.
+- **Kept:** `scripts/check-links.ts` (686 relative links in 34 files, 0 broken, also 0 on the unmodified copy). The publish copy is built from `main`, which did not yet hold T163, so the first clone failed 5 icon tests (`*T165-web-test-FAIL.txt`, `*T165-web-test2-FAIL.txt`); I then checked out this branch inside a throwaway clone, deleted the removed paths (icons, references, brief PDF, settings, skills except loop-task) and re-ran: 65 files passed, 1 skipped; 563 tests passed, 5 skipped (the icon tests of T163), none failed; lint, typecheck and build green.
+- **Discarded:** changing code (nothing needed fixing once T163 is merged to `main`).
+- **Verified:** `docs/test-evidence/*T165-*` (the `3` runs are the final ones; `links` is the link check).
