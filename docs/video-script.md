@@ -7,7 +7,7 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 | Item | How |
 |---|---|
 | Deployed version | Open <https://gannar.sealwise.org/health> and check the commit is the one to present. |
-| Tabs, in this order | 1 diagram 1 (`docs/diagrams/01-system.md`); 2 player front <https://gannar.sealwise.org>; 3 back office <https://gannar-backoffice.sealwise.org>; 4 the evidence files of scene 6; 5 diagram 2 (`docs/diagrams/02-aws-production.png`); 6 `docs/aws-cost.md`; 7 `AI.md` |
+| Tabs, in this order | 1 diagram 1 (`docs/diagrams/01-system.md`); 2 player front <https://gannar.sealwise.org>; 3 back office <https://gannar-backoffice.sealwise.org>; 4 the evidence files of scene 6; 5 diagram 2 (`docs/diagrams/02-aws-production.drawio` opened in app.diagrams.net, which shows the AWS icons; the PNG has none and is hard to read); 6 `docs/aws-cost.md`; 7 `AI.md` (`AI.es.md` if recording in Spanish) |
 | Screen | 1080p, browser zoom 110%, language `en`. Cut page loads in editing; never speed up numbers. |
 | Player | Log in as `player1` / `player-demo` once to check its level is LOW and it has at least 1,000.00 (use the top-up if low). The accounts are shared: if it is not clean, use `player2` to `player5`. |
 | Rules | At the baseline: maximum stake 500.00 (live 250.00). They reset every hour. |
@@ -84,12 +84,12 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 
 **Show:**
 1. `20261218T1115-T15-crash-mid-batch.md`, the verdict; then `20261218T1113-T15-crash-mid-batch-red-FAIL.txt`.
-2. `20261220T1930-T16-reserve-1000rps.md`, `20261221T0351-T176-remote-1000-1-pass.txt` (k6 on a second machine) and `20261220T1935-T16-hot-event.md`.
+2. `20261220T1925-T16-reserve-1000rps.md`, `20261221T1129-T186-remote-1050-1-pass.txt` (1,050 req/s, k6 on a second machine) and `20261220T1935-T16-hot-event.md`.
 3. `20261220T1946-T150-chaos-pass.txt`: replicas killed at 880 req/s, every request succeeded.
 
-**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,000 requests per second for five minutes passed every threshold, with reserve p99 91 milliseconds. With k6 on a second machine, 1,000 passed three times out of three and 1,200 failed all three; on the same PC 1,200 passed once and failed once. 1,500 fails, the single hot event drops iterations, and the demo host, on an older commit, holds only 200 to 300. Killing replicas under load loses no request, and when PostgreSQL itself goes down clients see errors, 27.6 percent of the requests, but no money is lost or duplicated. The README says so."
+**Say:** "Twenty thousand results, with every API replica and then PostgreSQL killed in the middle: nothing lost, nothing paid twice. The same test against a naive settle pays 613 bets twice, so it can fail. Under k6 on a developer PC, 1,000 requests per second for five minutes passed every threshold, with reserve p99 91 milliseconds. With k6 on a second machine, 1,000 and 1,050 passed three times out of three each and 1,200 failed all three. The single hot event still drops iterations. The demo server is much smaller: it sustains only about 200 requests per second and fails at 400. Killing replicas under load loses no request, and when PostgreSQL itself goes down clients see errors, 27.6 percent of the requests, but no money is lost or duplicated. The README says so."
 
-**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En una PC de desarrollo, 1.000 pedidos por segundo pasaron cinco minutos con p99 de reserva de 91 milisegundos. Con k6 en otra máquina, 1.000 pasó tres de tres y 1.200 falló las tres; en la misma PC 1.200 pasó una vez y falló otra; con 1.500 falla, el evento caliente descarta iteraciones y el servidor de la demo aguanta solo entre 200 y 300. El README lo dice."
+**Record (ES):** "Con 20.000 resultados y los procesos y la base matados a mitad de camino, nada se perdió ni se pagó dos veces. En una PC de desarrollo, 1.000 pedidos por segundo pasaron cinco minutos con p99 de reserva de 91 milisegundos. Con k6 en otra máquina, 1.000 y 1.050 pasaron tres de tres y 1.200 falló las tres; el evento caliente todavía descarta iteraciones, y el servidor de la demo, mucho más chico, aguanta solo unas 200: a 400 falla. El README lo dice."
 
 ## Scene 7 - AWS design and cost (4:05-4:30)
 
@@ -101,7 +101,7 @@ Target 4:45, hard limit 5:00 (CA-16). Each scene says what to show, what to say 
 
 ## Scene 8 - AI use and close (4:30-4:45)
 
-**Show:** `AI.md`, "Where the AI was wrong, and what caught it".
+**Show:** `AI.md`, "Where the AI was wrong, and what caught it". If there is time, two seconds on <https://gannar.sealwise.org/docs> (the API, browsable).
 
 **Say:** "AI wrote almost all the code, under specs, with failing tests first and saved runs. It also made mistakes, and this table says what caught each one. Thank you."
 
