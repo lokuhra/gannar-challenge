@@ -11,7 +11,13 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['undici'],
   // The web build reads contracts from source (ESM). Its compiled dist is CommonJS, which pulled a second,
   // unshaken copy of zod with every locale into the browser (T179).
-  turbopack: { resolveAlias: { contracts: '../../packages/contracts/src/index.ts' } },
+  // Next's polyfills for old browsers give way to the one the supported browsers can lack (T182, D955).
+  turbopack: {
+    resolveAlias: {
+      contracts: '../../packages/contracts/src/index.ts',
+      '../build/polyfills/polyfill-module': './lib/polyfills.ts',
+    },
+  },
   // The one stylesheet travels in the HTML, so the first paint waits for no second request (T179). The CSP
   // already allows inline styles.
   experimental: { inlineCss: true },

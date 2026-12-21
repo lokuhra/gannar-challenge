@@ -1225,3 +1225,17 @@ Until now k6 ran on the same PC as the service. Here the stack ran on the develo
 - **Decision.** The web build resolves `contracts` to its TypeScript source (turbopack alias), the i18n catalogues live in their own module of a side-effect free package, and the stylesheet is inlined (`experimental.inlineCss`). `scripts/lighthouse.ts` measures the local stack.
 - **Reason.** The compiled `contracts` (CommonJS, D104) put a second copy of `zod`, with every locale, in the browser; client helpers dragged the three catalogues; the stylesheet was the one render-blocking request. D104 still holds for the API and for Node at runtime.
 - **Discarded.** Suspense boundaries to split hydration, `sideEffects` on `ui` and a stub for Next's polyfills: no gain in the median (`docs/lighthouse.md`). Server-rendering the match list: not tried, it moves live data and time formatting to the server.
+
+## D955 - Next's polyfills are replaced by the one that supported browsers can lack (2026-12-21, T182, lane B)
+
+- **Decision.** The web build resolves Next's `polyfill-module` to `apps/web/lib/polyfills.ts`, which keeps `URL.canParse` only.
+- **Reason.** The owner wants the 14 KiB "legacy JavaScript" warning gone. It does not raise a score.
+- **Who loses support.** Browsers without `Array.prototype.at`, `flat`, `flatMap`, `Object.fromEntries`, `Object.hasOwn`, `trimStart`, `trimEnd`, `Symbol.prototype.description` or `Promise.prototype.finally`: roughly Chrome and Edge below 93, Firefox below 92, Safari below 15.4. All are older than what Next 16 and Tailwind v4 already require (Chrome 111, Firefox 111 to 128, Safari 16.4), so no supported browser changes.
+- **Discarded.** An empty stub: `URL.canParse` is missing from Chrome 111 to 119, Firefox 111 to 114 and Safari 16.4 to 16.6, which Next supports.
+
+## D956 - What `/` shows closed loads its Radix code when the player reaches for it (2026-12-21, T182, lane B)
+
+- **Decision.** The language and account menus, the balance popover, the market selects and the two drawers (side menu, bet slip sheet) are `import()`ed on demand (`components/use-deferred.ts`). Until then a plain button with the same name, role and ARIA state stands in. Hover and focus only fetch the chunk; the press renders the Radix component already open. `ui` declares `sideEffects` so unused components leave the bundle.
+- **Reason.** The owner wants less unused JavaScript at load.
+- **Consequences.** The first press replaces the button node; a keyboard press still focuses the first menu item, and Escape returns the focus to the button. On a slow network the first press opens when the chunk arrives. A failed fetch leaves the button as it was and the next press retries.
+- **Discarded.** `next/dynamic`: it cannot tell hover (fetch only) from press (render), and renders a fallback in place of the control while it loads. Swapping the button on hover or focus: the press that follows lands on a removed node. Rewriting the contract schemas (out of scope).

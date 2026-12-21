@@ -5,14 +5,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { Drawer, DrawerContent, DrawerTitle } from 'ui';
 import { BalancePill } from '../features/account/balance-pill';
 import { PlayerAccountMenu } from '../features/account/player-account-menu';
 import { LocaleSwitcher } from './locale-switcher';
 import { MenuIcon } from './gannar-icons';
 import { FirstPageContext } from './first-page-context';
 import { SideMenu } from './side-menu';
+import { useDeferred } from './use-deferred';
 import { Wordmark } from './wordmark';
+import type * as Drawer from './menu-drawer';
+
+const loadDrawer = (): Promise<typeof Drawer> => import('./menu-drawer');
 
 const SQUARE =
   'size-10 shrink-0 place-items-center rounded-md text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring';
@@ -21,10 +24,12 @@ const SQUARE =
 function HeaderLeft({
   railOpen,
   onToggleRail,
+  onReachDrawer,
   onOpenDrawer,
 }: {
   railOpen: boolean;
   onToggleRail: () => void;
+  onReachDrawer: () => void;
   onOpenDrawer: () => void;
 }): ReactElement {
   const t = useTranslations();
@@ -38,6 +43,8 @@ function HeaderLeft({
         aria-label={t('menu.open')}
         aria-haspopup="dialog"
         className={`${SQUARE} grid min-[1101px]:hidden`}
+        onPointerEnter={onReachDrawer}
+        onFocus={onReachDrawer}
         onClick={() => {
           onOpenDrawer();
         }}
@@ -70,19 +77,18 @@ function HeaderLeft({
   );
 }
 
-function PlayerHeader({
-  railOpen,
-  onToggleRail,
-  onOpenDrawer,
-}: {
+interface HeaderProps {
   railOpen: boolean;
   onToggleRail: () => void;
+  onReachDrawer: () => void;
   onOpenDrawer: () => void;
-}): ReactElement {
+}
+
+function PlayerHeader(props: HeaderProps): ReactElement {
   const t = useTranslations('common');
   return (
     <header className="gnr-header flex items-center">
-      <HeaderLeft railOpen={railOpen} onToggleRail={onToggleRail} onOpenDrawer={onOpenDrawer} />
+      <HeaderLeft {...props} />
       <div className="min-w-0 flex-1">
         {/* The same centred column as the page under it, so the logo starts where the content starts */}
         <div
@@ -111,7 +117,7 @@ function PlayerHeader({
 }
 
 /** The demo banner (D009) and the header, stuck to the top together. */
-function PlayerTop(props: Parameters<typeof PlayerHeader>[0]): ReactElement {
+function PlayerTop(props: HeaderProps): ReactElement {
   const t = useTranslations('demoBanner');
   return (
     <div className="player-top">
@@ -137,6 +143,7 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
   const t = useTranslations();
   const [railOpen, setRailOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useDeferred(loadDrawer);
   const pathname = usePathname();
   const [arrival] = useState(pathname);
   const [moved, setMoved] = useState(false);
@@ -154,7 +161,9 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
         onToggleRail={() => {
           setRailOpen((open) => !open);
         }}
+        onReachDrawer={drawer.preload}
         onOpenDrawer={() => {
+          drawer.summon();
           setDrawerOpen(true);
         }}
       />
@@ -176,18 +185,9 @@ export function PlayerShell({ children }: { children: ReactNode }): ReactElement
           </div>
         </main>
       </div>
-      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerContent closeLabel={t('menu.close')} className="px-0">
-          <DrawerTitle className="mb-2 flex h-10 items-center pl-4">
-            <Wordmark label={t('common.appName')} className="h-6 w-auto text-foreground" />
-          </DrawerTitle>
-          <SideMenu
-            onNavigate={() => {
-              setDrawerOpen(false);
-            }}
-          />
-        </DrawerContent>
-      </Drawer>
+      {drawer.module ? (
+        <drawer.module.MenuDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+      ) : null}
     </div>
   );
 }

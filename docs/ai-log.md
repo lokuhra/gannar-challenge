@@ -977,3 +977,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `zod` without JIT on the client, the match list rendered in slices, one tree-shaken `zod`, catalogues out of the client bundle, inlined stylesheet (D954).
 - **Discarded:** Suspense split, `sideEffects` on `ui`, polyfill stub (no gain). Performance 100 on mobile was not reached (`docs/lighthouse.md`).
 - **Verified:** `docs/test-evidence/*T179-*` (Lighthouse runs, red and green runs, full check, react-doctor, e2e). Local measurements only, not the deployed server.
+
+## T182 - Two Lighthouse warnings of the owner's run (2026-12-21, lane B)
+
+- **Asked:** remove the legacy polyfills and load on demand what `/` does not show at load, with no change for keyboard and screen readers; verify by the production build, not Lighthouse.
+- **Kept:** polyfill stub with `URL.canParse` (D955); menus, popover, selects and drawers on demand, `sideEffects` on `ui` (D956).
+- **Discarded:** `next/dynamic`; swapping the closed button on hover or focus (the press landed on a removed node); contract schema rewrite.
+- **Verified:** `docs/test-evidence/*T182-*` (red and green runs, full check, react-doctor, e2e). Byte figures in `docs/lighthouse.md`.

@@ -10,6 +10,7 @@ export * from './live-dot';
 export * from './popover';
 export * from './risk-level-badge';
 export * from './select';
+export * from './select-trigger-class';
 export * from './spinner';
 export * from './table';
 export * from './tabs';

@@ -44,3 +44,15 @@ Performance 100 is **not** reached on mobile. The loop stopped on its other cond
 | `ui` ships every component (about 9 KB, gzip) | `sideEffects` removes them but did not move the median, so it was reverted |
 | Legacy JavaScript, 14 KiB | A stub for Next's polyfills clears the audit but did not move the median, so it was reverted |
 | Back/forward cache blocked | `cache-control: no-store` on purpose; it stays |
+
+## After the owner's run on the deployed build (T182)
+
+JavaScript that the HTML of `/` asks for at start, production build, `nomodule` scripts left out. No Lighthouse run: the owner measures after the deploy.
+
+| Build | Scripts | Bytes | Bytes, gzip | Chunks with Next's polyfills |
+|---|---|---|---|---|
+| Before (`d9cbc76`) | 14 | 963,896 | 295,457 | 1 |
+| Polyfills replaced (`af8fd88`, D955) | 14 | 962,588 | 295,035 | 0 |
+| Closed controls on demand (`2e2111a`, D956) | 17 | 825,890 | 254,247 | 0 |
+
+In all, 138,006 bytes less (41,210 gzip). The figures replace the "Legacy JavaScript" and `ui` rows of the table above.
