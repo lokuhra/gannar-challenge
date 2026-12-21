@@ -1,0 +1,65 @@
+command:   node scripts/check-quality.ts nest
+timestamp: 2026-12-21T02:49:42.152Z
+commit:    102a726
+exit code: 0
+------------------------------------------------------------
+
+  [2m┌────────────────────────────────────────────────────┐[22m
+  [2m│[22m [32m┌───────┐[39m                                          [2m│[22m
+  [2m│[22m [32m│ ◠ ◠ ◠ │[39m  NestJS Doctor                           [2m│[22m
+  [2m│[22m [32m│ ╰───╯ │[39m                                          [2m│[22m
+  [2m│[22m [32m└───────┘[39m                                          [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m100[39m / 100  [32m★★★★★[39m  [32mExcellent[39m                        [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [32m██████████████████████████████████████████████████[39m[2m[22m [2m│[22m
+  [2m│[22m                                                    [2m│[22m
+  [2m│[22m [33m⚠ 1 warning[39m  [36m● 4 info[39m  [2macross 3/104 files[22m  [2min 1.3s[22m [2m│[22m
+  [2m└────────────────────────────────────────────────────┘[22m
+
+[2m  Project: api | NestJS 11.2.14 | 11 modules[22m
+
+  [33m⚠[39m Synchronous I/O call 'readFileSync()' blocks the event loop.
+[2m    Use the async variant (e.g., readFile instead of readFileSync) with await.[22m
+[2m    /work/apps/api/bench/risk-analysis.ts: 62[22m
+
+  [36m●[39m Module 'ObservabilityModule' exports 'MetricsService' but no importing module uses it.[36m (4)[39m
+[2m    Remove the unused export or use the provider in an importing module.[22m
+[2m    /work/apps/api/src/observability/observability.module.ts: 9, 9[22m
+[2m    /work/apps/api/src/risk/risk.module.ts: 16, 16[22m
+
+quality gate: nest -> PASS
+quality gate: all checks passed
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 27, reused 27, downloaded 0, added 0
+Progress: resolved 52, reused 51, downloaded 1, added 0
+Packages: +57
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 57, reused 56, downloaded 1, added 56
+Progress: resolved 57, reused 56, downloaded 1, added 57, done
+⠋ Scanning...
+⠙ Parsing filei ██░░░░░░░░░░░░░░░░░░ 8/104
+⠙ Parsing files ███░░░░░░░░░░░░░░░░░ 17/104
+⠹ Parsing files █████░░░░░░░░░░░░░░░ 26/104
+⠹ Parsing files ███████░░░░░░░░░░░░░ 36/104
+⠸ Parsing files █████████░░░░░░░░░░░ 45/104
+⠸ Parsing files ███████████░░░░░░░░░ 55/104
+⠸ Parsing files █████████████░░░░░░░ 65/104
+⠼ Parsing files ██████████████░░░░░░ 75/104
+⠼ Parsing files ████████████████░░░░ 85/104
+⠼ Anrsing files
+⠴ Analyzinfiles
+⠴ Analyzing the 
+⠴ Analyzing the proje
+⠦ Analyzing the project █░░░░░░░░░░░░░░░░░░░ 3/104
+⠦ Analyzing the project ████████░░░░░░░░░░░░ 43/104
+⠧ Runningng the █░░░░░░░░░░░░░░░░░░░ 4/104
+⠧ Running rules ██░░░░░░░░░░░░░░░░░░ 10/104
+⠇ Running rules ████░░░░░░░░░░░░░░░░ 18/104
+⠇ Running rules █████░░░░░░░░░░░░░░░ 27/104
+⠏ Running rules ███████░░░░░░░░░░░░░ 36/104
+⠏ Running rules █████████░░░░░░░░░░░ 46/104
+⠋ Running rules ███████████░░░░░░░░░ 59/104
+⠋ Running rules ██████████████░░░░░░ 72/104
+⠙ Running rules ████████████████░░░░ 83/104
+✔ Scan complete

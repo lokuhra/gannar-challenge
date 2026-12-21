@@ -650,6 +650,8 @@ Section in `README.md` and `README.es.md`: K = 8 shards and the event cap (D142,
 | 2026-12-20 | T164 | (this commit) | `*-T164-closed-market-red-FAIL.txt`, `*-T164-closed-selection-red-FAIL.txt`, `*-T164-closed-market-pass.txt`, `*-T164-closed-selection-pass.txt`, `*-T164-full-*` | Live odds floor 1.05 (D182): ops script publishes it as an audited rule-set version; reserve refuses a live side under it with `ODDS_OUT_OF_RANGE`; demo selections get `closed: true` |
 | 2026-12-20 | T166 | (this commit) | `*-T166-deploy-ops-red-FAIL.txt`, `*-T166-deploy-ops-pass.txt`, `*-T166-full-*` | deploy.sh runs the idempotent ops list (`apps/api/db/ops/idempotent.list`, `run-ops.sh`) between migrate and `up`; stops the deploy on failure; verified twice against dev Postgres, operator-raised floor kept |
 
+| 2026-12-20 | T173 | (this commit) | `*-T173-warmup-log-keepalive-red-FAIL.txt`, `*-T173-warmup-log-keepalive-pass.txt`, `*-T173-full-*`, `*-T173-quality-*` | Replica warm-up before listen, idle connections kept, request log without headers, Caddy upstream keep-alive (D185); load not measured |
+
 ## Loop log - lane B
 | Date | Task | Commit | Evidence | Note |
 |---|---|---|---|---|

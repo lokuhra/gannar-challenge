@@ -38,6 +38,12 @@
 	max_fails 1
 	unhealthy_status 5xx
 	unhealthy_latency 3s
+	# T173: drop an idle connection before the API does (Fastify: 72 s; Caddy's default is 2 min), and keep
+	# enough of them after a burst (default 32) not to reopen them on the next one.
+	transport http {
+		keepalive 60s
+		keepalive_idle_conns_per_host 256
+	}
 }
 
 (api_pool) {

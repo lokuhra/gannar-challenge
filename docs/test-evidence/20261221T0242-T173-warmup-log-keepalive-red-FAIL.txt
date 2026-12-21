@@ -1,0 +1,366 @@
+command:   scripts\pnpm.cmd --filter api test warm-up http-log-shape upstream-keepalive
+timestamp: 2026-12-21T02:42:35.317Z
+commit:    6ddc43e
+exit code: 1
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run warm-up http-log-shape upstream-keepalive
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/observability/http-log-shape.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/http/warm-up.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m❯[39m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 70[2mms[22m[39m
+   [31m❯[39m dev/Caddyfile.stack [2m(2)[22m
+[31m     [31m×[31m keeps idle API connections for less time than the API does[39m[32m 57[2mms[22m[39m
+[31m     [31m×[31m keeps enough idle connections for a burst[39m[32m 4[2mms[22m[39m
+   [31m❯[39m prod/caddy/Caddyfile [2m(2)[22m
+[31m     [31m×[31m keeps idle API connections for less time than the API does[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m keeps enough idle connections for a burst[39m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 02:42:32
+[2m   Duration [22m 2.22s[2m (transform 74%, import 12%, setup 11%, tests 2%)[22m
+
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  api@0.0.0 test: `vitest run warm-up http-log-shape upstream-keepalive`
+Exit status 1
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/observability/http-log-shape.test.ts[2m [ test/observability/http-log-shape.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/observability/http-log' imported from /work/apps/api/test/observability/http-log-shape.test.ts[39m
+[36m [2m❯[22m test/observability/http-log-shape.test.ts:[2m5:1[22m[39m
+    [90m  3|[39m [35mimport[39m { pinoHttp } [35mfrom[39m [32m'pino-http'[39m[33m;[39m
+    [90m  4|[39m [35mimport[39m { describe[33m,[39m expect[33m,[39m it } [35mfrom[39m [32m'vitest'[39m[33m;[39m
+    [90m  5|[39m [35mimport[39m { httpLogOptions } [35mfrom[39m [32m'../../src/observability/http-log'[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m  6|[39m
+    [90m  7|[39m // T173: every line of a request carries the request bindings, so they…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/warm-up.test.ts[2m [ test/http/warm-up.test.ts ][22m
+[31m[1mError[22m: Cannot find module '../../src/start-app' imported from /work/apps/api/test/http/warm-up.test.ts[39m
+[36m [2m❯[22m test/http/warm-up.test.ts:[2m10:1[22m[39m
+    [90m  8|[39m import { configureApp, createFastifyAdapter } from '../../src/create-a…
+    [90m  9|[39m [35mimport[39m { [33mDatabaseService[39m } [35mfrom[39m [32m'../../src/database/database.service'[39m[33m;[39m
+    [90m 10|[39m [35mimport[39m { startApp } [35mfrom[39m [32m'../../src/start-app'[39m[33m;[39m
+    [90m   |[39m [31m^[39m
+    [90m 11|[39m [35mimport[39m { warmUp } [35mfrom[39m [32m'../../src/warmup/warm-up'[39m[33m;[39m
+    [90m 12|[39m [35mimport[39m { useTestDatabase } [35mfrom[39m [32m'../db/test-database'[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts[2m > [22mdev/Caddyfile.stack[2m > [22mkeeps idle API connections for less time than the API does
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts[2m > [22mprod/caddy/Caddyfile[2m > [22mkeeps idle API connections for less time than the API does
+[31m[1mAssertionError[22m: expected [] to not have a length of +0[39m
+[36m [2m❯[22m test/http/upstream-keepalive.test.ts:[2m18:25[22m[39m
+    [90m 16|[39m     const seconds = [...read(file).matchAll(/^\s*keepalive (\d+)s$/gm)…
+    [90m 17|[39m
+    [90m 18|[39m     [34mexpect[39m(seconds)[33m.[39mnot[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 19|[39m     for (const value of seconds) expect(value * 1000).toBeLessThan(api…
+    [90m 20|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts[2m > [22mdev/Caddyfile.stack[2m > [22mkeeps enough idle connections for a burst
+[31m[1mAssertionError[22m: expected '# Local load balancer of the multi-re…' to match /^\s*keepalive_idle_conns_per_host 25…/m[39m
+
+[32m- Expected:[39m
+/^\s*keepalive_idle_conns_per_host 256$/m
+
+[31m+ Received:[39m
+"# Local load balancer of the multi-replica stack (T14). Plain HTTP on :8080, no TLS (local only).
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+
+	# D114: metrics are scraped on each replica inside the network, never through the public listener.
+	@internal path /metrics /metrics/*
+	handle @internal {
+		respond 404
+	}
+
+	# Provider and back-office API, health. Every wallet call carries its own idempotency key, so a
+	# call that died on a broken replica is safe to send to another one (the reply is the stored one).
+	@api path /v1/* /health /ready
+	handle @api {
+		reverse_proxy api-1:3000 api-2:3000 api-3:3000 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			lb_try_interval 250ms
+			# T17 (D119): a retry re-sends the request body, so it has to be buffered. Without this a
+			# request that hit a killed replica was retried with an EMPTY body (\"ContentLength=228
+			# with Body length 0\") and failed after the whole lb_try_duration: 20-26% of requests
+			# failed for ~15 s per killed replica instead of none.
+			request_buffers 64KiB
+			lb_retry_match {
+				path /v1/wallet/* /v1/demo/*
+			}
+			health_uri /ready
+			health_interval 2s
+			health_timeout 2s
+			fail_duration 10s
+			max_fails 1
+			flush_interval -1
+		}
+	}
+
+	# A simulator run lives in the web replica that started it (D907): sticky by cookie.
+	@simulation path /api/simulation /api/simulation/*
+	handle @simulation {
+		reverse_proxy web-1:3000 web-2:3000 {
+			lb_policy cookie gannar_web
+			lb_try_duration 5s
+			health_uri /
+			health_interval 5s
+		}
+	}
+
+	# Everything else is the web app (profile `web`; without it these paths answer 502).
+	handle {
+		reverse_proxy web-1:3000 web-2:3000 {
+			lb_policy least_conn
+			lb_try_duration 5s
+			health_uri /
+			health_interval 5s
+		}
+	}
+}
+"
+
+[36m [2m❯[22m test/http/upstream-keepalive.test.ts:[2m23:24[22m[39m
+    [90m 21|[39m
+    [90m 22|[39m   [34mit[39m([32m'keeps enough idle connections for a burst'[39m[33m,[39m () [33m=>[39m {
+    [90m 23|[39m     expect(read(file)).toMatch(/^\s*keepalive_idle_conns_per_host 256$…
+    [90m   |[39m                        [31m^[39m
+    [90m 24|[39m   })[33m;[39m
+    [90m 25|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts[2m > [22mprod/caddy/Caddyfile[2m > [22mkeeps enough idle connections for a burst
+[31m[1mAssertionError[22m: expected '# Edge of the Gannar stack (infra/pro…' to match /^\s*keepalive_idle_conns_per_host 25…/m[39m
+
+[32m- Expected:[39m
+/^\s*keepalive_idle_conns_per_host 256$/m
+
+[31m+ Received:[39m
+"# Edge of the Gannar stack (infra/prod/docker-compose.yml). Cloudflare terminates TLS; cloudflared (or, on the
+# host, the tunnel to 127.0.0.1) reaches :80 over plain HTTP.
+#
+# Client address: Caddy believes Cf-Connecting-Ip only from the cloudflared containers and the edge gateway
+# ({$TRUSTED_EDGE}); from anywhere else {client_ip} is the peer it saw. The API and the web server then read the
+# visitor from X-Forwarded-For, set here (:80) or appended here (:8081), and trust it only from TRUSTED_PROXIES.
+{
+	auto_https off
+	admin off
+	servers :80 {
+		trusted_proxies static {$TRUSTED_EDGE}
+		client_ip_headers Cf-Connecting-Ip
+	}
+	servers :8081 {
+		# The web replicas (the BFF forwards the visitor's X-Forwarded-For): Caddy appends the replica's address.
+		trusted_proxies static 172.31.88.0/24
+	}
+}
+
+# Five API replicas would change nothing here: add them to the list. A replica that fails one health probe is out
+# until it passes again; a failed attempt is retried on another one for up to 5 s. Every wallet operation is
+# idempotent (spec 003), so retrying a POST is safe. request_buffers keeps the body in memory so the retry sends it
+# again: without it a POST retried after a replica died went out with an EMPTY body (lane A T17, D119).
+(api_upstreams) {
+	request_buffers 64KiB
+	lb_policy least_conn
+	lb_try_duration 5s
+	lb_try_interval 250ms
+	lb_retry_match {
+		method GET HEAD POST PUT DELETE
+	}
+	health_uri /health
+	health_interval 2s
+	health_timeout 1s
+	health_passes 2
+	health_fails 1
+	fail_duration 10s
+	max_fails 1
+	unhealthy_status 5xx
+	unhealthy_latency 3s
+}
+
+(api_pool) {
+	reverse_proxy api-1:3000 api-2:3000 api-3:3000 {
+		import api_upstreams
+		{args[:]}
+	}
+}
+
+# Internal listener for the web BFF (API_BASE_URL=http://proxy:8081). Not published.
+http://:8081 {
+	handle /v1/* {
+		import api_pool flush_interval -1
+	}
+	respond 404
+}
+
+# The web pool, shared by both hostnames. Two replicas, round robin, a failed attempt retried on the other.
+(web_pool) {
+	# Same ceiling as the API (conventions/05, T40 finding S2). The web app checks it again (lib/request-body.ts).
+	request_body {
+		max_size 64KiB
+	}
+	reverse_proxy web-1:3000 web-2:3000 {
+		lb_policy round_robin
+		lb_try_duration 3s
+		lb_try_interval 250ms
+		health_uri /
+		health_interval 2s
+		health_timeout 2s
+		health_fails 1
+		health_passes 2
+		fail_duration 10s
+		max_fails 1
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+# Two hostnames, one deployment (T41a, D914). Caddy routes by Host and the app checks it again (apps/web/proxy.ts):
+#   PLAY_HOST        the player front: every route except the operator surface (a deny-list), plus the provider API (/v1/*)
+#   BACKOFFICE_HOST  the operator surface: /backoffice*, /api/backoffice/*, /api/simulation*
+# A route of the other host is a bare 404 (no redirect). An unknown Host is a 404 too; the loopback Host
+# (deploy.sh and the compose health check run on the machine) answers /health and /ready only.
+:80 {
+	# Operational endpoints that are not for the public: metrics stay on the internal network.
+	@private path /metrics /metrics/*
+	respond @private 404
+
+	@play host {$PLAY_HOST}
+	@backoffice host {$BACKOFFICE_HOST}
+	@local host 127.0.0.1 localhost
+
+	# Static assets and the locale cookie: the same on both hosts.
+	@shared path /_next/* /api/locale /favicon.ico /icon.svg /apple-icon.png
+
+	handle @play {
+		# The API: provider routes, demo, health. The operator API, login included, does not answer here (T40
+		# finding S5): the console reaches it through its BFF on the back office host.
+		handle /v1/backoffice* {
+			respond 404
+		}
+		handle /v1/* {
+			encode zstd gzip
+			import api_pool header_up X-Forwarded-For {client_ip}
+			header X-Content-Type-Options nosniff
+		}
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+
+		# The player front is a deny-list (T41f, D916): every page, BFF route and Next metadata file of the player
+		# is served by the web pool; only the operator surface is refused here (and again by apps/web/proxy.ts).
+		# Keep this matcher equal to HOST_ROUTES.operatorPrefixes in apps/web/lib/host-routing.ts (a test checks it).
+		@operator path /backoffice /backoffice/* /api/backoffice /api/backoffice/* /api/simulation /api/simulation/*
+		handle @operator {
+			respond 404
+		}
+		handle @shared {
+			encode zstd gzip
+			import web_pool
+		}
+		handle {
+			encode zstd gzip
+			import web_pool
+		}
+	}
+
+	handle @backoffice {
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+
+		# Simulator control (D907): a run lives in the web replica that started it, so everything under
+		# /api/simulation* (start, status, the SSE stream) sticks to one replica by cookie. Cache off.
+		@simulation path /api/simulation /api/simulation/*
+		handle @simulation {
+			request_body {
+				max_size 64KiB
+			}
+			reverse_proxy web-1:3000 web-2:3000 {
+				lb_policy cookie gannar_web
+				lb_try_duration 3s
+				lb_try_interval 250ms
+				health_uri /
+				health_interval 2s
+				health_timeout 2s
+				health_fails 1
+				health_passes 2
+				fail_duration 10s
+				max_fails 1
+				flush_interval -1
+				header_up X-Forwarded-For {client_ip}
+				header_down X-Gannar-Upstream {http.reverse_proxy.upstream.host}
+				header_down Cache-Control \"no-store\"
+			}
+		}
+
+		# `/` (the app redirects it to /backoffice) and the console with its BFF.
+		@web path / /backoffice /backoffice/* /api/backoffice /api/backoffice/*
+		handle @web {
+			encode zstd gzip
+			import web_pool
+		}
+		handle @shared {
+			encode zstd gzip
+			import web_pool
+		}
+		respond 404
+	}
+
+	handle @local {
+		handle /health {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		handle /ready {
+			import api_pool header_up X-Forwarded-For {client_ip}
+		}
+		respond 404
+	}
+
+	respond 404
+
+	header {
+		Strict-Transport-Security \"max-age=31536000; includeSubDomains\"
+		Referrer-Policy \"no-referrer\"
+		-Server
+	}
+}
+"
+
+[36m [2m❯[22m test/http/upstream-keepalive.test.ts:[2m23:24[22m[39m
+    [90m 21|[39m
+    [90m 22|[39m   [34mit[39m([32m'keeps enough idle connections for a burst'[39m[33m,[39m () [33m=>[39m {
+    [90m 23|[39m     expect(read(file)).toMatch(/^\s*keepalive_idle_conns_per_host 256$…
+    [90m   |[39m                        [31m^[39m
+    [90m 24|[39m   })[33m;[39m
+    [90m 25|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+

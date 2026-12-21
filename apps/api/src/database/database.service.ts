@@ -34,6 +34,9 @@ export class DatabaseService implements DatabaseProbe, OnApplicationShutdown {
       max: config.databasePoolMax,
       // A caller that cannot get a client in time fails (answered 503) instead of hanging.
       connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+      // Never closed for being idle (T173): a new backend starts with empty caches and compiles the
+      // money functions again, so a lull must not leave the next burst cold.
+      idleTimeoutMillis: 0,
       application_name: `${INSTANCE_APPLICATION_PREFIX}${INSTANCE_ID}`,
     });
     // A terminated idle connection (database restart, 57P01) emits `error` on the pool; unhandled it

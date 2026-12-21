@@ -1,0 +1,23 @@
+command:   scripts\pnpm.cmd --filter api test warm-up http-log-shape upstream-keepalive
+timestamp: 2026-12-21T02:43:29.507Z
+commit:    6ddc43e
+exit code: 0
+------------------------------------------------------------
+
+> api@0.0.0 test /work/apps/api
+> vitest run warm-up http-log-shape upstream-keepalive
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [32m✓[39m [30m[46m api [49m[39m test/observability/http-log-shape.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/upstream-keepalive.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/http/warm-up.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 11694[2mms[22m[39m
+   [32m✓[39m startup warm-up [2m(4)[22m
+     [33m[2m✓[22m[39m keeps the warm connections open through a quiet period[33m 11001[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 02:43:15
+[2m   Duration [22m 14.03s[2m (tests 72%, transform 22%, import 4%, setup 2%)[22m
+
