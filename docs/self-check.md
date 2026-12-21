@@ -7,7 +7,7 @@ Written as a strict reviewer who wants to fail us. It reads the brief requiremen
 ## Verdict
 
 - **Today the delivery cannot be reviewed:** there is no public repository (`git remote -v` is empty) and no video. Both are required deliverables and owner actions.
-- Once published and recorded, the estimate is **80/100** (pass mark 70). It is the author's side grading itself, so treat it as optimistic.
+- Once published and recorded, the estimate is **83/100** (pass mark 70; re-judged on 2026-12-21 after the deployed-server verification, see the end of this file). It is the author's side grading itself, so treat it as optimistic.
 - No path to a duplicated charge, a negative balance or a broken hard limit was found in the saved runs.
 
 ## Requirement by requirement
@@ -34,7 +34,7 @@ Written as a strict reviewer who wants to fail us. It reads the brief requiremen
 | 16 | Retries never duplicate money | met | `apps/api/test/idempotency/` | |
 | 17 | Results are kept even if the service fails while processing them | met | [`T15`](test-evidence/20261218T1115-T15-crash-mid-batch-pass.txt), repeated [`T108`](test-evidence/20261219T1951-T108-crash-mid-batch-pass.txt) | Host power loss not tested |
 | 18 | p99 < 300 ms at 1,000 req/s | partial | Quiet developer PC, final code: [1,000 req/s](test-evidence/20261220T1930-T16-reserve-1000rps.md) p99 90.8 ms for 5 min, all thresholds pass; at 1,200 req/s [one run passes](test-evidence/20261220T1925-T16-reserve-1000rps.md) and [one fails](test-evidence/20261220T1919-T16-reserve-1000rps.md) (p99 307.1 ms); [demo host](test-evidence/20261220T0257-T128-bosgame-k6-all-FAIL.txt) (older commit): 1,000 req/s not held | No whole suite has passed: [`hot-event` fails](test-evidence/20261220T1935-T16-hot-event.md) on dropped iterations. The demo host holds about [200 (pass)](test-evidence/20261220T0311-T128-bosgame-rate-idle-pass.txt) to 300 req/s (p99 or drops fail), with k6 on the same 4 cores. The cause of the earlier stalls is not identified. Earlier failures: [run 1](test-evidence/20261220T0228-T127-clean-k6-all-1-FAIL.txt), [run 2](test-evidence/20261220T0237-T127-clean-k6-all-2-FAIL.txt), [1](test-evidence/20261220T0046-T125-k6-all-clean-machine-FAIL.txt), [2](test-evidence/20261219T2255-T125-k6-all-full-rate-FAIL.txt), D167. Not shown through the public URL or on AWS |
-| 19 | Deployed on a platform | met | `https://gannar.sealwise.org`, [redeploy](test-evidence/20261221T0104-T169-redeploy-bosgame-e6ff429-pass.txt) | The deployed commit `4dac5b4` is older than the latest code |
+| 19 | Deployed on a platform | met | `https://gannar.sealwise.org`, [redeploy](test-evidence/20261221T0104-T169-redeploy-bosgame-e6ff429-pass.txt) | The deployed commit is `e6ff429`; later commits (T171 UI fixes, documents) wait for the next redeploy |
 | 20 | Keeps answering if an instance falls | partial | [latest chaos](test-evidence/20261220T1946-T150-chaos-pass.txt) and [an earlier one](test-evidence/20261220T0037-T125-chaos-after-docker-restart-pass.txt) (pass), [an earlier one](test-evidence/20261219T2326-T125-chaos-all-FAIL.txt) (`replica-down` fails), [deployed server failover](test-evidence/20261221T0112-T159-failover-deployed-run4-pass.txt) (no cycle lost; outage while all API replicas or PostgreSQL are down) | T58 open on purpose: good latest runs, not met in every run (D147, D167). Not run on the demo host. One PostgreSQL, one Caddy and one tunnel on the demo host are single points of failure |
 | 21 | Logs explain a concrete rejection and where time goes | met | [`T13`](test-evidence/20261218T1035-T13-observability-pass.txt), `explain.test.ts`, [on the deployed server](test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt) | |
 | 22 | Reviewer traffic against the URL, with restarts | partial | [public traffic](test-evidence/20261221T0106-T169-review-traffic-e6ff429-pass.txt), [100 req/s for 120 s](test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt), [restarts under traffic](test-evidence/20261221T0112-T159-failover-deployed-run4-pass.txt), [T61 100 req/s](test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt) | T61 open: nothing above about 100 req/s through the URL, no source outside the home network. No saved run restarts the public deploy under traffic. A whole restart is visible to clients |
@@ -53,12 +53,12 @@ Written as a strict reviewer who wants to fail us. It reads the brief requiremen
 | Order | Gap | Rubric line at risk (points) | Who |
 |---:|---|---|---|
 | 1 | No public repository and no video (rows 24, 30). Before publishing, the owner decides on [publish check](publish-check.md) P1 and P3-P8 (third-party screenshots and skills without licence text, personal and infrastructure names); no real secret was found. P2, the brief, is decided (D019) | the whole delivery | owner |
-| 2 | Deployed commit behind the code (row 19): a reviewer who compares `/health` with `git log` will not find ten matches, more goals or the new header. Redeploy, then smoke and review traffic, and record the video after it | front (10), all claims | supervisor, with the owner's OK |
+| 2 | Deployed commit `e6ff429` is behind main only by the T171 UI fixes and documents (row 19). Redeploy once more, check, then record the video after it | front (10), all claims | supervisor, with the owner's OK |
 | 3 | The full-rate suite has never passed in one go (`hot-event` drops iterations); 1,200 req/s passed once and failed once; 1,500 req/s fails; the demo host holds about 200 to 300 req/s (older commit); the cause of the stalls is not identified (T143, T150, rows 4, 18). Not tried: load generator on another machine, an expirer that backs off under load | performance (15) | owner (second machine) |
 | 4 | T58: one replica down not reliable; single database (row 20) | performance (15), infrastructure (15), consistency under crashes (25) | accepted unless more hardware |
 | 5 | T61: no load from outside the home network, no saturation point, no restart of the public deploy under traffic (row 22) | performance (15), consistency (25) | owner + supervisor |
 | 6 | No GitHub Actions run until the repository exists (CI workflow present) | code quality (5) | owner |
-| 7 | Risk model: high rollers are flagged in most sessions, a fifth of casual players too, and there is no daily loss limit (row 1). Documented, not fixed (D165) | risk (20) | accepted |
+| 7 | Risk model: high rollers are flagged in most sessions, a fifth of casual players too, ; the daily net loss limit exists since T135 (D171) and is proven on the deployed server (T159). Documented (D165) | risk (20) | accepted |
 | 8 | Two web Lows of the T116 review are open: W1 (wallet answer without `no-store`), W2 (repeated settle tickets); see [security review](security-review.md) | code quality (5), small | lane B |
 | 9 | No single saved full run of the merged T111 + T116 code; public smoke not saved for `4dac5b4` | code quality (5), small | supervisor |
 | 10 | Diagram 1 job label and its SVG (row 25) | infrastructure (15), very small | lane B |
@@ -77,14 +77,16 @@ Scores assume the repository is public and the video is delivered. The web scree
 
 | Line | Score |
 |---|---:|
-| Money consistency (25) | 22 |
-| Risk detection, rules, levels (20) | 17 |
+| Money consistency (25) | 23 |
+| Risk detection, rules, levels (20) | 18 |
 | Infrastructure and diagrams (15) | 12 |
 | Measured performance (15) | 10 |
-| Front, simulator, back office (10) | 7 |
+| Front, simulator, back office (10) | 8 |
 | Judgement, decisions, AI use (10) | 8 |
 | Code quality and tests (5) | 4 |
-| **Total** | **80** |
+| **Total** | **83** |
+
+**2026-12-21 re-judge: 80 became 83.** Money +1: failover on the deployed server with the SQL proof (40 of 40 wallets exact, no bet with two debits, expired holds released) and the daily limit exact at 25,000.00 on the server. Risk +1: the daily net loss limit and the live odds floor (D171, D182) are implemented, reviewed and proven deployed. Front +1: the UI checked on the deployed hosts in en, es, pt with no console error and the findings fixed (T170, T171). Performance stays at 10: `hot-event` still fails `dropped_iterations` in about half of the runs (T157 measured, not adopted, D183) and 1,200 req/s is a coin flip. Infrastructure stays at 12: one host is one failure domain and a killed container does not restart by itself. Still owner-only: public repository and video.
 
 **T151 (figures updated, score not re-judged).** The runs on the final code (T150: 1,000 req/s passes, 1,200 req/s passes once and fails once, `hot-event` fails; 1,500 req/s fails, last run before the final code) replace the figures above; row 4 is partial. The paragraphs below are the history of the score and have not been re-scored.
 
