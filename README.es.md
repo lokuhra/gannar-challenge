@@ -66,7 +66,7 @@ Cómo leer este archivo: cada número enlaza a la ejecución guardada que lo pro
 | Costo mensual en AWS | [`docs/aws-cost.md`](docs/aws-cost.md) |
 | Ejecuciones guardadas de tests, carga y caídas | [`docs/test-evidence/`](docs/test-evidence/), empezar por el [índice de evidencia](docs/test-evidence/INDEX.md) (ejecuciones clave por categoría de la rúbrica, con los fallos incluidos; en inglés) |
 | Criterios de aceptación a tests y ejecuciones | [`docs/ca-traceability.md`](docs/ca-traceability.md) (cada CA de los specs 001-005: test, ejecución guardada, estado honesto; en inglés) |
-| Guion del video de demo | [`docs/video-script.md`](docs/video-script.md) |
+| Video de demo (3:34, narrado en español) | [`docs/video/demo-es.mp4`](docs/video/demo-es.mp4); [guion](docs/video-script.md) |
 
 ## Acceso a la demo
 

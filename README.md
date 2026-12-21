@@ -66,7 +66,7 @@ How to read this file: every number links to the saved run that produced it (`do
 | AWS monthly cost | [`docs/aws-cost.md`](docs/aws-cost.md) |
 | Saved test, load and crash runs | [`docs/test-evidence/`](docs/test-evidence/), start with the [evidence index](docs/test-evidence/INDEX.md) (key runs per rubric category, including the failures) |
 | Acceptance criteria to tests and runs | [`docs/ca-traceability.md`](docs/ca-traceability.md) (every CA of specs 001-005: test, saved run, honest status) |
-| Demo video script | [`docs/video-script.md`](docs/video-script.md) |
+| Demo video (3:34, narrated in Spanish) | [`docs/video/demo-es.mp4`](docs/video/demo-es.mp4); [script](docs/video-script.md) |
 
 ## Demo access
 

@@ -33,7 +33,7 @@ The only current list; the tasks above are history. State: the server runs `85fe
 Owner only (without these there is no delivery):
 1. Check the 3-day deadline against their own clock (the brief is dated 2026-12-17).
 2. Publish-check P1 to P8 (includes the author e-mail in the commits) and the OK to create the public repository and push.
-3. Record the video (`docs/video-script.md`, draft in `docs/video/`).
+3. Done: video recorded (`docs/video/demo-es.mp4`); repository published.
 4. Send the provider key to the reviewers.
 5. Keep the demo host on until the review.
 

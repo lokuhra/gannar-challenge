@@ -53,7 +53,7 @@ Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (no
 | README says what is missing and how to solve it, assumptions | **Met** | "Known limitations", "Assumptions" |
 | Load test and its results | **Met** | `loadtest/` (k6), `docs/test-evidence/` |
 | AI.md: tools, useful prompts, discarded answers, verification | **Met** | `AI.md`, `docs/ai-log.md` |
-| Video up to 5 minutes (bet from the front, simulator, rejection with intact balance, back office explaining risk level) | **Open** | Script and checklist ready (`docs/video-script.md`); the owner records it |
+| Video up to 5 minutes (bet from the front, simulator, rejection with intact balance, back office explaining risk level) | **Met** | `docs/video/demo-es.mp4`, 3:34, narrated by the owner; app scenes recorded on a local stack |
 
 ## Page 5: how it is judged
 
@@ -72,6 +72,6 @@ Approval conditions: a duplicated charge, a negative balance or a broken risk ru
 ## What is left
 
 1. **Publish the repository** (owner's decision on P1 to P8 and explicit OK; no remote exists).
-2. **Record the video** (owner; after the last deploy, with the updated figures in the script).
+2. Done: video recorded (`docs/video/demo-es.mp4`).
 3. **Send the provider key** to the reviewers with the delivery (owner).
 4. Optional: AWS deployment (not required), an unexplained 1,200 req/s edge.
