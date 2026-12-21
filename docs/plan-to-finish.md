@@ -25,3 +25,18 @@ Order: T153 and T154 first (they do not need the PC and carry the two open deliv
 2. Decide P1 to P8 and say yes to creating the public remote and pushing.
 3. Record the video, after the last deploy.
 4. Send the provider key to the reviewers with the delivery.
+
+## Handoff 2026-12-21 (supervisor), to resume in a new session
+
+State: `main` has T171 (UI fixes), T173 (replica warm-up, pool keeps idle connections, lighter request log, Caddy keepalive) merged; the server runs `e6ff429` (not yet T171/T173). Measurements: D183 (T157 not adopted), D184, D186 (T173: 3 of 3 against main 1 of 3). Score in `docs/self-check.md`: 83, estimate 84 with T173 once deployed and re-measured.
+
+In flight: agente 1 does **T173b** (pool TCP keepalive + warm-up error-path test; task file `docs/agent-tasks/T173b-pool-keepalive.md`). Agente 2 is idle.
+
+Next, in order:
+1. When agente 1 reports T173b: merge `loop-a/phase-0` (conflicts in `docs/decisions.md` and `docs/ai-log.md`: keep both sides, `sed -i -E '/^(<<<<<<< .*|=======|>>>>>>> .*)$/d'`, check no marker is left BEFORE `git add`), run the full check (`node scripts/evidence.ts T173b main-merge-check -- "scripts\pnpm.cmd install --frozen-lockfile && scripts\pnpm.cmd -r typecheck && scripts\pnpm.cmd -r lint && scripts\pnpm.cmd -r test"`).
+2. Ask the owner for the OK and redeploy `main` (`node scripts/evidence.ts T175 redeploy-bosgame-<sha> -- "node scripts/deploy-bosgame.ts --server sauron@192.168.1.51 --ref <sha> --public-url https://gannar.sealwise.org"`), then review-traffic, verify-deployed (`--skip-daily` optional), the deployed UI check and the live floor by hand.
+3. Quiet-PC measurement with the generator on BOSGAME: scratchpad script `remote-gen.sh <rate> <duration>` (stack on the PC, k6 on BOSGAME through a reverse ssh tunnel, k6 limited to 3 CPUs). The owner allowed pausing other services on BOSGAME (`docker pause`, never the gannar-challenge project, resume and verify afterwards) only if they show real CPU use. Compare 1,000 and 1,200 req/s against the local runs.
+4. Optional: T156 (CPU limits of the prod compose, throwaway copy on BOSGAME, project gannar-stack, port 18080) and the hot-table fillfactor/autovacuum proposal of T173 (migration: red-first, independent review).
+5. Re-judge `docs/self-check.md` only with new evidence.
+
+Owner only: the 3-day deadline against their own clock, publish-check P1 to P8 (including the author e-mail) and the OK to create the public repository and push, the video (`docs/video-script.md`, draft in `docs/video/`), sending the provider key to the reviewers.
