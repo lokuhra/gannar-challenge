@@ -25,6 +25,8 @@ Also reported by the owner's newer Lighthouse (DevTools, 2026-12-21): network de
 
 ## Each iteration
 
+Keep iterating by yourself without waiting for anyone, at most 20 iterations, until "Done" below is true.
+
 1. Take the worst performance score and find its cause in the report (LCP phases, long tasks, bundle). Do not guess.
 2. One change. Follow `conventions/13` (test first where behaviour changes).
 3. Quick check only: `scripts\pnpm.cmd --filter web typecheck`, `--filter web lint` and the unit tests related to the files touched.
