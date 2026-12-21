@@ -1,0 +1,18 @@
+command:   cd C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/measure && bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/hot.sh
+timestamp: 2026-12-21T02:16:20.958Z
+commit:    532fb85
+exit code: 1
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  FAIL  dropped_iterations  count<=60
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  http_reqs: 59957 (979.4679961054809/s)
+reconciliation after: OK (clean: true); saved 20261221T0215-T16-hot-event.md
+
+SOME SCENARIOS FAILED
+time="2026-12-21T02:16:17Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"

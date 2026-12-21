@@ -1,0 +1,17 @@
+command:   cd C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/m157 && bash C:/Users/leand/AppData/Local/Temp/claude/s/656353769267/scratchpad/hot.sh
+timestamp: 2026-12-21T02:17:45.698Z
+commit:    532fb85
+exit code: 0
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+
+== hot-event: rate 1000 req/s, 1m; reconciliation before: OK
+k6 summary: hot-event
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  http_req_failed  rate==0
+  PASS  server_errors  count==0
+  PASS  dropped_iterations  count<=60
+  http_reqs: 59967 (979.3439255709199/s)
+reconciliation after: OK (clean: true); saved 20261221T0216-T16-hot-event.md
+
+ALL SCENARIOS PASSED
