@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { RuleSet } from 'contracts';
 import { describe, expect, it } from 'vitest';
 import { baselineKeepingActive } from '../../src/demo/baseline-rules';
@@ -133,10 +134,7 @@ describe('baselineKeepingActive live odds floor', () => {
 // T164d: the ops script writes the floor literally; it must not drift from the constant.
 describe('live-min-odds.sql', () => {
   it('writes and compares only the policy floor LIVE_ODDS_POLICY_FLOOR', () => {
-    const script = readFileSync(
-      new URL('../../db/ops/live-min-odds.sql', import.meta.url),
-      'utf8',
-    );
+    const script = readFileSync(path.join(__dirname, '../../db/ops/live-min-odds.sql'), 'utf8');
     const code = script
       .replace(/--.*$/gm, '')
       // The audit reason is prose.
