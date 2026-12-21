@@ -1,0 +1,54 @@
+command:   node scripts/failover-deployed.ts --url https://gannar.sealwise.org --server sauron@192.168.1.51 --rate 20 --players 40
+timestamp: 2026-12-20T23:52:54.074Z
+commit:    17d004a
+exit code: 1
+------------------------------------------------------------
+failover-deployed fo-mxwi22td: https://gannar.sealwise.org, 20 cycles/s, 40 players
+PASS  create the probe players: HTTP 201
+
+## kill one API replica (t=15s)
+INFO  /health answers again after 18 ms
+FAIL  kill one API replica: project containers up again: gannar-challenge-proxy-1 Up 39 minutes (healthy) | gannar-challenge-web-2-1 Up 39 minutes (healthy) | gannar-challenge-web-1-1 Up 39 minutes (healthy) | gannar-challenge-api-1-1 Up 39 minutes (healthy) | gannar-challenge-api-3-1 Up 39 minutes (healthy) | gannar-challenge-api-2-1 Exited (137) 25 seconds ago | gannar-challenge-migrate-1 Exited (0) 39 minutes ago | gannar-challenge-postgres-1 Up 2 days (healthy)
+INFO  in the phase: 448 cycles, 0 repeated requests, 27s
+
+## kill one web replica (t=42s)
+INFO  /health answers again after 33 ms
+FAIL  kill one web replica: project containers up again: gannar-challenge-proxy-1 Up 39 minutes (healthy) | gannar-challenge-web-2-1 Up 39 minutes (healthy) | gannar-challenge-web-1-1 Exited (137) 25 seconds ago | gannar-challenge-api-1-1 Up 39 minutes (healthy) | gannar-challenge-api-3-1 Up 39 minutes (healthy) | gannar-challenge-api-2-1 Exited (137) 51 seconds ago | gannar-challenge-migrate-1 Exited (0) 39 minutes ago | gannar-challenge-postgres-1 Up 2 days (healthy)
+INFO  in the phase: 443 cycles, 0 repeated requests, 26s
+
+## kill one cloudflared connector (t=68s)
+INFO  /health answers again after 3542 ms
+FAIL  kill one cloudflared connector: project containers up again: gannar-challenge-proxy-1 Up 40 minutes (healthy) | gannar-challenge-web-2-1 Up 40 minutes (healthy) | gannar-challenge-web-1-1 Exited (137) 55 seconds ago | gannar-challenge-api-1-1 Up 40 minutes (healthy) | gannar-challenge-api-3-1 Up 40 minutes (healthy) | gannar-challenge-api-2-1 Exited (137) About a minute ago | gannar-challenge-migrate-1 Exited (0) 40 minutes ago | gannar-challenge-cloudflared-1-1 Exited (137) 29 seconds ago | gannar-challenge-postgres-1 Up 2 days (healthy)
+INFO  in the phase: 504 cycles, 79 repeated requests, 30s
+
+## kill every API replica at once (t=98s)
+Error response from daemon: cannot kill container: gannar-challenge-api-2-1: container 34fedcf3659e390fabbbd24e292f9474f04a358907534ce0e301a6dfc4ff5679 is not running
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: ssh sauron@192.168.1.51 docker kill gannar-challenge-api-1-1 gannar-challenge-api-3-1 gannar-challenge-api-2-1
+Error response from daemon: cannot kill container: gannar-challenge-api-2-1: container 34fedcf3659e390fabbbd24e292f9474f04a358907534ce0e301a6dfc4ff5679 is not running
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:942:11)
+    at execFileSync (node:child_process:978:15)
+    at remote (file:///D:/dev/gannar%20-%20prueba%20tecnica/scripts/failover-deployed.ts:39:10)
+    at file:///D:/dev/gannar%20-%20prueba%20tecnica/scripts/failover-deployed.ts:155:5
+    at phase (file:///D:/dev/gannar%20-%20prueba%20tecnica/scripts/failover-deployed.ts:131:3)
+    at main (file:///D:/dev/gannar%20-%20prueba%20tecnica/scripts/failover-deployed.ts:154:9)
+    at async file:///D:/dev/gannar%20-%20prueba%20tecnica/scripts/failover-deployed.ts:181:1 {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    'gannar-challenge-api-1-1\ngannar-challenge-api-3-1\n',
+    'Error response from daemon: cannot kill container: gannar-challenge-api-2-1: container 34fedcf3659e390fabbbd24e292f9474f04a358907534ce0e301a6dfc4ff5679 is not running\n'
+  ],
+  pid: 42548,
+  stdout: 'gannar-challenge-api-1-1\ngannar-challenge-api-3-1\n',
+  stderr: 'Error response from daemon: cannot kill container: gannar-challenge-api-2-1: container 34fedcf3659e390fabbbd24e292f9474f04a358907534ce0e301a6dfc4ff5679 is not running\n'
+}
+
+Node.js v24.19.0

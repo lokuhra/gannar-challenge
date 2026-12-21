@@ -1,0 +1,83 @@
+# T159 failover on the deployed server (https://gannar.sealwise.org, afd5ab5), run 4: ALL HOLD
+command: node scripts/failover-deployed.ts --url https://gannar.sealwise.org --server <host> --rate 20 --players 40
+
+failover-deployed fo-mxwjfkjx: https://gannar.sealwise.org, 20 cycles/s, 40 players
+PASS  create the probe players: HTTP 201
+TICK  t=10s cycles=182 accepted=182 retries=0 inflight=2
+
+## kill one API replica (t=15s)
+INFO  /health answers again after 16 ms
+TICK  t=20s cycles=344 accepted=344 retries=0 inflight=1
+TICK  t=30s cycles=528 accepted=528 retries=0 inflight=1
+TICK  t=40s cycles=716 accepted=716 retries=0 inflight=1
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-api-2-1
+TICK  t=50s cycles=887 accepted=887 retries=0 inflight=1
+PASS  kill one API replica: every container of the project is up again: all up
+INFO  in the phase: 699 cycles, 0 repeated requests, 40s
+
+## kill one web replica (t=55s)
+INFO  /health answers again after 20 ms
+TICK  t=60s cycles=1055 accepted=1055 retries=0 inflight=1
+TICK  t=70s cycles=1243 accepted=1243 retries=0 inflight=1
+TICK  t=80s cycles=1424 accepted=1424 retries=0 inflight=2
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-web-1-1
+TICK  t=90s cycles=1590 accepted=1590 retries=0 inflight=2
+PASS  kill one web replica: every container of the project is up again: all up
+INFO  in the phase: 700 cycles, 0 repeated requests, 40s
+
+## kill one cloudflared connector (t=95s)
+TICK  t=100s cycles=1712 accepted=1712 retries=0 inflight=75
+INFO  /health answers again after 5420 ms
+TICK  t=110s cycles=1943 accepted=1943 retries=81 inflight=1
+TICK  t=120s cycles=2134 accepted=2134 retries=81 inflight=1
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-cloudflared-1-1
+TICK  t=130s cycles=2308 accepted=2308 retries=81 inflight=1
+PASS  kill one cloudflared connector: every container of the project is up again: all up
+INFO  in the phase: 811 cycles, 81 repeated requests, 45s
+
+## kill every API replica at once (t=140s)
+TICK  t=141s cycles=2484 accepted=2484 retries=81 inflight=2
+TICK  t=151s cycles=2484 accepted=2484 retries=83 inflight=187
+TICK  t=161s cycles=2484 accepted=2484 retries=83 inflight=300
+TICK  t=171s cycles=2484 accepted=2484 retries=83 inflight=300
+TICK  t=181s cycles=2484 accepted=2484 retries=83 inflight=300
+TICK  t=191s cycles=2484 accepted=2484 retries=113 inflight=300
+TICK  t=201s cycles=2484 accepted=2484 retries=302 inflight=300
+INFO  /health answers again after more than 60 s
+TICK  t=211s cycles=2484 accepted=2484 retries=383 inflight=300
+TICK  t=221s cycles=2484 accepted=2484 retries=383 inflight=300
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-api-1-1 gannar-challenge-api-3-1 gannar-challenge-api-2-1
+TICK  t=231s cycles=2484 accepted=2484 retries=383 inflight=300
+TICK  t=241s cycles=2856 accepted=2856 retries=383 inflight=2
+PASS  kill every API replica at once: every container of the project is up again: all up
+INFO  in the phase: 410 cycles, 302 repeated requests, 103s
+
+## SIGKILL PostgreSQL (t=243s)
+INFO  /health answers again after 29 ms
+TICK  t=251s cycles=2894 accepted=2894 retries=383 inflight=125
+TICK  t=261s cycles=2894 accepted=2894 retries=383 inflight=300
+TICK  t=271s cycles=2894 accepted=2894 retries=383 inflight=300
+TICK  t=281s cycles=2894 accepted=2894 retries=383 inflight=300
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-postgres-1
+TICK  t=291s cycles=2894 accepted=2894 retries=390 inflight=300
+TICK  t=301s cycles=3203 accepted=3203 retries=442 inflight=129
+PASS  SIGKILL PostgreSQL: every container of the project is up again: all up
+INFO  in the phase: 309 cycles, 59 repeated requests, 62s
+
+## restart every container of the project (t=306s)
+TICK  t=321s cycles=3203 accepted=3203 retries=442 inflight=205
+INFO  /health answers again after 154 ms
+TICK  t=331s cycles=3527 accepted=3527 retries=442 inflight=1
+TICK  t=341s cycles=3716 accepted=3716 retries=442 inflight=1
+TICK  t=351s cycles=3902 accepted=3902 retries=442 inflight=2
+TICK  t=361s cycles=4090 accepted=4090 retries=442 inflight=2
+PASS  restart every container of the project: every container of the project is up again: all up
+INFO  in the phase: 889 cycles, 0 repeated requests, 56s
+
+## Result (t=362s)
+INFO  4092 cycles, 4092 accepted, 0 rejected, 0 expired before the debit, 442 repeated requests, slowest 95912 ms
+INFO  requests over 1 s (second, ms): [{"at":16,"ms":1178},{"at":16,"ms":1178},{"at":56,"ms":1150},{"at":82,"ms":1205},{"at":82,"ms":1201},{"at":96,"ms":1142},{"at":96,"ms":1127},{"at":101,"ms":3803},{"at":101,"ms":5393},{"at":101,"ms":1118},{"at":101,"ms":4069},{"at":101,"ms":2831},{"at":101,"ms":5225},{"at":101,"ms":2269},{"at":101,"ms":1782},{"at":101,"ms":4815},{"at":101,"ms":1997},{"at":101,"ms":2666},{"at":101,"ms":5282},{"at":101,"ms":2908},{"at":101,"ms":4488},{"at":101,"ms":4521},{"at":
+PASS  every wallet equals opening minus the accepted stakes, nothing held: 40 of 40
+PASS  no cycle was lost: 0 failed cycles
+
+ALL HOLD

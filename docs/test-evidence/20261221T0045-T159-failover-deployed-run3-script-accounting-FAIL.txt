@@ -1,0 +1,130 @@
+# T159 failover on the deployed server, run 3 (script accounting wrong, server right)
+
+Server truth afterwards (read-only SELECT on the production DB, own probe players P-fo-mxwj62a1-*):
+- bets: 3728 SETTLED (stake 1.00 each, 372,800 cents), 144 EXPIRED (14,400 cents given back), 0 still RESERVED
+- ledger: HOLD 3872 = 3872 distinct bets, DEBIT 3728 = 3728 distinct bets (no bet debited twice), RELEASE 144
+- 40 of 40 wallets equal opening minus settled stakes; no negative balance or held anywhere; no reserve has two DEBIT rows in the whole ledger
+- the 144 expired bets are holds whose debit could not arrive within the 120 s hold TTL during the outage of all API replicas and PostgreSQL: the money was released, never charged. The script counted them as charged, hence the FAIL lines below.
+
+----- script output -----
+failover-deployed fo-mxwj62a1: https://gannar.sealwise.org, 20 cycles/s, 40 players
+PASS  create the probe players: HTTP 201
+TICK  t=10s cycles=181 accepted=181 retries=0 inflight=1
+
+## kill one API replica (t=15s)
+INFO  /health answers again after 268 ms
+TICK  t=20s cycles=345 accepted=345 retries=0 inflight=1
+TICK  t=30s cycles=531 accepted=531 retries=0 inflight=1
+TICK  t=40s cycles=715 accepted=715 retries=0 inflight=2
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-api-2-1
+TICK  t=50s cycles=879 accepted=879 retries=0 inflight=2
+PASS  kill one API replica: every container of the project is up again: all up
+INFO  in the phase: 698 cycles, 0 repeated requests, 40s
+
+## kill one web replica (t=55s)
+INFO  /health answers again after 16 ms
+TICK  t=60s cycles=1042 accepted=1042 retries=0 inflight=2
+TICK  t=70s cycles=1225 accepted=1225 retries=0 inflight=2
+TICK  t=80s cycles=1408 accepted=1408 retries=0 inflight=2
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-web-1-1
+TICK  t=90s cycles=1577 accepted=1577 retries=0 inflight=2
+PASS  kill one web replica: every container of the project is up again: all up
+INFO  in the phase: 690 cycles, 0 repeated requests, 40s
+
+## kill one cloudflared connector (t=95s)
+INFO  /health answers again after 15 ms
+TICK  t=100s cycles=1699 accepted=1699 retries=0 inflight=71
+TICK  t=110s cycles=1923 accepted=1923 retries=82 inflight=2
+TICK  t=120s cycles=2106 accepted=2106 retries=82 inflight=1
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-cloudflared-1-1
+TICK  t=130s cycles=2269 accepted=2269 retries=82 inflight=2
+PASS  kill one cloudflared connector: every container of the project is up again: all up
+INFO  in the phase: 687 cycles, 82 repeated requests, 40s
+
+## kill every API replica at once (t=135s)
+TICK  t=140s cycles=2346 accepted=2346 retries=82 inflight=83
+TICK  t=150s cycles=2346 accepted=2346 retries=84 inflight=261
+TICK  t=160s cycles=2346 accepted=2346 retries=84 inflight=442
+TICK  t=170s cycles=2346 accepted=2346 retries=84 inflight=626
+TICK  t=180s cycles=2346 accepted=2346 retries=84 inflight=810
+TICK  t=190s cycles=2346 accepted=2346 retries=197 inflight=993
+INFO  /health answers again after more than 60 s
+TICK  t=200s cycles=2346 accepted=2346 retries=376 inflight=1175
+TICK  t=210s cycles=2346 accepted=2346 retries=558 inflight=1359
+TICK  t=220s cycles=2346 accepted=2346 retries=741 inflight=1542
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-api-1-1 gannar-challenge-api-3-1 gannar-challenge-api-2-1
+TICK  t=230s cycles=2356 accepted=2356 retries=954 inflight=1693
+PASS  kill every API replica at once: every container of the project is up again: all up
+INFO  in the phase: 1028 cycles, 948 repeated requests, 103s
+
+## SIGKILL PostgreSQL (t=238s)
+TICK  t=240s cycles=3373 accepted=3146 retries=1030 inflight=1612
+TICK  t=250s cycles=3373 accepted=3146 retries=1205 inflight=1792
+INFO  /health answers again after 14361 ms
+TICK  t=260s cycles=3373 accepted=3146 retries=1360 inflight=1970
+TICK  t=270s cycles=3373 accepted=3146 retries=1472 inflight=2149
+TICK  t=280s cycles=3373 accepted=3146 retries=1830 inflight=2330
+TICK  t=290s cycles=3373 accepted=3146 retries=2711 inflight=2512
+INFO  stayed down after the kill (manual stop, no automatic restart): gannar-challenge-postgres-1
+TICK  t=300s cycles=3373 accepted=3146 retries=3045 inflight=2662
+TICK  t=310s cycles=4533 accepted=3336 retries=3314 inflight=1805
+FAIL  SIGKILL PostgreSQL: every container of the project is up again: gannar-challenge-proxy-1|Up 27 minutes (unhealthy)
+INFO  in the phase: 1160 cycles, 2286 repeated requests, 77s
+
+## restart every container of the project (t=315s)
+TICK  t=339s cycles=4533 accepted=3336 retries=3364 inflight=1885
+INFO  /health answers again after 4704 ms
+TICK  t=349s cycles=4909 accepted=3516 retries=3391 inflight=1294
+TICK  t=359s cycles=5587 accepted=3542 retries=3450 inflight=290
+TICK  t=369s cycles=5721 accepted=3655 retries=3469 inflight=391
+TICK  t=379s cycles=5924 accepted=3702 retries=3469 inflight=330
+PASS  restart every container of the project: every container of the project is up again: all up
+INFO  in the phase: 1641 cycles, 153 repeated requests, 69s
+TICK  t=389s cycles=6174 accepted=3862 retries=3469 inflight=69
+
+## Result (t=393s)
+INFO  6184 cycles, 3872 accepted, 2312 rejected, 3469 repeated requests, slowest 230893 ms
+INFO  requests over 1 s (second, ms): [{"at":42,"ms":1182},{"at":42,"ms":1171},{"at":56,"ms":1141},{"at":96,"ms":1215},{"at":101,"ms":4209},{"at":101,"ms":5153},{"at":101,"ms":3540},{"at":101,"ms":1326},{"at":101,"ms":3871},{"at":101,"ms":2691},{"at":101,"ms":5005},{"at":101,"ms":5494},{"at":101,"ms":2902},{"at":101,"ms":2646},{"at":101,"ms":2995},{"at":101,"ms":3584},{"at":101,"ms":2112},{"at":10
+FAIL  P-fo-mxwj62a1-0: wallet {"total":90700,"held":0,"available":90700} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-1: wallet {"total":90400,"held":0,"available":90400} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-2: wallet {"total":91000,"held":0,"available":91000} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-3: wallet {"total":90700,"held":0,"available":90700} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-4: wallet {"total":91000,"held":0,"available":91000} expected total 902.00 held 0.00
+FAIL  P-fo-mxwj62a1-5: wallet {"total":90600,"held":0,"available":90600} expected total 901.00 held 0.00
+FAIL  P-fo-mxwj62a1-6: wallet {"total":90800,"held":0,"available":90800} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-7: wallet {"total":90800,"held":0,"available":90800} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-8: wallet {"total":90600,"held":0,"available":90600} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-9: wallet {"total":90600,"held":0,"available":90600} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-10: wallet {"total":90700,"held":0,"available":90700} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-11: wallet {"total":90800,"held":0,"available":90800} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-12: wallet {"total":90700,"held":0,"available":90700} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-13: wallet {"total":90600,"held":0,"available":90600} expected total 902.00 held 0.00
+FAIL  P-fo-mxwj62a1-14: wallet {"total":90900,"held":0,"available":90900} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-15: wallet {"total":90200,"held":0,"available":90200} expected total 897.00 held 0.00
+FAIL  P-fo-mxwj62a1-16: wallet {"total":90600,"held":0,"available":90600} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-17: wallet {"total":90600,"held":0,"available":90600} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-18: wallet {"total":90700,"held":0,"available":90700} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-19: wallet {"total":89800,"held":0,"available":89800} expected total 897.00 held 0.00
+FAIL  P-fo-mxwj62a1-20: wallet {"total":90600,"held":0,"available":90600} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-21: wallet {"total":90500,"held":0,"available":90500} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-22: wallet {"total":89800,"held":0,"available":89800} expected total 896.00 held 0.00
+FAIL  P-fo-mxwj62a1-23: wallet {"total":90800,"held":0,"available":90800} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-24: wallet {"total":90900,"held":0,"available":90900} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-25: wallet {"total":90700,"held":0,"available":90700} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-26: wallet {"total":90800,"held":0,"available":90800} expected total 906.00 held 0.00
+FAIL  P-fo-mxwj62a1-27: wallet {"total":90900,"held":0,"available":90900} expected total 906.00 held 0.00
+FAIL  P-fo-mxwj62a1-28: wallet {"total":90800,"held":0,"available":90800} expected total 906.00 held 0.00
+FAIL  P-fo-mxwj62a1-29: wallet {"total":91100,"held":0,"available":91100} expected total 906.00 held 0.00
+FAIL  P-fo-mxwj62a1-31: wallet {"total":91200,"held":0,"available":91200} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-32: wallet {"total":90200,"held":0,"available":90200} expected total 898.00 held 0.00
+FAIL  P-fo-mxwj62a1-33: wallet {"total":90200,"held":0,"available":90200} expected total 898.00 held 0.00
+FAIL  P-fo-mxwj62a1-34: wallet {"total":91100,"held":0,"available":91100} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-35: wallet {"total":91000,"held":0,"available":91000} expected total 903.00 held 0.00
+FAIL  P-fo-mxwj62a1-36: wallet {"total":90900,"held":0,"available":90900} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-37: wallet {"total":90800,"held":0,"available":90800} expected total 904.00 held 0.00
+FAIL  P-fo-mxwj62a1-38: wallet {"total":90800,"held":0,"available":90800} expected total 905.00 held 0.00
+FAIL  P-fo-mxwj62a1-39: wallet {"total":90700,"held":0,"available":90700} expected total 905.00 held 0.00
+FAIL  every wallet equals opening minus the accepted stakes, nothing held: 1 of 40
+FAIL  no cycle was lost: 2 failed cycles
+
+3 FAILED
