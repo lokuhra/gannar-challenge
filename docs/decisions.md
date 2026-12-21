@@ -1177,3 +1177,9 @@ At 1,200 req/s for 5 minutes, the code with T147 and T148 answered some requests
 **Context.** The owner records the 5-minute video; a silent draft with the app scenes (2 to 5 of `docs/video-script.md`) helps the narrator and proves the path.
 **Decision.** `apps/web/e2e/video/record.ts` (`pnpm --filter web video`) records one 1280x720 webm per language on the local stack, with deliberate pauses, a visible pointer dot and a cue sheet; it refuses `sealwise.org` URLs (the public demo accounts must not bet from tests). Texts come from the message catalogs, so `--locale=es` needs no second list. The simulator runs 15 s (scene budget 35 s). A scene over its budget fails the run. The takes are committed (each under 20 MB); regenerate with the commands in the script.
 **Discarded.** Recording the public demo (shared accounts); one video per context for the front and the back office (two files to join); a list of Spanish strings in the script (it drifts from the catalogs).
+
+## D952 - An anonymous `GET /api/player/me` answers 200, not 401 (2026-12-20, T168, lane B)
+
+- **Decision.** Without a live session (no cookie, forged, expired, revoked, unknown player) the BFF route answers 200 `{ "authenticated": false }` with `cache-control: no-store`. The signed-in body is unchanged (no `authenticated: true`: the client tells them apart by `username`). An unreachable API still answers 502. Cookies and tokens behave as before, and every other session route still answers 401. Replaces the "left as is" note of the T167 check.
+- **Reason.** Chrome prints every 401 as a red console error, on each page load of a visitor, and reviewers open the dev tools.
+- **Discarded.** Not asking when there is no session (the cookie is HttpOnly, so the page would need a second, readable cookie to keep in step); 204 (an empty body says less and needs its own parsing branch).

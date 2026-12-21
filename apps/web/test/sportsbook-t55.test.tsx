@@ -59,13 +59,14 @@ function renderIn(locale: Locale, ui: ReactElement): void {
 function stubSession(signedIn: boolean): void {
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) =>
-      Promise.resolve(
-        url === '/api/player/me' && signedIn
-          ? Response.json({ username: 'player1', balance })
-          : Response.json({ code: 'UNAUTHORIZED', message: 'x', requestId: 'r' }, { status: 401 }),
-      ),
-    ),
+    vi.fn((url: string) => {
+      if (url !== '/api/player/me') {
+        const refusal = { code: 'UNAUTHORIZED', message: 'x', requestId: 'r' };
+        return Promise.resolve(Response.json(refusal, { status: 401 }));
+      }
+      const me = signedIn ? { username: 'player1', balance } : { authenticated: false };
+      return Promise.resolve(Response.json(me));
+    }),
   );
 }
 

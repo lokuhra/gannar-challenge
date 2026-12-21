@@ -166,11 +166,15 @@ async function login(request: Request, deps: PlayerDeps): Promise<Response> {
   }
 }
 
-/** `GET /api/player/me`: the signed-in player and balance, or 401. */
+/**
+ * `GET /api/player/me`: the signed-in player and balance, or `{ authenticated: false }` for a visitor. A visitor
+ * asking who they are is not an error, and browsers print every 401 in the console (D952). Every other session
+ * route still answers 401.
+ */
 export async function handleMe(request: Request, deps: PlayerDeps): Promise<Response> {
   try {
     const playerId = await authenticate(request, deps);
-    if (playerId === null) return noSession();
+    if (playerId === null) return noStore(Response.json({ authenticated: false }));
     const balance = await clientOf(deps).get(
       `/v1/demo/players/${playerId}/wallet`,
       BalanceSchema,

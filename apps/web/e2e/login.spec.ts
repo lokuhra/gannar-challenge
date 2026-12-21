@@ -47,7 +47,7 @@ test('the login page has no accessibility violations and lists the demo accounts
 
 test('a request without a session cannot bet or read a wallet', async ({ app }) => {
   expect((await app.request.get('/api/demo/wallet')).status()).toBe(401);
-  expect((await app.request.get('/api/player/me')).status()).toBe(401);
+  expect(await (await app.request.get('/api/player/me')).json()).toEqual({ authenticated: false });
   const bet = await app.request.post('/api/wallet/bet', {
     data: {
       matchId: 'LM-01',

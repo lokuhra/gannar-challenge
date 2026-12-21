@@ -936,3 +936,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** fall back to the baseline value on a non-odds string; a test reading the SQL file; live = base when there is no live value and base is above 1.05.
 - **Discarded:** raising an existing explicit live value to `base` (not asked; it is an operator's choice). The pin test passed on its first run, it only guards drift.
 - **Verified:** red `*-T164d-unit-red2-FAIL.txt` (`unit-red` also had a mistake in the test setup) and `*-T164d-verify-ops-red-FAIL.txt`, green `*-T164d-unit-green-pass.txt`, `*-T164d-verify-ops-green-pass.txt`, full check `*-T164d-full3-pass.txt` on the committed tree (`full` and `full2` failed on a typecheck and a lint error, fixed).
+## T168 - No console error for a visitor (2026-12-20, lane B)
+
+- **Asked:** `GET /api/player/me` answers 200 for a visitor, red first, plus a test that home, match and back office login load with no failed request and no console error in en, es and pt.
+- **Kept:** 200 `{ "authenticated": false }`, signed-in body unchanged (D952); `e2e/console-clean.spec.ts`. The back office login was already clean.
+- **Discarded:** `authenticated: true` on the signed-in body (the client does not need it); a second readable cookie to skip the request.
+- **Verified:** `docs/test-evidence/*T168-*` (red unit and e2e runs; full check, build, full e2e and quality gate green). Not checked against production.

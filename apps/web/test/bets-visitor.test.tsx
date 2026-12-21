@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/bets' }));
 function renderAsVisitor(locale: Locale): void {
   vi.stubGlobal(
     'fetch',
-    vi.fn(() => Promise.resolve(new Response(null, { status: 401 }))),
+    vi.fn(() => Promise.resolve(Response.json({ authenticated: false }))),
   );
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
