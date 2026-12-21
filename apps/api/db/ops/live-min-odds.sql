@@ -1,0 +1,29 @@
+-- Operations script (T164, D182): closes a near-certain side of a live match at the reserve.
+-- Run it as the owner role, once per environment, after the migrations:
+--   psql "$OWNER_DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/api/db/ops/live-min-odds.sql
+-- It publishes the active rules with limits.minOdds.live = 1.05 as a new audited version (the same
+-- insert + audit pair the back office writes, diff in the contract format {path, before, after}).
+-- It does nothing when the live floor is already 1.05 or higher, so a rule edited from the back
+-- office is never lowered. It is a script and not a migration for the reason of D142: a migration
+-- that publishes a version would take the next number from every environment and test database.
+
+DO $$
+DECLARE
+  v_from    integer;
+  v_rules   jsonb;
+  v_current text;
+  v_reason  constant text := 'T164: live floor 1.05 closes a near-certain side (D182)';
+BEGIN
+  SELECT version, rules INTO v_from, v_rules FROM active_rule_set;
+  v_current := v_rules -> 'limits' -> 'minOdds' ->> 'live';
+  IF v_current IS NOT NULL AND v_current::numeric >= 1.05 THEN
+    RETURN;
+  END IF;
+  INSERT INTO rule_sets (version, rules, published_by, reason)
+  VALUES (v_from + 1, jsonb_set(v_rules, '{limits,minOdds,live}', '"1.05"'), 'system', v_reason);
+  INSERT INTO rule_audit (kind, actor, reason, from_version, to_version, diff)
+  VALUES ('RULESET_PUBLISHED', 'system', v_reason, v_from, v_from + 1,
+          jsonb_build_array(jsonb_build_object('path', 'limits.minOdds.live',
+                                               'before', to_jsonb(v_current), 'after', '1.05'::text)));
+END;
+$$;

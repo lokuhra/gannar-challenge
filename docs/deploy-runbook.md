@@ -27,7 +27,9 @@ hand, it may lack step 0. Inside `deploy.sh`, in order:
    start through `depends_on`, then web, proxy, backup, tunnel.
 8. Event liability sharding to K = 8 (`apps/api/db/ops/shard-event-liability.sql`): idempotent, a no-op once K >= 8.
    It runs after the new replicas are up; if it fails the deploy goes on with a warning.
-9. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
+9. Live odds floor 1.05 (`apps/api/db/ops/live-min-odds.sql`, D182): idempotent, a no-op once `limits.minOdds.live` is 1.05 or more.
+   Run it by hand after the deploy (the deploy script does not call it yet).
+10. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
 10. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
 
 If step 6 or 7 fails, the script reads `pgmigrations` again (D162). No new migration: it starts `api-1..3` (after a failed

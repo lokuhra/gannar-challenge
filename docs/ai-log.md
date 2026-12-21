@@ -889,3 +889,9 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Kept: both 1,200 req/s runs side by side; 1,500 req/s labelled as not re-run on the final code (last runs before D179); self-check row 4 back to partial.
 - Discarded: keeping the earlier 1,200 pass as the headline figure.
 - Verified: figures read from `*-T150-*` and `*-T16-*.md`; `*-T151-lint-*.txt`, `*-T151-test-*.txt`.
+
+## T164: live odds floor (2026-12-20)
+- Asked: refuse a near-certain live side in the backend, not only hide it in the front.
+- Kept: rule value `limits.minOdds.live = 1.05` (D182) published by an ops script like D142; `closed: true` flag on demo selections.
+- Discarded: a migration that publishes a rule-set version (clashes with version numbers of other databases and tests); a front-only check.
+- Verified: red then green runs `*-T164-closed-market-*`, `*-T164-closed-selection-*`; full check `*-T164-full-*`.
