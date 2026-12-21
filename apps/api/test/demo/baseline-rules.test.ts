@@ -55,9 +55,11 @@ describe('baselineKeepingActive', () => {
     const target = baselineKeepingActive(ruleSetV1(), tampered);
     expect(target).toEqual({ ...ruleSetV1(), eventLiabilityShards: 8 });
   });
+});
 
-  // T164b (D182): the live odds floor is published by an ops script, not by the baseline, so the
-  // hourly reset keeps it, up to the policy floor, at any K.
+// T164b (D182): the live odds floor is published by an ops script, not by the baseline, so the
+// hourly reset keeps it, up to the policy floor, at any K.
+describe('baselineKeepingActive live odds floor', () => {
   it.each([1, 8])('at K = %i keeps a live floor above the baseline one', (shards) => {
     const tampered = active(shards, { minOdds: { base: '1.01', live: '1.05' } });
     const target = baselineKeepingActive(ruleSetV1(), tampered);

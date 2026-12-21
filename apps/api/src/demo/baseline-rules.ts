@@ -28,9 +28,7 @@ function keepHigherEventCap(baseline: LimitValue, active: LimitValue): LimitValu
 function keepPolicyLiveFloor(baseline: LimitValue, active: LimitValue): LimitValue {
   const activeLive = active.live ?? active.base;
   const capped =
-    parseOdds(activeLive) > parseOdds(LIVE_ODDS_POLICY_FLOOR)
-      ? LIVE_ODDS_POLICY_FLOOR
-      : activeLive;
+    parseOdds(activeLive) > parseOdds(LIVE_ODDS_POLICY_FLOOR) ? LIVE_ODDS_POLICY_FLOOR : activeLive;
   return parseOdds(capped) > parseOdds(baseline.live ?? baseline.base)
     ? { base: baseline.base, live: capped }
     : baseline;
