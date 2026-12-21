@@ -1,6 +1,6 @@
 # The brief, line by line (2026-12-20)
 
-Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (not part of the public copy; 5 pages, text extracted with pdftotext). Status: **Met** (with evidence), **Partly**, **Open** (not done). Figures come from `docs/test-evidence/`; deployed commit `e6ff429`. Runs against the deployed server are summarised in `docs/deployed-verification.md`; "`T169-verify`" below is `docs/test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt`, "`T169-traffic`" is `20261221T0106-T169-review-traffic-e6ff429-pass.txt` and "`T159-failover`" is `20261221T0112-T159-failover-deployed-run4-pass.txt` (made on `afd5ab5`, before the last redeploy).
+Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (not part of the public copy; 5 pages, text extracted with pdftotext). Status: **Met** (with evidence), **Partly**, **Open** (not done). Figures come from `docs/test-evidence/`; deployed commit `e6ff429`. Runs against the deployed server are summarised in `docs/deployed-verification.md`; "`T169-verify`" below is `docs/test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt`, "`T169-traffic`" is `20261221T0106-T169-review-traffic-e6ff429-pass.txt` and "`T159-failover`" is `20261221T0037-T159-failover-deployed-run4-pass.txt` (made on `afd5ab5`, before the last redeploy).
 
 ## Page 1: deadline and delivery
 
