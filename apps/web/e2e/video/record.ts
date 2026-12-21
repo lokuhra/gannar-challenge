@@ -11,6 +11,7 @@
  *   --locale=          en (default) or es; the UI language of the take
  *   --player=          demo account (default player1)
  *   --player-password= default player-demo
+ *   --pace=            multiplies every pause and scene budget, default 1 (1.8 leaves room for a voice-over)
  *   --sim-seconds=     simulator duration, default 15 (the scene budget is 35 s; the script's 30 s run is cut in editing)
  *   --map-host=        name=target: resolve a name to another host (cookies are Secure, see conventions/09 and T82)
  *   --out-dir=         default <repo>/docs/video: writes draft-<locale>.webm and draft-<locale>.cues.md
@@ -49,6 +50,8 @@ const SIM_SECONDS = Number(setting('sim-seconds', 'SIM_SECONDS', '15'));
 const ROOT = path.resolve(import.meta.dirname, '../../../..');
 const OUT_DIR = setting('out-dir', 'OUT_DIR', path.join(ROOT, 'docs/video'));
 const MAP_HOST = setting('map-host', 'MAP_HOST', '');
+/** Stretches every narration pause (and the scene budgets with them), for a take to be voiced over. */
+const PACE = Number(setting('pace', 'PACE', '1'));
 
 // The UI texts come from the message catalogs, so the Spanish take needs no second list of strings.
 type Json = { [key: string]: Json | string };
@@ -137,7 +140,7 @@ const CURSOR_SCRIPT = `
 
 /** The deliberate pause: this is the time the narrator talks. */
 async function hold(page: Page, seconds: number): Promise<void> {
-  await page.waitForTimeout(seconds * 1000);
+  await page.waitForTimeout(seconds * PACE * 1000);
 }
 
 function cue(scene: string, step: string): void {
@@ -180,9 +183,10 @@ async function placeBet(page: Page, stake: string): Promise<void> {
 
 async function scene(
   name: string,
-  budgetSeconds: number,
+  baseBudgetSeconds: number,
   body: () => Promise<void>,
 ): Promise<void> {
+  const budgetSeconds = Math.round(baseBudgetSeconds * PACE);
   const started = elapsed();
   cue(name, 'start');
   let error: string | undefined;
