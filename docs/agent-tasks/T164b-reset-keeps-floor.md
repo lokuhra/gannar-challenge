@@ -1,0 +1,8 @@
+# T164b (lane A): the hourly demo reset must not erase the live odds floor
+
+Independent review of T164 (fd84bd8) says NO-GO for one reason. Edit files only with Edit and Write. Work on `loop-a/phase-0` after `git merge main` (T166 must be finished and committed first).
+
+1. `apps/api/src/demo/demo-reset.job.ts` restores baseline v1 every `DEMO_RESET_INTERVAL` (3600 s in prod) through `baselineKeepingActive` (`baseline-rules.ts`), which keeps only `eventLiabilityShards` and the event liability cap. Make it also keep the active `limits.minOdds.live` when it is higher than the baseline's (same way as the shards), so the floor survives the reset. v1 stays immutable; do not put the floor in the baseline or a migration.
+2. Red-first test in `test/demo/demo-reset.test.ts` style: publish a rule set with `minOdds.live = 1.05`, run the reset, and show the active set still has 1.05 and a live selection at 1.04 is still rejected `ODDS_OUT_OF_RANGE`. Also: an operator value higher than 1.05 survives; a lower one is raised only by the ops script, say so in the header of `live-min-odds.sql` and D182 (finding 3 of the review).
+3. Add the mixed-accumulator test (pre-match leg at 1.03 + live leg: rejected with value 1.03 limit 1.05, stricter by design, documented in D182) and fix the comment that names `DEMO_LIVE_FLOOR` (the constant is `LIVE_FLOOR_SCALED`).
+4. Run the FULL check (lint, typecheck, every test of api, web, contracts, simulator) with evidence via `node scripts/evidence.ts T164b <name> -- <command>`; verify counts are not zero. Commit and report. No load tests, nothing against BOSGAME.

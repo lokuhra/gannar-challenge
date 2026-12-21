@@ -1,6 +1,6 @@
 # Loop Engineering and autonomy
 
-Method: `base-method.md` (kept at `D:\dev`), applied by the `loop-task` skill (`.claude/skills/loop-task/`).
+Method: `base-method.md` (kept at `D:\dev`), applied by the `loop-task` skill (`.claude/skills/loop-task/`, the only skill kept in the public copy).
 
 - Sources of truth in order: `specs/` -> `IMPLEMENTATION_PLAN.md` -> `docs/decisions.md`. Chat is exploration; approved things live in files.
 - Model `opusplan`: Opus plans, writes specs and reviews (plan mode); Sonnet runs the loops.

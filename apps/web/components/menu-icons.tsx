@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-/** Sports group icon, exactly design/gannar/icons/sports.svg (not redrawn). */
+/** Sports group icon, exactly design/gannar/icons/sports.svg (not redrawn; folder not part of the public copy). */
 export function SportsMenuIcon(): ReactElement {
   return (
     <span className="inline-flex size-[18px] shrink-0 [&>svg]:size-full">

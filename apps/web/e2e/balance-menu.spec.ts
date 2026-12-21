@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { screensDir } from './screens';
 import { expect, openPlayerFront, test } from './support';
 
-// T105: the currency menu of the header balance, compared with design/gannar/reference-currency-menu.png.
+// T105: the currency menu of the header balance, compared with design/gannar/reference-currency-menu.png (not part of the public copy).
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ROOT = path.resolve(__dirname, '../../..');
 const OUT = screensDir('T105-screens');
@@ -16,7 +16,10 @@ const SIZES = [
 
 /** The reference and our menu next to each other, both at their own pixels (zoom 1). */
 async function sideBySide(page: Page, ours: Buffer, name: string): Promise<void> {
-  const reference = readFileSync(path.join(ROOT, 'design/gannar/reference-currency-menu.png'));
+  const referencePath = path.join(ROOT, 'design/gannar/reference-currency-menu.png');
+  // The public copy does not ship the gannar.com screenshot: no side-by-side sheet, the assertions still run
+  if (!existsSync(referencePath)) return;
+  const reference = readFileSync(referencePath);
   const image = (label: string, png: Buffer): string =>
     `<figure style="margin:0"><figcaption>${label}</figcaption><img src="data:image/png;base64,${png.toString('base64')}"></figure>`;
   const sheet = await page.context().newPage();

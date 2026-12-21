@@ -4,7 +4,7 @@ import { screensDir } from './screens';
 import { expect, firstOdds, openBettableList, test } from './support';
 
 // T48 / T48b evidence: the sportsbook at desktop (1440) and mobile (390) widths, to compare with
-// design/gannar/reference/screens. Screens: T48c-screens, see screens.ts.
+// design/gannar/reference/screens (not part of the public copy). Screens: T48c-screens, see screens.ts.
 const OUT = screensDir('T48c-screens');
 const SIZES = [
   { name: '1440', width: 1440, height: 900 },
