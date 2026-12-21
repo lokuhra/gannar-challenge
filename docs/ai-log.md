@@ -929,3 +929,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `max(baseline, min(active, 1.05))`, 1.05 as `LIVE_ODDS_POLICY_FLOOR`.
 - **Discarded:** keeping higher operator values (T164b).
 - **Verified:** red `*-T164c-floor-cap-red-FAIL.txt`, green `*-T164c-floor-cap-green-pass.txt`, full check `*-T164c-full-*` run on the committed tree.
+
+## T164d - demo reset robustness (lane A, 2026-12-20)
+
+- **Asked:** the two low findings of the last T164c review: an unparseable live floor aborted the reset; the SQL literals were not pinned to the constant and the script ignored `minOdds.base`.
+- **Kept:** fall back to the baseline value on a non-odds string; a test reading the SQL file; live = base when there is no live value and base is above 1.05.
+- **Discarded:** raising an existing explicit live value to `base` (not asked; it is an operator's choice). The pin test passed on its first run, it only guards drift.
+- **Verified:** red `*-T164d-unit-red2-FAIL.txt` (`unit-red` also had a mistake in the test setup) and `*-T164d-verify-ops-red-FAIL.txt`, green `*-T164d-unit-green-pass.txt`, `*-T164d-verify-ops-green-pass.txt`, full check `*-T164d-full-*` on the committed tree.

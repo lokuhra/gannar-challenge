@@ -238,6 +238,39 @@ describe('demo reset job keeps the live odds floor', () => {
     await job.runOnce();
     expect((await rules.active()).rules.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
   });
+
+  // T164d: a stored value the odds pattern rejects (written past the rule editor) must not abort
+  // the run before the overrides are cleared and the sessions purged.
+  it('still resets when the active live floor is unparseable', async () => {
+    await createPlayer(db.pool, 'BROKEN-1');
+    await db.pool.query(
+      `INSERT INTO player_risk (player_id) VALUES ('BROKEN-1') ON CONFLICT DO NOTHING`,
+    );
+    const override = await overrides.setOverride({
+      actor: OPERATOR,
+      playerId: 'BROKEN-1',
+      level: 'BLOCKED',
+      reason: 'a visitor blocks a player',
+    });
+    expect(override.kind).toBe('APPLIED');
+    const active = await rules.active();
+    const broken = {
+      ...active.rules,
+      limits: { ...active.rules.limits, minOdds: { base: '1.01', live: 'abc' } },
+    };
+    await db.pool.query(
+      `INSERT INTO rule_sets (version, rules, published_by, reason)
+       VALUES ($1, $2::jsonb, 'system', 'test: unparseable live floor')`,
+      [active.version + 1, JSON.stringify(broken)],
+    );
+
+    const run = await job.runOnce();
+
+    expect(run).toEqual({ isRuleSetRestored: true, clearedOverrides: 1, isSkipped: false });
+    const restored = await rules.active();
+    expect(restored.publishedBy).toBe('demo-reset');
+    expect(restored.rules.limits.minOdds).toEqual({ base: '1.01' });
+  });
 });
 
 describe('DEMO_RESET_INTERVAL configuration', () => {

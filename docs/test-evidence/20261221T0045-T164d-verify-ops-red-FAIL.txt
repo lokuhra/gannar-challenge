@@ -1,0 +1,15 @@
+command:   node scripts/verify-deploy-ops.ts
+timestamp: 2026-12-21T00:45:19.507Z
+commit:    3beb36f
+exit code: 1
+------------------------------------------------------------
+start: rule set v1, live floor none
+ok   first run exits 0: 0
+ok   first run runs live-min-odds.sql: true
+ok   first run publishes one version, floor 1.05, one audit row: 2|1.05|1
+ok   second run exits 0: 0
+ok   second run changes nothing and writes no second audit row: 2|1.05|1
+ok   run over an operator-raised floor exits 0: 0
+ok   an operator-raised floor (1.20) is never lowered, no new version: 3|1.20|1
+ok   run over a base above the floor exits 0: 0
+verify-deploy-ops FAILED: with no live value, live is written as the higher base: got 5|1.05|2, wanted 5|1.20|2

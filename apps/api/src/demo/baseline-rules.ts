@@ -1,4 +1,11 @@
-import { MONEY_PATTERN, parseMoney, parseOdds, type LimitValue, type RuleSet } from 'contracts';
+import {
+  MONEY_PATTERN,
+  ODDS_PATTERN,
+  parseMoney,
+  parseOdds,
+  type LimitValue,
+  type RuleSet,
+} from 'contracts';
 import { LIVE_ODDS_POLICY_FLOOR } from './live-floor';
 
 /** The higher of two money strings (an unparseable one loses), keeping the original text. */
@@ -23,10 +30,12 @@ function keepHigherEventCap(baseline: LimitValue, active: LimitValue): LimitValu
  * The live odds floor is published by an ops script (`live-min-odds.sql`, D182), not by the
  * baseline, so the reset keeps it: `max(baseline, min(active, LIVE_ODDS_POLICY_FLOOR))`, each
  * read as `live ?? base`. A higher active value is an operator edit and is undone like any other;
- * a value under the policy floor is raised only by that script.
+ * a value under the policy floor is raised only by that script. An active value that is not an
+ * odds string gives the baseline, so it cannot abort the rest of the reset (T164d).
  */
 function keepPolicyLiveFloor(baseline: LimitValue, active: LimitValue): LimitValue {
   const activeLive = active.live ?? active.base;
+  if (!ODDS_PATTERN.test(activeLive)) return baseline;
   const capped =
     parseOdds(activeLive) > parseOdds(LIVE_ODDS_POLICY_FLOOR) ? LIVE_ODDS_POLICY_FLOOR : activeLive;
   return parseOdds(capped) > parseOdds(baseline.live ?? baseline.base)
