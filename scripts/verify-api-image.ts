@@ -39,6 +39,11 @@ try {
     '-c',
     `CREATE DATABASE ${database}`,
   ]);
+  // The SQL is applied by hand here, so create the runner's table first: a migration revokes on it.
+  psql(
+    database,
+    'CREATE TABLE pgmigrations (id serial PRIMARY KEY, name varchar(255) NOT NULL, run_on timestamp NOT NULL)',
+  );
   const dir = 'apps/api/db/migrations';
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith('.sql'))
@@ -61,6 +66,9 @@ try {
     `127.0.0.1:${String(port)}:3000`,
     '-e',
     `DATABASE_URL=postgres://gannar:gannar_dev@host.docker.internal:5440/${database}`,
+    '-e',
+    // Production requires the back-office login too; this smoke check never calls its routes.
+    `BACKOFFICE_DATABASE_URL=postgres://gannar:gannar_dev@host.docker.internal:5440/${database}`,
     '-e',
     `PROVIDER_API_KEY=${key}`,
     '-e',
