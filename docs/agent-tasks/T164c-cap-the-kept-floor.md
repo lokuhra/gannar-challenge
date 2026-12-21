@@ -1,0 +1,8 @@
+# T164c (lane A): the reset may keep the policy floor, never a higher one a visitor set
+
+Second independent review of T164/T164b/T166 (4e93b17): NO-GO for one reason, plus small fixes. Edit files only with Edit and Write. Work on `loop-a/phase-0` after `git merge main`.
+
+1. **High.** `keepHigherLiveFloor` in `apps/api/src/demo/baseline-rules.ts` keeps any active live floor above the baseline's. The public demo operator can publish rules and the hourly reset exists to undo that; a visitor setting `minOdds.live = "500.00"` would shut live betting for good. The reset target must be `max(baseline live, min(active live, 1.05))`: it keeps the policy floor 1.05, and anything higher falls back to 1.05 at the next reset like every other operator edit. Put 1.05 in one named constant shared with the ops script comment and D182. Red-first test with a huge floor (500.00) and with 1.20 (now falls back to 1.05); change the test that encoded "keeps an operator value higher than 1.05".
+2. **Low.** `higher()` compares with the money pattern (two decimals). Compare odds with `parseOdds`, so `"1.5"` and `"2"` are handled. Test it.
+3. **Low.** State in D182 and in the runbook that the deploy re-raises an operator value below 1.05 to 1.05 on every deploy (intended: the policy floor), and that a value above is left alone by the script but capped by the reset. Fix the runbook's two entries numbered 10.
+4. Full check (lint, typecheck, every test of api, web, contracts, simulator) with evidence via `node scripts/evidence.ts T164c <name> -- <command>`, verifying counts are not zero and that the evidence is of the committed tree (commit first, then run). Commit and report. Nothing against BOSGAME, no load tests.
