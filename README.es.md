@@ -6,6 +6,8 @@ Un servicio que decide en tiempo real si acepta una apuesta deportiva, limita cu
 
 **URLs públicas:** front del jugador <https://gannar.sealwise.org> y back office <https://gannar-backoffice.sealwise.org> (dos hostnames sobre un mismo Cloudflare Tunnel, D914, D916).
 
+El historial se reescribió para publicarlo, así que los códigos de commit citados en documentos y evidencia (y por `/health`) son los del repositorio privado. El commit desplegado, `85fe4b8` en `/health`, es aquí `949f477`.
+
 ## Resultados en una pantalla
 
 Medido el 2026-12-20 y el 2026-12-21 con el stack en una PC de desarrollo de 16 núcleos sin otro uso, y k6 en la misma máquina salvo donde una fila dice otra cosa. El servicio cambió después de las ejecuciones del 2026-12-20 (calentamiento de la réplica, keepalive de la base; D185, D187): desde entonces solo se volvió a correr el escenario mixto a 1.000 y 1.200 req/s, no la suite completa ni las pruebas de caos o de caída. Detalle y límites: [Rendimiento medido](#rendimiento-medido-15-puntos).

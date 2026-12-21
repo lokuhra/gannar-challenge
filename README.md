@@ -6,6 +6,8 @@ A service that decides in real time whether to accept a sports bet, caps how muc
 
 **Public URLs:** player front <https://gannar.sealwise.org> and back office <https://gannar-backoffice.sealwise.org> (two hostnames on one Cloudflare Tunnel, D914, D916).
 
+The history was rewritten for publication, so commit hashes quoted in documents and evidence (and by `/health`) are those of the private repository. The deployed commit, `85fe4b8` in `/health`, is `949f477` here.
+
 ## Results at a glance
 
 Measured on 2026-12-20 and 2026-12-21 with the stack on a quiet 16-core developer PC, and k6 on the same machine except where a row says otherwise. The service changed after the 2026-12-20 runs (replica warm-up, database keepalive; D185, D187): since then only the 1,000 and 1,200 req/s mixed scenario was run again, not the full suite, chaos or crash runs. Details and limits: [Measured performance](#measured-performance-15-points).
