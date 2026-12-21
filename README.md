@@ -24,12 +24,12 @@ Measured on 2026-12-20 on the final service code, on a quiet 16-core developer P
 
 ### On the deployed server
 
-Against the public URLs, from the developer PC over the Internet, with players created for each run. Summary and every limit: [`docs/deployed-verification.md`](docs/deployed-verification.md). The deployed commit is `57d6997`; each row names the commit its run was made on, and the failover, 100 req/s and daily-limit runs were made on `afd5ab5`.
+Against the public URLs, from the developer PC over the Internet, with players created for each run. Summary and every limit: [`docs/deployed-verification.md`](docs/deployed-verification.md). The deployed commit is `e446582`; each row names the commit its run was made on, and the failover, 100 req/s and daily-limit runs were made on `afd5ab5`.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Provider traffic with money checks (`57d6997`) | 13 of 13 pass | [run](docs/test-evidence/20261221T0336-T175-review-traffic-57d6997-pass.txt) |
-| The brief point by point (`57d6997`) | all pass | [run](docs/test-evidence/20261221T0338-T175-verify-deployed-57d6997-pass.txt) |
+| Provider traffic with money checks (`e446582`) | 13 of 13 pass | [run](docs/test-evidence/20261221T0513-T180-review-traffic-e446582-pass.txt) |
+| The brief point by point (`e446582`) | all pass | [run](docs/test-evidence/20261221T0515-T180-verify-deployed-e446582-pass.txt) |
 | Live odds floor 1.05 (`e6ff429`) | a live selection at 1.04 is rejected, at 1.05 accepted; pre-match at 1.04 accepted | [run](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt) |
 | Failover with traffic: one API, one web, one tunnel connector, all API replicas, PostgreSQL (SIGKILL), restart of every container | 4,092 bet cycles, 0 lost, 40 of 40 wallets exact; **an outage while every API replica or PostgreSQL is down**; killed containers had to be started again | [run](docs/test-evidence/20261221T0037-T159-failover-deployed-run4-pass.txt), [server-side SQL proof of the run before](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt) |
 | 100 req/s for 120 s through the public URL | 13,000 requests, p99 47 ms, no 429 or 503, 836 wallets 0 mismatches | [run](docs/test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt) |
@@ -53,7 +53,7 @@ How to read this file: every number links to the saved run that produced it (`do
 |---|---|
 | Specs and acceptance criteria | [`specs/`](specs/) ([001 requirements](specs/001-challenge-requirements.md), [002 risk](specs/002-risk-model.md), [003 wallet API](specs/003-wallet-api.md), [004 apps](specs/004-apps.md), [005 deploy and ops](specs/005-deploy-and-ops.md)) |
 | API contract (frozen) | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
-| API explorer (Swagger UI) | `/docs` on the player host, and the raw contract at `/openapi.yaml` (from the next deploy) |
+| API explorer (Swagger UI) | `/docs` on the player host, and the raw contract at `/openapi.yaml` |
 | Every decision, with alternatives discarded | [`docs/decisions.md`](docs/decisions.md) |
 | Task plan and loop log | [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) |
 | How AI was used | [`AI.md`](AI.md) (summary), [`docs/ai-log.md`](docs/ai-log.md) (per task) |
@@ -92,7 +92,7 @@ node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --durati
 PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org BACKOFFICE_URL=https://gannar-backoffice.sealwise.org OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
 ```
 
-The last command has **not been run against the public URL**. The player host does not serve the operator API, so the runner logs in and reads the reconciliation through the back office host (`BACKOFFICE_URL`). The first command was run against the deployed `57d6997` and passed 13 of 13 ([run](docs/test-evidence/20261221T0336-T175-review-traffic-57d6997-pass.txt)).
+The last command has **not been run against the public URL**. The player host does not serve the operator API, so the runner logs in and reads the reconciliation through the back office host (`BACKOFFICE_URL`). The first command was run against the deployed `e446582` and passed 13 of 13 ([run](docs/test-evidence/20261221T0513-T180-review-traffic-e446582-pass.txt)).
 
 **Per-IP limits, and why.** The demo is a shared site on one home host, with public passwords, so one visitor must not be able to take it away from the others or guess passwords. The web app allows 300 requests and 20 logins per minute per address on each of its 2 replicas (`429` with `Retry-After`); five wrong passwords for one account from one address block it for one minute; the browser simulator is capped at 200 requests per second, 120 seconds and 200 players, one run at a time. These limits are not the capacity of the service: that is measured with k6 on the local stack ([Measured performance](#measured-performance-15-points)).
 

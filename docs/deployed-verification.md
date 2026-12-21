@@ -17,6 +17,10 @@ Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.seal
 
 Review traffic 13 of 13 (p99 59 ms, 949 wallets, 0 mismatches), verify-deployed ALL PASSED, deployed UI check 12 passed and 3 bet tests skipped, live floor by hand (live 1.04 rejected, live 1.05 and pre-match 1.04 accepted). The api log shows the warm-up: 39 dry runs, 0 failures, 503 ms. Evidence `*-T175-*-57d6997-*`. The failover run and the public load were not repeated on this commit.
 
+## Redeploy e446582 (2026-12-21, T177 Swagger UI and page description)
+
+Review traffic 13 of 13 (400 bets, p99 48 ms, no 5xx, 1000 wallets with 0 mismatches) and verify-deployed ALL PASSED (`--skip-daily`). `/docs`, `/docs/json`, `/openapi.yaml` and the Swagger assets answer 200 on the player host. Evidence `*-T180-*-e446582-*`. The deployed UI check, the failover run and the public load were not repeated on this commit.
+
 ## What the failover run shows
 
 - One API, one web, or the whole stack restarted: no failed request seen by the player (retries with the same ids returned the stored answer).
