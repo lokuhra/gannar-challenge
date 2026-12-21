@@ -28,8 +28,8 @@ Against the public URLs, from the developer PC over the Internet, with players c
 
 | Check | Result | Evidence |
 |---|---|---|
-| Provider traffic with money checks (`57d6997`) | 13 of 13 pass | [run](docs/test-evidence/20261221T0106-T169-review-traffic-57d6997-pass.txt) |
-| The brief point by point (`57d6997`) | all pass | [run](docs/test-evidence/20261221T0108-T169-verify-deployed-57d6997-pass.txt) |
+| Provider traffic with money checks (`57d6997`) | 13 of 13 pass | [run](docs/test-evidence/20261221T0336-T175-review-traffic-57d6997-pass.txt) |
+| The brief point by point (`57d6997`) | all pass | [run](docs/test-evidence/20261221T0338-T175-verify-deployed-57d6997-pass.txt) |
 | Live odds floor 1.05 (`e6ff429`) | a live selection at 1.04 is rejected, at 1.05 accepted; pre-match at 1.04 accepted | [run](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt) |
 | Failover with traffic: one API, one web, one tunnel connector, all API replicas, PostgreSQL (SIGKILL), restart of every container | 4,092 bet cycles, 0 lost, 40 of 40 wallets exact; **an outage while every API replica or PostgreSQL is down**; killed containers had to be started again | [run](docs/test-evidence/20261221T0037-T159-failover-deployed-run4-pass.txt), [server-side SQL proof of the run before](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt) |
 | 100 req/s for 120 s through the public URL | 13,000 requests, p99 47 ms, no 429 or 503, 836 wallets 0 mismatches | [run](docs/test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt) |

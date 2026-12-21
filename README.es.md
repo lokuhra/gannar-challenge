@@ -28,8 +28,8 @@ Contra las URLs públicas, desde la PC de desarrollo por Internet, con jugadores
 
 | Control | Resultado | Evidencia |
 |---|---|---|
-| Tráfico de provider con controles de dinero (`57d6997`) | pasan 13 de 13 | [ejecución](docs/test-evidence/20261221T0106-T169-review-traffic-57d6997-pass.txt) |
-| El enunciado punto por punto (`57d6997`) | pasa todo | [ejecución](docs/test-evidence/20261221T0108-T169-verify-deployed-57d6997-pass.txt) |
+| Tráfico de provider con controles de dinero (`57d6997`) | pasan 13 de 13 | [ejecución](docs/test-evidence/20261221T0336-T175-review-traffic-57d6997-pass.txt) |
+| El enunciado punto por punto (`57d6997`) | pasa todo | [ejecución](docs/test-evidence/20261221T0338-T175-verify-deployed-57d6997-pass.txt) |
 | Piso de cuota en vivo 1,05 (`e6ff429`) | una selección en vivo a 1,04 se rechaza, a 1,05 se acepta; pre-partido a 1,04 se acepta | [ejecución](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt) |
 | Failover con tráfico: una API, una web, un conector del túnel, todas las réplicas de la API, PostgreSQL (SIGKILL), reinicio de todos los contenedores | 4.092 ciclos de apuesta, 0 perdidos, 40 de 40 billeteras exactas; **hay corte mientras están caídas todas las réplicas de la API o PostgreSQL**; hubo que volver a arrancar los contenedores matados | [ejecución](docs/test-evidence/20261221T0037-T159-failover-deployed-run4-pass.txt), [prueba SQL del lado del servidor de la corrida anterior](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt) |
 | 100 req/s durante 120 s por la URL pública | 13.000 requests, p99 47 ms, sin 429 ni 503, 836 billeteras con 0 diferencias | [ejecución](docs/test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt) |
