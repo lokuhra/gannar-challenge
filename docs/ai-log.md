@@ -942,3 +942,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** 200 `{ "authenticated": false }`, signed-in body unchanged (D952); `e2e/console-clean.spec.ts`. The back office login was already clean.
 - **Discarded:** `authenticated: true` on the signed-in body (the client does not need it); a second readable cookie to skip the request.
 - **Verified:** `docs/test-evidence/*T168-*` (red unit and e2e runs; full check, build, full e2e and quality gate green). Not checked against production.
+
+## T170 - Deployed UI check on the new deploy (2026-12-20, lane B)
+
+- **Asked:** run the read-only check again on the deploy with T168, with no console error at all and no failed request on a visitor page load in en, es, pt; look at every screenshot.
+- **Kept:** a strict visitor load test (every visitor page and one match in play, a tab each); screenshots wait for the loader to go; the odds step now expects the login redirect; the wrong password runs in an unwatched tab.
+- **Discarded:** the 401 exclusions; the T167 assertion that a visitor's pick fills the slip (it passed only before the redirect happened, and its screenshots showed the transition).
+- **Verified:** `docs/test-evidence/*T170-*` (`deployed-check-loaded` FAIL kept: it exposed the wrong slip step; `deployed-check-final` pass; `full5` pass). Screenshots in `docs/video/deployed/` come from the `login-gate` run.

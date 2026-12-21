@@ -1,0 +1,142 @@
+command:   scripts\pnpm.cmd --filter web exec env DEPLOYED_URL=https://gannar.sealwise.org DEPLOYED_BACKOFFICE_URL=https://gannar-backoffice.sealwise.org playwright test -c playwright.deployed.config.ts
+timestamp: 2026-12-21T01:15:47.613Z
+commit:    c6b692b
+exit code: 1
+------------------------------------------------------------
+
+Running 15 tests using 1 worker
+
+slip en: /login scrollY=0
+  ✘   1 e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (24.7s)
+  ✓   2 e2e/deployed-check.spec.ts:189:5 › deployed play front (en) › a visitor page load has no console error and no failed request (7.3s)
+  ✓   3 e2e/deployed-check.spec.ts:217:5 › deployed play front (en) › mobile width 390 px has no horizontal scroll (3.6s)
+  -   4 e2e/deployed-check.spec.ts:230:10 › deployed play front (en) › one bet from a fresh demo player, My bets, rejected bet
+  ✓   5 e2e/deployed-check.spec.ts:236:5 › deployed back office (en) › read-only walk: login, players, decision, rules, history, bad password (12.9s)
+slip es: /login scrollY=0
+  ✘   6 e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (24.5s)
+  ✓   7 e2e/deployed-check.spec.ts:189:5 › deployed play front (es) › a visitor page load has no console error and no failed request (10.9s)
+  ✓   8 e2e/deployed-check.spec.ts:217:5 › deployed play front (es) › mobile width 390 px has no horizontal scroll (3.6s)
+  -   9 e2e/deployed-check.spec.ts:230:10 › deployed play front (es) › one bet from a fresh demo player, My bets, rejected bet
+  ✓  10 e2e/deployed-check.spec.ts:236:5 › deployed back office (es) › read-only walk: login, players, decision, rules, history, bad password (12.3s)
+slip pt: /upcoming scrollY=0
+  ✘  11 e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors (24.3s)
+  ✓  12 e2e/deployed-check.spec.ts:189:5 › deployed play front (pt) › a visitor page load has no console error and no failed request (8.8s)
+  ✓  13 e2e/deployed-check.spec.ts:217:5 › deployed play front (pt) › mobile width 390 px has no horizontal scroll (4.0s)
+  -  14 e2e/deployed-check.spec.ts:230:10 › deployed play front (pt) › one bet from a fresh demo player, My bets, rejected bet
+  ✓  15 e2e/deployed-check.spec.ts:236:5 › deployed back office (pt) › read-only walk: login, players, decision, rules, history, bad password (12.6s)
+
+
+  1) e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: slip on screen
+
+    expect(locator).toBeInViewport() failed
+
+    Locator: getByLabel('Stake', { exact: true })
+    Expected: in viewport
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - slip on screen getByLabel('Stake', { exact: true }) with timeout 15000ms
+      - waiting for getByLabel('Stake', { exact: true })
+
+
+      159 |       await expect
+      160 |         .soft(page.getByLabel(t('slip.stakeLabel'), { exact: true }), 'slip on screen')
+    > 161 |         .toBeInViewport();
+          |          ^
+      162 |       await shot(page, locale, 'slip');
+      163 |
+      164 |       // match page
+        at /work/apps/web/e2e/deployed-check.spec.ts:161:10
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-1e825--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: slip on screen
+
+    expect(locator).toBeInViewport() failed
+
+    Locator: getByLabel('Monto a apostar', { exact: true })
+    Expected: in viewport
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - slip on screen getByLabel('Monto a apostar', { exact: true }) with timeout 15000ms
+      - waiting for getByLabel('Monto a apostar', { exact: true })
+
+
+      159 |       await expect
+      160 |         .soft(page.getByLabel(t('slip.stakeLabel'), { exact: true }), 'slip on screen')
+    > 161 |         .toBeInViewport();
+          |          ^
+      162 |       await shot(page, locale, 'slip');
+      163 |
+      164 |       // match page
+        at /work/apps/web/e2e/deployed-check.spec.ts:161:10
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-56ddb--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+
+    Error: slip on screen
+
+    expect(locator).toBeInViewport() failed
+
+    Locator: getByLabel('Valor da aposta', { exact: true })
+    Expected: in viewport
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - slip on screen getByLabel('Valor da aposta', { exact: true }) with timeout 15000ms
+      - waiting for getByLabel('Valor da aposta', { exact: true })
+
+
+      159 |       await expect
+      160 |         .soft(page.getByLabel(t('slip.stakeLabel'), { exact: true }), 'slip on screen')
+    > 161 |         .toBeInViewport();
+          |          ^
+      162 |       await shot(page, locale, 'slip');
+      163 |
+      164 |       // match page
+        at /work/apps/web/e2e/deployed-check.spec.ts:161:10
+
+    Error Context: e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace e2e/.results/deployed-check-deployed-pl-6bf70--the-page-no-console-errors/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (en) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (es) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+    e2e/deployed-check.spec.ts:131:5 › deployed play front (pt) › home lists matches, odds fill the slip, locale switch keeps the page, no console errors 
+  3 skipped
+  9 passed (2.7m)
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: env DEPLOYED_URL=https://gannar.sealwise.org DEPLOYED_BACKOFFICE_URL=https://gannar-backoffice.sealwise.org playwright test -c playwright.deployed.config.ts
