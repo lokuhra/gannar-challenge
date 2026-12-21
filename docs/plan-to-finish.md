@@ -42,3 +42,5 @@ Next, in order:
 Owner only: the 3-day deadline against their own clock, publish-check P1 to P8 (including the author e-mail) and the OK to create the public repository and push, the video (`docs/video-script.md`, draft in `docs/video/`), sending the provider key to the reviewers.
 
 T176 done (D188). The containers stopped on BOSGAME for the measurement (otherproject, caddy, media-services with flaresolverr and jellyfin) were started again on 2026-12-21 and checked running; the temporary list on the host was deleted.
+
+Pending, not now (owner, 2026-12-21): measure 1,050 req/s instead of 1,200, same setup as T176 (service on the developer PC, k6 on BOSGAME), 5 minutes, 3 runs, money reconciliation after each. It needs a quiet PC and the owner's go: ask before starting, and before stopping anything on BOSGAME.
