@@ -991,3 +991,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** load results up to D188, deployed commit `85fe4b8`, latest saved test and gate runs; every failed result and limitation; self-check scores unchanged.
 - **Discarded:** redrawing the two diagrams (prose notes say what they do not show, so the saved exports stay valid).
 - **Verified:** `docs/test-evidence/*T185-check-links-pass.txt`, `*T185-repo-checks-pass.txt` (root lint, prettier and repo tests; the app suites were not run, no code changed).
+
+## T184 - Clean publish copy, verified (2026-12-21, lane A)
+
+- **Asked:** build the publish copy of `main`, check removed material, secrets, links, install, typecheck, lint, tests and both images; read it as a stranger and update `docs/publish-check.md`. Nothing pushed or deployed.
+- **Kept:** the commit author (owner decision); fixed the out-of-date `scripts/verify-api-image.ts`; `scripts/prepare-publish.ts` takes `--branch` and no longer prints e-mails into saved output.
+- **Discarded:** removing anything the check did not already flag; redacting server and user names (left to the owner). The prepare evidence had one e-mail line redacted and progress noise removed; scratch paths in the T184 evidence are replaced by `<scratchpad>`.
+- **Verified:** `docs/test-evidence/*-T184-*` (scans, links, checks, `api-image` red then pass, `full`).

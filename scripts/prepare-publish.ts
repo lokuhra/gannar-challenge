@@ -2,7 +2,8 @@
 // docs/publish-check.md flags removed from the whole history. It never touches this repository,
 // never adds a remote and never pushes: publishing is a separate step that needs the owner's OK.
 // Usage (host Node, no dependencies):
-//   node scripts/prepare-publish.ts --out <new dir> [--author "Name <email>"] [--keep-brief]
+//   node scripts/prepare-publish.ts --out <new dir> [--author "Name <email>"] [--keep-brief] [--branch <name>]
+// --branch (default main) copies another branch; in the copy it is always called main.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -14,8 +15,9 @@ function flag(name: string): string | undefined {
 const out = flag('out');
 if (!out)
   throw new Error(
-    'usage: node scripts/prepare-publish.ts --out <new dir> [--author "Name <email>"] [--keep-brief]',
+    'usage: node scripts/prepare-publish.ts --out <new dir> [--author "Name <email>"] [--keep-brief] [--branch <name>]',
   );
+const branch = flag('branch') ?? 'main';
 const target = path.resolve(out);
 if (existsSync(target)) throw new Error(`${target} exists: pass a new directory`);
 const source = path.resolve(import.meta.dirname, '..');
@@ -43,7 +45,8 @@ const removed = [
 ];
 const keptSkill = '.claude/skills/loop-task/';
 
-git(source, 'clone', '--no-local', '--branch', 'main', '--single-branch', source, target);
+git(source, 'clone', '--no-local', '--branch', branch, '--single-branch', source, target);
+if (branch !== 'main') git(target, 'branch', '-m', branch, 'main');
 const indexFilter = [
   `git rm -r -q --cached --ignore-unmatch ${removed.map((p) => `'${p}'`).join(' ')}`,
   `git ls-files -z .claude/skills | grep -zv '^${keptSkill}' | xargs -0 -r git rm -q --cached --ignore-unmatch`,
@@ -80,8 +83,9 @@ git(target, 'gc', '--prune=now', '--aggressive', '-q');
 const count = git(target, 'rev-list', '--count', 'main').trim();
 const authors = git(target, 'log', '--format=%ae', 'main').split('\n').filter(Boolean);
 console.log(`publish copy: ${target}`);
-console.log(`commits: ${count} (source ${git(source, 'rev-list', '--count', 'main').trim()})`);
-console.log(`author e-mails: ${[...new Set(authors)].join(', ')}`);
+console.log(`commits: ${count} (source ${git(source, 'rev-list', '--count', branch).trim()})`);
+// Counted, not printed: this output is saved as evidence, which is itself published.
+console.log(`distinct author e-mails: ${String(new Set(authors).size)}`);
 for (const p of removed) {
   const left = git(target, 'rev-list', 'main', '--', p).trim();
   console.log(`${left === '' ? 'gone from history' : 'STILL IN HISTORY'}: ${p}`);
