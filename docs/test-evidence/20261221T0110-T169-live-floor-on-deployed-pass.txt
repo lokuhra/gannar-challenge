@@ -1,0 +1,6 @@
+# T169: the live odds floor on the deployed server (e6ff429), by hand with a fresh player
+Active rule set: version 3, limits.minOdds = {"base":"1.01","live":"1.05"} (read from the production DB).
+- live selection at 1.04 -> decision REJECTED, reasonCodes ["ODDS_OUT_OF_RANGE"], ruleSetVersion 3, balance intact (held 0.00)
+- live selection at 1.05 -> decision ACCEPTED (held 1.00)
+- pre-match selection at 1.04 -> decision ACCEPTED (base floor 1.01 applies)
+Review traffic 13/13, verify-deployed ALL PASSED (see *-T169-review-traffic-e6ff429-pass and *-T169-verify-deployed-e6ff429-pass).
