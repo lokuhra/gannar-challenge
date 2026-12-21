@@ -37,7 +37,7 @@ Source: `prueba-tecnica-senior-fullstack-developer-gannar-req-2026-0010.pdf` (no
 | Balance never negative, risk rules kept under concurrency | **Met** | Reconciliation clean after every run (0 negative, 0 breaches), including the public URL |
 | Retries do not duplicate money movements | **Met** | `0 duplicated (bet, kind) pairs` in every reconciliation |
 | Results kept even if the service fails while processing | **Met** | `crash-mid-batch` pass; parked inbox |
-| p99 < 300 ms at 1,000 req/s | **Met on a 16-core PC; not on the demo server** | PC: p99 90.8 ms; 3 of 3 runs pass with k6 on a second machine (D188). The demo host (4 cores) sustains about 200 to 300 req/s (measured on an older commit) |
+| p99 < 300 ms at 1,000 req/s | **Met on a 16-core PC; not on the demo server** | PC: p99 90.8 ms; 3 of 3 runs pass with k6 on a second machine (D188). The demo host (4 cores) sustains only about 200 req/s and fails at 400 (D191) |
 
 ## Page 4: deployment and deliverables
 

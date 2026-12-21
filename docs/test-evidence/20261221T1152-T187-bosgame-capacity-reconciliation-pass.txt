@@ -1,0 +1,6 @@
+command:   ssh sauron@192.168.1.51 "J=$(mktemp); curl -s -c $J -X POST http://127.0.0.1:8080/v1/backoffice/auth/login -H 'content-type: application/json' -d '{\"username\":\"operator\",\"password\":\"operator-demo\"}' -o /dev/null; curl -s -m 60 -b $J http://127.0.0.1:8080/v1/backoffice/reconciliation; rm -f $J"
+timestamp: 2026-12-21T11:52:23.740Z
+commit:    a968bf2
+exit code: 0
+------------------------------------------------------------
+{"status":"OK","checkedAt":"2026-12-21T11:52:24.338Z","walletsChecked":2005,"mismatches":0,"negativeBalances":0,"exposureBreaches":0}

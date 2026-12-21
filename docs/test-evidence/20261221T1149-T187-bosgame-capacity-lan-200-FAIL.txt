@@ -1,0 +1,25 @@
+command:   bash /c/Users/leand/AppData/Local/Temp/claude/s/602311488391/scratchpad/cap/rate.sh 200 2m
+timestamp: 2026-12-21T11:49:45.535Z
+commit:    a968bf2
+exit code: 1
+------------------------------------------------------------
+{"status":"ok","commit":"stack"}
+k6 summary: reserve-1000rps
+  PASS  iterations  count>=20196
+  PASS  http_req_duration{endpoint:reserve}  p(99)<300
+  PASS  server_errors  count==0
+  FAIL  dropped_iterations  count<=24
+  PASS  http_req_failed  rate==0
+  PASS  http_req_duration{endpoint:debit}  p(99)<300
+  http_reqs: 23991 (198.2888291138904/s)
+time="2026-12-21T11:49:42Z" level=error msg="thresholds on metrics 'dropped_iterations' have been crossed"
+ 08:49:43 up 9 days,  9:15,  1 user,  load average: 1.58, 1.47, 1.05
+gannar-stack-caddy-1 0.30%
+gannar-stack-api-1-1 0.08%
+gannar-stack-api-2-1 0.08%
+gannar-stack-api-3-1 0.01%
+gannar-stack-postgres-1 6.63%
+http_reqs 23991 198.3/s dropped 32 reserve p99 224.9
+reconciliation: {"code":"UNAUTHORIZED","message":"Missing or invalid session","requestId":"cf32c633-f2de-4c2d-b0c2-fdc07280aa1e"}
+
+RESULT=FAIL

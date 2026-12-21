@@ -22,7 +22,7 @@ Measured on 2026-12-20 and 2026-12-21 with the stack on a quiet 16-core develope
 | `hot-event` (every bet on one event) | latency and errors pass; **fails** `dropped_iterations` (123, limit 60) | [run](docs/test-evidence/20261220T1935-T16-hot-event.md) |
 | 1,050 req/s for 5 min, k6 on a second machine | **3 of 3 pass**: about 1,045 req/s, reserve p99 80 to 134 ms, money reconciled | D190, [run 1](docs/test-evidence/20261221T1129-T186-remote-1050-1-pass.txt), [run 2](docs/test-evidence/20261221T1135-T186-remote-1050-2-pass.txt), [run 3](docs/test-evidence/20261221T1141-T186-remote-1050-3-pass.txt) |
 | 1,500 req/s | **fails** (not re-run since; last runs before the decision counter of D179) | [runs](docs/test-evidence/20261220T1651-T147-ab-base-1-FAIL.txt) |
-| Demo server (BOSGAME, 4 cores) | much slower than the PC: about 200 to 300 req/s, measured on an older commit | [runs](docs/test-evidence/20261220T0311-T128-bosgame-rate-idle-pass.txt) |
+| Demo server (BOSGAME, 4 cores) | much slower than the PC: holds about 200 req/s (narrowly missed there) and fails at 400; money reconciled (D191) | [runs](docs/test-evidence/20261221T1152-T187-bosgame-capacity-lan-400-FAIL.txt) |
 
 ### On the deployed server
 
@@ -405,7 +405,7 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Native date inputs show mm/dd/yyyy,** whatever the UI language, because the browser decides the format.
 ## Known limitations
 
-- **The 1,000 and 1,200 req/s numbers are local, and 1,200 did not pass every time.** They come from the stack on one 16-core machine (k6 on it, or on a second machine of the same home network, D188). The demo host (4 cores, k6 on the same machine) holds about 200 to 300 req/s and did not hold 1,000 (measured on an older commit). Over the public URL the highest saved rate is about 100 req/s for 180 s ([run](docs/test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt), source on the server's public IP), and the demo host and tunnel are not the production design. The AWS design is a design plus a cost model, **not deployed and not load tested**.
+- **The 1,000 and 1,200 req/s numbers are local, and 1,200 did not pass every time.** They come from the stack on one 16-core machine (k6 on it, or on a second machine of the same home network, D188). The demo host (4 cores, k6 on the same machine) sustains only about 200 req/s: that run failed narrowly (32 dropped, limit 24), 400 req/s failed, and 1,000 did not hold (D191). Over the public URL the highest saved rate is about 100 req/s for 180 s ([run](docs/test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt), source on the server's public IP), and the demo host and tunnel are not the production design. The AWS design is a design plus a cost model, **not deployed and not load tested**.
 - **What the deployed failover run does not give** ([run](docs/test-evidence/20261221T0037-T159-failover-deployed-run4-pass.txt)):
   - `docker kill` counts as a manual stop for `restart: unless-stopped`, so killed containers stayed down until the script started them. That Docker restarts a process that crashes by itself is not proven by this run. To close it: kill the process inside the container and watch it come back.
   - With every API replica down there is no service, and the single host is one failure domain (one PostgreSQL, one proxy, one machine). The way out is the AWS design (diagram 2), which is not deployed.
