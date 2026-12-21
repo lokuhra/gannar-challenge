@@ -31,3 +31,7 @@ Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.seal
 ## Cloudflare change (done by the owner's Cloudflare agent, verified here)
 
 Redirect Rule `Redirect HTTP to HTTPS for GANNAR hosts` (rule id `057899442ea541388ec383fae12d0ec9`, ruleset `a48ac1a96a58448a9173abfabc730acb`), expression `(http.host in {"gannar.sealwise.org" "gannar-backoffice.sealwise.org"} and not ssl)`, 308 to `https://` + host + path, query preserved. To undo: delete the rule in Rules > Redirect Rules.
+
+## The 217 dead letters on the back office overview
+
+All 217 are `SETTLE` commands with reason `REFUSED_RESULT` created at 00:28 UTC on 2026-12-21, for reserves named `R-fo-mxwj62a1-*`: they come from run 3 of the failover test (T159). That run left the API and PostgreSQL down longer than the 120 s hold TTL, so 144+ holds expired, and its script (before it was fixed) still sent the settle of those bets. The server refused each settle and parked it with its payload, as spec 003 says for a result that will never be applied; no money moved. The table is append-only, so the rows stay as the visible proof that the refusal path works.
