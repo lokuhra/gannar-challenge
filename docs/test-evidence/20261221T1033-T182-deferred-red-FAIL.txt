@@ -1,0 +1,895 @@
+command:   scripts\pnpm.cmd --filter web exec vitest run test/deferred-controls.test.tsx
+timestamp: 2026-12-21T10:33:04.005Z
+commit:    af8fd88
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/web[39m
+
+ [31m❯[39m [30m[46m web [49m[39m test/deferred-controls.test.tsx [2m([22m[2m10 tests[22m[2m | [22m[31m9 failed[39m[2m)[22m[33m 2226[2mms[22m[39m
+   [31m❯[39m nothing closed loads its Radix code with the page (T182) [2m(10)[22m
+[31m     [31m×[31m components/locale-switcher.tsx imports no overlay component[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m components/player-shell.tsx imports no overlay component[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m components/sportsbook-frame.tsx imports no overlay component[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m features/account/balance-pill.tsx imports no overlay component[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m features/account/player-account-menu.tsx imports no overlay component[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m features/sportsbook/market-columns.tsx imports no overlay component[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m lets the bundler drop the ui components a page does not import[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m keeps the focus on the language button when its menu arrives, and opens it by keyboard[39m[33m 1086[2mms[22m[39m
+[31m     [31m×[31m opens on a first press that nothing preceded[39m[33m 1010[2mms[22m[39m
+     [32m✓[39m shows the chosen market in a closed combobox and lists the options on the first press[32m 101[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 10:32:59
+[2m   Duration [22m 3.92s[2m (tests 59%, transform 14%, import 12%, environment 12%, setup 4%)[22m
+
+undefined
+/work/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/deferred-controls.test.tsx
+(node:21) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/apps/web/postcss.config.ts?t=1797849179604 is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /work/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 9 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mcomponents/locale-switcher.tsx imports no overlay component
+[31m[1mAssertionError[22m: expected '\n  DropdownMenu,\n  DropdownMenuCont…' not to match /DropdownMenu|Popover|Drawer|Select(?!…/[39m
+
+[32m- Expected:[39m
+/DropdownMenu|Popover|Drawer|Select(?!_)/
+
+[31m+ Received:[39m
+"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+  cn,
+"
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m37:24[22m[39m
+    [90m 35|[39m       [33m.[39m[34mmap[39m((match) [33m=>[39m match[[34m1[39m] [33m??[39m [32m''[39m)
+    [90m 36|[39m       [33m.[39m[34mjoin[39m()[33m;[39m
+    [90m 37|[39m     expect(fromUi).not.toMatch(/DropdownMenu|Popover|Drawer|Select(?!_…
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mcomponents/player-shell.tsx imports no overlay component
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mcomponents/sportsbook-frame.tsx imports no overlay component
+[31m[1mAssertionError[22m: expected ' Drawer, DrawerContent, DrawerTitle ' not to match /DropdownMenu|Popover|Drawer|Select(?!…/[39m
+
+[32m- Expected:[39m
+/DropdownMenu|Popover|Drawer|Select(?!_)/
+
+[31m+ Received:[39m
+" Drawer, DrawerContent, DrawerTitle "
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m37:24[22m[39m
+    [90m 35|[39m       [33m.[39m[34mmap[39m((match) [33m=>[39m match[[34m1[39m] [33m??[39m [32m''[39m)
+    [90m 36|[39m       [33m.[39m[34mjoin[39m()[33m;[39m
+    [90m 37|[39m     expect(fromUi).not.toMatch(/DropdownMenu|Popover|Drawer|Select(?!_…
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mfeatures/account/balance-pill.tsx imports no overlay component
+[31m[1mAssertionError[22m: expected ' Popover, PopoverContent, PopoverTrig…' not to match /DropdownMenu|Popover|Drawer|Select(?!…/[39m
+
+[32m- Expected:[39m
+/DropdownMenu|Popover|Drawer|Select(?!_)/
+
+[31m+ Received:[39m
+" Popover, PopoverContent, PopoverTrigger "
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m37:24[22m[39m
+    [90m 35|[39m       [33m.[39m[34mmap[39m((match) [33m=>[39m match[[34m1[39m] [33m??[39m [32m''[39m)
+    [90m 36|[39m       [33m.[39m[34mjoin[39m()[33m;[39m
+    [90m 37|[39m     expect(fromUi).not.toMatch(/DropdownMenu|Popover|Drawer|Select(?!_…
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mfeatures/account/player-account-menu.tsx imports no overlay component
+[31m[1mAssertionError[22m: expected '\n  DropdownMenu,\n  DropdownMenuCont…' not to match /DropdownMenu|Popover|Drawer|Select(?!…/[39m
+
+[32m- Expected:[39m
+/DropdownMenu|Popover|Drawer|Select(?!_)/
+
+[31m+ Received:[39m
+"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+"
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m37:24[22m[39m
+    [90m 35|[39m       [33m.[39m[34mmap[39m((match) [33m=>[39m match[[34m1[39m] [33m??[39m [32m''[39m)
+    [90m 36|[39m       [33m.[39m[34mjoin[39m()[33m;[39m
+    [90m 37|[39m     expect(fromUi).not.toMatch(/DropdownMenu|Popover|Drawer|Select(?!_…
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mfeatures/sportsbook/market-columns.tsx imports no overlay component
+[31m[1mAssertionError[22m: expected ' Select, SelectContent, SelectItem, S…' not to match /DropdownMenu|Popover|Drawer|Select(?!…/[39m
+
+[32m- Expected:[39m
+/DropdownMenu|Popover|Drawer|Select(?!_)/
+
+[31m+ Received:[39m
+" Select, SelectContent, SelectItem, SelectTrigger, SelectValue "
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m37:24[22m[39m
+    [90m 35|[39m       [33m.[39m[34mmap[39m((match) [33m=>[39m match[[34m1[39m] [33m??[39m [32m''[39m)
+    [90m 36|[39m       [33m.[39m[34mjoin[39m()[33m;[39m
+    [90m 37|[39m     expect(fromUi).not.toMatch(/DropdownMenu|Popover|Drawer|Select(?!_…
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m   })[33m;[39m
+    [90m 39|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mlets the bundler drop the ui components a page does not import
+[31m[1mAssertionError[22m: expected undefined to deeply equal [ '**/*.css' ][39m
+
+[32m- Expected:[39m
+[
+  "**/*.css",
+]
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m44:34[22m[39m
+    [90m 42|[39m       readFileSync(join(WEB_ROOT, '../../packages/ui/package.json'), '…
+    [90m 43|[39m     ) [35mas[39m { sideEffects[33m?[39m[33m:[39m unknown }[33m;[39m
+    [90m 44|[39m     [34mexpect[39m(manifest[33m.[39msideEffects)[33m.[39m[34mtoEqual[39m([[32m'**/*.css'[39m])[33m;[39m
+    [90m   |[39m                                  [31m^[39m
+    [90m 45|[39m   })[33m;[39m
+    [90m 46|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mkeeps the focus on the language button when its menu arrives, and opens it by keyboard
+[31m[1mError[22m[39m: [2mexpect([22m[31melement[39m[2m).not.toBeInTheDocument()[22m
+
+[31mexpected document not to contain element, found <button
+  aria-expanded="false"
+  aria-haspopup="menu"
+  aria-label="English"
+  class="inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring"
+  data-state="closed"
+  id="radix-_r_0_"
+  type="button"
+>
+  <svg
+    aria-hidden="true"
+    class="size-5 shrink-0 rounded-full"
+    focusable="false"
+    viewBox="0 0 24 24"
+  >
+    <clippath
+      id="flag-us"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="12"
+      />
+    </clippath>
+    <g
+      clip-path="url(#flag-us)"
+    >
+      <rect
+        fill="#ffffff"
+        height="24"
+        width="24"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="0"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="3.6923076923076925"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="7.384615384615385"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="11.076923076923077"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="14.76923076923077"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="18.461538461538463"
+      />
+      <rect
+        fill="#b22234"
+        height="1.8461538461538463"
+        width="24"
+        y="22.153846153846153"
+      />
+      <rect
+        fill="#3c3b6e"
+        height="12.923076923076923"
+        width="11"
+      />
+      <circle
+        cx="2.5"
+        cy="2.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="2.5"
+        cy="5.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="2.5"
+        cy="8.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="2.5"
+        cy="11.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="5.5"
+        cy="2.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="5.5"
+        cy="5.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="5.5"
+        cy="8.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="5.5"
+        cy="11.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="8.5"
+        cy="2.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="8.5"
+        cy="5.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="8.5"
+        cy="8.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+      <circle
+        cx="8.5"
+        cy="11.2"
+        fill="#ffffff"
+        r="0.6"
+      />
+    </g>
+  </svg>
+  <svg
+    aria-hidden="true"
+    class="lucide lucide-chevron-down size-4 text-foreground-alt"
+    fill="none"
+    height="24"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="24"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="m6 9 6 6 6-6"
+    />
+  </svg>
+</button> instead[39m
+
+Ignored nodes: comments, script, style
+[36m<html>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<button[39m
+        [33maria-expanded[39m=[32m"false"[39m
+        [33maria-haspopup[39m=[32m"menu"[39m
+        [33maria-label[39m=[32m"English"[39m
+        [33mclass[39m=[32m"inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring"[39m
+        [33mdata-state[39m=[32m"closed"[39m
+        [33mid[39m=[32m"radix-_r_0_"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"size-5 shrink-0 rounded-full"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<clippath[39m
+            [33mid[39m=[32m"flag-us"[39m
+          [36m>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"12"[39m
+              [33mcy[39m=[32m"12"[39m
+              [33mr[39m=[32m"12"[39m
+            [36m/>[39m
+          [36m</clippath>[39m
+          [36m<g[39m
+            [33mclip-path[39m=[32m"url(#flag-us)"[39m
+          [36m>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mwidth[39m=[32m"24"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"0"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"3.6923076923076925"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"7.384615384615385"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"11.076923076923077"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"14.76923076923077"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"18.461538461538463"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#b22234"[39m
+              [33mheight[39m=[32m"1.8461538461538463"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33my[39m=[32m"22.153846153846153"[39m
+            [36m/>[39m
+            [36m<rect[39m
+              [33mfill[39m=[32m"#3c3b6e"[39m
+              [33mheight[39m=[32m"12.923076923076923"[39m
+              [33mwidth[39m=[32m"11"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"2.5"[39m
+              [33mcy[39m=[32m"2.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"2.5"[39m
+              [33mcy[39m=[32m"5.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"2.5"[39m
+              [33mcy[39m=[32m"8.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"2.5"[39m
+              [33mcy[39m=[32m"11.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"5.5"[39m
+              [33mcy[39m=[32m"2.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"5.5"[39m
+              [33mcy[39m=[32m"5.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"5.5"[39m
+              [33mcy[39m=[32m"8.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"5.5"[39m
+              [33mcy[39m=[32m"11.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"8.5"[39m
+              [33mcy[39m=[32m"2.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"8.5"[39m
+              [33mcy[39m=[32m"5.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"8.5"[39m
+              [33mcy[39m=[32m"8.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+            [36m<circle[39m
+              [33mcx[39m=[32m"8.5"[39m
+              [33mcy[39m=[32m"11.2"[39m
+              [33mfill[39m=[32m"#ffffff"[39m
+              [33mr[39m=[32m"0.6"[39m
+            [36m/>[39m
+          [36m</g>[39m
+        [36m</svg>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mheight[39m=[32m"24"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"2"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+          [33mwidth[39m=[32m"24"[39m
+          [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+        [36m>[39m
+    ...
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m54:26[22m[39m
+    [90m 52|[39m     [34mexpect[39m(closed)[33m.[39m[34mtoHaveFocus[39m()[33m;[39m
+    [90m 53|[39m     [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m 54|[39m       [34mexpect[39m(closed)[33m.[39mnot[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 55|[39m     })[33m;[39m
+    [90m 56|[39m     expect(screen.getByRole('button', { name: 'English' })).toHaveFocu…
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m test/deferred-controls.test.tsx[2m > [22mnothing closed loads its Radix code with the page (T182)[2m > [22mopens on a first press that nothing preceded
+[31m[1mTestingLibraryElementError[22m[39m: Unable to find role="menu"
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"English"[39m
+      [33mclass[39m=[32m"inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_2_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"size-5 shrink-0 rounded-full"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<clippath[39m
+          [33mid[39m=[32m"flag-us"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"12"[39m
+            [33mr[39m=[32m"12"[39m
+          [36m/>[39m
+        [36m</clippath>[39m
+        [36m<g[39m
+          [33mclip-path[39m=[32m"url(#flag-us)"[39m
+        [36m>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mwidth[39m=[32m"24"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"0"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"3.6923076923076925"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"7.384615384615385"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"11.076923076923077"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"14.76923076923077"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"18.461538461538463"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"22.153846153846153"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#3c3b6e"[39m
+            [33mheight[39m=[32m"12.923076923076923"[39m
+            [33mwidth[39m=[32m"11"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+        [36m</g>[39m
+      [36m</svg>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button[39m
+      [33maria-expanded[39m=[32m"false"[39m
+      [33maria-haspopup[39m=[32m"menu"[39m
+      [33maria-label[39m=[32m"English"[39m
+      [33mclass[39m=[32m"inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline-1 focus-visible:outline-ring"[39m
+      [33mdata-state[39m=[32m"closed"[39m
+      [33mid[39m=[32m"radix-_r_2_"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"size-5 shrink-0 rounded-full"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<clippath[39m
+          [33mid[39m=[32m"flag-us"[39m
+        [36m>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"12"[39m
+            [33mcy[39m=[32m"12"[39m
+            [33mr[39m=[32m"12"[39m
+          [36m/>[39m
+        [36m</clippath>[39m
+        [36m<g[39m
+          [33mclip-path[39m=[32m"url(#flag-us)"[39m
+        [36m>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mheight[39m=[32m"24"[39m
+            [33mwidth[39m=[32m"24"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"0"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"3.6923076923076925"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"7.384615384615385"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"11.076923076923077"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"14.76923076923077"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"18.461538461538463"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#b22234"[39m
+            [33mheight[39m=[32m"1.8461538461538463"[39m
+            [33mwidth[39m=[32m"24"[39m
+            [33my[39m=[32m"22.153846153846153"[39m
+          [36m/>[39m
+          [36m<rect[39m
+            [33mfill[39m=[32m"#3c3b6e"[39m
+            [33mheight[39m=[32m"12.923076923076923"[39m
+            [33mwidth[39m=[32m"11"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"2.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"5.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"2.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"5.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"8.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+          [36m<circle[39m
+            [33mcx[39m=[32m"8.5"[39m
+            [33mcy[39m=[32m"11.2"[39m
+            [33mfill[39m=[32m"#ffffff"[39m
+            [33mr[39m=[32m"0.6"[39m
+          [36m/>[39m
+        [36m</g>[39m
+      [36m</svg>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"lucide lucide-chevron-down size-4 text-foreground-alt"[39m
+        [33mfill[39m=[32m"none"[39m
+        [33mheight[39m=[32m"24"[39m
+        [33mstroke[39m=[32m"currentColor"[39m
+        [33mstroke-linecap[39m=[32m"round"[39m
+        [33mstroke-linejoin[39m=[32m"round"[39m
+        [33mstroke-width[39m=[32m"2"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [33mwidth[39m=[32m"24"[39m
+        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"m6 9 6 6 6-6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m waitForWrapper ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/wait-for.js:[2m163:27[22m[39m
+[90m [2m❯[22m ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m86:33[22m[39m
+[36m [2m❯[22m test/deferred-controls.test.tsx:[2m64:25[22m[39m
+    [90m 62|[39m     [34mrenderIn[39m([33m<[39m[33mLocaleSwitcher[39m [33m/[39m[33m>[39m)[33m;[39m
+    [90m 63|[39m     fireEvent[33m.[39m[34mclick[39m(screen[33m.[39m[34mgetByRole[39m([32m'button'[39m[33m,[39m { name[33m:[39m [32m'English'[39m }))[33m;[39m
+    [90m 64|[39m     [34mexpect[39m([35mawait[39m screen[33m.[39m[34mfindByRole[39m([32m'menu'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m 65|[39m   })[33m;[39m
+    [90m 66|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
+

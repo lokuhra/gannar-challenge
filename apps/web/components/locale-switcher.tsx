@@ -4,16 +4,13 @@ import { ChevronDown, Globe } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
-import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from 'i18n';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-  cn,
-} from 'ui';
+import { DEFAULT_LOCALE, isLocale, type Locale } from 'i18n';
+import { cn } from 'ui';
 import { Flag } from './flags';
+import { useDeferredControl } from './use-deferred';
+import type * as Menu from './locale-menu';
+
+const loadMenu = (): Promise<typeof Menu> => import('./locale-menu');
 
 const BOX =
   'inline-flex h-12 items-center justify-center gap-1.5 rounded-lg bg-box px-2.5 text-foreground outline-none hover:bg-secondary focus-visible:outline focus-visible:outline-1 focus-visible:outline-ring';
@@ -40,15 +37,15 @@ export function LocaleSwitcher({ row = false }: { row?: boolean }): ReactElement
     router.refresh();
   }
 
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={row ? `${menu('language')}: ${t(current)}` : t(current)}
-        className={cn(
-          BOX,
-          row && 'h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5',
-        )}
-      >
+  const { module, open, setOpen, byKeyboard, closed } = useDeferredControl(loadMenu, ['ArrowDown']);
+  const trigger = {
+    'aria-label': row ? `${menu('language')}: ${t(current)}` : t(current),
+    className: cn(
+      BOX,
+      row && 'h-11 w-full justify-start gap-2 whitespace-nowrap bg-transparent px-2.5',
+    ),
+    children: (
+      <>
         {row ? <Globe aria-hidden={true} className="size-5" /> : null}
         {row ? (
           <span className="flex-1 text-left text-[13px] font-semibold">
@@ -57,22 +54,22 @@ export function LocaleSwitcher({ row = false }: { row?: boolean }): ReactElement
         ) : null}
         <Flag locale={current} />
         <ChevronDown aria-hidden={true} className="size-4 text-foreground-alt" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent aria-label={t('label')}>
-        <DropdownMenuRadioGroup
-          value={current}
-          onValueChange={(value) => {
-            void changeLocale(value);
-          }}
-        >
-          {LOCALES.map((locale) => (
-            <DropdownMenuRadioItem key={locale} value={locale}>
-              <Flag locale={locale} />
-              {t(locale)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </>
+    ),
+  };
+
+  if (module === null) return <button aria-haspopup="menu" {...trigger} {...closed} />;
+  const { LocaleMenu } = module;
+  return (
+    <LocaleMenu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={trigger}
+      byKeyboard={byKeyboard}
+      current={current}
+      onPick={(value) => {
+        void changeLocale(value);
+      }}
+    />
   );
 }

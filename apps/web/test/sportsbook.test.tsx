@@ -406,8 +406,12 @@ describe('match list: market select, chevrons and card width (T48c)', () => {
     expect(within(list).getAllByRole('option').length).toBeGreaterThan(1);
     await user.keyboard('{ArrowDown}{Enter}');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(first).not.toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
-    expect(first).toHaveFocus();
+    // the closed combobox gives way to the Radix one on the first press (T182)
+    const after = screen.getByRole('combobox', { name: messages.sportsbook.marketColumn1 });
+    expect(after).not.toHaveTextContent(messages.sportsbook.shortMarket.match_winner);
+    await waitFor(() => {
+      expect(after).toHaveFocus();
+    });
   });
 
   it('the double chevron sits next to the market label on a card and on a row', async () => {

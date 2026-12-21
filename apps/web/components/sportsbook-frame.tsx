@@ -3,10 +3,13 @@
 import { Ticket } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
-import { Drawer, DrawerContent, DrawerTitle } from 'ui';
 import { SlipPanel } from '../features/betting/slip-panel';
 import { SLIP_ID, SlipSkipLink } from '../features/betting/slip-skip-link';
 import { MAX_SELECTIONS, useSlipStore } from '../features/betting/slip-store';
+import { useDeferred } from './use-deferred';
+import type * as Sheet from '../features/betting/slip-drawer';
+
+const loadSheet = (): Promise<typeof Sheet> => import('../features/betting/slip-drawer');
 
 const DESKTOP = '(min-width: 1101px)';
 
@@ -39,6 +42,7 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
   // A phone shows the slip only in the sheet: a refused fourth match is said on the bar itself
   const full = useSlipStore((state) => state.full);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const sheet = useDeferred(loadSheet);
   return (
     <div className="grid gap-4 pb-16 min-[1101px]:grid-cols-[minmax(0,1fr)_300px] min-[1101px]:pb-0">
       <div className="min-w-0">
@@ -61,7 +65,10 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
             type="button"
             aria-haspopup="dialog"
             className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-center gap-2 bg-primary text-sm font-bold text-foreground outline-none hover:brightness-125 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            onPointerEnter={sheet.preload}
+            onFocus={sheet.preload}
             onClick={() => {
+              sheet.summon();
               setSheetOpen(true);
             }}
           >
@@ -71,12 +78,9 @@ export function SportsbookFrame({ children }: { children: ReactNode }): ReactEle
           <span role="status" className="sr-only">
             {full ? t('maxSelections', { max: MAX_SELECTIONS }) : ''}
           </span>
-          <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
-            <DrawerContent side="bottom" closeLabel={t('closeSheet')}>
-              <DrawerTitle className="pr-12 text-base font-bold">{t('title')}</DrawerTitle>
-              <SlipPanel />
-            </DrawerContent>
-          </Drawer>
+          {sheet.module ? (
+            <sheet.module.SlipDrawer open={sheetOpen} onOpenChange={setSheetOpen} />
+          ) : null}
         </>
       )}
     </div>

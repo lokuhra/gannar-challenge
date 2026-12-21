@@ -1,47 +1,62 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
+import { cn, SELECT_TRIGGER_CLASS } from 'ui';
+import { useDeferredControl } from '../../components/use-deferred';
 import { useLabels } from './labels';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'ui';
 import { type ColumnOption } from './model';
+import type * as Menu from './column-select-menu';
 
 /** Column widths shared by the dropdown bar and every match row, so each dropdown sits over its odds column. */
 export const ROW_COLUMNS = 'md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)_minmax(0,11.5rem)_2.5rem]';
 
-function ColumnSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
+const loadSelect = (): Promise<typeof Menu> => import('./column-select-menu');
+
+// .gnr-input is unlayered, so its height, padding and size need the important modifier to give way
+const TRIGGER =
+  'h-10! w-full justify-center gap-2 border-input-border! bg-secondary px-3! py-0! text-center text-sm! font-semibold text-foreground hover:border-primary! focus-visible:border-input-border data-[state=open]:border-primary! data-[state=open]:text-brand-300';
+
+export interface ColumnSelectProps {
   label: string;
   value: string;
   options: readonly ColumnOption[];
   onChange: (market: string) => void;
-}): ReactElement {
+}
+
+/** A closed market dropdown; the Radix select behind it loads when the user reaches for it (T182). */
+function ColumnSelect(props: ColumnSelectProps): ReactElement {
   const labels = useLabels();
+  const { module, open, setOpen, closed } = useDeferredControl(loadSelect, [
+    'ArrowDown',
+    'ArrowUp',
+    'Enter',
+    ' ',
+  ]);
+  if (module !== null) {
+    const { ColumnSelectMenu } = module;
+    return (
+      <ColumnSelectMenu
+        {...props}
+        open={open}
+        onOpenChange={setOpen}
+        className={TRIGGER}
+      />
+    );
+  }
+  const chosen = props.options.find((option) => option.market === props.value);
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger
-        aria-label={label}
-        // .gnr-input is unlayered, so its height, padding and size need the important modifier to give way
-        className="h-10! w-full justify-center gap-2 border-input-border! bg-secondary px-3! py-0! text-center text-sm! font-semibold text-foreground hover:border-primary! focus-visible:border-input-border data-[state=open]:border-primary! data-[state=open]:text-brand-300"
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent className="max-h-72 border-input-border bg-secondary">
-        {options.map((option) => (
-          <SelectItem
-            key={option.market}
-            value={option.market}
-            className="py-2 text-sm font-semibold data-[highlighted]:bg-secondary-hover data-[state=checked]:text-brand-100"
-          >
-            {labels.short(option)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <button
+      role="combobox"
+      aria-label={props.label}
+      aria-autocomplete="none"
+      className={cn(SELECT_TRIGGER_CLASS, TRIGGER)}
+      {...closed}
+    >
+      <span className="pointer-events-none">{chosen ? labels.short(chosen) : null}</span>
+      <ChevronDown aria-hidden={true} className="size-4 shrink-0" />
+    </button>
   );
 }
 
