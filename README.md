@@ -21,6 +21,20 @@ Measured on 2026-12-20 on the final service code, on a quiet 16-core developer P
 | 1,500 req/s | **fails** (not re-run on the final code; last runs before the decision counter of D179) | [runs](docs/test-evidence/20261220T1651-T147-ab-base-1-FAIL.txt) |
 | Demo server (BOSGAME, 4 cores) | much slower than the PC: about 200 to 300 req/s, measured on an older commit | [runs](docs/test-evidence/20261220T0311-T128-bosgame-rate-idle-pass.txt) |
 
+### On the deployed server
+
+Against the public URLs, from the developer PC over the Internet, with players created for each run. Summary and every limit: [`docs/deployed-verification.md`](docs/deployed-verification.md). The deployed commit is `e6ff429`; the failover, 100 req/s and daily-limit runs were made on `afd5ab5`, before the last redeploy.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Provider traffic with money checks (`e6ff429`) | 13 of 13 pass | [run](docs/test-evidence/20261221T0106-T169-review-traffic-e6ff429-pass.txt) |
+| The brief point by point (`e6ff429`) | all pass | [run](docs/test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt) |
+| Live odds floor 1.05 (`e6ff429`) | a live selection at 1.04 is rejected, at 1.05 accepted; pre-match at 1.04 accepted | [run](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt) |
+| Failover with traffic: one API, one web, one tunnel connector, all API replicas, PostgreSQL (SIGKILL), restart of every container | 4,092 bet cycles, 0 lost, 40 of 40 wallets exact; **an outage while every API replica or PostgreSQL is down**; killed containers had to be started again | [run](docs/test-evidence/20261221T0112-T159-failover-deployed-run4-pass.txt), [server-side SQL proof of the run before](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt) |
+| 100 req/s for 120 s through the public URL | 13,000 requests, p99 47 ms, no 429 or 503, 836 wallets 0 mismatches | [run](docs/test-evidence/20261221T0038-T159-public-load-100rps-120s-pass.txt) |
+| Daily net loss limit | stops at exactly 25,000.00 (`DAILY_LOSS_LIMIT`) | [run](docs/test-evidence/20261221T0043-T159-verify-deployed-daily-limit-pass.txt) |
+| Front and back office on the public hosts, `en`, `es`, `pt` | 12 tests pass, 3 skipped (bet flows) | [run](docs/test-evidence/20261221T0128-T170-deployed-check-final-pass.txt) |
+
 ## Verify in 10 minutes
 
 1. **Which version is running.** Open <https://gannar.sealwise.org/health>: it answers the commit of the deploy. Compare it with `git log -1` of this repository; this README describes the repository, and only a matching commit means the URL has everything described here.
@@ -76,7 +90,7 @@ node loadtest/run.ts public --url https://gannar.sealwise.org --rate 60 --durati
 PROVIDER_KEY=<key> API_URL=https://gannar.sealwise.org BACKOFFICE_URL=https://gannar-backoffice.sealwise.org OPERATOR_USER=operator OPERATOR_PASSWORD=operator-demo node loadtest/run.ts reserve-1000rps --rate 20 --duration 1m
 ```
 
-The last command has **not been run against the public URL**. The player host does not serve the operator API, so the runner logs in and reads the reconciliation through the back office host (`BACKOFFICE_URL`). The first command was run against production and passed 13 of 13 ([run](docs/test-evidence/20261219T1256-T93-review-traffic-public-pass.txt)).
+The last command has **not been run against the public URL**. The player host does not serve the operator API, so the runner logs in and reads the reconciliation through the back office host (`BACKOFFICE_URL`). The first command was run against the deployed `e6ff429` and passed 13 of 13 ([run](docs/test-evidence/20261221T0106-T169-review-traffic-e6ff429-pass.txt)).
 
 **Per-IP limits, and why.** The demo is a shared site on one home host, with public passwords, so one visitor must not be able to take it away from the others or guess passwords. The web app allows 300 requests and 20 logins per minute per address on each of its 2 replicas (`429` with `Retry-After`); five wrong passwords for one account from one address block it for one minute; the browser simulator is capped at 200 requests per second, 120 seconds and 200 players, one run at a time. These limits are not the capacity of the service: that is measured with k6 on the local stack ([Measured performance](#measured-performance-15-points)).
 
@@ -121,6 +135,8 @@ Each k6 run writes `docs/test-evidence/<stamp>-T16-<scenario>.md` with the thres
 
 Stack (D006): NestJS 11 on Fastify, TypeScript everywhere, PostgreSQL 17 with the money-critical steps in PL/pgSQL (D007); Next.js 16, Tailwind v4, shadcn/Radix, lucide-react, TanStack Query, Zustand; UI in `en`, `es`, `pt`. Demo deploy: BOSGAME host behind Cloudflare Tunnel, two hostnames (D004, D914); production design: AWS (diagram 2).
 
+**Deployed demo, as verified.** One host runs the whole stack: a proxy in front of 3 API replicas, the web replicas, two Cloudflare Tunnel connectors and one PostgreSQL. Plain HTTP on both hostnames answers `308` to HTTPS through a Cloudflare redirect rule ([how and how to undo it](docs/deployed-verification.md), checked in [the verification run](docs/test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt)). The deploy also applies the idempotent operations scripts, among them the one that publishes the live odds floor as an audited rule-set version ([D182](docs/decisions.md), [`deploy-ops`](docs/test-evidence/20261221T0008-T166-deploy-ops-pass.txt)); on the server it is rule set version 3 ([run](docs/test-evidence/20261221T0110-T169-live-floor-on-deployed-pass.txt)).
+
 ```
 apps/api  apps/web  apps/simulator  packages/{contracts,ui,i18n}  loadtest/{k6,chaos}  infra/{dev,prod}
 ```
@@ -156,7 +172,8 @@ Full model and acceptance criteria: [`specs/002-risk-model.md`](specs/002-risk-m
 | `PLAYER_EXPOSURE_LIMIT` | 100,000.00 open net liability per player | what one account can win at once |
 | `EVENT_LIABILITY_LIMIT` | 2,000,000.00 per event (full net liability charged to every event of an accumulator: conservative on purpose) | correlated loss on one match |
 | `VELOCITY_LIMIT` | 20 bets in 10 s | bots and bursts |
-| `TOO_MANY_SELECTIONS`, `ODDS_OUT_OF_RANGE`, `DUPLICATE_SELECTION`, `CURRENCY_MISMATCH` | 10; 1.01-1000.00; same event+market twice; wallet currency | bad or correlated input |
+| `DAILY_LOSS_LIMIT` | net loss of the UTC day plus this stake above 25,000.00 | bounds what one player loses in a day, which no per-bet or open-bet cap does (D171) |
+| `TOO_MANY_SELECTIONS`, `ODDS_OUT_OF_RANGE`, `DUPLICATE_SELECTION`, `CURRENCY_MISMATCH` | 10; 1.01-1000.00 (from 1.05 when a leg is live, a rule published after v1, D182); same event+market twice; wallet currency | bad or correlated input; a near-certain live side is not a market a book keeps open |
 | `PAYOUT_MISMATCH` | declared payout differs from stake x product(odds) by more than 1 cent | the provider cannot under-declare liability |
 | `PLAYER_BLOCKED` | level BLOCKED | operator or score block |
 | `MARKET_SUSPENDED`, `ODDS_CHANGED` | on the demo matches: the market is not on offer (live play closed it) or the price is not the current one | the server owns the price; no bet on what already happened (D132, D146) |
@@ -181,7 +198,7 @@ Score = min(100, sum). **LOW 0-24 (x1.0), MEDIUM 25-49 (x0.5), HIGH 50-74 (x0.2)
 
 Proof: signals each flag their simulator profile and a casual player stays LOW ([`0932-T10-risk-pass`](docs/test-evidence/20261218T0932-T10-risk-pass.txt), 34 red assertion failures first); rules publishing, audit, stale and concurrency ([`0801-T09-rules-pass`](docs/test-evidence/20261218T0801-T09-rules-pass.txt), naive concurrent-publish red [3 of 12 win](docs/test-evidence/20261218T0557-T09-rules-concurrency-naive-red-FAIL.txt)); level scaling inside SQL shown against a naive variant that does not scale ([`1402-T40a-level-scaling-naive-red-FAIL`](docs/test-evidence/20261218T1402-T40a-level-scaling-naive-red-FAIL.txt)).
 
-**Why these numbers** ([`docs/risk-justification.md`](docs/risk-justification.md), simulated data only): under the LOW limits one bet costs the house at most 49,999.90, one player's open bets 100,000 and one event 2,000,000; **there is no daily loss limit per player**. No single signal can reach HIGH or BLOCKED. Over 200 seeds and 15 simulated minutes, 19% of casual players reach MEDIUM through one lucky long shot (more in longer sessions), with 0% of their bets refused for it, so the default is kept (D165); high rollers are the costly false positive (87% at MEDIUM or more, 23% of their bets refused because of the level).
+**Why these numbers** ([`docs/risk-justification.md`](docs/risk-justification.md), simulated data only): under the LOW limits one bet costs the house at most 49,999.90, one player's open bets 100,000 and one event 2,000,000; one player loses at most 25,000.00 net in a UTC day (D171). No single signal can reach HIGH or BLOCKED. Over 200 seeds and 15 simulated minutes, 19% of casual players reach MEDIUM through one lucky long shot (more in longer sessions), with 0% of their bets refused for it, so the default is kept (D165); high rollers are the costly false positive (87% at MEDIUM or more, 23% of their bets refused because of the level).
 
 ## Measured performance (15 points)
 
@@ -353,6 +370,7 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 - **Latest full run: 1,529 tests passing** ([run](docs/test-evidence/20261219T2052-T113-full-tests-pass.txt); typecheck and lint of the same code in [this run](docs/test-evidence/20261219T2053-T113-full-static-pass.txt)): api 785, web 523, repo 52, contracts 44, i18n 42, k6 helpers 34, ui 31, simulator 18. The quality gates were last saved one task earlier ([`T110`](docs/test-evidence/20261219T2031-T110-quality-pass.txt)).
 - **End to end:** Playwright with axe accessibility checks against the real API and the production web build, 126 passed on the local stack ([`2025-T106-e2e-pass`](docs/test-evidence/20261219T2025-T106-e2e-pass.txt)).
 - **Public smoke:** all checks passed over both public hostnames ([`0140-T54-k8-prod-public-smoke-pass`](docs/test-evidence/20261219T0140-T54-k8-prod-public-smoke-pass.txt)).
+- **On the deployed server** (table under [Results at a glance](#results-at-a-glance)): `scripts/review-traffic.ts`, `scripts/verify-deployed.ts`, `scripts/failover-deployed.ts` and a read-only Playwright walk. The first failover accounting was wrong in the test script, not in the server; it is kept as a failed run with the SQL that shows it ([run 3](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt)).
 - **Evidence folder:** [`docs/test-evidence/`](docs/test-evidence/) has more than 1,000 saved files; about a third are red or failed runs kept on purpose.
 - Contract: `contracts/openapi.yaml` is linted ([`0003-T00-openapi-lint-pass`](docs/test-evidence/20261218T0003-T00-openapi-lint-pass.txt)) and the zod schemas in `packages/contracts` are tested against its examples, so the API and the contract cannot drift.
 
@@ -376,6 +394,12 @@ All in [`docs/decisions.md`](docs/decisions.md), each with context, reason and w
 ## Known limitations
 
 - **The 1,000 and 1,200 req/s numbers are local, and 1,200 did not pass every time.** They come from the stack on one 16-core machine. The demo host (4 cores, k6 on the same machine) holds about 200 to 300 req/s and did not hold 1,000 (measured on an older commit). Over the public URL the highest saved rate is about 100 req/s for 180 s ([run](docs/test-evidence/20261219T1336-T61-provider-load-public-100rps-pass.txt), source on the server's public IP), and the demo host and tunnel are not the production design. The AWS design is a design plus a cost model, **not deployed and not load tested**.
+- **What the deployed failover run does not give** ([run](docs/test-evidence/20261221T0112-T159-failover-deployed-run4-pass.txt)):
+  - `docker kill` counts as a manual stop for `restart: unless-stopped`, so killed containers stayed down until the script started them. That Docker restarts a process that crashes by itself is not proven by this run. To close it: kill the process inside the container and watch it come back.
+  - With every API replica down there is no service, and the single host is one failure domain (one PostgreSQL, one proxy, one machine). The way out is the AWS design (diagram 2), which is not deployed.
+  - An outage longer than the 120 s hold TTL makes holds expire before their debit arrives: the money is released, never charged (run 3: 144 holds, [SQL proof](docs/test-evidence/20261221T0045-T159-failover-deployed-run3-script-accounting-FAIL.txt)).
+- **The production back office shows 217 dead letters on its overview.** They come from failover run 3: its script still sent results for bets the server could no longer apply them to, and the server refused and kept each one (`REFUSED_RESULT`); no money moved. The table is append-only, so they stay ([explanation](docs/deployed-verification.md)).
+- **The bet flow was not repeated from the front on the public site** (no account allowed for it); the same API path was checked there ([run](docs/test-evidence/20261221T0108-T169-verify-deployed-e6ff429-pass.txt)) and the front flow is covered by local end-to-end tests.
 - **Single PostgreSQL node on the demo host.** It is a single point of failure there; the AWS design uses Multi-AZ RDS. A host power loss was not tested (crash tests kill processes, with `synchronous_commit` on).
 - **Postgres or whole-stack restarts are visible to clients** (about 14-19 s of 503 and connection errors in the chaos runs, 17 to 26 s in the latest one); only a lost replica is invisible. Money stays exact in both.
 - **Failover capacity.** At 1,000 req/s offered with a replica killed, the latest chaos runs passed, but several earlier ones shed `503 Retry-After` or cross the 300 ms p99. Money stays exact. The failing runs are saved (D147, D167). Next steps, not tried: the load generator on its own machine, PostgreSQL on its own disk or host, then 4 API replicas on more than one host.
