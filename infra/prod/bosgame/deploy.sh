@@ -138,6 +138,10 @@ trap after_failed_up ERR
 # migration failing inside it would leave no old api replica to start again (T110). `up` runs `migrate` once more
 # through depends_on, with nothing left to apply.
 "${compose[@]}" run --rm -T migrate </dev/null
+# T166: the idempotent ops scripts (apps/api/db/ops/idempotent.list, today live-min-odds.sql, D182) run as the owner role
+# through the same postgres container as the migration, before any api replica starts. A failure ends the deploy here
+# (ERR trap above: the replicas stay stopped, nothing serves traffic on a half-applied rule set). Safe to repeat.
+bash infra/prod/bosgame/run-ops.sh apps/api/db/ops "${compose[@]}" exec -T postgres psql -U gannar -d gannar
 "${compose[@]}" up -d --remove-orphans --wait --wait-timeout 300
 trap - ERR
 # T54 (D142): event liability sharded 1 -> 8. Idempotent (no-op once K >= 8). If a counter already holds more

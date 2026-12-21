@@ -1,0 +1,138 @@
+command:   scripts\pnpm.cmd --filter api exec vitest run test/demo/baseline-rules.test.ts test/demo/demo-reset.test.ts test/risk/closed-market.test.ts
+timestamp: 2026-12-21T00:20:09.010Z
+commit:    af77b09
+exit code: 1
+------------------------------------------------------------
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/work/apps/api[39m
+
+ [31m❯[39m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 24[2mms[22m[39m
+   [31m❯[39m baselineKeepingActive [2m(9)[22m
+     [32m✓[39m at K = 1 is the baseline itself, even with a lower active event cap[32m 10[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps K and restores every other limit[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps a raised event cap, because lowering it is refused[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 keeps only the part of the cap that is higher than the baseline[32m 1[2mms[22m[39m
+     [32m✓[39m at K = 8 with the baseline cap already in place changes nothing else[32m 1[2mms[22m[39m
+[31m     [31m×[31m at K = 1 keeps a live floor above the baseline one[39m[32m 6[2mms[22m[39m
+[31m     [31m×[31m at K = 8 keeps a live floor above the baseline one[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m keeps an operator live floor higher than 1.05[39m[32m 1[2mms[22m[39m
+     [32m✓[39m does not keep a live floor that is not above the baseline one, and restores base[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[46m api [49m[39m test/risk/closed-market.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 498[2mms[22m[39m
+ [31m❯[39m [30m[46m api [49m[39m test/demo/demo-reset.test.ts [2m([22m[2m14 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 801[2mms[22m[39m
+   [32m✓[39m demo reset job [2m(2)[22m
+     [32m✓[39m does nothing when the rules are the baseline and nothing is overridden[32m 25[2mms[22m[39m
+     [32m✓[39m restores the baseline rules and clears every override, with audit rows[32m 34[2mms[22m[39m
+   [32m✓[39m demo reset job, repeated and concurrent [2m(2)[22m
+     [32m✓[39m a second run right after changes nothing[32m 5[2mms[22m[39m
+     [32m✓[39m two replicas running at once restore once (the other skips)[32m 107[2mms[22m[39m
+   [32m✓[39m demo reset job on a deployment with K = 8 [2m(2)[22m
+     [32m✓[39m restores the baseline limits, keeps K = 8 and the raised event cap, and audits it[32m 22[2mms[22m[39m
+     [32m✓[39m a second run right after changes nothing[32m 6[2mms[22m[39m
+   [31m❯[39m demo reset job keeps the live odds floor [2m(2)[22m
+[31m     [31m×[31m restores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused[39m[32m 27[2mms[22m[39m
+[31m     [31m×[31m keeps an operator value higher than 1.05[39m[32m 17[2mms[22m[39m
+   [32m✓[39m DEMO_RESET_INTERVAL configuration [2m(3)[22m
+     [32m✓[39m is off by default[32m 1[2mms[22m[39m
+     [32m✓[39m is read in seconds[32m 1[2mms[22m[39m
+     [32m✓[39m refuses an interval under one minute or a non-number[32m 5[2mms[22m[39m
+   [32m✓[39m demo reset job purges expired sessions [2m(3)[22m
+     [32m✓[39m deletes only the sessions that expired more than a day ago[32m 16[2mms[22m[39m
+     [32m✓[39m keeps a revoked player token until it expires plus the grace day[32m 9[2mms[22m[39m
+     [32m✓[39m never purges from the request path: createSession leaves old rows alone[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m23 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 00:20:05
+[2m   Duration [22m 3.44s[2m (transform 57%, tests 25%, import 11%, setup 7%)[22m
+
+undefined
+/work/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run test/demo/baseline-rules.test.ts test/demo/demo-reset.test.ts test/risk/closed-market.test.ts
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 1 keeps a live floor above the baseline one
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mat K = 8 keeps a live floor above the baseline one
+[31m[1mAssertionError[22m: expected { base: '1.01' } to deeply equal { base: '1.01', live: '1.05' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "base": "1.01",[22m
+[32m-   "live": "1.05",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m64:35[22m[39m
+    [90m 62|[39m     const tampered = active(shards, { minOdds: { base: '1.01', live: '…
+    [90m 63|[39m     [35mconst[39m target [33m=[39m [34mbaselineKeepingActive[39m([34mruleSetV1[39m()[33m,[39m tampered)[33m;[39m
+    [90m 64|[39m     expect(target.limits.minOdds).toEqual({ base: '1.01', live: '1.05'…
+    [90m   |[39m                                   [31m^[39m
+    [90m 65|[39m     expect(target.limits.maxStake).toEqual(ruleSetV1().limits.maxStake…
+    [90m 66|[39m     [34mexpect[39m([34mvalidateRuleSet[39m(target[33m,[39m tampered)[33m.[39misValid)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/baseline-rules.test.ts[2m > [22mbaselineKeepingActive[2m > [22mkeeps an operator live floor higher than 1.05
+[31m[1mAssertionError[22m: expected { base: '1.01' } to deeply equal { base: '1.01', live: '1.20' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "base": "1.01",[22m
+[32m-   "live": "1.20",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/baseline-rules.test.ts:[2m71:73[22m[39m
+    [90m 69|[39m   [34mit[39m([32m'keeps an operator live floor higher than 1.05'[39m[33m,[39m () [33m=>[39m {
+    [90m 70|[39m     const tampered = active(1, { minOdds: { base: '1.01', live: '1.20'…
+    [90m 71|[39m     expect(baselineKeepingActive(ruleSetV1(), tampered).limits.minOdds…
+    [90m   |[39m                                                                         [31m^[39m
+    [90m 72|[39m       base[33m:[39m [32m'1.01'[39m[33m,[39m
+    [90m 73|[39m       live[33m:[39m [32m'1.20'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job keeps the live odds floor[2m > [22mrestores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused
+[31m[1mAssertionError[22m: expected { base: '1.01' } to deeply equal { base: '1.01', live: '1.05' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "base": "1.01",[22m
+[32m-   "live": "1.05",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/demo-reset.test.ts:[2m222:43[22m[39m
+    [90m220|[39m     const baseline = RuleSetSchema.parse((await rules.version(1))?.rul…
+    [90m221|[39m     [35mconst[39m restored [33m=[39m [35mawait[39m rules[33m.[39m[34mactive[39m()[33m;[39m
+    [90m222|[39m     expect(restored.rules.limits.minOdds).toEqual({ base: '1.01', live…
+    [90m   |[39m                                           [31m^[39m
+    [90m223|[39m     [34mexpect[39m(restored[33m.[39mrules)[33m.[39m[34mtoEqual[39m({
+    [90m224|[39m       [33m...[39mbaseline[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m api [49m[39m test/demo/demo-reset.test.ts[2m > [22mdemo reset job keeps the live odds floor[2m > [22mkeeps an operator value higher than 1.05
+[31m[1mAssertionError[22m: expected { base: '1.01' } to deeply equal { base: '1.01', live: '1.20' }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "base": "1.01",[22m
+[32m-   "live": "1.20",[39m
+[2m  }[22m
+
+[36m [2m❯[22m test/demo/demo-reset.test.ts:[2m241:57[22m[39m
+    [90m239|[39m     [35mawait[39m [34mpublishLiveFloor[39m([32m'1.20'[39m)[33m;[39m
+    [90m240|[39m     [35mawait[39m job[33m.[39m[34mrunOnce[39m()[33m;[39m
+    [90m241|[39m     expect((await rules.active()).rules.limits.minOdds).toEqual({ base…
+    [90m   |[39m                                                         [31m^[39m
+    [90m242|[39m   })[33m;[39m
+    [90m243|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+

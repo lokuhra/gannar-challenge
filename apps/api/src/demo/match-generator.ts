@@ -6,6 +6,7 @@ import {
   clockAt,
   formatOdds,
   instanceOf,
+  parseOdds,
   matchMinute,
   realTimeOfMatchSecond,
   settleMarket,
@@ -19,6 +20,7 @@ import {
   type TeamEvent,
 } from 'contracts';
 import { LEAGUES, fixtureOf, type League } from './fixtures';
+import { LIVE_ODDS_POLICY_FLOOR } from './live-floor';
 import { priceModel, share, type MatchModel } from './market-pricing';
 import { rngFor } from './seeded-rng';
 
@@ -76,6 +78,12 @@ function priced(probability: number): string {
   const scaled = Math.round(100 / (Math.max(probability, MIN_PROBABILITY) * MARGIN));
   return formatOdds(BigInt(Math.min(MAX_ODDS_SCALED, Math.max(MIN_ODDS_SCALED, scaled))));
 }
+
+/**
+ * Live floor of the active rule set (`limits.minOdds.live`, D182): the demo flags a live selection
+ * under it as closed. The reserve refuses it either way; the flag only lets the front say so.
+ */
+const LIVE_FLOOR_SCALED = parseOdds(LIVE_ODDS_POLICY_FLOOR);
 
 /** Unique within a match; the front pairs it with `market`. */
 function selectionIdOf(market: string, label: string): string {
@@ -529,17 +537,20 @@ function marketsOf(
     isLive: state.isLive,
     isSuspended: state.isSuspended,
     // A selection with no chance at all is not offered (never a 999.99 for nothing).
-    selections: def.selections.flatMap((label, index) =>
-      (probabilities[index] ?? 0) > 0
-        ? [
-            {
-              selectionId: selectionIdOf(def.id, label),
-              label,
-              odds: priced(probabilities[index] ?? 0),
-            },
-          ]
-        : [],
-    ),
+    selections: def.selections.flatMap((label, index) => {
+      const probability = probabilities[index] ?? 0;
+      if (probability <= 0) return [];
+      const odds = priced(probability);
+      const isClosed = state.isLive && parseOdds(odds) < LIVE_FLOOR_SCALED;
+      return [
+        {
+          selectionId: selectionIdOf(def.id, label),
+          label,
+          odds,
+          ...(isClosed ? { closed: true as const } : {}),
+        },
+      ];
+    }),
   }));
 }
 

@@ -9,6 +9,7 @@ import { RulesService } from '../../src/rules/rules.service';
 import { createPlayer } from '../db/fixtures';
 import { useTestDatabase } from '../db/test-database';
 import { startApi } from '../idempotency/http-app';
+import { reserve, reserveRequest, reserveServiceFor, selection } from '../wallet/reserve-helpers';
 
 // T40a item 8 (security review H2): the public demo operator can change global rules and player
 // overrides. With DEMO_RESET_INTERVAL set, a job restores the baseline rule set (version 1) and
@@ -191,6 +192,51 @@ describe('demo reset job on a deployment with K = 8', () => {
       isSkipped: false,
     });
     expect(await activeVersion()).toBe(before);
+  });
+});
+
+// T164b (D182): the live odds floor is published by an ops script; the hourly reset must not
+// erase it, or a near-certain live side would be on offer again until the next script run.
+describe('demo reset job keeps the live odds floor', () => {
+  async function publishLiveFloor(live: string): Promise<void> {
+    const active = await rules.active();
+    const outcome = await rules.publish({
+      actor: OPERATOR,
+      baseVersion: active.version,
+      rules: {
+        ...active.rules,
+        holdTtlSeconds: active.rules.holdTtlSeconds - 10,
+        limits: { ...active.rules.limits, minOdds: { base: '1.01', live } },
+      },
+      reason: 'live floor and a visitor edit',
+    });
+    expect(outcome.kind).toBe('PUBLISHED');
+  }
+
+  it('restores the baseline but keeps minOdds.live = 1.05, and a live 1.04 is still refused', async () => {
+    await publishLiveFloor('1.05');
+    const run = await job.runOnce();
+    expect(run.isRuleSetRestored).toBe(true);
+    const baseline = RuleSetSchema.parse((await rules.version(1))?.rules);
+    const restored = await rules.active();
+    expect(restored.rules.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
+    expect(restored.rules.holdTtlSeconds).toBe(baseline.holdTtlSeconds);
+    expect(restored.rules.limits.maxStake).toEqual(baseline.limits.maxStake);
+    await createPlayer(db.pool, 'FLOOR-1', 100_000n);
+    const request = reserveRequest({
+      playerId: 'FLOOR-1',
+      stake: '10.00',
+      selections: [selection('FLOOR-EVT', '1.04', { isLive: true })],
+    });
+    const response = await reserve(reserveServiceFor(db.pool, restored.version), request);
+    expect(response.decision).toBe('REJECTED');
+    expect(response.reasonCodes).toEqual(['ODDS_OUT_OF_RANGE']);
+  });
+
+  it.each(['500.00', '1.20'])('brings a live floor of %s back to 1.05', async (live) => {
+    await publishLiveFloor(live);
+    await job.runOnce();
+    expect((await rules.active()).rules.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
   });
 });
 

@@ -1,4 +1,5 @@
-import { MONEY_PATTERN, parseMoney, type LimitValue, type RuleSet } from 'contracts';
+import { MONEY_PATTERN, parseMoney, parseOdds, type LimitValue, type RuleSet } from 'contracts';
+import { LIVE_ODDS_POLICY_FLOOR } from './live-floor';
 
 /** The higher of two money strings (an unparseable one loses), keeping the original text. */
 function higher(first: string, second: string): string {
@@ -19,6 +20,21 @@ function keepHigherEventCap(baseline: LimitValue, active: LimitValue): LimitValu
 }
 
 /**
+ * The live odds floor is published by an ops script (`live-min-odds.sql`, D182), not by the
+ * baseline, so the reset keeps it: `max(baseline, min(active, LIVE_ODDS_POLICY_FLOOR))`, each
+ * read as `live ?? base`. A higher active value is an operator edit and is undone like any other;
+ * a value under the policy floor is raised only by that script.
+ */
+function keepPolicyLiveFloor(baseline: LimitValue, active: LimitValue): LimitValue {
+  const activeLive = active.live ?? active.base;
+  const capped =
+    parseOdds(activeLive) > parseOdds(LIVE_ODDS_POLICY_FLOOR) ? LIVE_ODDS_POLICY_FLOOR : activeLive;
+  return parseOdds(capped) > parseOdds(baseline.live ?? baseline.base)
+    ? { base: baseline.base, live: capped }
+    : baseline;
+}
+
+/**
  * The rule set the hourly demo reset publishes (T45 self-check F1): the baseline limits with the
  * active `eventLiabilityShards` (K cannot change at runtime, so restoring the seeded K = 1 over a
  * deployed K = 8 was refused and nothing was ever restored). At K = 1 lowering the event cap is
@@ -27,12 +43,16 @@ function keepHigherEventCap(baseline: LimitValue, active: LimitValue): LimitValu
  */
 export function baselineKeepingActive(baseline: RuleSet, active: RuleSet): RuleSet {
   const shards = active.eventLiabilityShards;
-  if (shards === 1) return { ...baseline, eventLiabilityShards: 1 };
+  const minOdds = keepPolicyLiveFloor(baseline.limits.minOdds, active.limits.minOdds);
+  if (shards === 1) {
+    return { ...baseline, eventLiabilityShards: 1, limits: { ...baseline.limits, minOdds } };
+  }
   return {
     ...baseline,
     eventLiabilityShards: shards,
     limits: {
       ...baseline.limits,
+      minOdds,
       eventLiability: keepHigherEventCap(
         baseline.limits.eventLiability,
         active.limits.eventLiability,

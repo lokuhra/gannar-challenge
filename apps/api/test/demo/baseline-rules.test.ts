@@ -56,3 +56,63 @@ describe('baselineKeepingActive', () => {
     expect(target).toEqual({ ...ruleSetV1(), eventLiabilityShards: 8 });
   });
 });
+
+// T164b (D182): the live odds floor is published by an ops script, not by the baseline, so the
+// hourly reset keeps it, up to the policy floor, at any K.
+describe('baselineKeepingActive live odds floor', () => {
+  it.each([1, 8])('at K = %i keeps a live floor above the baseline one', (shards) => {
+    const tampered = active(shards, { minOdds: { base: '1.01', live: '1.05' } });
+    const target = baselineKeepingActive(ruleSetV1(), tampered);
+    expect(target.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
+    expect(target.limits.maxStake).toEqual(ruleSetV1().limits.maxStake);
+    expect(validateRuleSet(target, tampered).isValid).toBe(true);
+  });
+
+  // T164c: only the policy floor 1.05 survives; anything higher is an operator edit like any
+  // other, or a visitor setting 500.00 would shut live betting for good.
+  it.each(['500.00', '1.20', '1.06', '1.5', '2'])(
+    'caps a live floor of %s at the policy floor 1.05',
+    (live) => {
+      const tampered = active(1, { minOdds: { base: '1.01', live } });
+      expect(baselineKeepingActive(ruleSetV1(), tampered).limits.minOdds).toEqual({
+        base: '1.01',
+        live: '1.05',
+      });
+    },
+  );
+
+  it('caps a huge base that stands for the live floor when there is no live value', () => {
+    const tampered = active(1, { minOdds: { base: '500.00' } });
+    expect(baselineKeepingActive(ruleSetV1(), tampered).limits.minOdds).toEqual({
+      base: '1.01',
+      live: '1.05',
+    });
+  });
+
+  it('keeps a one-decimal floor under the policy one', () => {
+    const tampered = active(1, { minOdds: { base: '1.01', live: '1.0' } });
+    const baseline = active(1, { minOdds: { base: '1.00' } });
+    const raised = active(1, { minOdds: { base: '1.01', live: '1.02' } });
+    expect(baselineKeepingActive(baseline, tampered).limits.minOdds).toEqual({ base: '1.00' });
+    expect(baselineKeepingActive(baseline, raised).limits.minOdds).toEqual({
+      base: '1.00',
+      live: '1.02',
+    });
+  });
+
+  it('keeps a baseline live floor that is above the policy one', () => {
+    const baseline = active(1, { minOdds: { base: '1.01', live: '1.10' } });
+    const tampered = active(1, { minOdds: { base: '1.01', live: '500.00' } });
+    expect(baselineKeepingActive(baseline, tampered).limits.minOdds).toEqual({
+      base: '1.01',
+      live: '1.10',
+    });
+  });
+
+  it('does not keep a live floor that is not above the baseline one, and restores base', () => {
+    const lower = active(1, { minOdds: { base: '1.03', live: '1.01' } });
+    expect(baselineKeepingActive(ruleSetV1(), lower).limits.minOdds).toEqual(
+      ruleSetV1().limits.minOdds,
+    );
+  });
+});

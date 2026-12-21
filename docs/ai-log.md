@@ -890,6 +890,18 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - Discarded: keeping the earlier 1,200 pass as the headline figure.
 - Verified: figures read from `*-T150-*` and `*-T16-*.md`; `*-T151-lint-*.txt`, `*-T151-test-*.txt`.
 
+## T164: live odds floor (2026-12-20)
+- Asked: refuse a near-certain live side in the backend, not only hide it in the front.
+- Kept: rule value `limits.minOdds.live = 1.05` (D182) published by an ops script like D142; `closed: true` flag on demo selections.
+- Discarded: a migration that publishes a rule-set version (clashes with version numbers of other databases and tests); a front-only check.
+- Verified: red then green runs `*-T164-closed-market-*`, `*-T164-closed-selection-*`; full check `*-T164-full-*`.
+
+## T166: deploy applies the idempotent ops scripts (2026-12-20)
+- Asked: a deploy must never forget `live-min-odds.sql` (T164), which only the runbook mentioned.
+- Kept: one explicit list (`apps/api/db/ops/idempotent.list`) and `infra/prod/bosgame/run-ops.sh`, called by deploy.sh between `migrate` and `up` so a failure stops the deploy before any replica serves; SQL goes in through stdin (no secrets in args or logs); `scripts/verify-deploy-ops.ts` runs the real step twice on a throwaway dev database.
+- Discarded: running every file of `db/ops/` (shard-event-liability is one-time); running it after `up` (replicas would serve first).
+- Verified: red `*-T166-deploy-ops-red-FAIL.txt` (script missing), green `*-T166-deploy-ops-pass.txt` (10 checks: 1 version + 1 audit row after run 1, unchanged after run 2, operator 1.20 kept, failure and path refused); full check `*-T166-full-*`.
+
 ## T154: silent video draft (lane B)
 
 - **Asked:** a Playwright take of scenes 2 to 5 on a local stack, EN and ES, with pauses and cues, root lint.
@@ -903,3 +915,17 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `scripts/check-links.ts` (686 relative links in 34 files, 0 broken, also 0 on the unmodified copy). The publish copy is built from `main`, which did not yet hold T163, so the first clone failed 5 icon tests (`*T165-web-test-FAIL.txt`, `*T165-web-test2-FAIL.txt`); I then checked out this branch inside a throwaway clone, deleted the removed paths (icons, references, brief PDF, settings, skills except loop-task) and re-ran: 65 files passed, 1 skipped; 563 tests passed, 5 skipped (the icon tests of T163), none failed; lint, typecheck and build green.
 - **Discarded:** changing code (nothing needed fixing once T163 is merged to `main`).
 - **Verified:** `docs/test-evidence/*T165-*` (the `3` runs are the final ones; `links` is the link check).
+
+## T164b: the demo reset keeps the live odds floor
+
+- **Asked:** fix the NO-GO of the T164 review: the hourly reset erased `limits.minOdds.live`; test the mixed accumulator; fix a comment.
+- **Kept:** `baselineKeepingActive` keeps the active live floor when it is above the baseline's, at any K; v1 unchanged, no migration.
+- **Discarded:** the floor in the baseline or in a migration.
+- **Verified:** `*-T164b-red-FAIL.txt`, `*-T164b-green-pass.txt`, `*-T164b-full-pass.txt`. The first green and full runs failed (a test that assumed K = 1, lint, Prettier) and are kept. `scripts/check-links.ts`, from main, needed a lint and format fix.
+
+## T164c: the reset keeps the policy floor, never a higher one
+
+- **Asked:** fix the second NO-GO: the reset kept any higher live floor, so a visitor setting 500.00 would shut live betting; compare odds with `parseOdds`; document the deploy re-raise; fix the runbook numbering.
+- **Kept:** `max(baseline, min(active, 1.05))`, 1.05 as `LIVE_ODDS_POLICY_FLOOR`.
+- **Discarded:** keeping higher operator values (T164b).
+- **Verified:** red `*-T164c-floor-cap-red-FAIL.txt`, green `*-T164c-floor-cap-green-pass.txt`, full check `*-T164c-full-*` run on the committed tree.

@@ -27,8 +27,17 @@ hand, it may lack step 0. Inside `deploy.sh`, in order:
    start through `depends_on`, then web, proxy, backup, tunnel.
 8. Event liability sharding to K = 8 (`apps/api/db/ops/shard-event-liability.sql`): idempotent, a no-op once K >= 8.
    It runs after the new replicas are up; if it fails the deploy goes on with a warning.
-9. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
-10. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
+9. Idempotent ops scripts: the deploy now applies them itself (T166), so a deploy never forgets one. The list is
+   `apps/api/db/ops/idempotent.list` (today `live-min-odds.sql`, D182); `infra/prod/bosgame/run-ops.sh` runs each one as the
+   owner role through the postgres container the migration uses, **after the migration and before `up` starts the api
+   replicas** (between steps 6 and 7). Each script is a no-op once applied and never lowers a value an operator raised.
+   `live-min-odds.sql` re-raises a live odds floor that an operator set below 1.05 to 1.05 on every deploy (intended: it is
+   the policy floor, D182); a value above 1.05 is left alone by the script, but the hourly demo reset caps it at 1.05. If one
+   fails, the ERR trap of step 6 leaves the replicas stopped and the deploy ends with `ops script <name> failed`; fix and deploy
+   again. One-time scripts (`shard-event-liability.sql`, step 8) stay out of the list. Check it without touching a server:
+   `node scripts/verify-deploy-ops.ts` (dev Postgres, throwaway database).
+10. Recreate the proxy (Caddy does not watch its file and has no admin endpoint), so the routes are the ones of this commit.
+11. `ps`, then local checks: `/health`, `/ready`, the play host `/` and the back-office host `/backoffice/login`.
 
 If step 6 or 7 fails, the script reads `pgmigrations` again (D162). No new migration: it starts `api-1..3` (after a failed
 step 6 they are still the old containers). A new one, or a list it cannot read: the replicas stay stopped and it prints the
