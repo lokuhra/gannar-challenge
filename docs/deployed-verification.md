@@ -1,0 +1,33 @@
+# Verification against the deployed server (2026-12-20/21)
+
+Target: `https://gannar.sealwise.org` (play) and `https://gannar-backoffice.sealwise.org` (back office), commit `afd5ab5` on BOSGAME. Everything ran from the developer PC over the public Internet with the provider key, using players created for each run (never the public demo accounts). Evidence files are in `docs/test-evidence/` (grep, do not cat).
+
+| # | What was checked | Tool | Result | Evidence |
+|---|---|---|---|---|
+| 1 | Deploy of `afd5ab5`, `/health` shows the commit | `deploy-bosgame.ts` | OK | `*-T162-redeploy-bosgame-afd5ab5-pass` |
+| 2 | Review-traffic: players, settle won/lost, cancel, settle before debit, parked settle, retries, conflict, burst, rules, malformed input, load, reconciliation | `review-traffic.ts` | 13 of 13 pass, p99 52 ms, 470 wallets 0 mismatches | `*-T162-review-traffic-afd5ab5-pass` |
+| 3 | The brief point by point: HTTPS, keys, the brief's example, replay, 409, debit once, WON 184.00, cancel, rejection leaves balance intact, PAYOUT_MISMATCH, duplicate selection, 51 selections refused, 60 simultaneous bets on a 100.00 balance (3 accepted), back office decision with limits, rule version and stage timings, players with level and signals, active rules, rule change history, reconciliation, hold expiry after the TTL | `verify-deployed.ts` | All pass (the history answered 500 on the previous commit: T161) | `*-T162-verify-deployed-afd5ab5-*`, `*-T160-verify-deployed-1-FAIL` |
+| 4 | Daily net loss limit: 250 lost bets of 100.00 stop at exactly 25,000.00 with `DAILY_LOSS_LIMIT`; balance equals opening minus losses | `verify-deployed.ts --only-daily` | Pass | `*-T159-verify-deployed-daily-limit-pass` |
+| 5 | Failover with traffic running (20 cycles/s, 40 players): kill one API, one web, one cloudflared connector, all API replicas at once, PostgreSQL with SIGKILL, restart of every container | `failover-deployed.ts` | ALL HOLD: 4,092 accepted, 0 lost cycles, 40 of 40 wallets exact, nothing held | `*-T159-failover-deployed-run4-pass`; run 3 kept with the server-side SQL proof (`*-run3-script-accounting-FAIL`) |
+| 6 | Public load 100 req/s for 120 s (13,000 requests) | `review-traffic.ts --rps 100` | 4,000 bets, 0 5xx, 0 429/503, p99 47 ms, 836 wallets 0 mismatches | `*-T159-public-load-100rps-120s-pass` |
+| 7 | UI on the public hosts in en, es, pt: pages, odds in the slip, locale switch, `lang`, console, accessibility (axe), 390 px width; back office read-only | Playwright | 9 active tests pass; bet flows are `fixme` there (no allowed account) and covered locally | `*-T167-deployed-check-run4*` |
+| 8 | HTTP to HTTPS redirect, only for the two hostnames (Cloudflare Redirect Rule, 308 keeps method and query); API traffic is not challenged (existing Skip rule, no Bot Fight Mode, no managed WAF, no rate limiting) | `curl` | 308 on both hosts, also for POST; `https` 200 without loop | this document |
+
+## What the failover run shows
+
+- One API, one web, or the whole stack restarted: no failed request seen by the player (retries with the same ids returned the stored answer).
+- One cloudflared connector down: `/health` recovered in about 5 s (the other connector carries the traffic); 81 repeated requests, none failed at the end.
+- All three API replicas down: a total outage for as long as they are down (nothing can answer); requests were repeated with the same ids and resolved when the replicas came back; no double charge.
+- PostgreSQL killed with SIGKILL: recovered, 59 repeated requests, no money lost.
+- In the earlier run the outage was longer than the 120 s hold TTL, so 144 holds expired before their debit could arrive: the money was released, never charged (SQL proof in the run 3 evidence: 3,872 holds, 3,728 debits, 144 releases, no bet with two debits, 40 of 40 wallets equal to opening minus settled stakes).
+
+## Limits found (stated, not hidden)
+
+1. `docker kill` counts as a manual stop for the restart policy `unless-stopped`: killed containers stay down until started (the test script started them, as an operator would). A real crash (process exit, out of memory) is restarted by Docker; this run does not prove that path.
+2. With every API replica down there is no service; the single host is one failure domain (the AWS diagram shows the production design).
+3. Visitors' page loads call `GET /api/player/me` and get 401 three times (by design of T55); the console shows them as errors. T168 changes it to 200 with `authenticated:false`.
+4. The bet flow from the front on the public site was not repeated here (no allowed account); the API path of the same flow is check 3, and the front flow is covered by local e2e.
+
+## Cloudflare change (done by the owner's Cloudflare agent, verified here)
+
+Redirect Rule `Redirect HTTP to HTTPS for GANNAR hosts` (rule id `057899442ea541388ec383fae12d0ec9`, ruleset `a48ac1a96a58448a9173abfabc730acb`), expression `(http.host in {"gannar.sealwise.org" "gannar-backoffice.sealwise.org"} and not ssl)`, 308 to `https://` + host + path, query preserved. To undo: delete the rule in Rules > Redirect Rules.
