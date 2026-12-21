@@ -1,6 +1,4 @@
-import en from '../messages/en.json' with { type: 'json' };
-import es from '../messages/es.json' with { type: 'json' };
-import pt from '../messages/pt.json' with { type: 'json' };
+export { getMessages, type Messages } from './messages';
 
 export const LOCALES = ['en', 'es', 'pt'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -56,14 +54,6 @@ export const SELECTION_KEYS = [
   'other',
   '6_plus',
 ] as const;
-
-export type Messages = typeof en;
-
-const MESSAGES: Record<Locale, Messages> = { en, es, pt };
-
-export function getMessages(locale: Locale): Messages {
-  return MESSAGES[locale];
-}
 
 export function isLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
