@@ -20,6 +20,7 @@ import {
   type TeamEvent,
 } from 'contracts';
 import { LEAGUES, fixtureOf, type League } from './fixtures';
+import { LIVE_ODDS_POLICY_FLOOR } from './live-floor';
 import { priceModel, share, type MatchModel } from './market-pricing';
 import { rngFor } from './seeded-rng';
 
@@ -82,7 +83,7 @@ function priced(probability: number): string {
  * Live floor of the active rule set (`limits.minOdds.live`, D182): the demo flags a live selection
  * under it as closed. The reserve refuses it either way; the flag only lets the front say so.
  */
-const LIVE_FLOOR_SCALED = parseOdds('1.05');
+const LIVE_FLOOR_SCALED = parseOdds(LIVE_ODDS_POLICY_FLOOR);
 
 /** Unique within a match; the front pairs it with `market`. */
 function selectionIdOf(market: string, label: string): string {

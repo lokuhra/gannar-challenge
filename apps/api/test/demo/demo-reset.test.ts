@@ -233,10 +233,10 @@ describe('demo reset job keeps the live odds floor', () => {
     expect(response.reasonCodes).toEqual(['ODDS_OUT_OF_RANGE']);
   });
 
-  it('keeps an operator value higher than 1.05', async () => {
-    await publishLiveFloor('1.20');
+  it.each(['500.00', '1.20'])('brings a live floor of %s back to 1.05', async (live) => {
+    await publishLiveFloor(live);
     await job.runOnce();
-    expect((await rules.active()).rules.limits.minOdds).toEqual({ base: '1.01', live: '1.20' });
+    expect((await rules.active()).rules.limits.minOdds).toEqual({ base: '1.01', live: '1.05' });
   });
 });
 

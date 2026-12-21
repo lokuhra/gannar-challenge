@@ -922,3 +922,10 @@ Used: the otherproject prod compose/Caddyfile/deploy patterns (read only), Caddy
 - **Kept:** `baselineKeepingActive` keeps the active live floor when it is above the baseline's, at any K; v1 unchanged, no migration.
 - **Discarded:** the floor in the baseline or in a migration.
 - **Verified:** `*-T164b-red-FAIL.txt`, `*-T164b-green-pass.txt`, `*-T164b-full-pass.txt`. The first green and full runs failed (a test that assumed K = 1, lint, Prettier) and are kept. `scripts/check-links.ts`, from main, needed a lint and format fix.
+
+## T164c: the reset keeps the policy floor, never a higher one
+
+- **Asked:** fix the second NO-GO: the reset kept any higher live floor, so a visitor setting 500.00 would shut live betting; compare odds with `parseOdds`; document the deploy re-raise; fix the runbook numbering.
+- **Kept:** `max(baseline, min(active, 1.05))`, 1.05 as `LIVE_ODDS_POLICY_FLOOR`.
+- **Discarded:** keeping higher operator values (T164b).
+- **Verified:** red `*-T164c-floor-cap-red-FAIL.txt`, green `*-T164c-floor-cap-green-pass.txt`, full check `*-T164c-full-*` run on the committed tree.

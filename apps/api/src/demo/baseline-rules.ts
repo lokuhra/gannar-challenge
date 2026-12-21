@@ -1,4 +1,5 @@
-import { MONEY_PATTERN, parseMoney, type LimitValue, type RuleSet } from 'contracts';
+import { MONEY_PATTERN, parseMoney, parseOdds, type LimitValue, type RuleSet } from 'contracts';
+import { LIVE_ODDS_POLICY_FLOOR } from './live-floor';
 
 /** The higher of two money strings (an unparseable one loses), keeping the original text. */
 function higher(first: string, second: string): string {
@@ -20,12 +21,19 @@ function keepHigherEventCap(baseline: LimitValue, active: LimitValue): LimitValu
 
 /**
  * The live odds floor is published by an ops script (`live-min-odds.sql`, D182), not by the
- * baseline, so the reset keeps the active `minOdds.live` where it is above the baseline's
- * (`live ?? base`). A lower active value is raised only by that script.
+ * baseline, so the reset keeps it: `max(baseline, min(active, LIVE_ODDS_POLICY_FLOOR))`, each
+ * read as `live ?? base`. A higher active value is an operator edit and is undone like any other;
+ * a value under the policy floor is raised only by that script.
  */
-function keepHigherLiveFloor(baseline: LimitValue, active: LimitValue): LimitValue {
-  const live = higher(baseline.live ?? baseline.base, active.live ?? active.base);
-  return live === (baseline.live ?? baseline.base) ? baseline : { base: baseline.base, live };
+function keepPolicyLiveFloor(baseline: LimitValue, active: LimitValue): LimitValue {
+  const activeLive = active.live ?? active.base;
+  const capped =
+    parseOdds(activeLive) > parseOdds(LIVE_ODDS_POLICY_FLOOR)
+      ? LIVE_ODDS_POLICY_FLOOR
+      : activeLive;
+  return parseOdds(capped) > parseOdds(baseline.live ?? baseline.base)
+    ? { base: baseline.base, live: capped }
+    : baseline;
 }
 
 /**
@@ -37,7 +45,7 @@ function keepHigherLiveFloor(baseline: LimitValue, active: LimitValue): LimitVal
  */
 export function baselineKeepingActive(baseline: RuleSet, active: RuleSet): RuleSet {
   const shards = active.eventLiabilityShards;
-  const minOdds = keepHigherLiveFloor(baseline.limits.minOdds, active.limits.minOdds);
+  const minOdds = keepPolicyLiveFloor(baseline.limits.minOdds, active.limits.minOdds);
   if (shards === 1) {
     return { ...baseline, eventLiabilityShards: 1, limits: { ...baseline.limits, minOdds } };
   }
